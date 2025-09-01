@@ -1,7 +1,9 @@
 # Cake Code Style Guide
 
 ## Comments
+
 Use `#` for comments:
+
 ```cake
 # This is a comment
 let x = 42  # Inline comment
@@ -10,7 +12,9 @@ let x = 42  # Inline comment
 ## Naming Conventions
 
 ### Variables and Functions (Recipes)
+
 Use snake_case:
+
 ```cake
 let user_name = ''Alice''
 let total_count = 42
@@ -20,7 +24,9 @@ recipe calculate_total(items: List<Item>) -> Integer:
 ```
 
 ### Types and Classes
+
 Use PascalCase:
+
 ```cake
 class UserAccount:
     user_id: Integer
@@ -36,7 +42,9 @@ value Point:
 ```
 
 ### Initialization
+
 Use `__init__` recipe for constructors:
+
 ```cake
 class Person:
     name: Text
@@ -50,7 +58,9 @@ let person = Person(''Alice'', 30)
 ```
 
 ## Recipe Documentation
+
 Use `###` for documentation:
+
 ```cake
 ### Calculate the factorial of a number
 ### 
@@ -71,7 +81,8 @@ recipe factorial(n: Integer) -> Integer:
 
 ## Indentation-Based Blocks
 
-Cake uses Python-style indentation (no `end` keyword):
+Cake uses Python-style indentation:
+
 ```cake
 recipe example():
     if condition:
@@ -84,7 +95,9 @@ recipe example():
 ```
 
 ### No Single-Line Branches
+
 Always use proper indentation:
+
 ```cake
 # Wrong
 if condition: do_something()
@@ -93,3 +106,96 @@ if condition: do_something()
 if condition:
     do_something()
 ```
+
+## Pattern Matching Exception
+
+Pattern matching is the ONLY place where single-line syntax is allowed, using `=>`:
+
+### Single-Line Pattern Matching with `=>`
+
+```cake
+# Allowed for pattern matching ONLY
+when value:
+    is None => write("Nothing"),
+    is Integer i => write(f"Number: {i}"),
+    is Text t => write(f"String: {t}"),
+    else => write("Unknown")
+
+# Or with match
+match result:
+    is Error e => handle_error(e),
+    is Success s => process(s)
+```
+
+### Multi-Line Pattern Matching with :
+
+```cake
+# Use : and indentation for complex patterns
+when data:
+    is ComplexType(a, b, c):
+        let processed = transform(a, b)
+        let combined = merge(processed, c)
+        return combined
+    
+    is SimpleType s => return s * 2  # Can mix styles
+```
+
+
+### Method Chaining for Conversions
+
+Single-argument methods can be chained:
+
+```razorforge
+let data = List<Integer>()
+let shared = data.push(123)
+let text = ''42''
+let num = text.Integer()        # Parse to Integer
+```
+
+Multi-argument methods with `forward` parameter:
+
+```razorforge
+recipe Integer(forward a: Text, base: Integer) -> Integer {
+    # Parse with base
+}
+''42''.Integer(base: 16) # ''42'' goes first due to 'forward'
+```
+
+## Indentation Amount
+
+### Standard: 4 Spaces
+
+```cake
+recipe process():
+    for item in items:        # 4 spaces
+        if item.valid:         # 8 spaces
+            process(item)      # 12 spaces
+```
+
+### Why 4 Spaces?
+
+- **Python compatibility**: Most Python code uses 4 spaces
+- **Readability**: Clear visual hierarchy
+- **IDE support**: Well-supported by all editors
+- **Balance**: Not too shallow (2), not too deep (8)
+
+## Consistency Rules
+
+### Within a File
+
+```cake
+# If first indented line uses spaces, entire file must use spaces
+# If first indented line uses tabs, entire file must use tabs
+
+# Mixing is an ERROR
+recipe bad_example():
+    line_one()     # 4 spaces
+	line_two()     # Tab - ERROR!
+```
+
+## Design Rationale
+
+1. **No top-level statements**: Unlike Python's script mode, Cake is compiled and needs clear entry points
+2. **No single-liners**: "Readability counts"—prevents common bugs
+3. **Pattern matching exception**: Justified because patterns are often simple expressions
+4. **Flexible tabs/spaces**: Respects team preferences while enforcing consistency

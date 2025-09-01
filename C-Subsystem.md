@@ -45,7 +45,7 @@ write_as<i32>(address, 42)                  # *(i32*)addr = 42
 volatile_write<i32>(address, 42)            # *(volatile i32*)addr = 42
 
 # Drop memory
-drop<T>(value)                              # Force drop
+drop<T>(value)                              # Force drop, free(value)
 ```
 
 #### Type Punning

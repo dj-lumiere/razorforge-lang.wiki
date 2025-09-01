@@ -1,132 +1,301 @@
 # RazorForge Memory Model
 
 ## Core Concept
-RazorForge uses explicit memory operations with past-tense wrapper types to make memory semantics clear.
+
+RazorForge uses explicit memory operations with past-tense wrapper types to make memory semantics clear and ownership transfers visible.
 
 ## Memory Operations
 
 ### Basic Operations
+
 ```razorforge
-steal!(x)     # Take ownership for return/move
-hijack!(x)    # Take rewritable exclusive reference  
+steal!(x)     # Take ownership, invalidates source
+hijack!(x)    # Take exclusive mutable reference  
+refer!(x)     # Create temporary read-only reference
 share!(x)     # Create shared reference (RC)
 track!(x)     # Create weak reference
-refer!(x)     # Create temporary read-only reference
-copy!(x)      # Explicit copy
+copy!(x)      # Explicit copy (only for Copyable classes)
+reveal!()     # Access underlying data from wrapper
 ```
 
-### Method Chaining for Conversions
-Single-argument methods can be chained:
-```razorforge
-let data = List<i32>()
-let shared = data.share!()  # Convert to Shared<List<i32>>
-let text = ''42''
-let num = text.i32()        # Parse to i32
-```
+### Wrapper Types
 
-Multi-argument methods with `forward` parameter:
 ```razorforge
-func i32(forward a: Text, base: i32) -> i32 {
-    # Parse with base
-}
-
-let hex = ''FF''.i32(16)  # ''FF'' goes first due to 'forward'
-```
-
-### Wrapper Types (Past Tense)
-```razorforge
-Stolen<T>     # "I have stolen this" - owned for transfer
-Hijacked<T>   # "I have hijacked this" - rewritable exclusive ref
+Hijacked<T>   # "I have hijacked this" - exclusive mutable reference
+Referred<T>   # "I have referred to this" - read-only reference
 Shared<T>     # "I have shared this" - reference counted
 Tracked<T>    # "I have tracked this" - weak reference
-Referred<T>   # "I have referred to this" - read-only reference
 ```
 
 ## Memory Rules
 
-### refer! - Read-Only Reference
+### steal! — Ownership Transfer
+
+```razorforge
+func transfer_ownership() {
+    let data = Node()           # Implicitly Stolen<Node>
+    let taken = data.steal!()   # Explicit transfer
+    # data is now deadref (0xDEADBEEF in debug mode)
+    
+    return taken  # Transfer ownership to caller
+}
+
+# steal! is implicit when claiming function results
+let result = create_data()  # Automatically steals the return value
+```
+
+### hijack! — Exclusive Mutable Reference
+
+```razorforge
+let data = List<i32>()
+let exclusive = data.hijack!()  # Exclusive mutable access
+exclusive.push(42)              # OK: can modify
+# data.push(1)                  # ERROR: data inaccessible while hijacked
+
+# Hijack blocks all other references
+# let ref = data.refer!()       # ERROR: can't refer while hijacked
+```
+
+### refer! — Read-Only Reference
+
 ```razorforge
 let data = List<i32>()
 data.push(1)
 data.push(2)
 
-let readonly = refer!(data)  # Can read but not modify
-let first = readonly[0]      # OK: reading
-# readonly.push(3)           # ERROR: cannot modify through Referred
+let readonly = data.refer!()    # Read-only access
+let first = readonly[0]         # OK: reading
+# readonly.push(3)              # ERROR: cannot modify through Referred
+
+# Multiple refers are allowed
+let ref1 = data.refer!()
+let ref2 = data.refer!()        # OK: multiple readers
 ```
 
-### hijack! - Rewritable Exclusive Reference
+### share! — Reference Counted Sharing
+
 ```razorforge
-let data = List<i32>()
-let exclusive = hijack!(data)  # Rewritable exclusive reference
-exclusive.push(42)             # OK: can modify
-# data.push(1)                 # ERROR: data inaccessible while hijacked
+let data = Node()
+let shared1 = data.share!()     # Wraps in RC, count = 1
+let shared2 = shared1           # RC incremented, count = 2
+
+# Shared allows mutation
+shared1.value = 42              # OK: can modify
+shared2.value = 100             # OK: both can modify
+
+# Shared blocks stealing
+# let stolen = data.steal!()   # ERROR: can't steal while shared
 ```
 
-### Automatic Memory Operations
+### track! — Weak Reference
 
-#### Automatic Referred for Class Arguments
+```razorforge
+let shared = Node().share!()
+let weak = shared.track!()      # Weak reference, doesn't prevent deletion
+
+# Must upgrade to access
+if weak.upgrade!() is Shared<Node> s {
+    s.value = 42                # Access through upgraded reference
+}
+
+drop!(shared)                   # Object deleted despite weak reference
+weak.upgrade!()                 # Returns none - object is gone
+```
+
+### copy! — Explicit Copy
+
+```razorforge
+# Only for classes implementing Copyable feature
+class Point has Copyable {
+    x: f64, y: f64
+}
+
+let p1 = Point(1.0, 2.0)
+let p2 = p1.copy!()            # Explicit deep copy
+p2.x = 3.0                     # p1 unchanged
+```
+
+## reveal! — Accessing Wrapped Data
+
+The `reveal!()` method accesses the underlying data from memory wrappers:
+
+```razorforge
+let shared: Shared<Node> = node.share!()
+
+# Automatic reveal for property access
+shared.value = 42               # Compiler inserts: shared.reveal!().value
+
+# Manual reveal when needed
+let node_ref: Referred<Node> = shared.reveal!()
+let value = node_ref.value
+
+# Check if reference is alive before revealing
+if shared.try_reveal() is Some(node) {
+    process!(node)
+} else {
+    # Handle dead reference
+}
+```
+
+## Automatic Memory Operations
+
+### Automatic Referred for Class Arguments
+
 ```razorforge
 class Document {
     title: Text
+    content: Text
 }
 
-func process(doc: Document) {  # Automatically Referred<Document>
-    write(doc.title)           # Can read
-    # doc.title = ''New''       # ERROR: cannot modify Referred
+func process(doc: Document) {   # Automatically Referred<Document>
+    write(doc.title)            # Can read
+    # doc.title = ''New''        # ERROR: cannot modify Referred
 }
 
-let doc = Document(''Title'')
-process(doc)  # Automatic refer!
+func modify(doc: hijacked Document) {  # Explicit hijacked parameter
+    doc.title = ''Modified''    # OK: can modify
+}
+
+let doc = Document(''Title'', ''Content'')
+process(doc)                   # Automatic refer!
+modify(doc.hijack!())          # Explicit hijack!
 ```
 
-#### Automatic Stolen for Returns
+### Automatic Stolen for Returns
+
 ```razorforge
-func create_data() -> List<i32> {  # Automatically Stolen<List<i32>>
+func create_data() -> List<i32> {  # Returns Stolen<List<i32>>
     let data = List<i32>()
-    return data  # Automatic steal!
+    data.push(1)
+    return data                 # Automatic steal!
 }
 
-let my_data = create_data()  # Receives ownership
+let my_data = create_data()    # Receives ownership
+```
+
+### Automatic Inference for Non-Destructive Operations
+
+```razorforge
+# When types are clear, share!/track!/refer! can be inferred
+func process_shared(items: List<Shared<Node>>) {
+    items.push(Node(42))        # Automatically shares the new Node
+}
+
+func weak_reference(node: Tracked<Node>) {
+    # Passed node is automatically tracked
+}
+
+let node = Node()
+process_shared([node])          # Auto-shares node for the list
 ```
 
 ## Memory Allocation with using
 
 ### Heap Allocation
+
 ```razorforge
-using get_heap(100b) as ptr {
+using get_heap!(100b) as ptr {
     # Use allocated memory
-    write_as<i32>(ptr, 42)
-    let value = read_as<i32>(ptr)
+    write_as<i32>!(ptr, 42)
+    let value = read_as<i32>!(ptr)
 }  # Automatically freed
 
 # With memory size literals
-using get_heap(8kib) as buffer {
+using get_heap!(8kib) as buffer {
     # 8 KiB allocated
 }
 ```
 
 ### Stack Allocation
+
 ```razorforge
-using get_stack(256b) as ptr {
-    # Stack memory
+using get_stack!(256b) as ptr {
+    # Stack memory for temporary use
+    # Much faster than heap
 }  # Automatically cleaned
 ```
 
 ### Memory Size Literals
+
 ```razorforge
 let size1 = 100b    # 100 bytes
-let size2 = 8kib    # 8 kibibytes
+let size2 = 8kib    # 8 kibibytes (1024 bytes)
 let size3 = 100mb   # 100 megabytes
 let size4 = 2gib    # 2 gibibytes
 ```
 
+## Memory Operation Rules
+
+### Invalidation Rules
+
+1. **steal! invalidates borrows**: Hijacked and Referred become invalid
+2. **hijack! blocks refer!**: Cannot have both simultaneously (compile error)
+3. **refer! blocks hijack!**: Mutually exclusive access
+
+### Blocking Rules
+
+1. **share! blocks steal!**: Cannot steal while RC references exist
+2. **track! blocks steal!**: Weak references prevent stealing
+3. **hijack! ↔ refer!**: Mutually exclusive (compile-time check)
+
 ## Memory Operation Matrix
 
-| From ↓ To → | steal! | hijack! | share! | track! | refer! |
-|-------------|--------|---------|--------|--------|--------|
-| Owned | ✅ Transfer | ✅ Exclusive rewritable | ✅ Wraps in RC | ❌ Need Shared first | ✅ Read-only |
-| Stolen | ❌ Already moved | ❌ | ❌ | ❌ | ❌ |
-| Hijacked | ❌ | ❌ In use | ❌ | ❌ | ❌ |
-| Shared | ❌ | ❌ Can't exclusive | ✅ Inc RC | ✅ Creates weak | ✅ Read-only |
-| Referred | ❌ | ❌ | ❌ | ❌ | ✅ Can chain |
+| From ↓ To → | steal!           | hijack!                   | refer!               | share!          | track!               |
+|-------------|------------------|---------------------------|----------------------|-----------------|----------------------|
+| Owned       | ✅ Transfer      | ✅ Exclusive mutable      | ✅ Read-only         | ✅ Create RC    | ❌ Need Shared first |
+| Hijacked    | ❌ In use        | ❌ Already exclusive      | ❌ Mutually exclusive| ❌ In use       | ❌ In use            |
+| Referred    | ❌ Don't own     | ❌ Mutually exclusive     | ✅ Multiple allowed  | ❌ Don't own    | ❌ Don't own         |
+| Shared      | ❌ Has RC        | ❌ Multiple owners        | ✅ Read access       | ✅ Inc RC       | ✅ Create weak       |
+| Tracked     | ❌ Weak only     | ❌ Weak only              | ❌ Might be dead     | ❌ Weak only    | ✅ Multiple weak     |
+
+## Common Patterns
+
+### Building Shared Data Structures
+
+```razorforge
+class Node {
+    value: i32,
+    next: Shared<Node>?,
+    prev: Tracked<Node>?  # Weak to prevent cycles
+}
+
+func build_list() -> Shared<Node> {
+    let node1 = Node(1, none, none).share!()
+    let node2 = Node(2, none, none).share!()
+    
+    node1.next = node2
+    node2.prev = node1.track!()  # Weak reference prevents cycle
+    
+    return node1
+}
+```
+
+### Temporary Modification
+
+```razorforge
+func modify_temporarily(data: List<i32>) {
+    let hijacked = data.hijack!()
+    hijacked.push(42)
+    hijacked.sort!()
+    # hijacked automatically returned to owner at scope end
+}
+```
+
+### Safe Dead Reference Handling
+
+```razorforge
+func safe_access(tracked: Tracked<Node>) {
+    # Check if still alive
+    if tracked.try_reveal() is Some(node) {
+        process!(node)
+    } else {
+        write!(''Reference is dead'')
+    }
+}
+```
+
+## Debug vs Release Behavior
+
+- **Debug Mode**: Dead references marked as 0xDEADBEEF, runtime checks active
+- **Release Mode**: No runtime checks for performance, undefined behavior on misuse
+- **danger! Blocks**: No safety checks in any mode

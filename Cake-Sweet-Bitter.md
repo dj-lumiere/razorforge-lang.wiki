@@ -27,9 +27,13 @@ recipe process_data(items: List<Data>):
 
 ## Bitter Mode
 
-Access RazorForge features when you need performance or control.
+Access RazorForge features when you need performance or control. The `bitter` modifier is **social signaling**, not 
+a technical restriction:
+- **Sweet recipe**: "I just want it to work"
+- **Bitter recipe**: "I need control and performance"
 
 ### Enabling Bitter Mode
+import `razorforge_subsystem` and start the recipe with `bitter` keyword.
 ```cake
 import razorforge_subsystem
 
@@ -37,23 +41,39 @@ bitter recipe low_level_processing():
     # RazorForge features available here
 ```
 
-### Available in Bitter Mode
+## What's Available in Bitter Recipes
 
-#### Fixed-Width Types
+### Fixed-Width Types
 ```cake
 bitter recipe calculate():
-    let x: i32 = 42
-    let y: f64 = 3.14159
-    let z: d64 = 0.1  # Decimal float - exact 0.1
+    let x: i32 = 42           # 32-bit integer
+    let y: f64 = 3.14159      # 64-bit float
+    let z: d64 = 0.1          # Decimal float (exact 0.1)
 ```
 
-#### Memory Operations
+### Memory Operations
 ```cake
 bitter recipe memory_control():
     let data = List<Integer>()
-    let shared = data.share!()  # Explicit RC via method chaining
-    let weak = shared.track!()  # Weak reference
+    let shared = share!(data)      # Explicit RC
+    let weak = track!(shared)      # Weak reference
+    let exclusive = hijack!(data)  # Exclusive access
 ```
+
+### RazorForge Interop
+```cake
+import razorforge_subsystem
+
+bitter recipe call_razorforge():
+    # Can directly use RazorForge modules
+    let result = razorforge_module.process!(data)
+```
+
+## Code Review Culture
+
+The modifiers create natural conversations:
+- "Why is this recipe bitter?"
+- "Could this be rewritten as sweet?"
 
 ## When to Use Which Mode
 

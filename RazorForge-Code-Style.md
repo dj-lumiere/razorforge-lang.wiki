@@ -85,3 +85,23 @@ if condition {
     do_something()
 }
 ```
+
+### Method Chaining for Conversions
+
+Single-argument methods can be chained:
+
+```razorforge
+let data = List<i32>()
+let shared = data.share!()  # Convert to Shared<List<i32>>
+let text = ''42''
+let num = text.i32()        # Parse to i32
+```
+
+Multi-argument methods with `forward` parameter:
+
+```razorforge
+func i32(forward a: Text, base: i32) -> i32 {
+    # Parse with base
+}
+let hex = ''FF''.i32(16)  # ''FF'' goes first due to 'forward'
+```
