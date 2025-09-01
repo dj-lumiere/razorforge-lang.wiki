@@ -1,0 +1,125 @@
+# Numeric Types
+
+## Type Categories
+
+### IEEE 754 Floating Point Types
+
+- **Binary floating point** (`f` types): f16, f32, f64, f128
+- **Decimal floating point** (`d` types): d32, d64, d128
+
+The `d` types use IEEE 754 decimal representation, avoiding binary rounding errors for decimal values.
+
+## Cake Numeric Types
+
+### Default Types
+
+- **Integer**: Arbitrary precision integer (default for whole numbers)
+- **Decimal**: Arbitrary precision decimal (default for decimals)
+- **Fraction**: Exact rational numbers (result of Integer division)
+
+```cake
+let count = 42           # Integer (arbitrary precision)
+let price = 19.99        # Decimal (arbitrary precision)
+let ratio = 1 / 3        # Fraction (exact 1/3, not 0.333...)
+let big = 999999999999999999999999  # No overflow!
+```
+
+### Fixed-Width Types (via import)
+
+Available in `bitter` mode or with explicit import:
+
+```cake
+import std/fixed_width_numeral/{i32, f64, d64}
+
+bitter recipe performance():
+    let x: i32 = 42      # 32-bit integer
+    let y: f64 = 3.14    # 64-bit binary float
+    let z: d64 = 0.1     # 64-bit decimal float (exact 0.1)
+```
+
+## RazorForge Numeric Types
+
+### Integer Types
+
+| Type | Size     | Range              |
+|------|----------|--------------------|
+| i8   | 8 bits   | -128 to 127        |
+| i16  | 16 bits  | -32,768 to 32,767  |
+| i32  | 32 bits  | -2^31 to 2^31-1    |
+| i64  | 64 bits  | -2^63 to 2^63-1    |
+| i128 | 128 bits | -2^127 to 2^127-1  |
+| isys | Platform | Platform dependent |
+
+### Unsigned Types
+
+| Type | Size     | Range              |
+|------|----------|--------------------|
+| u8   | 8 bits   | 0 to 255           |
+| u16  | 16 bits  | 0 to 65,535        |
+| u32  | 32 bits  | 0 to 2^32-1        |
+| u64  | 64 bits  | 0 to 2^64-1        |
+| u128 | 128 bits | 0 to 2^128-1       |
+| usys | Platform | Platform dependent |
+
+### Binary Floating Point Types (IEEE 754 Binary)
+
+| Type | Size     | Precision           |
+|------|----------|---------------------|
+| f16  | 16 bits  | Half precision      |
+| f32  | 32 bits  | Single precision    |
+| f64  | 64 bits  | Double precision    |
+| f128 | 128 bits | Quadruple precision |
+
+### Decimal Floating Point Types (IEEE 754 Decimal)
+
+| Type | Size     | Use Case                |
+|------|----------|-------------------------|
+| d32  | 32 bits  | Financial calculations  |
+| d64  | 64 bits  | Scientific calculations |
+| d128 | 128 bits | High-precision math     |
+
+## Division Operations
+
+### True Division (`/`)
+
+Supported for: `Integer`, `Fraction`, `Decimal`, `f` types, `d` types
+
+```razorforge
+let a: Integer = 5
+let b: Integer = 2
+let result = a / b  # Result is Fraction(5/2), not 2.5 or 2
+```
+
+### Integer Division (`//`)
+
+Supported for: `Integer`, `i` types, `u` types (Euclidean quotient)
+
+```razorforge
+let a = 7
+let b = 3
+let quot = a // b  # 2 (Euclidean quotient)
+```
+
+### Remainder (`%`)
+
+Supported for: `Integer`, `i` types, `u` types (Euclidean remainder)
+
+```razorforge
+let a = -7
+let b = 3
+let rem = a % b  # 2 (Euclidean remainder, always non-negative)
+```
+
+## Numeric Literals
+
+Both languages support:
+
+```
+42          # Decimal integer
+0x2A        # Hexadecimal
+0o52        # Octal
+0b101010    # Binary
+3.14        # Decimal float
+3.14e10     # Scientific notation
+1_000_000   # Underscores for readability
+```
