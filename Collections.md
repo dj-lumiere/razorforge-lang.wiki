@@ -3,28 +3,28 @@
 ## Complete Collection Types
 
 ### Common Collections (Both Languages)
-- **BitArray<N>**: Fixed-size bit array (indexable with [])
-- **BitList**: Dynamic bit list (indexable with [])
-- **Array<T, N>**: Fixed-size array
-- **List<T>**: Dynamic array
-- **Deque<T>**: Double-ended queue
-- **Set<T>**: Hash set
-- **Dict<K, V>**: Hash map
-- **SortedSet<T>**: B-tree set (O(log n) indexing)
-- **SortedList<T>**: B-tree list (O(log n) access)
-- **SortedDict<K, V>**: B-tree map (O(log n) operations)
-- **PriorityQueue<T>**: Heap-based priority queue
-- **LinkedList<T>**: Doubly-linked list
-- **Tuple**: Indexable with [0], [1], [2], etc.
+- **`BitArray<N>`**: Fixed-size bit array (indexable with [])
+- **`BitList`**: Dynamic bit list (indexable with [])
+- **`Array<T, N>`**: Fixed-size array
+- **`List<T>`**: Dynamic array
+- **`Deque<T>`**: Double-ended queue
+- **`Set<T>`**: Hash set
+- **`Dict<K, V>`**: Hash map
+- **`SortedSet<T>`**: B-tree set (O(log n) indexing)
+- **`SortedList<T>`**: B-tree list (O(log n) access)
+- **`SortedDict<K, V>`**: B-tree map (O(log n) operations)
+- **`PriorityQueue<T>`**: Heap-based priority queue
+- **`LinkedList<T>`**: Doubly-linked list
+- **`Tuple`**: Indexable with [0], [1], [2], etc.
 
 ### Memory-Specific Collections (RazorForge)
-- **StackSlice<T, N>**: Stack-allocated fixed-size slice
-- **HeapSlice<T>**: Heap-allocated dynamic slice
-- **TinyArray<T>**: Small stack-allocated array optimized for cache
+- **`StackSlice<T, N>`**: Stack-allocated fixed-size slice
+- **`HeapSlice<T>`**: Heap-allocated dynamic slice
+- **`TinyArray<T>`**: Small stack-allocated array optimized for cache
 
 ### Cake Specific
-- **AnyList**: List that can hold mixed types
-- **AnyArray<N>**: Fixed-size array for mixed types
+- **`AnyList`**: List that can hold mixed types
+- **`AnyArray<N>`**: Fixed-size array for mixed types
 
 ## Usage Examples
 
