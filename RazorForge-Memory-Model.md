@@ -2,29 +2,30 @@
 
 ## Core Concept
 
-RazorForge uses explicit memory operations with past-tense wrapper types to make memory semantics clear and ownership transfers visible.
+RazorForge uses explicit memory operations with past-tense wrapper types to make memory semantics clear and ownership
+transfers visible.
 
 ## Memory Operations
 
 ### Basic Operations
 
 ```razorforge
-steal!(x)     # Take ownership, invalidates source
-hijack!(x)    # Take exclusive mutable reference  
-refer!(x)     # Create temporary read-only reference
-share!(x)     # Create shared reference (RC)
-track!(x)     # Create weak reference
-copy!(x)      # Explicit copy (only for Copyable classes)
-reveal!()     # Access underlying data from wrapper
+x.steal!()     # Take ownership, invalidates source
+x.hijack!()    # Take exclusive rewritable reference  
+x.refer!()     # Create temporary read-only reference
+x.share!()     # Create shared reference (RC)
+x.track!()     # Create weak reference
+x.copy!()      # Explicit copy (only for Copyable classes)
+x.reveal!()    # Access underlying data from wrapper
 ```
 
 ### Wrapper Types
 
 ```razorforge
-Hijacked<T>   # "I have hijacked this" - exclusive mutable reference
+Hijacked<T>   # "I have hijacked this" - exclusive rewritable reference
 Referred<T>   # "I have referred to this" - read-only reference
 Shared<T>     # "I have shared this" - reference counted
-Tracked<T>    # "I have tracked this" - weak reference
+Tracked<T>    # "I have tracked this" - weak read-only reference
 ```
 
 ## Memory Rules
@@ -240,13 +241,13 @@ let size4 = 2gib    # 2 gibibytes
 
 ## Memory Operation Matrix
 
-| From ↓ To → | steal!           | hijack!                   | refer!               | share!          | track!               |
-|-------------|------------------|---------------------------|----------------------|-----------------|----------------------|
-| Owned       | ✅ Transfer      | ✅ Exclusive mutable      | ✅ Read-only         | ✅ Create RC    | ❌ Need Shared first |
-| Hijacked    | ❌ In use        | ❌ Already exclusive      | ❌ Mutually exclusive| ❌ In use       | ❌ In use            |
-| Referred    | ❌ Don't own     | ❌ Mutually exclusive     | ✅ Multiple allowed  | ❌ Don't own    | ❌ Don't own         |
-| Shared      | ❌ Has RC        | ❌ Multiple owners        | ✅ Read access       | ✅ Inc RC       | ✅ Create weak       |
-| Tracked     | ❌ Weak only     | ❌ Weak only              | ❌ Might be dead     | ❌ Weak only    | ✅ Multiple weak     |
+| From ↓ To → | steal!      | hijack!              | refer!               | share!      | track!              |
+|-------------|-------------|----------------------|----------------------|-------------|---------------------|
+| Owned       | ✅ Transfer  | ✅ Exclusive mutable  | ✅ Read-only          | ✅ Create RC | ❌ Need Shared first |
+| Hijacked    | ❌ In use    | ❌ Already exclusive  | ❌ Mutually exclusive | ❌ In use    | ❌ In use            |
+| Referred    | ❌ Don't own | ❌ Mutually exclusive | ✅ Multiple allowed   | ❌ Don't own | ❌ Don't own         |
+| Shared      | ❌ Has RC    | ❌ Multiple owners    | ✅ Read access        | ✅ Inc RC    | ✅ Create weak       |
+| Tracked     | ❌ Weak only | ❌ Weak only          | ❌ Might be dead      | ❌ Weak only | ✅ Multiple weak     |
 
 ## Common Patterns
 
@@ -273,7 +274,7 @@ func build_list() -> Shared<Node> {
 ### Temporary Modification
 
 ```razorforge
-func modify_temporarily(data: List<i32>) {
+func modify_temporarily(data: Hijacked<List<i32>>) {
     let hijacked = data.hijack!()
     hijacked.push(42)
     hijacked.sort!()
