@@ -19,7 +19,7 @@ x.refer!()     # Create temporary read-only reference
 
 # Counted Reference
 x.share!()     # Create shared reference (RC)
-x.track!()     # Create weak reference
+x.watch!()     # Create weak reference
 
 # Revealing
 x.reveal!()    # Access underlying data from wrapper (optional for known revealable types)
@@ -38,7 +38,7 @@ Hijacked<T>   # "I have hijacked this"    - exclusive rewritable reference
 Referred<T>   # "I have referred to this" - read-only reference
 
 Shared<T>     # "I have shared this"      - reference counted
-Tracked<T>    # "I have tracked this"     - weak read-only reference
+Watched<T>    # "I have watched this"     - weak read-only reference
 ```
 
 Note: `steal!()` transfers ownership directly without wrapper types - it's compiled to LLVM move semantics.
@@ -50,7 +50,7 @@ The compiler automatically calls `reveal!()` for known revealable wrapper types:
 - `Hijacked<T>` - exclusive rewritable access
 - `Referred<T>` - read-only access
 - `Shared<T>`   - reference counted access
-- `Tracked<T>`  - weak reference access
+- `Watched<T>`  - weak reference access
 
 ```razorforge
 let shared = data.share!()
@@ -148,11 +148,11 @@ shared2.value = 100             # OK: both can modify
 # let stolen = data.steal!()   # ERROR: can't steal while shared
 ```
 
-### track! — Weak Reference
+### watch! — Weak Reference
 
 ```razorforge
 let shared = Node().share!()
-let weak = shared.track!()      # Weak reference, doesn't prevent deletion
+let weak = shared.watch!()      # Weak reference, doesn't prevent deletion
 
 # Must upgrade to access
 if weak.upgrade!() is Shared<Node> s {
@@ -234,13 +234,13 @@ let my_data = create_data()    # Receives ownership
 ### Automatic Inference for Non-Destructive Operations
 
 ```razorforge
-# When types are clear, share!/track!/refer! can be inferred
+# When types are clear, share!/watch!/refer! can be inferred
 func process_shared(items: List<Shared<Node>>) {
     items.push(Node(42))        # Automatically shares the new Node
 }
 
-func weak_reference(node: Tracked<Node>) {
-    # Passed node is automatically tracked
+func weak_reference(node: Watched<Node>) {
+    # Passed node is automatically watched
 }
 
 let node = Node()
@@ -293,18 +293,18 @@ let size4 = 2gib    # 2 gibibytes
 ### Blocking Rules
 
 1. **share! blocks steal!**: Cannot steal while RC references exist
-2. **track! blocks steal!**: Weak references prevent stealing
+2. **watch! blocks steal!**: Weak references prevent stealing
 3. **hijack! ↔ refer!**: Mutually exclusive (compile-time check)
 
 ## Memory Operation Matrix
 
-| From ↓ To → | steal!      | hijack!                | refer!               | share!      | track!              |
+| From ↓ To → | steal!      | hijack!                | refer!               | share!      | watch!              |
 |-------------|-------------|------------------------|----------------------|-------------|---------------------|
 | Owned       | ✅ Transfer  | ✅ Exclusive rewritable | ✅ Read-only          | ✅ Create RC | ❌ Need Shared first |
 | Hijacked    | ❌ In use    | ❌ Already exclusive    | ❌ Mutually exclusive | ❌ In use    | ❌ In use            |
 | Referred    | ❌ Don't own | ❌ Mutually exclusive   | ✅ Multiple allowed   | ❌ Don't own | ❌ Don't own         |
 | Shared      | ❌ Has RC    | ❌ Multiple owners      | ✅ Read access        | ✅ Inc RC    | ✅ Create weak       |
-| Tracked     | ❌ Weak only | ❌ Weak only            | ❌ Might be dead      | ❌ Weak only | ✅ Multiple weak     |
+| Watched     | ❌ Weak only | ❌ Weak only            | ❌ Might be dead      | ❌ Weak only | ✅ Multiple weak     |
 
 ## Common Patterns
 
@@ -314,7 +314,7 @@ let size4 = 2gib    # 2 gibibytes
 class Node {
     value: i32,
     next: Shared<Node>?,
-    prev: Tracked<Node>?  # Weak to prevent cycles
+    prev: Watched<Node>?  # Weak to prevent cycles
 }
 
 func build_list() -> Shared<Node> {
@@ -322,7 +322,7 @@ func build_list() -> Shared<Node> {
     let node2 = Node(2, none, none).share!()
     
     node1.next = node2
-    node2.prev = node1.track!()  # Weak reference prevents cycle
+    node2.prev = node1.watch!()  # Weak reference prevents cycle
     
     return node1
 }
@@ -341,9 +341,9 @@ func modify_temporarily(data: Hijacked<List<i32>>) {
 ### Safe Dead Reference Handling
 
 ```razorforge
-func safe_access(tracked: Tracked<Node>) {
+func safe_access(watched: Watched<Node>) {
     # Check if still alive
-    if tracked.try_reveal() is Some(node) {
+    if watched.try_reveal() is Some(node) {
         process!(node)
     } else {
         write!(''Reference is dead'')

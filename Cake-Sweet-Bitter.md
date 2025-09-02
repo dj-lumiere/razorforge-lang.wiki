@@ -63,7 +63,7 @@ bitter recipe calculate():
 bitter recipe memory_control():
     let data = List<Integer>()
     let shared = share!(data)      # Explicit RC
-    let weak = track!(shared)      # Weak reference
+    let weak = watch!(shared)      # Weak reference
     let exclusive = hijack!(data)  # Exclusive access
 ```
 

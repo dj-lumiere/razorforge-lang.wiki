@@ -37,7 +37,7 @@ CakeObject (root)
     - IEEE754 decimal floating point numbers: `d32`, `d64`, `d128`
     - System specific integers: `isys`, `usys`
 - **Text Types**: `Text`, `Text8`, `Text16`, `Text32`, `Bytes`
-- **Memory Wrappers**: `Stolen<T>`, `Hijacked<T>`, `Shared<T>`, `Tracked<T>`, `Referred<T>`
+- **Memory Wrappers**: `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `Referred<T>`
 - **Variants**: `Option<T>`, `Result<T>`
 - **Collections**: `List<T>`, `Dict<K,V>`, etc.
 
