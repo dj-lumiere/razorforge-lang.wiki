@@ -6,13 +6,6 @@
 
 #### Bit Collections
 
-**`BitArray<N>`**: Fixed-size array of bits, heap-allocated. Perfect for flags, permissions, or compact boolean storage. `N` is compile-time size.
-```razorforge
-let flags: BitArray<32> = BitArray()
-flags[0] = true  # Set first bit
-flags[31] = false # Clear last bit
-```
-
 **`BitList`**: Growable bit vector, heap-allocated. Automatically resizes as needed.
 ```razorforge
 let bits = BitList()
@@ -21,11 +14,6 @@ bits.push(false)
 ```
 
 #### Contiguous Collections
-
-**`Array<T, N>`**: Fixed-size array, heap-allocated. Size N known at compile-time. Zero-overhead indexing.
-```razorforge
-let matrix: Array<f64, 100> = Array()  # 100 f64s on heap
-```
 
 **`List<T>`**: Dynamic array (like std::vector or Vec). Grows by doubling capacity. O(1) push/pop at end.
 ```razorforge
@@ -106,7 +94,7 @@ let second = t[1]  # ''hello''
 
 ### Memory-Specific Collections (RazorForge)
 
-**`StackSlice<T, N>`**: Views into stack memory. No allocation, just pointer + length. For temporary work.
+**`StackSlice<T, N>`**: Views into stack memory. No allocation, just pointer and length. For temporary work.
 ```razorforge
 let buffer: StackSlice<u8, 256> = StackSlice()  # 256 bytes on stack
 ```
@@ -116,14 +104,14 @@ let buffer: StackSlice<u8, 256> = StackSlice()  # 256 bytes on stack
 let large = HeapSlice<f64>(10000)  # Heap allocated
 ```
 
-**`TinyBitArray<N>`**: Stack-allocated bit array, optimized for small sizes (≤512 bits). Struct type with copy-on-assign semantics. Cache-line aware.
+**`BitArray<N>`**: Stack-allocated bit array, optimized for small sizes (≤512 bits). Struct type with copy-on-assign semantics. Cache-line aware.
 ```razorforge
-let flags: TinyBitArray<64> = TinyBitArray()  # 8 bytes on stack
+let flags: BitArray<64> = BitArray()  # 8 bytes on stack
 flags[0] = true
 let copy = flags  # Copies entire bit array (struct copy)
 ```
 
-**`TinyArray<T, N>`**: Optimized for small sizes (≤64 elements typically). Stack allocated, cache-line aware. Struct type with copy-on-assign semantics.
+**`Array<T, N>`**: Optimized for small sizes (≤64 elements typically). Stack allocated, cache-line aware. Struct type with copy-on-assign semantics.
 ```razorforge
 let coords: TinyArray<f64, 3> = [1.0, 2.0, 3.0]  # Fits in cache line
 let copy = coords  # Copies entire array (struct copy)

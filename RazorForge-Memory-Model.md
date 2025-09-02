@@ -280,9 +280,8 @@ func build_list() -> Shared<Node> {
 
 ```razorforge
 func modify_temporarily(data: Hijacked<List<i32>>) {
-    let hijacked = data.hijack!()
-    hijacked.push(42)
-    hijacked.sort!()
+    data.push(42)
+    data.sort!()
     # hijacked automatically returned to owner at scope end
 }
 ```
