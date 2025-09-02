@@ -2,11 +2,13 @@
 
 ## Automatic Memory Management
 
-Cake uses automatic reference counting with incremental garbage collection for cycle detection, compiled with AOT (Ahead-of-Time) compilation and supporting live compilation for REPL.
+Cake uses automatic reference counting with incremental garbage collection for cycle detection, compiled with AOT (
+Ahead-of-Time) compilation and supporting live compilation for REPL.
 
 ## How It Works
 
 ### Automatic Sharing
+
 ```cake
 let list1 = List<Integer>()
 let list2 = list1  # Automatically creates RC reference
@@ -14,6 +16,7 @@ list2.push(42)     # Both list1 and list2 see the change
 ```
 
 ### Value Types Copy Automatically
+
 ```cake
 value Point:
     x: Integer
@@ -25,6 +28,7 @@ p2.x = 3     # p1.x is still 1
 ```
 
 ### Reference Types Share Automatically
+
 ```cake
 class Document:
     title: Text
@@ -40,6 +44,7 @@ doc2.title = ''New''  # doc1.title is also ''New''
 ## Cycle Detection
 
 ### Automatic Cycle Handling
+
 ```cake
 class Node:
     next: Node?
@@ -54,6 +59,7 @@ node2.prev = node1  # Cycle created
 ```
 
 ### How Cycles Are Detected
+
 1. Reference counting tracks strong references
 2. When RC drops to zero externally, incremental GC runs
 3. GC works in small increments, no long pauses
@@ -62,14 +68,18 @@ node2.prev = node1  # Cycle created
 ## Compilation Model
 
 ### AOT Compilation
+
 Cake compiles to native code for production:
+
 ```bash
 $ cake compile app.cake -o app
 $ ./app  # Native speed!
 ```
 
 ### Live Compilation (REPL)
+
 Interactive development with JIT-like experience:
+
 ```bash
 $ cake repl
 >>> let x = 42
@@ -81,12 +91,14 @@ $ cake repl
 ## Memory Guarantees
 
 ### No Manual Management
+
 - No `free` or `delete`
 - No memory operations from RazorForge
 - No memory leaks from cycles
 - No use-after-free
 
 ### Performance Characteristics
+
 - RC updates: O(1) constant time
 - Incremental GC: Small time slices, no long pauses
 - AOT compiled: Native performance

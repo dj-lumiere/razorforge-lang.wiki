@@ -85,8 +85,8 @@ let letters: List<Letter> = text.letters()
 
 # Convert between encodings
 let utf8 = Text(''Hello'')
-let utf16 = utf8.to_text16()
-let ascii = utf8.to_text8()  # May lead to unexpected letter splitting.
+let utf16 = utf8.text16()
+let ascii = utf8.text8()  # May lead to unexpected letter splitting.
 
 # Explicit encoding
 let legacy = text.encode(encoding: CP949)
@@ -111,7 +111,8 @@ let new_letter = Letter(code + 1)  # Explicit
 
 ### Text Building and Manipulation
 
-For efficient text building, use `Editable` - a mutable text builder that is essentially `List<Letter>` and supports rewriting and appending:
+For efficient text building, use `Editable` - a rewritable text builder that is essentially `List<Letter>` and supports
+rewriting and appending:
 
 ```razorforge
 # Building strings efficiently with Editable (which is List<Letter>)
@@ -131,8 +132,8 @@ formatted.append(f''User: {name}'')
 formatted.append(''\n'')  # Add newline
 formatted.append(f''Age: {age}'')
 
-# Convert to immutable Text when done
-let final_text: Text = text.to_text()
+# Convert to read-only Text when done
+let final_text: Text = formatted.text()
 
 # Direct string interpolation (creates Text directly)
 let message = f''User {name} is {age} years old''
@@ -268,10 +269,12 @@ Both languages use two single quotes for texts:
 - Format texts: `f''formatted {expr}''` (f prefix required)
 
 Both languages use one single quotes for letters:
+
 - Letter: `'A'` (single character)
 - Unicode escapes: `'\uXXXX'` (4-byte), `'\UXXXXXXXX'` (8-byte)
 
 RazorForge specific:
+
 - Text8: `t8''text''`
 - Text16: `t16''text''`
 - Text32: `t32''text''`

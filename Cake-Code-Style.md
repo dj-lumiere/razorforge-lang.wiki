@@ -116,10 +116,10 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 ```cake
 # Allowed for pattern matching ONLY
 when value:
-    is None => write("Nothing"),
-    is Integer i => write(f"Number: {i}"),
-    is Text t => write(f"String: {t}"),
-    else => write("Unknown")
+    is None => write(''Nothing''),
+    is Integer i => write(f''Number: {i}''),
+    is Text t => write(f''String: {t}''),
+    else => write(''Unknown'')
 
 # Or with match
 match result:
@@ -140,7 +140,6 @@ when data:
     is SimpleType s => return s * 2  # Can mix styles
 ```
 
-
 ### Method Chaining for Conversions
 
 Single-argument methods can be chained:
@@ -155,9 +154,8 @@ let num = text.Integer()        # Parse to Integer
 Multi-argument methods with `forward` parameter:
 
 ```razorforge
-recipe Integer(forward a: Text, base: Integer) -> Integer {
+recipe Integer(forward a: Text, base: Integer) -> Integer:
     # Parse with base
-}
 ''42''.Integer(base: 16) # ''42'' goes first due to 'forward'
 ```
 

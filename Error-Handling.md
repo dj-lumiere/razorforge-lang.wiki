@@ -1,8 +1,59 @@
 # Error Handling
 
+## Custom Errors with Crashable Feature
+
+Both languages support custom error types by implementing the `Crashable` feature:
+
+### RazorForge Custom Errors
+
+```razorforge
+struct MyError follows Crashable {
+    message: Text
+    code: i32
+    
+    func crash_message() -> Text {
+        return f''Error {code}: {message}''
+    }
+}
+
+# Throwing errors
+func risky_operation() -> i32 {
+    if something_wrong {
+        crash!(MyError { message: ''Operation failed'', code: 500 })
+    }
+    return 42
+}
+```
+
+### Cake Custom Errors
+
+```cake
+class MyError follows Crashable:
+    message: Text
+    code: Integer
+    
+    recipe crash_message() -> Text:
+        return f''Error {code}: {message}''
+
+# Throwing errors  
+recipe risky_operation() -> Integer:
+    if something_wrong:
+        crash!(MyError(message: ''Operation failed'', code: 500))
+    return 42
+```
+
+### Error Information
+
+When `crash!` is invoked, the runtime captures:
+
+- **Stack trace**: Full call stack with function names
+- **Location**: File name and line number
+- **Context**: Class/module name where error occurred
+
 ## Cake Error Handling
 
 ### unless-First Pattern
+
 Cake encourages checking error conditions first:
 
 ```cake
@@ -26,6 +77,7 @@ recipe read_config(path: Text) -> Config:
 ```
 
 ### Nullable Types (? suffix)
+
 ```cake
 recipe find_user(id: Integer) -> User?:
     let user = database.try_get_user(id)
@@ -46,6 +98,7 @@ write(f''Found user: {user.name}'')
 ## RazorForge Error Handling
 
 ### Nullable Types (? suffix)
+
 ```razorforge
 # RazorForge also uses ? suffix for nullable
 func try_divide(a: i32, b: i32) -> i32? {
@@ -64,6 +117,7 @@ write(f''Result: {result}'')
 ```
 
 ### Result Type (check_ prefix) - No Wrappers
+
 ```razorforge
 func check_parse_number(text: Text) -> Result<i32> {
     # Returns direct value or Error
@@ -77,6 +131,7 @@ match check_parse_number(''42'') {
 ```
 
 ### Function Naming Conventions
+
 ```razorforge
 # try_ prefix for nullable (T?)
 func try_find(id: i32) -> User? {
@@ -101,6 +156,7 @@ func divide!(a: i32, b: i32) -> i32 {
 ```
 
 ### Error Propagation
+
 ```razorforge
 func check_process() -> Result<Data> {
     let input = check_read_file(''input.txt'')?  # ? propagates Error

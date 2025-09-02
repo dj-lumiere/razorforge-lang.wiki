@@ -5,12 +5,14 @@
 The default mode for Cake - safe, automatic, and developer-friendly.
 
 ### Features
+
 - Automatic memory management
 - Arbitrary precision Integer/Decimal
 - No manual memory operations
 - Simple error handling with `unless`
 
 ### Example
+
 ```cake
 recipe process_data(items: List<Data>):
     let results = List<Result>()
@@ -27,13 +29,16 @@ recipe process_data(items: List<Data>):
 
 ## Bitter Mode
 
-Access RazorForge features when you need performance or control. The `bitter` modifier is **social signaling**, not 
+Access RazorForge features when you need performance or control. The `bitter` modifier is **social signaling**, not
 a technical restriction:
+
 - **Sweet recipe**: "I just want it to work"
 - **Bitter recipe**: "I need control and performance"
 
 ### Enabling Bitter Mode
+
 import `razorforge_subsystem` and start the recipe with `bitter` keyword.
+
 ```cake
 import razorforge_subsystem
 
@@ -44,6 +49,7 @@ bitter recipe low_level_processing():
 ## What's Available in Bitter Recipes
 
 ### Fixed-Width Types
+
 ```cake
 bitter recipe calculate():
     let x: i32 = 42           # 32-bit integer
@@ -52,6 +58,7 @@ bitter recipe calculate():
 ```
 
 ### Memory Operations
+
 ```cake
 bitter recipe memory_control():
     let data = List<Integer>()
@@ -61,6 +68,7 @@ bitter recipe memory_control():
 ```
 
 ### RazorForge Interop
+
 ```cake
 import razorforge_subsystem
 
@@ -72,18 +80,21 @@ bitter recipe call_razorforge():
 ## Code Review Culture
 
 The modifiers create natural conversations:
+
 - "Why is this recipe bitter?"
 - "Could this be rewritten as sweet?"
 
 ## When to Use Which Mode
 
 ### Stay in Sweet Mode For:
+
 - Web applications
 - Scripts and tools
 - Data processing
 - Most everyday programming
 
 ### Use Bitter Mode For:
+
 - Performance-critical sections
 - Fixed-width numeric operations
 - Direct memory control

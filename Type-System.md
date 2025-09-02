@@ -3,6 +3,7 @@
 ## Overview
 
 Both languages have strong, static type systems but with different philosophies:
+
 - **RazorForge**: Explicit types, no universal root, no implicit conversions
 - **Cake**: Everything inherits from CakeObject, automatic conversions
 
@@ -13,6 +14,7 @@ See [Struct vs Class](Struct-vs-Class.md) for detailed information about value a
 ## Type Hierarchy
 
 ### Cake Type Hierarchy
+
 ```
 CakeObject (root)
 ├── Integer
@@ -27,12 +29,13 @@ CakeObject (root)
 ```
 
 ### RazorForge Type Categories
+
 - **Numeric Types**
-  - Signed fixed-size integers: `i8`, `i16`, `i32`, `i64`, `i128`
-  - Unsigned fixed-size integers: `u8`, `u16`, `u32`, `u64`, `u128`
-  - IEEE754 binary floating point numbers: `f16`, `f32`, `f64`, `f128`
-  - IEEE754 decimal floating point numbers: `d32`, `d64`, `d128`
-  - System specific integers: `isys`, `usys`
+    - Signed fixed-size integers: `i8`, `i16`, `i32`, `i64`, `i128`
+    - Unsigned fixed-size integers: `u8`, `u16`, `u32`, `u64`, `u128`
+    - IEEE754 binary floating point numbers: `f16`, `f32`, `f64`, `f128`
+    - IEEE754 decimal floating point numbers: `d32`, `d64`, `d128`
+    - System specific integers: `isys`, `usys`
 - **Text Types**: `Text`, `Text8`, `Text16`, `Text32`, `Bytes`
 - **Memory Wrappers**: `Stolen<T>`, `Hijacked<T>`, `Shared<T>`, `Tracked<T>`, `Referred<T>`
 - **Variants**: `Option<T>`, `Result<T>`
@@ -50,6 +53,7 @@ let z = x.i64() + y  # OK: Explicit conversion
 ```
 
 However, cake's `Integer`, `Decimal`, `Fraction` is exception, and the tier is `Decimal` > `Fraction` > `Integer`.
+
 ```cake
 let a: Integer = 42
 let b: Decimal = 3.14
@@ -61,6 +65,7 @@ let c = a + b  # Returns Decimal
 Both languages use `?` suffix for nullable types:
 
 ### Cake
+
 ```cake
 let maybe_value: Integer? = try_get_value()
 unless maybe_value:
@@ -70,6 +75,7 @@ unless maybe_value:
 ```
 
 ### RazorForge
+
 ```razorforge
 let maybe_value: i32? = try_get_value()
 unless maybe_value:

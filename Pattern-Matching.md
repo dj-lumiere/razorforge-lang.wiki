@@ -7,6 +7,7 @@
 ## Cake Pattern Matching
 
 ### when Expression with `=>`
+
 ```cake
 when value:
     is None => write(''Nothing''),
@@ -17,6 +18,7 @@ when value:
 ```
 
 ### unless Pattern (Negative-First)
+
 ```cake
 recipe process(data: Data?):
     unless data:
@@ -37,6 +39,7 @@ recipe divide(a: Integer, b: Integer) -> Fraction?:
 ## RazorForge Pattern Matching
 
 ### match Expression (Unhappy First, Nullable with ?)
+
 ```razorforge
 # Nullable with ? suffix
 let maybe_value: i32? = try_get_value()
@@ -61,6 +64,7 @@ match check_parse(''42'') {
 ```
 
 ### Variant Matching
+
 ```razorforge
 variant Message {
     Text(Text),
@@ -76,6 +80,7 @@ match msg {
 ```
 
 ### unless with Auto-Unwrap
+
 ```razorforge
 let result = check_parse(''42'')
 unless result is Error e {
@@ -88,6 +93,7 @@ unless result is Error e {
 ## Pattern Types
 
 Both languages support:
+
 - **Type patterns**: `is TypeName`
 - **Binding patterns**: `is TypeName variable_name`
 - **Guard patterns**: `is TypeName x and condition`

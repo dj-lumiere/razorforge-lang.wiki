@@ -2,13 +2,15 @@
 
 ## Overview
 
-Both RazorForge and Cake support comparison operator chaining, allowing mathematical-style comparisons like `a < b < c` without verbose `and` operators.
+Both RazorForge and Cake support comparison operator chaining, allowing mathematical-style comparisons like `a < b < c`
+without verbose `and` operators.
 
 ## Chaining Rules
 
 Comparison chains must follow these three patterns:
 
 ### 1. Equality Only
+
 ```razorforge
 # RazorForge
 if a == b == c == d {
@@ -23,6 +25,7 @@ if a == b == c == d:
 ```
 
 ### 2. Ascending Direction (<, <=, ==)
+
 ```razorforge
 # RazorForge - valid ascending chains
 if a < b < c {                    # Strict ascending
@@ -58,6 +61,7 @@ if 0 <= score == high_score <= 100:  # Range with equality
 ```
 
 ### 3. Descending Direction (>, >=, ==)
+
 ```razorforge
 # RazorForge
 if a > b > c {                    # Strict descending
@@ -125,6 +129,7 @@ if a < _tmp_b and _tmp_b == _tmp_c and _tmp_c <= d {
 ## Practical Examples
 
 ### Range Checking
+
 ```cake
 recipe validate_age(age: Integer) -> Boolean:
     return 0 <= age <= 150
@@ -134,6 +139,7 @@ recipe in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> Boo
 ```
 
 ### Finding Patterns
+
 ```razorforge
 func find_plateau(arr: List<i32>, i: usys) -> bool {
     if i == 0 or i >= arr.len() - 1 {
@@ -144,6 +150,7 @@ func find_plateau(arr: List<i32>, i: usys) -> bool {
 ```
 
 ### Validating Sorted Arrays with Duplicates
+
 ```cake
 recipe is_sorted_segment(arr: List<Integer>, i: Integer) -> Boolean:
     if i <= 0 or i >= arr.length - 2:

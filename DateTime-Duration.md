@@ -5,6 +5,7 @@
 Duration represents time spans with literal support:
 
 ### Duration Literals
+
 ```razorforge
 let nano = 100ns      # Nanoseconds
 let micro = 50us      # Microseconds  
@@ -20,6 +21,7 @@ let timeout = 2h + 30m + 45s
 ```
 
 ### Duration Operations
+
 ```razorforge
 let d1 = 1h
 let d2 = 30m
@@ -36,6 +38,7 @@ let divided = d1 / 2  # 30m
 DateTime represents points in time:
 
 ### Creating DateTime
+
 ```razorforge
 let now = DateTime.now()
 let epoch = DateTime.epoch()
@@ -46,6 +49,7 @@ let from_unix = DateTime.from_timestamp(1234567890)
 ```
 
 ### DateTime Operations
+
 ```razorforge
 let start = DateTime.now()
 let duration = 1h
@@ -81,6 +85,7 @@ let deadline = DateTime.now() + timeout
 ## Cake Usage
 
 Cake has the same DateTime and Duration support:
+
 ```cake
 recipe schedule_task():
     let now = DateTime.now()

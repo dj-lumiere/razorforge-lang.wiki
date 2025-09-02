@@ -150,11 +150,11 @@ let bytes_per_second = 10mbit / 8 / 1s    # 1.25 MB/s
 
 ```razorforge
 # Convert between units
-let kb_size = 1024b.to_kb()               # 1.024 kb (decimal)
-let kib_size = 1024b.to_kib()             # 1 kib (binary)
+let kb_size = 1024b.kb()               # 1.024 kb (decimal)
+let kib_size = 1024b.kib()             # 1 kib (binary)
 
-let mb_in_bytes = 1mb.to_bytes()          # 1,000,000
-let mib_in_bytes = 1mib.to_bytes()        # 1,048,576
+let mb_in_bytes = 1mb.bytes()          # 1,000,000
+let mib_in_bytes = 1mib.bytes()        # 1,048,576
 
 # Bit to byte conversions
 let bytes = 1kbit / 8                     # 125 bytes

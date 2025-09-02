@@ -50,11 +50,11 @@ func transfer_ownership() {
 let result = create_data()  # Automatically steals the return value
 ```
 
-### hijack! — Exclusive Mutable Reference
+### hijack! — Exclusive Rewritable Reference
 
 ```razorforge
 let data = List<i32>()
-let exclusive = data.hijack!()  # Exclusive mutable access
+let exclusive = data.hijack!()  # Exclusive rewritable access
 exclusive.push(42)              # OK: can modify
 # data.push(1)                  # ERROR: data inaccessible while hijacked
 
@@ -246,13 +246,13 @@ let size4 = 2gib    # 2 gibibytes
 
 ## Memory Operation Matrix
 
-| From ↓ To → | steal!      | hijack!              | refer!               | share!      | track!              |
-|-------------|-------------|----------------------|----------------------|-------------|---------------------|
-| Owned       | ✅ Transfer  | ✅ Exclusive mutable  | ✅ Read-only          | ✅ Create RC | ❌ Need Shared first |
-| Hijacked    | ❌ In use    | ❌ Already exclusive  | ❌ Mutually exclusive | ❌ In use    | ❌ In use            |
-| Referred    | ❌ Don't own | ❌ Mutually exclusive | ✅ Multiple allowed   | ❌ Don't own | ❌ Don't own         |
-| Shared      | ❌ Has RC    | ❌ Multiple owners    | ✅ Read access        | ✅ Inc RC    | ✅ Create weak       |
-| Tracked     | ❌ Weak only | ❌ Weak only          | ❌ Might be dead      | ❌ Weak only | ✅ Multiple weak     |
+| From ↓ To → | steal!      | hijack!                | refer!               | share!      | track!              |
+|-------------|-------------|------------------------|----------------------|-------------|---------------------|
+| Owned       | ✅ Transfer  | ✅ Exclusive rewritable | ✅ Read-only          | ✅ Create RC | ❌ Need Shared first |
+| Hijacked    | ❌ In use    | ❌ Already exclusive    | ❌ Mutually exclusive | ❌ In use    | ❌ In use            |
+| Referred    | ❌ Don't own | ❌ Mutually exclusive   | ✅ Multiple allowed   | ❌ Don't own | ❌ Don't own         |
+| Shared      | ❌ Has RC    | ❌ Multiple owners      | ✅ Read access        | ✅ Inc RC    | ✅ Create weak       |
+| Tracked     | ❌ Weak only | ❌ Weak only            | ❌ Might be dead      | ❌ Weak only | ✅ Multiple weak     |
 
 ## Common Patterns
 

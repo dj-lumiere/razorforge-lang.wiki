@@ -1,11 +1,13 @@
 # RazorForge danger! Blocks
 
 ## Overview
+
 `danger!` blocks disable all safety checks for low-level operations. Use with extreme caution.
 
 ## What's Disabled in danger!
 
 ### No Bounds Checking
+
 ```razorforge
 danger! {
     let array = [1, 2, 3]
@@ -15,6 +17,7 @@ danger! {
 ```
 
 ### No Null Checks
+
 ```razorforge
 danger! {
     let ptr: cptr<i32> = cnull
@@ -23,6 +26,7 @@ danger! {
 ```
 
 ### No Arithmetic Checks
+
 ```razorforge
 danger! {
     let x: u8 = 255
@@ -32,6 +36,7 @@ danger! {
 ```
 
 ### Raw Memory Access
+
 ```razorforge
 danger! {
     # Direct memory manipulation
@@ -51,6 +56,7 @@ danger! {
 ```
 
 ## Object Hacking in danger!
+
 ```razorforge
 import runtime/objecthacker
 

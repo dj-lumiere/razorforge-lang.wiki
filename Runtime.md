@@ -3,6 +3,7 @@
 ## Overview
 
 The runtime provides essential services for both languages:
+
 - **compilerservice** - Compile-time information and utilities
 - **reflection** - Runtime type introspection (optional in RazorForge)
 - **objecthacker** - Low-level object manipulation (danger!)
@@ -13,6 +14,7 @@ The runtime provides essential services for both languages:
 Compile-time information available at runtime:
 
 ### API
+
 ```razorforge
 import runtime/compilerservice
 
@@ -44,6 +46,7 @@ compilerservice.get_attributes<T>() -> List<Attribute>
 Runtime type introspection (optional in RazorForge, always available in Cake):
 
 ### API
+
 ```razorforge
 import runtime/reflection  # Enables codegen in RazorForge
 
@@ -59,6 +62,7 @@ reflection.generate_struct!(Text) -> T()
 ```
 
 ### Cake Usage
+
 ```cake
 import runtime/reflection
 
@@ -73,6 +77,7 @@ recipe inspect(obj: CakeObject):
 ## Debug Utilities
 
 ### API
+
 ```razorforge
 import runtime/debug
 
@@ -91,6 +96,7 @@ debug.breakpoint!()
 Low-level object manipulation - use only in `danger!` blocks:
 
 ### API
+
 ```razorforge
 import runtime/objecthacker
 
@@ -107,6 +113,7 @@ objecthacker.find_field_by_name(obj, field_name) -> usys
 ```
 
 ### Usage Example
+
 ```razorforge
 danger! {
     let obj = MyClass()

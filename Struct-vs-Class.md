@@ -25,7 +25,7 @@ p2.x = 5.0               # Only p2 changes, p1.x is still 1.0
 ```
 
 ```cake
-value Point:
+struct Point:
     x: Decimal
     y: Decimal
 
@@ -55,6 +55,7 @@ Stack:
 ### Restrictions
 
 In both languages:
+
 - structs can **only contain other value types**
 - structs have a size limit of **32KiB**
 
@@ -123,7 +124,7 @@ Stack:                    Heap:
 
 - Data is small (typically < 16~32 bytes)
 - You want value semantics (independent copies)
-- Data is immutable or rarely modified
+- Data is read-only or rarely modified
 - You need better performance (stack allocation)
 - Examples: Point, Color, Vector3, Complex numbers
 
@@ -189,7 +190,8 @@ matrix[0].values[0] = 1    # Only first row affected
 
 ### RazorForge Memory Model
 
-Only classes can participate in the memory model (`share!`, `hijack!`, etc.). This is why internal types like RCBlock must
+Only classes can participate in the memory model (`share!`, `hijack!`, etc.). This is why internal types like RCBlock
+must
 be classes:
 
 ```razorforge

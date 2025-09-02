@@ -9,6 +9,7 @@ recipe main():
 ```
 
 ### Running:
+
 ```bash
 cake hello.cake
 ```
@@ -25,6 +26,7 @@ func main() {
 ```
 
 ### Running:
+
 ```bash
 razorforge build hello.rf
 ./hello
@@ -33,6 +35,7 @@ razorforge build hello.rf
 ## Interactive Versions
 
 ### Cake - With User Input
+
 ```cake
 import io/{write, read_line}
 
@@ -48,6 +51,7 @@ recipe main():
 ```
 
 ### RazorForge - With Error Handling
+
 ```razorforge
 import io/{write, read_line}
 
