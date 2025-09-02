@@ -20,7 +20,7 @@ cake hello.cake
 import io/{write}
 
 func main() {
-    write(''Hello from RazorForge! ⚔️⚔️'')
+    write(''Hello from RazorForge! ⚔️'')
 }
 ```
 
