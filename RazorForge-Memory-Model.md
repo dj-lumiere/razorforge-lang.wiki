@@ -2,35 +2,84 @@
 
 ## Core Concept
 
-RazorForge uses explicit memory operations with past-tense wrapper types to make memory semantics clear and ownership
-transfers visible.
+RazorForge uses explicit memory operations with wrapper types to make memory semantics clear and ownership transfers 
+visible.
 
 ## Memory Operations
 
 ### Basic Operations
 
 ```razorforge
+# Ownership
 x.steal!()     # Take ownership, invalidates source
 
+# Reference
 x.hijack!()    # Take exclusive rewritable reference  
 x.refer!()     # Create temporary read-only reference
 
+# Counted Reference
 x.share!()     # Create shared reference (RC)
 x.track!()     # Create weak reference
 
-x.reveal!()    # Access underlying data from wrapper
+# Revealing
+x.reveal!()    # Access underlying data from wrapper (optional for known revealable types)
 
+# Optional Copy
 x.copy!()      # Explicit copy (only for Copyable classes)
 ```
 
 ### Wrapper Types
 
+**All class instances must be wrapped**—raw classes cannot be used as function parameters or stored in variables to
+remove ambiguity about memory semantics. The following types are all **structs**.
+
 ```razorforge
-Hijacked<T>   # "I have hijacked this" - exclusive rewritable reference
+Hijacked<T>   # "I have hijacked this"    - exclusive rewritable reference
 Referred<T>   # "I have referred to this" - read-only reference
 
-Shared<T>     # "I have shared this" - reference counted
-Tracked<T>    # "I have tracked this" - weak read-only reference
+Shared<T>     # "I have shared this"      - reference counted
+Tracked<T>    # "I have tracked this"     - weak read-only reference
+```
+
+Note: `steal!()` transfers ownership directly without wrapper types - it's compiled to LLVM move semantics.
+
+### Automatic Reveal
+
+The compiler automatically calls `reveal!()` for known revealable wrapper types:
+
+- `Hijacked<T>` - exclusive rewritable access
+- `Referred<T>` - read-only access
+- `Shared<T>`   - reference counted access
+- `Tracked<T>`  - weak reference access
+
+```razorforge
+let shared = data.share!()
+shared.field = 42        # Compiler: shared.reveal!().field = 42
+shared.method()          # Compiler: shared.reveal!().method()
+```
+
+### Mandatory Wrapper Example
+
+```razorforge
+class MyClass {
+    value: i32
+}
+
+# ERROR: Raw class not allowed
+# func process(obj: MyClass) { }
+
+# CORRECT: Must use wrapper
+func process_shared(obj: Shared<MyClass>) {
+    obj.value = 42  # reveal!() omitted - compiler knows Shared<T> is revealable
+}
+
+func process_exclusive(obj: Hijacked<MyClass>) {
+    obj.value = 100  # reveal!() omitted - compiler knows Hijacked<T> is revealable
+}
+
+func process_readonly(obj: Referred<MyClass>) {
+    let val = obj.value  # reveal!() omitted - compiler knows Referred<T> is revealable
+}
 ```
 
 ## Memory Rules
@@ -46,7 +95,7 @@ func transfer_ownership() {
     return taken  # Transfer ownership to caller
 }
 
-# steal! is implicit when claiming function results
+# steal! is implicit ONLY when claiming function results
 let result = create_data()  # Automatically steals the return value
 ```
 
@@ -84,6 +133,8 @@ let ref2 = data.refer!()        # OK: multiple readers
 let data = Node()
 let shared1 = data.share!()     # Wraps in RC, count = 1
 let shared2 = shared1           # RC incremented, count = 2
+# You can use
+let shared3 = data.share!()
 
 # Shared allows mutation
 shared1.value = 42              # OK: can modify
@@ -103,9 +154,6 @@ let weak = shared.track!()      # Weak reference, doesn't prevent deletion
 if weak.upgrade!() is Shared<Node> s {
     s.value = 42                # Access through upgraded reference
 }
-
-drop!(shared)                   # Object deleted despite weak reference
-weak.upgrade!()                 # Returns none - object is gone
 ```
 
 ### copy! — Explicit Copy
