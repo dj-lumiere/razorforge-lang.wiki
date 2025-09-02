@@ -28,11 +28,11 @@ CakeObject (root)
 
 ### RazorForge Type Categories
 - **Numeric Types**
-  - `i8`, `i16`, `i32`, `i64`, `i128`
-  - `u8`, `u16`, `u32`, `u64`, `u128`
-  - `f16`, `f32`, `f64`, `f128`
-  - `d32`, `d64`, `d128`
-  - `isys`, `usys`
+  - Signed fixed-size integers: `i8`, `i16`, `i32`, `i64`, `i128`
+  - Unsigned fixed-size integers: `u8`, `u16`, `u32`, `u64`, `u128`
+  - IEEE754 binary floating point numbers: `f16`, `f32`, `f64`, `f128`
+  - IEEE754 decimal floating point numbers: `d32`, `d64`, `d128`
+  - System specific integers: `isys`, `usys`
 - **Text Types**: `Text`, `Text8`, `Text16`, `Text32`, `Bytes`
 - **Memory Wrappers**: `Stolen<T>`, `Hijacked<T>`, `Shared<T>`, `Tracked<T>`, `Referred<T>`
 - **Variants**: `Option<T>`, `Result<T>`
