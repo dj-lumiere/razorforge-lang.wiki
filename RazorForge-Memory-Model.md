@@ -109,6 +109,10 @@ exclusive.push(42)              # OK: can modify
 
 # Hijack blocks all other references
 # let ref = data.refer!()       # ERROR: can't refer while hijacked
+
+# Hijack invalidates ALL the other data
+let exclusive2 = data.hijack!()
+# exclusive.push(42)            # ERROR: exclusive was invalidated at line 10 when exclusive2 hijacked data
 ```
 
 ### refer! — Read-Only Reference
