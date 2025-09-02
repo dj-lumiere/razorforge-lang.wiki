@@ -11,12 +11,16 @@ transfers visible.
 
 ```razorforge
 x.steal!()     # Take ownership, invalidates source
+
 x.hijack!()    # Take exclusive rewritable reference  
 x.refer!()     # Create temporary read-only reference
+
 x.share!()     # Create shared reference (RC)
 x.track!()     # Create weak reference
-x.copy!()      # Explicit copy (only for Copyable classes)
+
 x.reveal!()    # Access underlying data from wrapper
+
+x.copy!()      # Explicit copy (only for Copyable classes)
 ```
 
 ### Wrapper Types
@@ -24,6 +28,7 @@ x.reveal!()    # Access underlying data from wrapper
 ```razorforge
 Hijacked<T>   # "I have hijacked this" - exclusive rewritable reference
 Referred<T>   # "I have referred to this" - read-only reference
+
 Shared<T>     # "I have shared this" - reference counted
 Tracked<T>    # "I have tracked this" - weak read-only reference
 ```
