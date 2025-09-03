@@ -1,6 +1,4 @@
-# Text and I/O
-
-# Text and String Handling
+# Text Handling
 
 ## Core Types
 
@@ -144,22 +142,6 @@ for letter in text {
 }
 ```
 
-## I/O with Encodings
-
-### Reading Files
-
-```razorforge
-# Default: assumes UTF-8
-let content = read_file(''data.txt'')  # Crashes if not valid UTF-8
-
-# Explicit encoding for legacy files
-let legacy = read_file(''old.txt'', encoding: CP949)
-
-# Binary read then decode
-let bytes = read_bytes(''data.bin'')
-let text = Text(bytes, encoding: Latin1)
-```
-
 ### Writing Files
 
 ```razorforge
@@ -242,10 +224,6 @@ let greeting = ''Hello''  # Automatically Text
 
 # List of letters when needed
 let letters = message.letters()
-
-# No encoding complexity exposed
-let content = read_file(''data.txt'')  # UTF-8 or crash
-write_file(''output.txt'', content)    # Always UTF-8
 ```
 
 ## Performance Considerations
@@ -279,42 +257,3 @@ RazorForge specific:
 - Text16: `t16''text''`
 - Text32: `t32''text''`
 - Bytes: `b''\x48\x65''`
-
-## I/O Operations
-
-### Cake I/O
-
-```cake
-import io/{write, read_line}
-import fs/{read_file, write_file}
-
-recipe main():
-    # Console I/O
-    write(''Enter your name:'')
-    let name = read_line()
-    
-    # File I/O
-    let content = read_file(''input.txt'')
-    unless content:
-        write(''Failed to read file'')
-        return
-    
-    write_file(''output.txt'', content.upper())
-```
-
-### RazorForge I/O
-
-```razorforge
-import io/{write, read_line}
-import fs/{read_file!, write_file!}
-
-func main() {
-    # Console I/O
-    write(''Enter your name:'')
-    let name = read_line()
-    
-    # File I/O with ! (can crash)
-    let content = read_file!(''input.txt'')
-    write_file!(''output.txt'', content.to_upper())
-}
-```

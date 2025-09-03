@@ -4,8 +4,7 @@
 
 ```cake
 # hello.cake
-recipe main():
-    write(''Hello from Cake! 🍰'')
+display(''Hello from Cake! 🍰'')
 ```
 
 ### Running:
@@ -18,10 +17,10 @@ cake hello.cake
 
 ```razorforge
 # hello.rf
-import io/{write}
+import io/{display}
 
 func main() {
-    write(''Hello from RazorForge! ⚔️'')
+    display(''Hello from RazorForge! ⚔️'')
 }
 ```
 
@@ -37,31 +36,31 @@ razorforge build hello.rf
 ### Cake - With User Input
 
 ```cake
-import io/{write, read_line}
+import io/{display, input_line}
 
 recipe main():
-    write(''What's your name?'')
-    let name = read_line()
+    display(''What's your name?'')
+    let name = input_line()
     
     unless name:
-        write(''No name provided!'')
+        display(''No name provided!'')
         return
     
-    write(f''Hello, {name}! Welcome to Cake!'')
+    display(f''Hello, {name}! Welcome to Cake!'')
 ```
 
 ### RazorForge - With Error Handling
 
 ```razorforge
-import io/{write, read_line}
+import io/{display, input_line}
 
 func main() {
-    write(''What's your name?'')
+    display(''What's your name?'')
     
     # Unhappy path first
-    match check_read_line() {
-        is Error e => write(f''Error reading input: {e}''),
-        name => write(f''Hello, {name}! Welcome to RazorForge!'')
+    match check_input_line() {
+        is Error e => display(f''Error reading input: {e}''),
+        name => display(f''Hello, {name}! Welcome to RazorForge!'')
     }
 }
 ```
