@@ -37,9 +37,9 @@ queue.push_back(task2)   # O(1)
 
 ```razorforge
 let unique = Set<Text>()
-unique.insert(''apple'')
-if unique.contains(''apple'') {
-    write!(''Apple is in the fruit basket!'')
+unique.insert("apple")
+if unique.contains("apple") {
+    write!("Apple is in the fruit basket!")
 }
 ```
 
@@ -47,7 +47,7 @@ if unique.contains(''apple'') {
 
 ```razorforge
 let users = Dict<i32, User>()
-users[123] = User(''Alice'')
+users[123] = User("Alice")
 ```
 
 #### Sorted Collections (B-tree based)
@@ -98,9 +98,9 @@ list.insert_after(iter, new_node)  # O(1)
 **`Tuple`**: Heterogeneous fixed-size collection, struct under the hood.
 
 ```razorforge
-let t: Tuple<i32, Text, f64> = (42, ''hello'', 3.14)
+let t: Tuple<i32, Text, f64> = (42, "hello", 3.14)
 let first = t[0]   # 42
-let second = t[1]  # ''hello''
+let second = t[1]  # "hello"
 ```
 
 ### Memory-Specific Collections (RazorForge)
@@ -141,14 +141,14 @@ let copy = coords  # Copies entire array (struct copy)
 ```cake
 let mixed = AnyList()
 mixed.push(42)
-mixed.push(''hello'')
-mixed.push(User(''Alice''))
+mixed.push("hello")
+mixed.push(User("Alice"))
 ```
 
 **`AnyArray<N>`**: Fixed-size heterogeneous array. Type info stored per element.
 
 ```cake
-let data: AnyArray<3> = [42, ''hello'', 3.14]
+let data: AnyArray<3> = [42, "hello", 3.14]
 ```
 
 ## Usage Examples
@@ -212,16 +212,16 @@ let second = sorted[1] # 3 - O(log n) access
 ### Tuple Indexing
 
 ```razorforge
-let data = (42, ''hello'', 3.14)
+let data = (42, "hello", 3.14)
 let first = data[0]   # 42
-let second = data[1]  # ''hello''
+let second = data[1]  # "hello"
 let third = data[2]   # 3.14
 ```
 
 ```cake
-let data = (42, ''hello'', 3.14)
+let data = (42, "hello", 3.14)
 let first = data[0]   # 42
-let second = data[1]  # ''hello''
+let second = data[1]  # "hello"
 let third = data[2]   # 3.14
 ```
 
@@ -233,7 +233,7 @@ flags[0] = true
 flags[7] = false
 
 if flags[0]:
-    write(''First flag is set'')
+    write("First flag is set")
 ```
 
 ### Cake - AnyList
@@ -243,15 +243,15 @@ Can hold mixed types since everything inherits from CakeObject:
 ```cake
 let mixed = AnyList()
 mixed.push(42)
-mixed.push(''Hello'')
-mixed.push(Person(''Alice''))
+mixed.push("Hello")
+mixed.push(Person("Alice"))
 
 for item in mixed:
     when item:
-        is Integer i => write(''Number: {i}''),
-        is Text t => write(''String: {t}''),
-        is Person p => write(''Person: {p.name}''),
-        else => write(''Unknown'')
+        is Integer i => write("Number: {i}"),
+        is Text t => write("String: {t}"),
+        is Person p => write("Person: {p.name}"),
+        else => write("Unknown")
 ```
 
 ## Performance Characteristics

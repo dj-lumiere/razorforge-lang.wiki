@@ -1,7 +1,7 @@
 # File I/O Operations
 
 File I/O operations are separate from text manipulation to provide clear distinction between file system operations and
-string handling.
+text handling.
 
 ## FileIO Modes
 
@@ -23,17 +23,17 @@ Use the `using open!(filename, mode: FileIO.Mode)` syntax for safe file handling
 
 ```razorforge
 # Read entire file content
-using open!(''data.txt'', mode: FileIO.Read) as file {
+using open!("data.txt", mode: FileIO.Read) as file {
     let content = file.read_all!()  # Crashes if not valid UTF-8
 }
 
 # Read with specific encoding
-using open!(''old.txt'', mode: FileIO.Read, encoding: CP949) as file {
+using open!("old.txt", mode: FileIO.Read, encoding: CP949) as file {
     let content = file.read_all!()
 }
 
 # Read line by line
-using open!(''input.txt'', mode: FileIO.Read) as file {
+using open!("input.txt", mode: FileIO.Read) as file {
     while let line = file.read_line!() {
         process(line)
     }
@@ -44,12 +44,12 @@ using open!(''input.txt'', mode: FileIO.Read) as file {
 
 ```razorforge
 # Write text to file (overwrites existing)
-using open!(''output.txt'', mode: FileIO.Write) as file {
-    file.write!(''Hello, world!'')
+using open!("output.txt", mode: FileIO.Write) as file {
+    file.write!("Hello, world!")
 }
 
 # Write with explicit encoding
-using open!(''legacy.txt'', mode: FileIO.Write, encoding: CP949) as file {
+using open!("legacy.txt", mode: FileIO.Write, encoding: CP949) as file {
     file.write!(text)
 }
 ```
@@ -58,8 +58,8 @@ using open!(''legacy.txt'', mode: FileIO.Write, encoding: CP949) as file {
 
 ```razorforge
 # Append to existing file
-using open!(''log.txt'', mode: FileIO.Append) as file {
-    file.write!(''New log entry\n'')
+using open!("log.txt", mode: FileIO.Append) as file {
+    file.write!("New log entry\n")
 }
 ```
 
@@ -69,12 +69,12 @@ For binary data, use byte operations:
 
 ```razorforge
 # Read binary data
-using open!(''data.bin'', mode: FileIO.Read) as file {
+using open!("data.bin", mode: FileIO.Read) as file {
     let bytes = file.read_bytes!(1024)  # Read up to 1024 bytes
 }
 
 # Write binary data
-using open!(''output.bin'', mode: FileIO.Write) as file {
+using open!("output.bin", mode: FileIO.Write) as file {
     file.write_bytes!(byte_data)
 }
 ```
@@ -86,7 +86,7 @@ File operations use the `!` suffix to indicate they can crash. For non-crashing 
 ```razorforge
 # Using try-catch for error handling
 try {
-    using open!(''might_not_exist.txt'', mode: FileIO.Read) as file {
+    using open!("might_not_exist.txt", mode: FileIO.Read) as file {
         let content = file.read_all!()
         process(content)
     }
@@ -97,7 +97,7 @@ try {
 }
 
 # Using optional return values (safer alternative)
-match try_open(''uncertain.txt'', mode: FileIO.Read) {
+whem try_open("uncertain.txt", mode: FileIO.Read) {
     is Error error => handle_error(error)
     _ => {
         let content = file.read_all()
@@ -112,7 +112,7 @@ In Cake, file I/O is even simpler:
 
 ```cake
 # Read file
-using open(''data.txt'', mode: FileIO.Read) as file:
+using open("data.txt", mode: FileIO.Read) as file:
     let content = file.read_all()
 
 # Write file  

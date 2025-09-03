@@ -16,7 +16,7 @@ let x = 42  # Inline comment
 Use snake_case:
 
 ```cake
-let user_name = ''Alice''
+let user_name = "Alice"
 let total_count = 42
 
 recipe calculate_total(items: List<Item>) -> Integer:
@@ -54,7 +54,7 @@ class Person:
         me.name = name
         me.age = age
 
-let person = Person(''Alice'', 30)
+let person = Person("Alice", 30)
 ```
 
 ## Recipe Documentation
@@ -116,13 +116,13 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 ```cake
 # Allowed for pattern matching ONLY
 when value:
-    is None => write(''Nothing''),
-    is Integer i => write(f''Number: {i}''),
-    is Text t => write(f''String: {t}''),
-    else => write(''Unknown'')
+    is None => write("Nothing"),
+    is Integer i => write(f"Number: {i}"),
+    is Text t => write(f"String: {t}"),
+    else => write("Unknown")
 
 # Or with match
-match result:
+whem result:
     is Error e => handle_error(e),
     is Success s => process(s)
 ```
@@ -147,7 +147,7 @@ Single-argument methods can be chained:
 ```razorforge
 let data = List<Integer>()
 let shared = data.push(123)
-let text = ''42''
+let text = "42"
 let num = text.Integer()        # Parse to Integer
 ```
 

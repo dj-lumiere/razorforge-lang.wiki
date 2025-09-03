@@ -16,7 +16,7 @@ let x = 42  # Inline comment
 Use snake_case:
 
 ```razorforge
-let user_name = ''Alice''
+let user_name = "Alice"
 let total_count = 42
 
 func calculate_total(items: List<Item>) -> i32 {
@@ -85,7 +85,7 @@ class Person {
     }
 }
 
-let person = Person(''Alice'', 30)
+let person = Person("Alice", 30)
 ```
 
 ### No Single-Line Branches
@@ -109,7 +109,7 @@ Single-argument methods can be chained:
 ```razorforge
 let data = List<i32>()
 let shared = data.share!()  # Convert to Shared<List<i32>>
-let text = ''42''
+let text = "42"
 let num = text.i32()        # Parse to i32
 ```
 
@@ -119,5 +119,5 @@ Multi-argument methods with `forward` parameter:
 func i32(forward a: Text, base: i32) -> i32 {
     # Parse with base
 }
-let hex = ''FF''.i32(16)  # ''FF'' goes first due to 'forward'
+let hex = "FF".i32(16)  # "FF" goes first due to 'forward'
 ```

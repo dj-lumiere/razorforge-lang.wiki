@@ -14,13 +14,13 @@ let cjk: Letter = '中'   # CJK character
 
 ### Text
 
-UTF-8 encoded text, the default string type. Memory efficient with variable-width encoding.
+UTF-8 encoded text, the default text type. Memory efficient with variable-width encoding.
 
 ```razorforge
-let message = Text(''Hello, 世界!'')  # UTF-8 by default
-let multiline = ''This is
+let message = Text("Hello, 世界!")  # UTF-8 by default
+let multiline = "This is
 a multiline
-string'' # It supports multiline by default!
+text" # It supports multiline by default!
 ```
 
 ### Text8
@@ -28,7 +28,7 @@ string'' # It supports multiline by default!
 Fixed 8-bit encoding for legacy systems and specific protocols.
 
 ```razorforge
-let ascii = Text8(''Hello'')              # ASCII/Latin-1
+let ascii = Text8("Hello")              # ASCII/Latin-1
 let cp437 = Text8(data, encoding: CP437)  # DOS encoding
 ```
 
@@ -37,7 +37,7 @@ let cp437 = Text8(data, encoding: CP437)  # DOS encoding
 Fixed 16-bit encoding for Windows interop and Asian encodings.
 
 ```razorforge
-let utf16 = Text16(''Hello'', encoding: UTF16)
+let utf16 = Text16("Hello", encoding: UTF16)
 let korean = Text16(data, encoding: CP949)
 let japanese = Text16(data, encoding: ShiftJIS)
 ```
@@ -47,7 +47,7 @@ let japanese = Text16(data, encoding: ShiftJIS)
 Fixed 32-bit encoding for O(1) character access.
 
 ```razorforge
-let indexed = Text32(''Hello'')
+let indexed = Text32("Hello")
 let third_char = indexed[2]  # O(1) access
 ```
 
@@ -55,17 +55,17 @@ let third_char = indexed[2]  # O(1) access
 
 ```razorforge
 # Text literals (UTF-8)
-let text = ''Hello, world!''         # Regular text
-let raw = r''C:\Users\path''         # Raw string (no escapes)
-let formatted = f''Value: {x}''      # String interpolation
+let text = "Hello, world!"         # Regular text
+let raw = r"C:\Users\path"         # Raw text (no escapes)
+let formatted = f"Value: {x}"      # String interpolation
 
 # Specific encodings
-let text8 = t8''ASCII only''        # Text8 literal
-let text16 = t16''한글''             # Text16 literal
-let text32 = t32''😀🎉''            # Text32 literal
+let text8 = t8"ASCII only"        # Text8 literal
+let text16 = t16"한글"             # Text16 literal
+let text32 = t32"😀🎉"            # Text32 literal
 
-# Byte strings
-let bytes = b''Hello\xFF''          # Byte literal
+# Byte texts
+let bytes = b"Hello\xFF"          # Byte literal
 
 # Character literals
 let letter = 'A'                    # Single character
@@ -78,11 +78,11 @@ let unicode = '\u{1F600}'           # Unicode escape
 
 ```razorforge
 # Convert to list of letters (codepoints)
-let text = Text(''Hello 世界'')
+let text = Text("Hello 世界")
 let letters: List<Letter> = text.letters()
 
 # Convert between encodings
-let utf8 = Text(''Hello'')
+let utf8 = Text("Hello")
 let utf16 = utf8.text16()
 let ascii = utf8.text8()  # May lead to unexpected letter splitting.
 
@@ -113,28 +113,28 @@ For efficient text building, use `Editable` - a rewritable text builder that is 
 rewriting and appending:
 
 ```razorforge
-# Building strings efficiently with Editable (which is List<Letter>)
+# Building texts efficiently with Editable (which is List<Letter>)
 var text = Editable()
-text.append(''Hello'')
-text.append('' '')
-text.append(''World'')
+text.append("Hello")
+text.append(" ")
+text.append("World")
 
 # Rewrite parts of the text
-text.rewrite(6, 11, ''Universe'')  # Changes "World" to "Universe"
+text.rewrite(6, 11, "Universe")  # Changes "World" to "Universe"
 
-# Use f-strings for formatted building
-let name = ''Alice''
+# Use f-texts for formatted building
+let name = "Alice"
 let age = 30
 var formatted = Editable()
-formatted.append(f''User: {name}'')
-formatted.append(''\n'')  # Add newline
-formatted.append(f''Age: {age}'')
+formatted.append(f"User: {name}")
+formatted.append("\n")  # Add newline
+formatted.append(f"Age: {age}")
 
 # Convert to read-only Text when done
 let final_text: Text = formatted.text()
 
-# Direct string interpolation (creates Text directly)
-let message = f''User {name} is {age} years old''
+# Direct text interpolation (creates Text directly)
+let message = f"User {name} is {age} years old"
 
 # Iteration (since Editable is List<Letter>)
 for letter in text {
@@ -146,13 +146,13 @@ for letter in text {
 
 ```razorforge
 # Default: writes UTF-8
-write_file(''output.txt'', text)
+write_file("output.txt", text)
 
 # Explicit encoding for legacy systems
-write_file(''legacy.txt'', text.encode(CP949))
+write_file("legacy.txt", text.encode(CP949))
 
 # For Cake: even simpler
-write_file(''output.txt'', message)  # Always UTF-8
+write_file("output.txt", message)  # Always UTF-8
 ```
 
 ## Internationalization Readiness
@@ -177,11 +177,11 @@ write_file(''output.txt'', message)  # Always UTF-8
 
 ```razorforge
 # Store all user-facing text as UTF-8
-let message = Text(''Hello, 世界!'')
+let message = Text("Hello, 世界!")
 
 # Use resource files for translations
 import i18n/messages
-let localized = messages.get(''welcome'', locale: ''ja-JP'')
+let localized = messages.get("welcome'', locale: ''ja-JP'')
 
 # Don't assume character width
 # 'A' is 1 column, '中' is 2 columns, '👨‍👩‍👧‍👦' is 1 grapheme cluster

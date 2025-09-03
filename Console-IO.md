@@ -26,9 +26,9 @@ func main() {
 ```razorforge
 # Read with validation
 let age = loop {
-    match input_line(''Enter your age: '').check_i32() {
-        is Error => display_line(''Please enter a valid number'')
-        if value >= 0 and value <= 150 => display_line(''Age must be between 0 and 150'')
+    whem input_line("Enter your age: ").check_i32() {
+        is Error => display_line("Please enter a valid number")
+        if value >= 0 and value <= 150 => display_line("Age must be between 0 and 150")
         _ => pass
     }
 }
@@ -39,19 +39,19 @@ let age = loop {
 ### Displaying Output
 
 ```razorforge
-import console/display
+import Console/display
 
 func main() {
     # Write with newline
-    display_line(''Hello, world!'')
+    display_line("Hello, world!")
     
     # Write without newline
-    display(''Name: '')
+    display("Name: ")
     
     # Formatted output
-    let name = ''Alice''
+    let name = "Alice"
     let age = 30
-    display_line(f''User: {name}, Age: {age}'')
+    display_line(f"User: {name}, Age: {age}")
 }
 ```
 
@@ -60,14 +60,14 @@ func main() {
 ```razorforge
 # Display formatted data
 display.print_table([
-    [''Name'', ''Age'', ''City''],
-    [''Alice'', ''30'', ''New York''],
-    [''Bob'', ''25'', ''London'']
+    ["Name", "Age", "City"],
+    ["Alice", "30", "New York"],
+    ["Bob", "25", "London"]
 ])
 
 # Display with colors (if terminal supports it)
-display_colored(''Success!'', color: Green)
-display_colored(''Error!'', color: Red)
+display_colored("Success!", color: Green)
+display_colored("Error!", color: Red)
 ```
 
 ## Standard Error (stderr)
@@ -75,11 +75,11 @@ display_colored(''Error!'', color: Red)
 ### Debug and Error Output
 
 ```razorforge
-import console/debug
+import Console/debug
 
 func main() {
     # Debug information
-    debug_line(''Starting application...'')
+    debug_line("Starting application...")
 }
 ```
 
@@ -88,8 +88,8 @@ func main() {
 ```razorforge
 # Debug only in debug builds
 debug.when_debug {
-    debug_line(''Debug mode active'')
-    debug_line(f''Memory usage: {get_memory_usage()}'')
+    debug_line("Debug mode active")
+    debug_line(f"Memory usage: {get_memory_usage()}")
 }
 ```
 
@@ -98,17 +98,17 @@ debug.when_debug {
 In Cake, console I/O uses the same three functions:
 
 ```cake
-import console/{input, display, debug}
+import Console/{input, display, debug}
 
 recipe main():
     # Input
-    let name = input_line(''What's your name? '')
+    let name = input_line("What's your name? ")
     
     # Output
-    display_line(f''Hello, {name}!'')
+    display_line(f"Hello, {name}!")
     
     # Debug
-    debug(''User interaction completed'')
+    debug("User interaction completed")
 ```
 
 ## Interactive Applications
@@ -117,15 +117,15 @@ recipe main():
 
 ```razorforge
 func show_menu() -> int {
-    display_line(''Choose an option:'')
-    display_line(''1. Create file'')
+    display_line("Choose an option:")
+    display_line("1. Create file")
     display_line(''2. Read file'') 
     display_line(''3. Delete file'')
     display_line(''0. Exit'')
     
     loop {
         let choice = input.read_line(''Enter choice (0-3): '')
-        match choice.try_integer() {
+        whem choice.try_integer() {
             is None => display_line(''Invalid choice, please try again'')
             n if n >= 0 && n <= 3 => return n
             _ => display_line(''Invalid choice, please try again'')
@@ -166,7 +166,7 @@ for i in 0..100 {
 func safe_input<T>(prompt: Text, parser: func(Text) -> Result<T, ParseError>) -> T {
     loop {
         let input_text = input.read_line(prompt)
-        match input_text.parser() {
+        whem input_text.parser() {
             is Error error => {
                 debug.error(f''Parse error: {error}'')
                 display.write_line(''Invalid input, please try again'')

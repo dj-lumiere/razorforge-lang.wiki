@@ -2,7 +2,7 @@
 
 ## Core Concept
 
-RazorForge uses explicit memory operations with wrapper types to make memory semantics clear and ownership transfers 
+RazorForge uses explicit memory operations with wrapper types to make memory semantics clear and ownership transfers
 visible.
 
 ## Memory Operations
@@ -207,14 +207,14 @@ class Document {
 
 func process(doc: Document) {   # Automatically Referred<Document>
     write(doc.title)            # Can read
-    # doc.title = ''New''        # ERROR: cannot modify Referred
+    # doc.title = "New"        # ERROR: cannot modify Referred
 }
 
 func modify(doc: hijacked Document) {  # Explicit hijacked parameter
-    doc.title = ''Modified''    # OK: can modify
+    doc.title = "Modified"    # OK: can modify
 }
 
-let doc = Document(''Title'', ''Content'')
+let doc = Document("Title", "Content")
 process(doc)                   # Automatic refer!
 modify(doc.hijack!())          # Explicit hijack!
 ```
@@ -235,7 +235,7 @@ let my_data = create_data()    # Receives ownership
 
 ```razorforge
 # When types are clear, share!/watch!/refer! can be inferred
-func process_shared(items: List<Shared<Node>>) {
+func process_shared(items: Shared<List<Shared<Node>>>) {
     items.push(Node(42))        # Automatically shares the new Node
 }
 
@@ -346,7 +346,7 @@ func safe_access(watched: Watched<Node>) {
     if watched.try_reveal() is Some(node) {
         process!(node)
     } else {
-        write!(''Reference is dead'')
+        write!("Reference is dead")
     }
 }
 ```

@@ -19,7 +19,7 @@ recipe process_data(items: List<Data>):
     
     for item in items:
         unless item.is_valid():
-            write(''Skipping invalid item'')
+            write("Skipping invalid item")
             continue
         
         results.push(transform(item))

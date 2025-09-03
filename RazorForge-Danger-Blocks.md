@@ -64,13 +64,13 @@ danger! {
     let obj = MyClass()
     
     # Hack private fields
-    objecthacker.hack_object(obj, ''private_field'', 42)
+    objecthacker.hack_object(obj, "private_field", 42)
     
     # Get/set vtable
     let vtable = objecthacker.get_vtable(obj)
     objecthacker.set_vtable(obj, custom_vtable)
     
     # Find field offset
-    let offset = objecthacker.find_field_by_name(obj, ''field'')
+    let offset = objecthacker.find_field_by_name(obj, "field")
 }
 ```

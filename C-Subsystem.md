@@ -87,7 +87,7 @@ using c_malloc(100) as ptr {
 }
 
 # Managing C resources
-using fopen(''file.txt'', ''r'') as file{
+using fopen("file.txt", "r") as file{
     # file is automatically closed when leaving scope
 }
 ```
@@ -105,7 +105,7 @@ let address = addr_of(obj)                  # &obj as usys
 ### Declaring External Functions
 
 ```razorforge
-extern ''C'' {
+external "C" {
     func malloc(size: usys) -> cptr<cvoid>
     func free(ptr: cptr<cvoid>)
     func strlen(s: cptr<cchar>) -> usys
@@ -117,7 +117,7 @@ extern ''C'' {
 
 ```razorforge
 #[no_mangle]
-extern ''C'' func razorforge_add(a: cint, b: cint) -> cint {
+external "C" func razorforge_add(a: cint, b: cint) -> cint {
     return a + b
 }
 ```
@@ -135,7 +135,7 @@ Example:
 
 ```razorforge
 # math_wrapper.rf
-extern ''C'' {
+external "C" {
     func c_sqrt(x: f64) -> f64
 }
 

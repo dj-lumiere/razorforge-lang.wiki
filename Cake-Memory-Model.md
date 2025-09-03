@@ -36,9 +36,9 @@ class Document:
     recipe __init__(title: Text):
         me.title = title
 
-let doc1 = Document(''Title'')
+let doc1 = Document("Title")
 let doc2 = doc1  # Shared reference
-doc2.title = ''New''  # doc1.title is also ''New''
+doc2.title = "New"  # doc1.title is also "New"
 ```
 
 ## Cycle Detection

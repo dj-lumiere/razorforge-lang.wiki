@@ -68,10 +68,10 @@ import runtime/reflection
 
 recipe inspect(obj: CakeObject):
     let type_name = reflection.get_type_name(obj)
-    write(''Type: {type_name}'')
+    write("Type: {type_name}")
     
     for field in reflection.get_fields(obj):
-        write(''Field: {field.name}'')
+        write("Field: {field.name}")
 ```
 
 ## Debug Utilities
@@ -119,9 +119,9 @@ danger! {
     let obj = MyClass()
     
     # Hack private field
-    objecthacker.hack_object(obj, ''private_field'', 42)
+    objecthacker.hack_object(obj, "private_field", 42)
     
     # Call private method
-    objecthacker.call_method(obj, ''private_method'', [arg1, arg2])
+    objecthacker.call_method(obj, "private_method", [arg1, arg2])
 }
 ```

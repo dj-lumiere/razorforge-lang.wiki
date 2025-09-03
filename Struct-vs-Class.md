@@ -85,7 +85,7 @@ class Document {
 }
 
 # RazorForge - explicit memory operations
-let doc1 = Document(''Title'', 10)
+let doc1 = Document("Title", 10)
 let doc2 = doc1.share!()         # doc2 shares reference
 doc2.pages = 20                  # Both see the change
 ```
@@ -96,7 +96,7 @@ class Document:
     pages: Integer
 
 # Cake - automatic sharing
-let doc1 = Document(''Title'', 10)
+let doc1 = Document("Title", 10)
 let doc2 = doc1                  # doc2 shares reference automatically
 doc2.pages = 20                  # Both see the change
 ```
@@ -114,7 +114,7 @@ doc2.pages = 20                  # Both see the change
 
 ```
 Stack:                    Heap:
-[doc1: ptr] ────────────> [Document: title=''Title'', pages=20]
+[doc1: ptr] ────────────> [Document: title="Title", pages=20]
 [doc2: ptr] ────────────/
 ```
 
