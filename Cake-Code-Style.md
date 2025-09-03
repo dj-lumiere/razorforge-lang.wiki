@@ -193,7 +193,8 @@ recipe bad_example():
 
 ## Design Rationale
 
-1. **No top-level statements**: Unlike Python's script mode, Cake is compiled and needs clear entry points
+1. **No top-level statements**: Unless there are no function/struct/class/enum/variant declaration, you should 
+   provide a entry point called main.
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions
 4. **Flexible tabs/spaces**: Respects team preferences while enforcing consistency
