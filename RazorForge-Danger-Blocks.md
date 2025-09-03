@@ -45,7 +45,7 @@ danger! {
     
     # Type punning
     let float: f32 = 3.14
-    let ptr = grab_as<u32>(float)
+    let ptr = obtain_as<u32>(float)
     let bits = reveal_as<u32>(ptr)
     
     # Manual allocation
