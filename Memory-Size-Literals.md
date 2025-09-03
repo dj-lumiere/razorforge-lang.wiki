@@ -1,6 +1,4 @@
-﻿# Memory-Size-Literals.md
-
-# Memory Size Literals
+﻿# Memory Size Literals
 
 ## Overview
 

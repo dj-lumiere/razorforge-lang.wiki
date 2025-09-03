@@ -80,8 +80,8 @@ class Person {
     age: i32
     
     func __init__(name: Text, age: i32) {
-        self.name = name
-        self.age = age
+        my.name = name
+        my.age = age
     }
 }
 
@@ -116,7 +116,7 @@ let num = text.i32()        # Parse to i32
 Multi-argument methods with `forward` parameter:
 
 ```razorforge
-func i32(forward a: Text, base: i32) -> i32 {
+typewise func i32(forward a: Text, base: i32) -> i32 {
     # Parse with base
 }
 let hex = "FF".i32(16)  # "FF" goes first due to 'forward'

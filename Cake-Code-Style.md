@@ -124,7 +124,7 @@ when value:
 # Or with match
 whem result:
     is Error e => handle_error(e),
-    is Success s => process(s)
+    s => process(s)
 ```
 
 ### Multi-Line Pattern Matching with :
@@ -193,7 +193,7 @@ recipe bad_example():
 
 ## Design Rationale
 
-1. **No top-level statements**: Unless there are no function/struct/class/enum/variant declaration, you should 
+1. **No top-level statements**: Unless there are no function/struct/class/enum/variant declaration, you should
    provide a entry point called main.
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions

@@ -137,8 +137,6 @@ let ref2 = data.refer!()        # OK: multiple readers
 let data = Node()
 let shared1 = data.share!()     # Wraps in RC, count = 1
 let shared2 = shared1           # RC incremented, count = 2
-# You can use
-let shared3 = data.share!()
 
 # Shared allows mutation
 shared1.value = 42              # OK: can modify
@@ -154,9 +152,9 @@ shared2.value = 100             # OK: both can modify
 let shared = Node().share!()
 let weak = shared.watch!()      # Weak reference, doesn't prevent deletion
 
-# Must upgrade to access
-if weak.upgrade!() is Shared<Node> s {
-    s.value = 42                # Access through upgraded reference
+# Must share to access
+if weak.try_share() is Shared<Node> s {
+    s.value = 42                # Access through shared reference
 }
 ```
 
@@ -184,11 +182,11 @@ let shared: Shared<Node> = node.share!()
 shared.value = 42               # Compiler inserts: shared.reveal!().value
 
 # Manual reveal when needed
-let node_ref: Referred<Node> = shared.reveal!()
+let node_ref: Node = shared.reveal!()
 let value = node_ref.value
 
 # Check if reference is alive before revealing
-if shared.try_reveal() is Some(node) {
+if shared.reveal!() is Node node {
     process!(node)
 } else {
     # Handle dead reference
@@ -210,7 +208,7 @@ func process(doc: Document) {   # Automatically Referred<Document>
     # doc.title = "New"        # ERROR: cannot modify Referred
 }
 
-func modify(doc: hijacked Document) {  # Explicit hijacked parameter
+func modify(doc: Hijacked<Document>) {  # Explicitly wrap hijacked 
     doc.title = "Modified"    # OK: can modify
 }
 
@@ -273,22 +271,11 @@ using get_stack!(256b) as ptr {
 }  # Automatically cleaned
 ```
 
-### Memory Size Literals
-
-```razorforge
-let size1 = 100b    # 100 bytes
-let size2 = 8kib    # 8 kibibytes (1024 bytes)
-let size3 = 100mb   # 100 megabytes
-let size4 = 2gib    # 2 gibibytes
-```
-
 ## Memory Operation Rules
 
 ### Invalidation Rules
 
-1. **steal! invalidates borrows**: Hijacked and Referred become invalid
-2. **hijack! blocks refer!**: Cannot have both simultaneously (compile error)
-3. **refer! blocks hijack!**: Mutually exclusive access
+1. **steal! invalidates hijacked and referred**: Hijacked and Referred become invalid
 
 ### Blocking Rules
 
@@ -343,7 +330,7 @@ func modify_temporarily(data: Hijacked<List<i32>>) {
 ```razorforge
 func safe_access(watched: Watched<Node>) {
     # Check if still alive
-    if watched.try_reveal() is Some(node) {
+    if watched.reveal!() is Node node {
         process!(node)
     } else {
         write!("Reference is dead")
@@ -353,6 +340,6 @@ func safe_access(watched: Watched<Node>) {
 
 ## Debug vs Release Behavior
 
-- **Debug Mode**: Dead references marked as 0xDEADBEEF, runtime checks active
+- **Debug Mode**: Dead references marked as 0xFFFF_FFFF_FFFF_FFFF, runtime checks active
 - **Release Mode**: No runtime checks for performance, undefined behavior on misuse
 - **danger! Blocks**: No safety checks in any mode
