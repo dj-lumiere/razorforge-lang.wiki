@@ -58,7 +58,7 @@ drop<T>(value)                              # Force drop, free(value)
 ```razorforge
 # Get address of object as different pointer type
 let int_val: i32 = 42
-let ptr = grab_as<u32>(int_val)             # (u32*)&int_val
+let ptr = obtain_as<u32>(int_val)             # (u32*)&int_val
 
 # Dereference pointer as different type
 let float_ptr: cptr<f32> = get_some_ptr()
