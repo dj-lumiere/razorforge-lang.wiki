@@ -143,7 +143,7 @@ shared1.value = 42              # OK: can modify
 shared2.value = 100             # OK: both can modify
 
 # Shared blocks stealing
-# let stolen = data.steal!()   # ERROR: can't steal while shared
+# let stolen = data.steal!()    # ERROR: can't steal while shared
 ```
 
 ### watch! — Weak Reference
@@ -340,6 +340,29 @@ func safe_access(watched: Watched<Node>) {
 
 ## Debug vs Release Behavior
 
-- **Debug Mode**: Dead references marked as 0xFFFF_FFFF_FFFF_FFFF, runtime checks active
-- **Release Mode**: No runtime checks for performance, undefined behavior on misuse
+- **Debug Mode**: Dead references marked as `0xDEAD_BEEF` for educational purposes, runtime checks active
+- **Release Mode**: No runtime checks for performance
 - **danger! Blocks**: No safety checks in any mode
+
+Note: Use-after-free is prevented at compile time. The runtime deadref marking is for learning/debugging only.
+
+## Comparison with Other Languages
+
+| Feature                  | RazorForge                                   | Rust                          | C++                             |
+|--------------------------|----------------------------------------------|-------------------------------|---------------------------------|
+| **Ownership Transfer**   | `steal!()` explicit                          | Move (implicit)               | Move semantics (often implicit) |
+| **Mutable Reference**    | `Hijacked<T>` via `hijack!()`                | `&mut T`                      | Raw pointer or reference        |
+| **Immutable Reference**  | `Referred<T>` via `refer!()`                 | `&T`                          | `const T*` or `const T&`        |
+| **Reference Counting**   | `Shared<T>` via `share!()`                   | `Rc<RefCell<T>>`              | `std::shared_ptr<T>`            |
+| **Weak References**      | `Watched<T>` via `watch!()`                  | `Weak<T>`                     | `std::weak_ptr<T>`              |
+| **Lifetime Annotations** | ❌ None needed                                | ✅ Required `'a`, `'b`, etc.   | ❌ None                          |
+| **Wrapper Requirement**  | ✅ Mandatory for classes                      | ❌ Optional                    | ❌ Optional (smart ptrs)         |
+| **Explicit Operations**  | ✅ Mandatory mostly†                          | ❌ Implicit moves              | ❌ Often implicit                |
+| **Data Races**           | Prevented by `hijack!` rules                 | Prevented by borrow checker   | ⚠️ Possible                     |
+| **Use After Free**       | ❌ Compile error                              | ❌ Compile error               | ⚠️ Undefined behavior           |
+| **Automatic Deref**      | ✅ `reveal!()` auto-inserted                  | ❌ Explicit `*` or `.`         | ✅ Operator overloading          |
+| **Memory Safety**        | Compile-time only                            | Compile-time only             | Manual responsibility           |
+| **Raw Pointers**         | `Obtained<T>` via `obtain()` in danger! zone | `*const T`/`*mut T` in unsafe | ✅ Everywhere                    |
+| **Learning Curve**       | Moderate (explicit ops)                      | Steep (lifetime complexity)   | Moderate (but error-prone)      |
+
+† `steal!()` for assignment and `reveal!()` before property access is implicit
