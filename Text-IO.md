@@ -2,38 +2,60 @@
 
 ## Core Types
 
-### Letter
+### Letter Types
 
-A single Unicode codepoint, stored as a 32-bit value.
+#### Letter
+A single Unicode codepoint. The actual storage size varies by suffix:
+
+- **Letter8**: 8-bit character (ASCII/extended ASCII)
+- **Letter16**: 16-bit character (BMP characters)
+- **Letter32**: 32-bit character (full Unicode)
+- **Letter**: Alias that defaults to the appropriate size for the language context
 
 ```razorforge
 let a: Letter = 'A'      # Latin letter
 let emoji: Letter = '😀'  # Emoji (single codepoint)
 let cjk: Letter = '中'   # CJK character
+
+# Explicit sizing
+let ascii: Letter8 = l8'A'
+let bmp: Letter16 = l16'中'
+let full: Letter32 = l32'😀'
 ```
 
-### Text
-
-UTF-8 encoded text, the default text type. Memory efficient with variable-width encoding.
+#### Letters
+`Letters` is an alias for `List<Letter>`, providing a mutable collection of characters:
 
 ```razorforge
-let message = Text("Hello, 世界!")  # UTF-8 by default
+let chars: Letters = ['H', 'e', 'l', 'l', 'o']
+# Equivalent to:
+let chars: List<Letter> = ['H', 'e', 'l', 'l', 'o']
+```
+
+### Text Types
+
+#### Text
+UTF-8 encoded text. This is an alias that resolves differently by language:
+- **RazorForge**: `Text` is an alias for `Text8` (UTF-8 encoding)
+- **Cake**: `Text` is an alias for `Text32` (for simplicity and O(1) access)
+
+```razorforge
+let message = Text("Hello, 世界!")  # UTF-8 in RazorForge, UTF-32 in Cake
 let multiline = "This is
 a multiline
 text" # It supports multiline by default!
 ```
 
-### Text8
-
-Fixed 8-bit encoding for legacy systems and specific protocols.
+#### Text8
+Fixed 8-bit encoding, primarily UTF-8 but also supports legacy encodings.
 
 ```razorforge
+let utf8 = Text8("Hello, 世界!")        # UTF-8 encoding
 let ascii = Text8("Hello")              # ASCII/Latin-1
 let cp437 = Text8(data, encoding: CP437)  # DOS encoding
 ```
 
-### Text16
-
+#### Text16
 Fixed 16-bit encoding for Windows interop and Asian encodings.
 
 ```razorforge
@@ -42,14 +64,21 @@ let korean = Text16(data, encoding: CP949)
 let japanese = Text16(data, encoding: ShiftJIS)
 ```
 
-### Text32
-
-Fixed 32-bit encoding for O(1) character access.
+#### Text32
+Fixed 32-bit encoding (UTF-32) for O(1) character access.
 
 ```razorforge
 let indexed = Text32("Hello")
-let third_char = indexed[2]  # O(1) access
+let third_char = indexed[2]  # O(1) access - guaranteed constant time
 ```
+
+#### Language-Specific Defaults
+- **RazorForge**: 
+  - `Text` → `Text8` (UTF-8, memory efficient)
+  - `Letter` → Contextual (usually Letter32 for full Unicode support)
+- **Cake**: 
+  - `Text` → `Text32` (UTF-32, simpler indexing)
+  - `Letter` → Letter32 (full Unicode by default)
 
 ## String Literals
 
@@ -70,6 +99,9 @@ let bytes = b"Hello\xFF"          # Byte literal
 # Character literals
 let letter = 'A'                    # Single character
 let unicode = '\u{1F600}'           # Unicode escape
+let letter8 = l8'A'
+let letter16 = l16'A'
+let letter32 = l32'A'
 ```
 
 ## Common Operations
