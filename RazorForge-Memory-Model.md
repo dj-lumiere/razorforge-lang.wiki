@@ -107,12 +107,9 @@ let exclusive = data.hijack!()  # Exclusive rewritable access
 exclusive.push(42)              # OK: can modify
 # data.push(1)                  # ERROR: data inaccessible while hijacked
 
-# Hijack blocks all other references
-# let ref = data.refer!()       # ERROR: can't refer while hijacked
-
-# Hijack invalidates ALL the other data
-let exclusive2 = data.hijack!()
-# exclusive.push(42)            # ERROR: exclusive was invalidated at line 10 when exclusive2 hijacked data
+# let s = data.share!()         # ERROR: Can't share while hijacked
+# let r = data.refer!()         # ERROR: Can't refer while hijacked
+# let h2 = data.hijack!()       # ERROR: Can't hijack again
 ```
 
 ### refer! — Read-Only Reference
@@ -129,6 +126,9 @@ let first = readonly[0]         # OK: reading
 # Multiple refers are allowed
 let ref1 = data.refer!()
 let ref2 = data.refer!()        # OK: multiple readers
+# let h = data.hijack!()        # ERROR: Can't hijack while referred
+# let st = data.steal!()        # ERROR: Can't steal while referred
+# let s = data.share!()         # ERROR: Can't share while referred
 ```
 
 ### share! — Reference Counted Sharing
@@ -137,6 +137,7 @@ let ref2 = data.refer!()        # OK: multiple readers
 let data = Node()
 let shared1 = data.share!()     # Wraps in RC, count = 1
 let shared2 = shared1           # RC incremented, count = 2
+# let s = data.share!()         # ERROR: Can't share original while shared
 
 # Shared allows mutation
 shared1.value = 42              # OK: can modify
@@ -144,18 +145,23 @@ shared2.value = 100             # OK: both can modify
 
 # Shared blocks stealing
 # let stolen = data.steal!()    # ERROR: can't steal while shared
+# let h = data.hijack!()        # ERROR: Can't hijack while shared
+# let h = data.refer!()        # ERROR: Can't refer while shared
 ```
 
 ### watch! — Weak Reference
 
 ```razorforge
 let shared = Node().share!()
-let weak = shared.watch!()      # Weak reference, doesn't prevent deletion
+let watched = shared.watch!()      # Weak reference, doesn't prevent deletion
 
 # Must share to access
-if weak.try_share() is Shared<Node> s {
+if watched.try_share() is Shared<Node> s {
     s.value = 42                # Access through shared reference
 }
+
+# let h = data.hijack!()        # ERROR: Can't hijack while watched
+# let h = data.refer!()         # ERROR: Can't refer while watched
 ```
 
 ### copy! — Explicit Copy
@@ -205,16 +211,16 @@ class Document {
 
 func process(doc: Document) {   # Automatically Referred<Document>
     write(doc.title)            # Can read
-    # doc.title = "New"        # ERROR: cannot modify Referred
+    # doc.title = "New"         # ERROR: cannot modify Referred
 }
 
 func modify(doc: Hijacked<Document>) {  # Explicitly wrap hijacked 
-    doc.title = "Modified"    # OK: can modify
+    doc.title = "Modified"      # OK: can modify
 }
 
 let doc = Document("Title", "Content")
-process(doc)                   # Automatic refer!
-modify(doc.hijack!())          # Explicit hijack!
+process(doc)                    # Automatic refer!
+modify(doc.hijack!())           # Explicit hijack!
 ```
 
 ### Automatic Stolen for Returns
