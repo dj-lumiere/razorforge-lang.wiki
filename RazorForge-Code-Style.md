@@ -53,7 +53,7 @@ const DEFAULT_TIMEOUT = 30s  # Duration literal
 Use `!` for operations that can crash:
 
 ```razorforge
-list.get!(index)     # Can crash if out of bounds
+list.get_item!(index)     # Can crash if out of bounds
 file.read!()         # Can crash on I/O error
 divide!(a, b)        # Can crash on divide by zero
 ```

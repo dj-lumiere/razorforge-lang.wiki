@@ -23,76 +23,76 @@ You can specify different access levels for getters and setters using attributes
 
 ```cake
 class Account:
-    @[everywhere get, onlyme set]
+    @[public get, private set]
     var balance: Decimal = 0.0  # Public read, private write
     
-    @[onlyfamily get, onlyme set]  
+    @[public(family) get, private set]  
     var credit_limit: Decimal = 1000.0  # Protected read, private write
     
-    @[everywhere get, onlyhere set]
+    @[public get, public(module) set]
     var account_number: Text  # Public read, internal write
     
-    @[onlyme get, onlyme set]
-    var pin: Text  # Fully private (equivalent to just 'onlyme var')
+    @[private get, private set]
+    var pin: Text  # Fully private (equivalent to just 'private var')
 ```
 
 This allows fine-grained control over field access without writing explicit getter/setter methods.
 
-### `onlyme` (Private)
+### `private` (Private)
 
 - Accessible only within the same instance
 - Cannot be accessed from outside the class or other instances
 
 ```cake
 class BankAccount:
-    onlyme var balance: i32 = 0
-    onlyme var pin: Text = "0000"
+    private var balance: i32 = 0
+    private var pin: Text = "0000"
     
-    everywhere func get_balance() -> i32:
+    public func get_balance() -> i32:
         return my.balance  # Can access own private members
 ```
 
-### `onlyfamily` (Protected)
+### `public(family)` (Protected)
 
 - Accessible within the class and its subclasses
 - Supports inheritance hierarchies
 
 ```cake
 class Vehicle:
-    onlyfamily var engine: Text = "V6"
-    onlyfamily func start_engine():
+    public(family) var engine: Text = "V6"
+    public(family) func start_engine():
         # Protected method for subclasses
         pass
 
 class Car from Vehicle:
-    everywhere func drive():
+    public func drive():
         my.start_engine()  # Can access parent's protected members
 ```
 
-### `onlyhere` (Internal)
+### `public(module)` (Internal)
 
 - Accessible within the same module/package
 - Encapsulates implementation details at module level
 
 ```cake
 class DatabaseConnection:
-    onlyhere var connection_string: Text
-    onlyhere func connect():
+    public(module) var connection_string: Text
+    public(module) func connect():
         # Internal implementation details
         pass
 ```
 
-### `everywhere` (Public)
+### `public` (Public)
 
 - Accessible from anywhere
 - The default visibility for class members intended for external use
 
 ```cake
 class Calculator:
-    everywhere func add(a: i32, b: i32) -> i32:
+    public func add(a: i32, b: i32) -> i32:
         return a + b
     
-    everywhere var result: i32 = 0
+    public var result: i32 = 0
 ```
 
 ## Type-wise (Static) Members
@@ -101,14 +101,14 @@ Use `typewise` for class-level members shared across all instances:
 
 ```cake
 class Counter:
-    typewise var total_created: i32 = 0
-    onlyme var instance_id: i32
+    typewise private var total_created: i32 = 0
+    private var instance_id: i32
     
-    everywhere func new() -> Counter:
+    public func new() -> Counter:
         typewise total_created += 1
         return Counter(instance_id: typewise total_created)
     
-    everywhere func get_total_count() -> i32:
+    public func get_total_count() -> i32:
         return total_created
 ```
 
@@ -121,9 +121,9 @@ class Counter:
 
 ```cake
 class Person:
-    everywhere var name: Text
+    public var name: Text
     
-    everywhere func set_name(name: Text):
+    public func set_name(name: Text):
         my.name = name  # Disambiguates parameter from field
 ```
 
@@ -134,12 +134,12 @@ class Person:
 
 ```cake
 class Animal:
-    everywhere func speak():
+    public func speak():
         # Base implementation
         pass
 
-class Dog(Animal):
-    everywhere func speak():
+class Dog from Animal:
+    public func speak():
         parent.speak()  # Call parent method
         # Additional dog-specific behavior
         pass
@@ -150,24 +150,24 @@ class Dog(Animal):
 ```cake
 class Employee:
     # Private data
-    onlyme var salary: Decimal
-    onlyme var employee_id: Text
+    private var salary: Decimal
+    private var employee_id: Text
     
     # Protected for subclasses
-    onlyfamily var department: Text
+    public(family) var department: Text
     
     # Internal to module
-    onlyhere var start_date: Date
+    public(module) var start_date: Date
     
     # Public interface
-    everywhere var name: Text
-    everywhere var email: Text
+    public var name: Text
+    public var email: Text
     
     # Shared across all employees
     typewise var company_name: Text = "TechCorp"
     typewise var total_employees: Integer = 0
     
-    everywhere func __init__(name: Text, email: Text, department: Text) -> Employee:
+    public func __init__(name: Text, email: Text, department: Text) -> Employee:
         typewise total_employees += 1
         my.name = name
         my.email = email
@@ -176,19 +176,19 @@ class Employee:
         my.start_date = Date.today()
         return my
     
-    everywhere func get_public_info() -> Text:
+    public func get_public_info() -> Text:
         return f"Name: {my.name}, Email: {my.email}"
     
-    onlyfamily func get_department_info() -> Text:
+    public(family) func get_department_info() -> Text:
         return f"Department: {my.department}"
     
-    onlyme func get_salary_info() -> Text:
+    private func get_salary_info() -> Text:
         return f"Salary: ${my.salary}"
 
 class Manager(Employee):
-    everywhere var team_size: i32 = 0
+    public var team_size: i32 = 0
     
-    everywhere func get_team_info() -> Text:
+    public func get_team_info() -> Text:
         # Can access protected parent members
         return f"{my.get_department_info()}, Team Size: {my.team_size}"
 ```
