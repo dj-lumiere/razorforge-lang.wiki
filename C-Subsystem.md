@@ -36,35 +36,6 @@ RazorForge has comprehensive C interoperability for system programming.
 
 Note: Most C types are just aliases to `usys` internally.
 
-### Memory Operations
-
-#### Reading and Writing Memory
-
-```razorforge
-# Read from address
-let value = read_as<i32>(address)           # *(i32*)addr
-let vol = volatile_read<i32>(address)       # *(volatile i32*)addr
-
-# Write to address  
-write_as<i32>(address, 42)                  # *(i32*)addr = 42
-volatile_write<i32>(address, 42)            # *(volatile i32*)addr = 42
-
-# Drop memory
-drop<T>(value)                              # Force drop, free(value)
-```
-
-#### Type Punning
-
-```razorforge
-# Get address of object as different pointer type
-let int_val: i32 = 42
-let ptr = obtain_as<u32>(int_val)             # (u32*)&int_val
-
-# Dereference pointer as different type
-let float_ptr: cptr<f32> = get_some_ptr()
-let as_int = reveal_as<i32>(float_ptr)      # *(i32*)float_ptr
-```
-
 #### Memory Allocation and Management
 
 The `using` statement provides automatic memory management for C-allocated resources:
@@ -95,12 +66,6 @@ using fopen("file.txt", "r") as file{
 The `use_logout` function specifies the cleanup function to call when leaving the `using` block scope. This ensures
 C-allocated memory is properly freed even if errors occur.
 
-#### Getting Addresses
-
-```razorforge
-let obj = MyStruct { x: 10, y: 20 }
-let address = addr_of(obj)                  # &obj as usys
-```
 
 ### Declaring External Functions
 
