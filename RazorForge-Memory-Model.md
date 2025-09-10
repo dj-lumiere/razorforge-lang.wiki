@@ -21,9 +21,6 @@ x.refer!()     # Create temporary read-only reference
 x.share!()     # Create shared reference (RC)
 x.watch!()     # Create weak reference
 
-# Revealing
-x.reveal!()    # Access underlying data from wrapper (optional for known revealable types)
-
 # Optional Copy
 x.copy!()      # Explicit copy (only for Copyable classes)
 ```
@@ -177,28 +174,6 @@ let p2 = p1.copy!()            # Explicit deep copy
 p2.x = 3.0                     # p1 unchanged
 ```
 
-## reveal! — Accessing Wrapped Data
-
-The `reveal!()` method accesses the underlying data from memory wrappers:
-
-```razorforge
-let shared: Shared<Node> = node.share!()
-
-# Automatic reveal for property access
-shared.value = 42               # Compiler inserts: shared.reveal!().value
-
-# Manual reveal when needed
-let node_ref: Node = shared.reveal!()
-let value = node_ref.value
-
-# Check if reference is alive before revealing
-if shared.reveal!() is Node node {
-    process!(node)
-} else {
-    # Handle dead reference
-}
-```
-
 ## Automatic Memory Operations
 
 ### Automatic Referred for Class Arguments
@@ -251,6 +226,21 @@ let node = Node()
 process_shared([node])          # Auto-shares node for the list
 ```
 
+### Automatic revealing
+
+```razorforge
+let shared: Shared<Node> = node.share!()
+
+# Automatic reveal for property access
+shared.value = 42               # Compiler inserts: shared.value
+
+# Check if reference is alive before revealing
+if shared is Node node {
+    process!(node)
+} else {
+    # Handle dead reference
+}
+```
 ## Memory Allocation with using
 
 ### Heap Allocation
