@@ -4,20 +4,34 @@
 
 RazorForge memory management follows a simple narrative:
 
-1. **Functions create floating objects** - thrown into the air, owned by no one
-2. **First person catches them** - implicit ownership transfer
-3. **Others get colored access tokens** - 6 different types of access
-4. **Out of scope = everything dies** - tokens invalidated, objects destroyed, no questions asked
+1. **Functions create floating objects** - exist in memory but no one has a link to them
+2. **First person establishes a link** - "catching" creates a symbolic link (pointer) to the object
+3. **Creating tokens invalidates source** - each token transformation breaks the previous link
+4. **Out of scope = everything dies** - links severed, objects destroyed, no questions asked
 
 The `!` suffix marks operations that can crash/panic on invalid use - these are the "dangerous" actions in our story.
 
+## Core Concept: Links, Not Ownership
+
+When you "catch" a floating object, you're not taking possession - you're establishing a symbolic link to it:
+
+```razorforge
+func create() -> Node {
+    return Node(42)  # Object exists in memory, floating (no links yet)
+}
+
+let mine = create()  # 'mine' establishes first link to the floating object
+                     # NOT moving/copying, just creating a pointer
+```
+
 ## The 6 Access Tokens
 
-Once you catch a floating object, you can hand out access tokens in three mutually exclusive groups:
+Once you link to an object, you can transform it into different access patterns. **Each transformation invalidates the
+source link:**
 
 ### Group 1 - Traditional Borrowing (Single-threaded)
 
-- 🔴 **`hijack!`** - Exclusive write access (only one person can hijack)
+- 🔴 **`hijack!`** - Exclusive write access (only one hijacker)
 - 🟡 **`refer!`** - Read-only access (multiple readers allowed)
 
 ### Group 2 - Reference Counting (Single-threaded)
@@ -32,62 +46,146 @@ Once you catch a floating object, you can hand out access tokens in three mutual
 
 **Critical Rule**: Once you choose a group, you cannot mix with other groups. Pick your color scheme and commit!
 
+## The Invalidation Principle
+
+**Every token creation invalidates the source:**
+
+```razorforge
+let obj = get_node()        # obj links to node
+
+# ANY of these invalidates obj:
+let h = obj.hijack!()       # obj becomes deadref
+let r = obj.refer!()        # obj becomes deadref
+let s = obj.share!()        # obj becomes deadref
+let ss = obj.sync_share!()  # obj becomes deadref
+
+# obj.value = 42            # ERROR: obj is invalidated!
+```
+
+This prevents bypassing the memory safety system - you can't have both direct access and wrapped access simultaneously.
+
+## Container Semantics
+
+### Containers Own Their Contents By Default
+
+**Containers move values in and out:**
+
+```razorforge
+# Default: containers OWN their contents
+let list: List<Node> = List::new()
+let node = Node(42)
+list.push(node)          # node moved into list, becomes deadref
+# node.value = 10        # ERROR: node is dead
+
+let retrieved = list.pop()  # Moves back out, you own it again
+retrieved.value = 10        # OK: now valid
+```
+
+### No Lifetime Issues
+
+Since moved objects become deadrefs, there are no lifetime problems:
+
+- Original reference is invalidated
+- Container fully owns the object
+- Can only retrieve by moving out (pop, remove, etc.)
+
+### Explicit Sharing When Needed
+
+```razorforge
+# For shared access, use Shared<T> explicitly
+let list: List<Shared<Node>> = List::new()
+let node = Node(42)
+let shared = node.share!()  # node invalidated
+list.push(shared)           # Shared reference added
+# Can still access through list
+```
+
+### Dict (Not Map) Key Semantics
+
+Dict keys must be Copyable or explicitly shared:
+
+```razorforge
+# Option 1: Copyable keys (primitives, structs with Copyable)
+let dict: Dict<i32, Node> = Dict::new()
+dict.insert(42, node)  # Key copied, value moved
+
+# Option 2: Shared keys for classes
+let dict: Dict<Shared<String>, Node> = Dict::new()
+let key = String("hello")
+dict.insert(key.share!(), node)  # Key shared, value moved
+
+# Option 3: Explicit copy for String keys
+let dict: Dict<String, Node> = Dict::new()
+dict.insert(key.copy!(), node)  # Key copied, value moved
+```
+
+### Nested Container Types
+
+```razorforge
+# Owned list in dict
+Dict<i32, List<Node>>  # Dict owns Lists, Lists own Nodes
+
+# Shared structures  
+Dict<Shared<String>, Shared<List<Shared<Node>>>>  # Everything shared
+
+# Mixed ownership
+Dict<i32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
+```
+
 ## Core Operations
 
 ```razorforge
 # Creating floating objects
 func create() -> Node {
-    return Node(42)  # Throws object into the air
+    return Node(42)  # Object exists, floating, no links
 }
 
-# Catching floating objects  
-let mine = create()  # Implicit catch - it's mine now!
+# Establishing first link  
+let mine = create()  # 'mine' points to the floating object
 
-# Handing out tokens (pick ONE group)
-# Group 1
-let exclusive = mine.hijack!()  # 🔴 Take exclusive control
-let readonly = mine.refer!()    # 🟡 Just looking
+# Creating tokens (each invalidates source)
+let exclusive = mine.hijack!()  # mine invalidated, exclusive points through Hijacked wrapper
+let shared = mine.share!()      # mine invalidated, shared points through RC wrapper
+let sync = mine.sync_share!()   # mine invalidated, sync points through Arc wrapper
 
-# Group 2  
-let shared = mine.share!()      # 🟢 Everyone gets a copy of the key
-let weak = shared.watch!()      # 🟤 Watch from afar
+# Taking back ownership (when safe)
+let stolen = shared.steal!()    # shared invalidated, direct link restored (if RC=1)
 
-# Group 3
-let sync = mine.sync_share!()   # 🔵 Thread-safe shared key
-let sync_weak = sync.sync_watch!() # 🟣 Thread-safe observer
-
-# Taking back ownership
-let stolen = shared.steal!()    # Take it back (only if you're alone!)
+# Container operations
+let list: List<Node> = List::new()
+list.push(node)                 # node moved in, becomes deadref
+let out = list.pop()            # moved back out
 ```
 
 ## Wrapper Types
 
-**All class instances must be wrapped** - no naked objects allowed!
+**All class instances must be wrapped** - no naked objects allowed (except when owned)!
 
 ```razorforge
+# Owned (no wrapper needed)
+Node  # Direct ownership when caught or in containers
+
 # Group 1 - Traditional Borrowing
-Hijacked<T>    # "I have hijacked this"     - exclusive rewritable reference
-Referred<T>    # "I have referred to this"  - read-only reference
+Hijacked<T>    # Exclusive write access via hijacked link
+Referred<T>    # Read-only access via referred link
 
 # Group 2 - Single-threaded Reference Counting
-Shared<T>      # "I have shared this"       - RC with interior mutability 
-Watched<T>     # "I have watched this"      - weak reference
+Shared<T>      # RC+RefCell wrapped link
+Watched<T>     # Weak reference link
 
 # Group 3 - Multi-threaded Reference Counting  
-SyncShared<T>  # "I have sync-shared this"  - atomic RC with mutex
-SyncWatched<T> # "I have sync-watched this" - weak reference to atomic RC
+SyncShared<T>  # Arc+Mutex wrapped link
+SyncWatched<T> # Thread-safe weak link
 ```
-
-Note: `steal!()` transfers ownership directly without wrapper types.
 
 ## The Floating Object Rule
 
-**Functions can only return floating (owned) objects**, never references:
+**Functions can only return floating (unwrapped) objects**, never references:
 
 ```razorforge
 # ✅ ALLOWED - Returns floating object
 func create_node() -> Node {
-    return Node(42)  # Floats out to caller
+    return Node(42)  # Object floats out, waiting for a link
 }
 
 # ❌ FORBIDDEN - Cannot return references
@@ -101,29 +199,37 @@ This rule completely eliminates lifetime problems - you can't create dangling re
 
 ## Automatic Operations
 
-### Catching Is Implicit
+### Linking Is Implicit
 
 ```razorforge
-let data = create_data()  # Automatically catches the floating return value
+let data = create_data()  # Automatically establishes link to floating return
 ```
 
-### Auto-Refer for Arguments
+### Auto-Token Creation for Arguments
 
 ```razorforge
-func process(doc: Document) {   # Automatically Referred<Document>
-    write(doc.title)            # Can read
-    # doc.title = "New"         # ERROR: cannot modify
-}
+# Functions declare what token type they need
+func process(doc: Referred<Document>) { }
+func modify(doc: Hijacked<Document>) { }
+func share_work(doc: Shared<Document>) { }
+
+# Callers just pass the object - automatic token creation!
+let doc = Document()
+process(doc)      # Automatic refer!() + invalidate doc
+modify(doc)       # Automatic hijack!() + invalidate doc
+share_work(doc)   # Automatic share!() + invalidate doc
 ```
 
 ### Auto-Reveal for Access
 
-```razorforge
-let shared = data.share!()
-shared.field = 42  # Compiler inserts: shared.reveal!().field = 42
+The compiler automatically dereferences wrapper types:
 
-let sync = data.sync_share!()  
-sync.field = 100   # Compiler: lock mutex, access, unlock
+```razorforge
+let shared = data.share!()  # data invalidated
+shared.field = 42            # Compiler handles RC access
+
+let sync = data.sync_share!()  # data invalidated
+sync.field = 100             # Compiler handles mutex lock/unlock
 ```
 
 ## Detailed Token Behaviors
@@ -132,51 +238,48 @@ sync.field = 100   # Compiler: lock mutex, access, unlock
 
 ```razorforge
 let data = List<i32>()
-let exclusive = data.hijack!()  # Take control
-exclusive.push(42)              # Can modify
-# data.push(1)                  # ERROR: original inaccessible
+let exclusive = data.hijack!()  # data invalidated, exclusive has wrapped link
+exclusive.push(42)              # Can modify through exclusive access
 
-# Mutually exclusive with everything
-# let r = data.refer!()         # ERROR: Can't refer while hijacked
-# let s = data.share!()         # ERROR: Can't share while hijacked
+# data.push(1)                  # ERROR: data is dead
+# let r = exclusive.refer!()    # ERROR: Can't refer while hijacked
+# let s = exclusive.share!()    # ERROR: Can't share while hijacked
 ```
 
 ### 🟡 refer! - Read-Only Access
 
 ```razorforge
 let data = List<i32>()
-let readonly = data.refer!()    
-let first = readonly[0]         # Can read
-# readonly.push(3)              # ERROR: cannot modify
+let readonly = data.refer!()    # data invalidated
+let first = readonly[0]         # Can read through referred link
 
-# Multiple refers allowed
-let ref1 = data.refer!()
-let ref2 = data.refer!()        # OK: multiple readers
-
-# But exclusive with hijack
-# let h = data.hijack!()        # ERROR: Can't hijack while referred
+# Multiple refers from original allowed:
+let data2 = List<i32>()
+let ref1 = data2.refer!()       # data2 invalidated
+let ref2 = ref1.refer!()        # ref1 still valid (multiple readers OK)
 ```
 
 ### 🟢 share! - Single-Thread Shared Ownership
 
 ```razorforge
 let data = Node()
-let shared1 = data.share!()     # RC = 1
-let shared2 = shared1           # RC = 2
+let shared1 = data.share!()     # data invalidated, RC = 1
+let shared2 = shared1           # RC = 2, both point to same object
 
 # Interior mutability (like Rc<RefCell<T>>)
-shared1.value = 42              # OK: can modify
-shared2.value = 100             # OK: both can modify
+shared1.value = 42              # Through RC wrapper
+shared2.value = 100             # Both can modify
 
 # Create weak references
-let weak = shared1.watch!()     # Weak observer
+let weak = shared1.watch!()     # shared1 still valid (can watch shared)
 ```
 
 ### 🟤 watch! - Single-Thread Weak Observer
 
 ```razorforge
-let shared = Node().share!()
-let watched = shared.watch!()   
+let data = Node()
+let shared = data.share!()      # data invalidated
+let watched = shared.watch!()   # shared still valid
 
 # Must check if alive
 if watched.try_share!() is Shared<Node> s {
@@ -190,38 +293,40 @@ if watched.try_share!() is Shared<Node> s {
 
 ```razorforge
 let data = Node()
-let sync1 = data.sync_share!()  # Arc = 1, with mutex
+let sync1 = data.sync_share!()  # data invalidated, Arc = 1
 let sync2 = sync1                # Arc = 2
 
 # Thread-safe mutation (automatic locking)
 sync1.value = 42                 # Lock, modify, unlock
 sync2.value = 100                # Lock, modify, unlock
 
-# Send across threads
-spawn_thread!(move || {
-    sync2.value += 1             # Safe across threads
-})
+# Send across threads (lambdas are pure, no captures)
+func increment(n: SyncShared<Node>) {
+    n.value += 10
+}
+spawn_thread_func!(increment, sync2)
 ```
 
 ### 🟣 sync_watch! - Thread-Safe Weak Observer
 
 ```razorforge
-let sync = Node().sync_share!()
-let watched = sync.sync_watch!()   
+let data = Node()
+let sync = data.sync_share!()       # data invalidated
+let watched = sync.sync_watch!()    # sync still valid
 
-# Check if alive before access
 if watched.try_sync_share!() is SyncShared<Node> s {
     s.value = 42                   
 }
 ```
 
-### steal! - Reclaim Ownership
+### steal! - Reclaim Direct Link
 
 ```razorforge
-let shared = data.share!()
+let data = Node()
+let shared = data.share!()      # data invalidated
 # ... use shared ...
 # When RC = 1 (you're alone)
-let mine_again = shared.steal!()  # Take back ownership!
+let mine_again = shared.steal!() # shared invalidated, direct link restored!
 ```
 
 ## danger! Zone - Breaking All Rules
@@ -232,9 +337,12 @@ In `danger!` blocks, you can violate all safety rules:
 
 ```razorforge
 danger! {
-    let shared = node.share!()      # RC = 2
-    let owned = shared.seize!()     # Force ownership, ignore RC!
-    # WARNING: Other references now dangling!
+    let data = Node()
+    let shared = data.share!()      # data invalidated, RC = 1
+    let shared2 = shared            # RC = 2
+    
+    let owned = shared.seize!()     # Force direct link, ignore RC!
+    # WARNING: shared and shared2 now dangling!
 }
 ```
 
@@ -243,35 +351,80 @@ danger! {
 ```razorforge
 danger! {
     let data = Node()
-    let shared = data.share!()      # Group 2
-    let hijacked = data.hijack!()   # Group 1 - normally ERROR
-    # Living dangerously!
+    let shared = data.share!()      # data invalidated, Group 2
+    let hijacked = shared.hijack!() # Normally ERROR, allowed in danger!
+    # Living dangerously with mixed access!
 }
 ```
 
 ## Memory Operation Matrix
 
-| From ↓ To →        | steal! | hijack! 🔴    | refer! 🟡   | share! 🟢     | watch! 🟤  | sync_share! 🔵 | sync_watch! 🟣 |
-|--------------------|--------|---------------|-------------|---------------|------------|----------------|----------------|
-| **Owned**          | ✅      | ✅ Start G1    | ✅ Start G1  | ✅ Start G2    | ❌          | ✅ Start G3     | ❌              |
-| **Hijacked 🔴**    | ❌      | ❌ Exclusive   | ❌ Exclusive | ❌ Wrong group | ❌          | ❌ Wrong group  | ❌              |
-| **Referred 🟡**    | ❌      | ❌ Exclusive   | ✅ Multiple  | ❌ Wrong group | ❌          | ❌ Wrong group  | ❌              |
-| **Shared 🟢**      | ✅*     | ❌ Wrong group | ❌           | ✅ Inc RC      | ✅ Create   | ❌ Wrong group  | ❌              |
-| **Watched 🟤**     | ❌      | ❌ Wrong group | ❌           | ✅ Via try_    | ✅ Multiple | ❌ Wrong group  | ❌              |
-| **SyncShared 🔵**  | ✅*     | ❌ Wrong group | ❌           | ❌ Wrong group | ❌          | ✅ Inc Arc      | ✅ Create       |
-| **SyncWatched 🟣** | ❌      | ❌ Wrong group | ❌           | ❌ Wrong group | ❌          | ✅ Via try_     | ✅ Multiple     |
+| From ↓ To →        | move        | steal! | hijack! 🔴    | refer! 🟡     | share! 🟢     | watch! 🟤     | sync_share! 🔵 | sync_watch! 🟣 |
+|--------------------|-------------|--------|---------------|---------------|---------------|---------------|----------------|----------------|
+| **Owned**          | ✅ Container | ✅      | ✅ → G1        | ✅ → G1        | ✅ → G2        | ❌             | ✅ → G3         | ❌              |
+| **Hijacked 🔴**    | ❌           | ❌      | ❌             | ❌             | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
+| **Referred 🟡**    | ❌           | ❌      | ❌             | ✅ Multiple OK | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
+| **Shared 🟢**      | ❌           | ✅*     | ❌ Wrong group | ❌             | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group  | ❌              |
+| **Watched 🟤**     | ❌           | ❌      | ❌ Wrong group | ❌             | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group  | ❌              |
+| **SyncShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌             | ❌ Wrong group | ❌             | ✅ Inc Arc      | ✅ Create weak  |
+| **SyncWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌             | ❌ Wrong group | ❌             | ✅ Via try_     | ✅ Multiple     |
 
 *Only when RC/Arc = 1
 
+**Note**: All transitions (except creating multiple refers or watches) invalidate the source.
+
 ## Common Patterns
 
-### Building Shared Structures
+### Building Shared Data Structures
 
 ```razorforge
 class Node {
     value: i32,
     next: Shared<Node>?,
     prev: Watched<Node>?  # Weak to prevent cycles
+}
+
+func build_list() -> Shared<Node> {
+    let node1 = Node(1, none, none)
+    let shared1 = node1.share!()    # node1 invalidated
+    
+    let node2 = Node(2, none, none)
+    let shared2 = node2.share!()    # node2 invalidated
+    
+    shared1.next = shared2
+    shared2.prev = shared1.watch!() # shared1 still valid (watching is OK)
+    
+    return shared1
+}
+```
+
+### Working with Containers
+
+```razorforge
+# Owned container - moves values
+func process_list() -> List<Node> {
+    let list: List<Node> = List::new()
+    
+    let n1 = Node(1)
+    list.push(n1)  # n1 moved in, becomes deadref
+    
+    let n2 = Node(2)
+    list.push(n2)  # n2 moved in, becomes deadref
+    
+    return list  # Return whole list
+}
+
+# Shared container - for multiple access
+func shared_cache() -> Dict<Shared<String>, Shared<Document>> {
+    let cache = Dict::new()
+    
+    let key = String("report")
+    let doc = Document::load()
+    
+    cache.insert(key.share!(), doc.share!())  # Both shared
+    # key and doc are now deadref, access through cache
+    
+    return cache
 }
 ```
 
@@ -281,16 +434,34 @@ class Node {
 class ThreadSafeNode {
     value: i32,
     next: SyncShared<ThreadSafeNode>?,
-    prev: SyncWatched<ThreadSafeNode>?  # Weak to prevent cycles
+    prev: SyncWatched<ThreadSafeNode>?
 }
 
 func build_concurrent_list() -> SyncShared<ThreadSafeNode> {
-    let node = ThreadSafeNode(1, none, none).sync_share!()
+    let node = ThreadSafeNode(1, none, none)
+    let sync = node.sync_share!()   # node invalidated
     
-    # Safe to use across threads
-    spawn_thread!(node => node.value += 10)
+    # Pass to thread with explicit parameter (lambdas are pure)
+    func increment(n: SyncShared<ThreadSafeNode>) {
+        n.value += 10
+    }
+    spawn_thread_func!(increment, sync)
     
-    return node
+    return sync
+}
+```
+
+### Processing Collections with LINQ-style Operations
+
+```razorforge
+# Pure lambdas (no captures allowed)
+func process_data(items: Referred<List<i32>>) -> List<i32> {
+    items
+        .where(x => x > 0)           # Keep positive numbers
+        .select(x => x * x)          # Square them
+        .order_by_desc(x => x)       # Sort descending
+        .take(10)                    # Take top 10
+        .to_list()                   # Materialize result
 }
 ```
 
@@ -304,60 +475,77 @@ By forbidding reference returns from functions, we eliminate the entire category
 - Can't create dangling references ✓
 - Can't have complex lifetime relationships ✓
 
+### Containers as Owners
+
+Containers are just another form of ownership:
+
+- Moving into container invalidates source (deadref)
+- No lifetime issues because original is dead
+- Must explicitly use `Shared<T>` for shared access
+
 ### Theatrical Memory Management
 
 Every operation is dramatic and visible:
 
-- **steal!** — Taking what's yours
-- **hijack!** — Forceful temporary control
-- **seize!** — Violent taking (danger only)
-- **share!** — Giving everyone keys
-- **watch!** — Observing from distance
+- **steal!** - Taking back what's yours
+- **hijack!** - Forceful exclusive control
+- **seize!** - Violent taking (danger only)
+- **share!** - Giving everyone RC keys
+- **watch!** - Observing from distance
 
 ### Clear Mental Model
 
-1. Objects float until caught
-2. Choose your token color (group)
-3. Use tokens according to rules
+1. Objects float until linked
+2. Choose your token type (invalidates source)
+3. Containers own by default (move semantics)
 4. Everything dies at scope end
 
-This is simpler than:
+### The Invalidation Principle
 
-- **Rust**: Complex lifetime annotations and borrow checker rules
-- **C++**: Implicit copies, moves, and undefined behavior
-- **GC languages**: Hidden allocation and collection pauses
+Every memory operation (except creating multiple readers/watchers) invalidates its source. This ensures:
+
+- No bypassing wrapper protections
+- No mixed access patterns
+- Clear ownership at all times
+- No accidental aliasing
 
 ## Comparison with Other Languages
 
-| Feature                  | RazorForge             | Rust             | C++                   | Swift                 | Go                 |
-|--------------------------|------------------------|------------------|-----------------------|-----------------------|--------------------|
-| **Ownership Transfer**   | `steal!()` explicit    | Move (implicit)  | Move (often implicit) | Value/Reference types | GC (no ownership)  |
-| **Mutable Borrow**       | `hijack!()` 🔴         | `&mut T`         | `T&` or `T*`          | `inout`               | Everything mutable |
-| **Immutable Borrow**     | `refer!()` 🟡          | `&T`             | `const T&`            | `let` binding         | N/A                |
-| **Reference Counting**   | `share!()` 🟢          | `Rc<RefCell<T>>` | `shared_ptr`          | `class` (ARC)         | GC                 |
-| **Thread-Safe RC**       | `sync_share!()` 🔵     | `Arc<Mutex<T>>`  | `shared_ptr` + mutex  | Actors                | Channels           |
-| **Weak References**      | `watch!()` 🟤          | `Weak<T>`        | `weak_ptr`            | `weak`                | N/A                |
-| **Lifetime Annotations** | ❌ Not needed!          | ✅ Required       | ❌ None                | ❌ None                | ❌ None             |
-| **Memory Safety**        | Compile-time + runtime | Compile-time     | Manual                | Runtime (ARC)         | GC                 |
-| **Unsafe Escape**        | `danger!` blocks       | `unsafe` blocks  | Everything            | `unsafe`              | `unsafe`           |
+| Feature                  | RazorForge             | Rust               | C++                   | Swift                 | Go                 |
+|--------------------------|------------------------|--------------------|-----------------------|-----------------------|--------------------|
+| **Ownership Transfer**   | `steal!()` explicit    | Move (implicit)    | Move (often implicit) | Value/Reference types | GC (no ownership)  |
+| **Source Invalidation**  | Always explicit        | Sometimes implicit | Never                 | Never                 | N/A                |
+| **Container Semantics**  | Move by default        | Move by default    | Copy/Move varies      | Copy/Reference        | GC                 |
+| **Container Types**      | Owned or Shared<T>     | Any type           | Any type              | Any type              | Any type           |
+| **Dict vs Map**          | Dict                   | HashMap            | map/unordered_map     | Dictionary            | map                |
+| **Mutable Borrow**       | `hijack!()` 🔴         | `&mut T`           | `T&` or `T*`          | `inout`               | Everything mutable |
+| **Immutable Borrow**     | `refer!()` 🟡          | `&T`               | `const T&`            | `let` binding         | N/A                |
+| **Reference Counting**   | `share!()` 🟢          | `Rc<RefCell<T>>`   | `shared_ptr`          | `class` (ARC)         | GC                 |
+| **Thread-Safe RC**       | `sync_share!()` 🔵     | `Arc<Mutex<T>>`    | `shared_ptr` + mutex  | Actors                | Channels           |
+| **Weak References**      | `watch!()` 🟤          | `Weak<T>`          | `weak_ptr`            | `weak`                | N/A                |
+| **Lifetime Annotations** | ❌ Not needed!          | ✅ Required         | ❌ None                | ❌ None                | ❌ None             |
+| **Memory Safety**        | Compile-time + runtime | Compile-time       | Manual                | Runtime (ARC)         | GC                 |
+| **Unsafe Escape**        | `danger!` blocks       | `unsafe` blocks    | Everything            | `unsafe`              | `unsafe`           |
 
 ## Innovation Summary
 
 RazorForge introduces several novel concepts:
 
-1. **Floating Objects** — Functions return unowned objects that must be caught
-2. **Colored Token System** — Six explicit access types in three exclusive groups
-3. **Theatrical Operations** — Memory operations as dramatic actions (steal!, hijack!, seize!)
-4. **No Lifetime Annotations** — Prevented by design, not checked
-5. **Explicit Crashability** — `!` suffix warns of panic potential
+1. **Floating Objects** - Functions return unlinked objects that must be caught
+2. **Invalidation Principle** - Every token creation invalidates the source
+3. **Container Ownership** - Containers own by default, move semantics
+4. **No Mixed Types** - Containers can't mix owned and shared
+5. **Colored Token System** - Six explicit access types in three exclusive groups
+6. **Theatrical Operations** - Memory operations as dramatic actions (steal!, hijack!, seize!)
+7. **No Lifetime Annotations** - Prevented by design, not checked
+8. **Explicit Crashability** - `!` suffix warns of panic potential
 
 This creates a memory model that is:
 
-- **Teachable** — Visual metaphors everyone understands
-- **Safe** — Compile-time guarantees with runtime checks where needed
-- **Explicit** — Every dangerous operation is visible
-- **Complete** — Covers single-thread, multi-thread, and unsafe scenarios
+- **Teachable** - Visual metaphors everyone understands
+- **Safe** - Compile-time guarantees with runtime checks where needed
+- **Explicit** - Every dangerous operation is visible
+- **Complete** - Covers single-thread, multi-thread, and unsafe scenarios
 
 The model proves you can have memory safety without lifetime annotations by simply preventing the operations that would
-require them. Instead of complex analysis, just don't allow returning references from functions. Simple, elegant,
-complete.
+require them, while making all memory operations explicit and invalidating sources to prevent aliasing bugs.
