@@ -327,6 +327,9 @@ let shared = data.share!()      # data invalidated
 # ... use shared ...
 # When RC = 1 (you're alone)
 let mine_again = shared.steal!() # shared invalidated, direct link restored!
+
+let hij = mine_again.hijack!()
+let mine_again2 = hij.steal!() # possible always for hijack and refer.
 ```
 
 ## danger! Zone - Breaking All Rules
@@ -362,8 +365,8 @@ danger! {
 | From ↓ To →        | move        | steal! | hijack! 🔴    | refer! 🟡     | share! 🟢     | watch! 🟤     | sync_share! 🔵 | sync_watch! 🟣 |
 |--------------------|-------------|--------|---------------|---------------|---------------|---------------|----------------|----------------|
 | **Owned**          | ✅ Container | ✅      | ✅ → G1        | ✅ → G1        | ✅ → G2        | ❌             | ✅ → G3         | ❌              |
-| **Hijacked 🔴**    | ❌           | ❌      | ❌             | ❌             | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
-| **Referred 🟡**    | ❌           | ❌      | ❌             | ✅ Multiple OK | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
+| **Hijacked 🔴**    | ❌           | ✅      | ❌             | ❌             | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
+| **Referred 🟡**    | ❌           | ✅      | ❌             | ✅ Multiple OK | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
 | **Shared 🟢**      | ❌           | ✅*     | ❌ Wrong group | ❌             | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group  | ❌              |
 | **Watched 🟤**     | ❌           | ❌      | ❌ Wrong group | ❌             | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group  | ❌              |
 | **SyncShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌             | ❌ Wrong group | ❌             | ✅ Inc Arc      | ✅ Create weak  |
