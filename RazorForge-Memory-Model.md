@@ -93,7 +93,7 @@ Since moved objects become deadrefs, there are no lifetime problems:
 
 ```razorforge
 # For shared access, use Shared<T> explicitly
-let list: List<Shared<Node>> = List::new()
+let list: List<Shared<Node>> = List()
 let node = Node(42)
 let shared = node.share!()  # node invalidated
 list.push(shared)           # Shared reference added
@@ -106,16 +106,16 @@ Dict keys must be Copyable or explicitly shared:
 
 ```razorforge
 # Option 1: Copyable keys (primitives, structs with Copyable)
-let dict: Dict<i32, Node> = Dict::new()
+let dict: Dict<i32, Node> = Dict()
 dict.insert(42, node)  # Key copied, value moved
 
 # Option 2: Shared keys for classes
-let dict: Dict<Shared<String>, Node> = Dict::new()
+let dict: Dict<Shared<String>, Node> = Dict()
 let key = String("hello")
 dict.insert(key.share!(), node)  # Key shared, value moved
 
 # Option 3: Explicit copy for String keys
-let dict: Dict<String, Node> = Dict::new()
+let dict: Dict<String, Node> = Dict()
 dict.insert(key.copy!(), node)  # Key copied, value moved
 ```
 
@@ -152,7 +152,7 @@ let sync = mine.sync_share!()   # mine invalidated, sync points through Arc wrap
 let stolen = shared.steal!()    # shared invalidated, direct link restored (if RC=1)
 
 # Container operations
-let list: List<Node> = List::new()
+let list: List<Node> = List()
 list.push(node)                 # node moved in, becomes deadref
 let out = list.pop()            # moved back out
 ```
@@ -433,7 +433,7 @@ func build_list() -> Shared<Node> {
 ```razorforge
 # Owned container - moves values
 func process_list() -> List<Node> {
-    let list: List<Node> = List::new()
+    let list: List<Node> = List()
     
     let n1 = Node(1)
     list.push(n1)  # n1 moved in, becomes deadref
@@ -446,10 +446,10 @@ func process_list() -> List<Node> {
 
 # Shared container - for multiple access
 func shared_cache() -> Dict<Shared<String>, Shared<Document>> {
-    let cache = Dict::new()
+    let cache = Dict()
     
     let key = String("report")
-    let doc = Document::load()
+    let doc = Document()
     
     cache.insert(key.share!(), doc.share!())  # Both shared
     # key and doc are now deadref, access through cache
