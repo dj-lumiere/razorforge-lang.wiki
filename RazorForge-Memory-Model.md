@@ -72,7 +72,7 @@ This prevents bypassing the memory safety system - you can't have both direct ac
 
 ```razorforge
 # Default: containers OWN their contents
-let list: List<Node> = List::new()
+let list: List<Node> = List()
 let node = Node(42)
 list.push(node)          # node moved into list, becomes deadref
 # node.value = 10        # ERROR: node is dead
