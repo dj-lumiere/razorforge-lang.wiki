@@ -332,6 +332,33 @@ let hij = mine_again.hijack!()
 let mine_again2 = hij.steal!() # possible always for hijack and refer.
 ```
 
+### release! - Release the RC.
+
+```razorforge
+let shared = data.share!()  # RC = 1
+let s2 = shared             # RC = 2
+process(s2)
+s2.release!()               # s2 invalidated, RC = 1
+let owned = shared.steal!() # Works now!
+```
+
+In debug mode, you can get info about the reference count variable info.
+
+```razorforge
+# Debug build tracks all shared references
+let shared = data.share!()  # Tracked: "shared" at line 10
+let s2 = shared             # Tracked: "s2" at line 11  
+let s3 = shared             # Tracked: "s3" at line 12
+
+process(s2)
+s2.release!()               # Removed from tracking
+
+# At scope end or steal attempt:
+let owned = shared.steal!() # Debug: WARNING: Unreleased references!
+# - "s3" created at line 12
+# RC=2, cannot steal (need RC=1)
+```
+
 ## danger! Zone - Breaking All Rules
 
 In `danger!` blocks, you can violate all safety rules:
