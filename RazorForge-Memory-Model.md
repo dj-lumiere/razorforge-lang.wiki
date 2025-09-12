@@ -29,10 +29,10 @@ let mine = create()  # 'mine' establishes first link to the floating object
 Once you link to an object, you can transform it into different access patterns. **Each transformation invalidates the
 source link:**
 
-### Group 1 - Traditional Borrowing (Single-threaded)
+### Group 1 - Exclusive Borrowing (Single-threaded)
 
-- 🔴 **`hijack!`** - Exclusive write access (only one hijacker)
-- 🟡 **`refer!`** - Read-only access (only one reader allowed)
+- 🔴 **`hijack!`** - Exclusive write access
+- 🟡 **`refer!`** - Exclusive Read-only access
 
 ### Group 2 - Reference Counting (Single-threaded)
 
@@ -165,9 +165,9 @@ let out = list.pop()            # moved back out
 # Owned (no wrapper needed)
 Node  # Direct ownership when caught or in containers
 
-# Group 1 - Traditional Borrowing
+# Group 1 - Exclusive Borrowing
 Hijacked<T>    # Exclusive write access via hijacked link
-Referred<T>    # Read-only access via referred link
+Referred<T>    # Exclusive Read-only access via referred link
 
 # Group 2 - Single-threaded Reference Counting
 Shared<T>      # RC+RefCell wrapped link
@@ -246,17 +246,17 @@ exclusive.push(42)              # Can modify through exclusive access
 # let s = exclusive.share!()    # ERROR: Can't share while hijacked
 ```
 
-### 🟡 refer! - Read-Only Access
+### 🟡 refer! - Exclusive Read-Only Access
 
 ```razorforge
 let data = List<i32>()
 let readonly = data.refer!()    # data invalidated
 let first = readonly[0]         # Can read through referred link
+let second = readonly[1]        # Can read through referred link multiple times
 
-# Multiple refers from original NOT allowed:
 let data2 = List<i32>()
-# let ref1 = data2.refer!()       # data2 invalidated
-# let ref2 = ref1.refer!()        # ref1 still valid (multiple readers OK)
+let ref1 = data2.refer!()
+# let ref2 = ref1.refer!()      # Multiple refers from original NOT allowed
 ```
 
 ### 🟢 share! - Single-Thread Shared Ownership
@@ -362,15 +362,15 @@ danger! {
 
 ## Memory Operation Matrix
 
-| From ↓ To →        | move        | steal! | hijack! 🔴    | refer! 🟡     | share! 🟢     | watch! 🟤     | sync_share! 🔵 | sync_watch! 🟣 |
-|--------------------|-------------|--------|---------------|---------------|---------------|---------------|----------------|----------------|
-| **Owned**          | ✅ Container | ✅      | ✅ → G1        | ✅ → G1        | ✅ → G2        | ❌             | ✅ → G3         | ❌              |
-| **Hijacked 🔴**    | ❌           | ✅      | ❌             | ❌             | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
-| **Referred 🟡**    | ❌           | ✅      | ❌             | ❌ | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
-| **Shared 🟢**      | ❌           | ✅*     | ❌ Wrong group | ❌             | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group  | ❌              |
-| **Watched 🟤**     | ❌           | ❌      | ❌ Wrong group | ❌             | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group  | ❌              |
-| **SyncShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌             | ❌ Wrong group | ❌             | ✅ Inc Arc      | ✅ Create weak  |
-| **SyncWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌             | ❌ Wrong group | ❌             | ✅ Via try_     | ✅ Multiple     |
+| From ↓ To →        | move        | steal! | hijack! 🔴    | refer! 🟡 | share! 🟢     | watch! 🟤     | sync_share! 🔵 | sync_watch! 🟣 |
+|--------------------|-------------|--------|---------------|-----------|---------------|---------------|----------------|----------------|
+| **Owned**          | ✅ Container | ✅      | ✅ → G1        | ✅ → G1    | ✅ → G2        | ❌             | ✅ → G3         | ❌              |
+| **Hijacked 🔴**    | ❌           | ✅      | ❌             | ❌         | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
+| **Referred 🟡**    | ❌           | ✅      | ❌             | ❌         | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
+| **Shared 🟢**      | ❌           | ✅*     | ❌ Wrong group | ❌         | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group  | ❌              |
+| **Watched 🟤**     | ❌           | ❌      | ❌ Wrong group | ❌         | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group  | ❌              |
+| **SyncShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌         | ❌ Wrong group | ❌             | ✅ Inc Arc      | ✅ Create weak  |
+| **SyncWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌         | ❌ Wrong group | ❌             | ✅ Via try_     | ✅ Multiple     |
 
 *Only when RC/Arc = 1
 
