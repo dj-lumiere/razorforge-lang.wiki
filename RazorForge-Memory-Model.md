@@ -32,7 +32,7 @@ source link:**
 ### Group 1 - Traditional Borrowing (Single-threaded)
 
 - 🔴 **`hijack!`** - Exclusive write access (only one hijacker)
-- 🟡 **`refer!`** - Read-only access (multiple readers allowed)
+- 🟡 **`refer!`** - Read-only access (only one reader allowed)
 
 ### Group 2 - Reference Counting (Single-threaded)
 
@@ -253,10 +253,10 @@ let data = List<i32>()
 let readonly = data.refer!()    # data invalidated
 let first = readonly[0]         # Can read through referred link
 
-# Multiple refers from original allowed:
+# Multiple refers from original NOT allowed:
 let data2 = List<i32>()
-let ref1 = data2.refer!()       # data2 invalidated
-let ref2 = ref1.refer!()        # ref1 still valid (multiple readers OK)
+# let ref1 = data2.refer!()       # data2 invalidated
+# let ref2 = ref1.refer!()        # ref1 still valid (multiple readers OK)
 ```
 
 ### 🟢 share! - Single-Thread Shared Ownership
@@ -366,7 +366,7 @@ danger! {
 |--------------------|-------------|--------|---------------|---------------|---------------|---------------|----------------|----------------|
 | **Owned**          | ✅ Container | ✅      | ✅ → G1        | ✅ → G1        | ✅ → G2        | ❌             | ✅ → G3         | ❌              |
 | **Hijacked 🔴**    | ❌           | ✅      | ❌             | ❌             | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
-| **Referred 🟡**    | ❌           | ✅      | ❌             | ✅ Multiple OK | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
+| **Referred 🟡**    | ❌           | ✅      | ❌             | ❌ | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
 | **Shared 🟢**      | ❌           | ✅*     | ❌ Wrong group | ❌             | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group  | ❌              |
 | **Watched 🟤**     | ❌           | ❌      | ❌ Wrong group | ❌             | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group  | ❌              |
 | **SyncShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌             | ❌ Wrong group | ❌             | ✅ Inc Arc      | ✅ Create weak  |
