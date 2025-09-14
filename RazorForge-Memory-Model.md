@@ -176,6 +176,9 @@ Watched<T>     # Weak reference link
 # Group 3 - Multi-threaded Reference Counting  
 SyncShared<T>  # Arc+Mutex wrapped link
 SyncWatched<T> # Thread-safe weak link
+
+# Unsafe token (danger! only)
+Snatched<T>     # Forcibly taken, ignoring all rules
 ```
 
 ## The Floating Object Rule
@@ -363,7 +366,7 @@ let owned = shared.steal!() # Debug: WARNING: Unreleased references!
 
 In `danger!` blocks, you can violate all safety rules:
 
-### seize! - Force Ownership (Unsafe)
+### snatch! - Force Ownership (Unsafe)
 
 ```razorforge
 danger! {
@@ -371,8 +374,55 @@ danger! {
     let shared = data.share!()      # data invalidated, RC = 1
     let shared2 = shared            # RC = 2
     
-    let owned = shared.seize!()     # Force direct link, ignore RC!
-    # WARNING: shared and shared2 now dangling!
+    # Forcibly take ownership, ignoring RC
+    let snatched: Snatched<Node> = shared.snatch!()
+    
+    # WARNING: shared and shared2 are now dangling!
+    # Any access to them will cause undefined behavior
+}
+```
+
+### Working with Snatched Types
+
+```razorforge
+func process_snatched(node: Snatched<Node>) {
+    danger! {
+        # Must be in danger! to access snatched data
+        node.value = 42
+    
+        # Can convert to owned if you take responsibility
+        let owned = node.reveal!()  # "I promise this is safe"
+    }
+}
+
+danger! {
+    let snatched = shared.snatch!()
+    process_snatched(snatched)  # Can pass to functions
+}
+
+# Real use case: emergency resource cleanup
+func emergency_shutdown(resources: Referred<List<Shared<Resource>>>) {
+    danger! {
+        for shared_res in resources {
+            # Don't care about other references, must clean up NOW
+            let snatched = shared_res.snatch!()
+            
+            # Force cleanup even if others are using it
+            cleanup_resource(snatched)
+        }
+    }
+}
+
+func cleanup_resource(res: Snatched<Resource>) {
+    danger! {
+        res.file_handle.close!()
+        res.network_socket.shutdown!()
+        res.memory.free!()
+        
+        # Take ownership for final disposal
+        let owned = res.own!()
+        # owned drops here
+    }
 }
 ```
 
@@ -387,17 +437,44 @@ danger! {
 }
 ```
 
+### Snatched<T>
+
+`Snatched<T>` is a tainted wrapper that marks forcibly taken ownership:
+
+- Created only through `snatch!()` in danger! blocks
+- Indicates unsafe provenance
+- Can be passed to functions (satisfies wrapper requirement)
+- Must be handled with extreme care
+
+#### Why Snatched<T> Is Important
+
+- Type safety even in unsafe code - Can't accidentally mix snatched with normal types
+- Clear contamination - Snatched data is visibly tainted
+- Function arguments - Can pass snatched data to functions
+- Audit trail - Can grep for Snatched< to find all violent operations
+
+#### Warning
+
+⚠️ `snatch!()` is a last resort operation!
+Using `snatch!()` indicates either:
+
+- An emergency (system shutdown, crash recovery)
+- A design flaw (should restructure to avoid)
+
+If you're snatching regularly, reconsider your architecture.
+
 ## Memory Operation Matrix
 
-| From ↓ To →        | move        | steal! | hijack! 🔴    | refer! 🟡 | share! 🟢     | watch! 🟤     | sync_share! 🔵 | sync_watch! 🟣 |
-|--------------------|-------------|--------|---------------|-----------|---------------|---------------|----------------|----------------|
-| **Owned**          | ✅ Container | ✅      | ✅ → G1        | ✅ → G1    | ✅ → G2        | ❌             | ✅ → G3         | ❌              |
-| **Hijacked 🔴**    | ❌           | ✅      | ❌             | ❌         | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
-| **Referred 🟡**    | ❌           | ✅      | ❌             | ❌         | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              |
-| **Shared 🟢**      | ❌           | ✅*     | ❌ Wrong group | ❌         | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group  | ❌              |
-| **Watched 🟤**     | ❌           | ❌      | ❌ Wrong group | ❌         | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group  | ❌              |
-| **SyncShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌         | ❌ Wrong group | ❌             | ✅ Inc Arc      | ✅ Create weak  |
-| **SyncWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌         | ❌ Wrong group | ❌             | ✅ Via try_     | ✅ Multiple     |
+| From ↓ To →        | move        | steal! | hijack! 🔴    | refer! 🟡 | share! 🟢     | watch! 🟤     | sync_share! 🔵 | sync_watch! 🟣 | snatch! 💀 |
+|--------------------|-------------|--------|---------------|-----------|---------------|---------------|----------------|----------------|------------|
+| **Owned**          | ✅ Container | ✅      | ✅ → G1        | ✅ → G1    | ✅ → G2        | ❌             | ✅ → G3         | ❌              | ✅ danger!  |
+| **Hijacked 🔴**    | ❌           | ✅      | ❌             | ❌         | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              | ✅ danger!  |
+| **Referred 🟡**    | ❌           | ✅      | ❌             | ❌         | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              | ✅ danger!  |
+| **Shared 🟢**      | ❌           | ✅*     | ❌ Wrong group | ❌         | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group  | ❌              | ✅ danger!  |
+| **Watched 🟤**     | ❌           | ❌      | ❌ Wrong group | ❌         | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group  | ❌              | ✅ danger!  |
+| **SyncShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌         | ❌ Wrong group | ❌             | ✅ Inc Arc      | ✅ Create weak  | ✅ danger!  |
+| **SyncWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌         | ❌ Wrong group | ❌             | ✅ Via try_     | ✅ Multiple     | ✅ danger!  |
+| **Snatched 💀**    | ❌           | ❌      | ❌             | ❌         | ❌             | ❌             | ❌              | ❌              | ❌ Already  |
 
 *Only when RC/Arc = 1
 
@@ -414,17 +491,9 @@ class Node {
     prev: Watched<Node>?  # Weak to prevent cycles
 }
 
-func build_list() -> Shared<Node> {
-    let node1 = Node(1, none, none)
-    let shared1 = node1.share!()    # node1 invalidated
-    
-    let node2 = Node(2, none, none)
-    let shared2 = node2.share!()    # node2 invalidated
-    
-    shared1.next = shared2
-    shared2.prev = shared1.watch!() # shared1 still valid (watching is OK)
-    
-    return shared1
+func link_two_nodes(n1: Shared<Node>, n2: Shared<Node>) {
+    n1.next = n2
+    n2.prev = n1.watch!()  # Create weak back-reference
 }
 ```
 
@@ -519,7 +588,7 @@ Every operation is dramatic and visible:
 
 - **steal!** - Taking back what's yours
 - **hijack!** - Forceful exclusive control
-- **seize!** - Violent taking (danger only)
+- **snatch!** - Violent taking (danger only)
 - **share!** - Giving everyone RC keys
 - **watch!** - Observing from distance
 
@@ -566,7 +635,7 @@ RazorForge introduces several novel concepts:
 3. **Container Ownership** - Containers own by default, move semantics
 4. **No Mixed Types** - Containers can't mix owned and shared
 5. **Colored Token System** - Six explicit access types in three exclusive groups
-6. **Theatrical Operations** - Memory operations as dramatic actions (steal!, hijack!, seize!)
+6. **Theatrical Operations** - Memory operations as dramatic actions (steal!, hijack!, snatch!)
 7. **No Lifetime Annotations** - Prevented by design, not checked
 8. **Explicit Crashability** - `!` suffix warns of panic potential
 
