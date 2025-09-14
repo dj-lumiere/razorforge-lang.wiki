@@ -254,12 +254,15 @@ exclusive.push(42)              # Can modify through exclusive access
 ```razorforge
 let data = List<i32>()
 let readonly = data.refer!()    # data invalidated
+# let ref2 = ref1.refer!()      # Multiple refers from original NOT allowed
 let first = readonly[0]         # Can read through referred link
 let second = readonly[1]        # Can read through referred link multiple times
 
 let data2 = List<i32>()
 let ref1 = data2.refer!()
-# let ref2 = ref1.refer!()      # Multiple refers from original NOT allowed
+
+lef data3 = process_data(first)
+let data4 = filter_data(first)  # You can pass them to multiple methods
 ```
 
 ### 🟢 share! - Single-Thread Shared Ownership
