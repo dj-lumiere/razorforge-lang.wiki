@@ -29,7 +29,7 @@ let mine = create()  # 'mine' establishes first link to the floating object
 Once you link to an object, you can transform it into different access patterns. **Each transformation invalidates the
 source link:**
 
-### Group 1 - Exclusive Borrowing (Single-threaded)
+### Group 1 - Exclusive Borrowing (Single-threaded, requires usurping)
 
 - 🔴 **`hijack!`** - Exclusive write access
 
@@ -180,7 +180,7 @@ Snatched<T>     # Forcibly taken, ignoring all rules
 
 ## The Floating Object Rule
 
-**Functions can only return floating (unwrapped) objects**, never references:
+**Functions can only return floating (unwrapped) objects or shared tokens**, never exclusive tokens:
 
 ```razorforge
 # ✅ ALLOWED - Returns floating object
@@ -188,14 +188,51 @@ func create_node() -> Node {
     return Node(42)  # Object floats out, waiting for a link
 }
 
-# ❌ FORBIDDEN - Cannot return references
-# func get_reference() -> Hijacked<Node> {
-#     let node = Node()
-#     return node.hijack!()  # COMPILER ERROR: Can't return token!
-# }
+# ✅ ALLOWED - Returns shared tokens (Group 2/3)
+func create_shared() -> Shared<Node> {
+    return Node(42).share!()  # Regular functions CAN return shared tokens
+}
+
+func create_thread_shared() -> ThreadShared<Node> {
+    return Node(42).thread_share!()  # Also fine
+}
+
+# ❌ FORBIDDEN - Regular functions cannot return exclusive tokens
+func get_exclusive() -> Hijacked<Node> {
+    let node = Node()
+    return node.hijack!()  # COMPILER ERROR: Only usurping functions can return Hijacked!
+}
 ```
 
-This rule completely eliminates lifetime problems - you can't create dangling references if you can't return references!
+## The Exception: Usurping Functions
+
+ONLY for exclusive tokens (Hijacked), we need special handling:
+
+```razorforge
+# Exclusive tokens require usurping keyword
+usurping func transform(h: Hijacked<Node>) -> Hijacked<Node> {
+    h.value *= 2
+    return h  # Transfers exclusive ownership
+}
+
+usurping func pick_best(h1: Hijacked<Node>, h2: Hijacked<Node>) -> Hijacked<Node> {
+    return if h1.value > h2.value then h1 else h2
+}
+```
+
+### Why Only Hijacked Is Special
+
+**Hijacked (Group 1)**: Represents EXCLUSIVE ownership
+
+- Only ONE can exist
+- Must be explicitly transferred
+- Requires usurping to make transfer visible
+
+**All Other Tokens (Group 2/3)**: Represent SHARED access
+
+- Multiple can exist (RC/Arc)
+- Can be created freely
+- Regular functions can return them
 
 ## Automatic Operations
 
