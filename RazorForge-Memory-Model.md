@@ -24,7 +24,7 @@ let mine = create()  # 'mine' establishes first link to the floating object
                      # NOT moving/copying, just creating a pointer
 ```
 
-## The 6 Access Tokens
+## The 5 Access Tokens
 
 Once you link to an object, you can transform it into different access patterns. **Each transformation invalidates the
 source link:**
