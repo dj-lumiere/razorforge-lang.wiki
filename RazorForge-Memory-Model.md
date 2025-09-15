@@ -32,7 +32,6 @@ source link:**
 ### Group 1 - Exclusive Borrowing (Single-threaded)
 
 - 🔴 **`hijack!`** - Exclusive write access
-- 🟡 **`refer!`** - Exclusive Read-only access
 
 ### Group 2 - Reference Counting (Single-threaded)
 
@@ -41,8 +40,8 @@ source link:**
 
 ### Group 3 - Thread-Safe Reference Counting
 
-- 🔵 **`sync_share!`** - Thread-safe shared ownership (Arc+Mutex)
-- 🟣 **`sync_watch!`** - Thread-safe weak observer
+- 🔵 **`thread_share!`** - Thread-safe shared ownership (Arc+Mutex)
+- 🟣 **`thread_watch!`** - Thread-safe weak observer
 
 **Critical Rule**: Once you choose a group, you cannot mix with other groups. Pick your color scheme and commit!
 
@@ -57,7 +56,7 @@ let obj = get_node()        # obj links to node
 let h = obj.hijack!()       # obj becomes deadref
 let r = obj.refer!()        # obj becomes deadref
 let s = obj.share!()        # obj becomes deadref
-let ss = obj.sync_share!()  # obj becomes deadref
+let ss = obj.thread_share!()  # obj becomes deadref
 
 # obj.value = 42            # ERROR: obj is invalidated!
 ```
@@ -146,7 +145,7 @@ let mine = create()  # 'mine' points to the floating object
 # Creating tokens (each invalidates source)
 let exclusive = mine.hijack!()  # mine invalidated, exclusive points through Hijacked wrapper
 let shared = mine.share!()      # mine invalidated, shared points through RC wrapper
-let sync = mine.sync_share!()   # mine invalidated, sync points through Arc wrapper
+let thread = mine.thread_share!()   # mine invalidated, thread points through Arc wrapper
 
 # Taking back ownership (when safe)
 let stolen = shared.steal!()    # shared invalidated, direct link restored (if RC=1)
@@ -166,16 +165,15 @@ let out = list.pop()            # moved back out
 Node  # Direct ownership when caught or in containers
 
 # Group 1 - Exclusive Borrowing
-Hijacked<T>    # Exclusive write access via hijacked link
-Referred<T>    # Exclusive Read-only access via referred link
+Hijacked<T>    # Exclusive rewritable access via hijacked link
 
 # Group 2 - Single-threaded Reference Counting
 Shared<T>      # RC+RefCell wrapped link
 Watched<T>     # Weak reference link
 
 # Group 3 - Multi-threaded Reference Counting  
-SyncShared<T>  # Arc+Mutex wrapped link
-SyncWatched<T> # Thread-safe weak link
+ThreadShared<T>  # Arc+Mutex wrapped link
+ThreadWatched<T> # Thread-safe weak link
 
 # Unsafe token (danger! only)
 Snatched<T>     # Forcibly taken, ignoring all rules
@@ -192,7 +190,7 @@ func create_node() -> Node {
 }
 
 # ❌ FORBIDDEN - Cannot return references
-# func get_reference() -> Referred<Node> {
+# func get_reference() -> Hijacked<Node> {
 #     let node = Node()
 #     return node.refer!()  # COMPILER ERROR: Can't return token!
 # }
@@ -212,13 +210,11 @@ let data = create_data()  # Automatically establishes link to floating return
 
 ```razorforge
 # Functions declare what token type they need
-func process(doc: Referred<Document>) { }
 func modify(doc: Hijacked<Document>) { }
 func share_work(doc: Shared<Document>) { }
 
 # Callers just pass the object - automatic token creation!
 let doc = Document()
-process(doc)      # Automatic refer!() + invalidate doc
 modify(doc)       # Automatic hijack!() + invalidate doc
 share_work(doc)   # Automatic share!() + invalidate doc
 ```
@@ -231,8 +227,8 @@ The compiler automatically dereferences wrapper types:
 let shared = data.share!()  # data invalidated
 shared.field = 42            # Compiler handles RC access
 
-let sync = data.sync_share!()  # data invalidated
-sync.field = 100             # Compiler handles mutex lock/unlock
+let thread = data.thread_share!()  # data invalidated
+thread.field = 100             # Compiler handles mutex lock/unlock
 ```
 
 ## Detailed Token Behaviors
@@ -247,22 +243,6 @@ exclusive.push(42)              # Can modify through exclusive access
 # data.push(1)                  # ERROR: data is dead
 # let r = exclusive.refer!()    # ERROR: Can't refer while hijacked
 # let s = exclusive.share!()    # ERROR: Can't share while hijacked
-```
-
-### 🟡 refer! - Exclusive Read-Only Access
-
-```razorforge
-let data = List<i32>()
-let readonly = data.refer!()    # data invalidated
-# let ref2 = ref1.refer!()      # Multiple refers from original NOT allowed
-let first = readonly[0]         # Can read through referred link
-let second = readonly[1]        # Can read through referred link multiple times
-
-let data2 = List<i32>()
-let ref1 = data2.refer!()
-
-lef data3 = process_data(first)
-let data4 = filter_data(first)  # You can pass them to multiple methods
 ```
 
 ### 🟢 share! - Single-Thread Shared Ownership
@@ -295,32 +275,32 @@ if watched.try_share!() is Shared<Node> s {
 }
 ```
 
-### 🔵 sync_share! - Thread-Safe Shared Ownership
+### 🔵 thread_share! - Thread-Safe Shared Ownership
 
 ```razorforge
 let data = Node()
-let sync1 = data.sync_share!()  # data invalidated, Arc = 1
-let sync2 = sync1                # Arc = 2
+let thread1 = data.thread_share!()  # data invalidated, Arc = 1
+let thread2 = thread1                # Arc = 2
 
 # Thread-safe mutation (automatic locking)
-sync1.value = 42                 # Lock, modify, unlock
-sync2.value = 100                # Lock, modify, unlock
+thread1.value = 42                 # Lock, modify, unlock
+thread2.value = 100                # Lock, modify, unlock
 
 # Send across threads (lambdas are pure, no captures)
-func increment(n: SyncShared<Node>) {
+func increment(n: threadShared<Node>) {
     n.value += 10
 }
-spawn_thread_func!(increment, sync2)
+spawn_thread_func!(increment, thread2)
 ```
 
-### 🟣 sync_watch! - Thread-Safe Weak Observer
+### 🟣 thread_watch! - Thread-Safe Weak Observer
 
 ```razorforge
 let data = Node()
-let sync = data.sync_share!()       # data invalidated
-let watched = sync.sync_watch!()    # sync still valid
+let thread = data.thread_share!()       # data invalidated
+let watched = thread.thread_watch!()    # thread still valid
 
-if watched.try_sync_share!() is SyncShared<Node> s {
+if watched.try_thread_share!() is threadShared<Node> s {
     s.value = 42                   
 }
 ```
@@ -404,7 +384,7 @@ danger! {
 }
 
 # Real use case: emergency resource cleanup
-func emergency_shutdown(resources: Referred<List<Shared<Resource>>>) {
+func emergency_shutdown(resources: Hijacked<List<Shared<Resource>>>) {
     danger! {
         for shared_res in resources {
             # Don't care about other references, must clean up NOW
@@ -468,16 +448,15 @@ If you're snatching regularly, reconsider your architecture.
 
 ## Memory Operation Matrix
 
-| From ↓ To →        | move        | steal! | hijack! 🔴    | refer! 🟡 | share! 🟢     | watch! 🟤     | sync_share! 🔵 | sync_watch! 🟣 | snatch! 💀 |
-|--------------------|-------------|--------|---------------|-----------|---------------|---------------|----------------|----------------|------------|
-| **Owned**          | ✅ Container | ✅      | ✅ → G1        | ✅ → G1    | ✅ → G2        | ❌             | ✅ → G3         | ❌              | ✅ danger!  |
-| **Hijacked 🔴**    | ❌           | ✅      | ❌             | ❌         | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              | ✅ danger!  |
-| **Referred 🟡**    | ❌           | ✅      | ❌             | ❌         | ❌ Wrong group | ❌             | ❌ Wrong group  | ❌              | ✅ danger!  |
-| **Shared 🟢**      | ❌           | ✅*     | ❌ Wrong group | ❌         | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group  | ❌              | ✅ danger!  |
-| **Watched 🟤**     | ❌           | ❌      | ❌ Wrong group | ❌         | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group  | ❌              | ✅ danger!  |
-| **SyncShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌         | ❌ Wrong group | ❌             | ✅ Inc Arc      | ✅ Create weak  | ✅ danger!  |
-| **SyncWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌         | ❌ Wrong group | ❌             | ✅ Via try_     | ✅ Multiple     | ✅ danger!  |
-| **Snatched 💀**    | ❌           | ❌      | ❌             | ❌         | ❌             | ❌             | ❌              | ❌              | ❌ Already  |
+| From ↓ To →          | move        | steal! | hijack! 🔴    | share! 🟢     | watch! 🟤     | thread_share! 🔵 | thread_watch! 🟣 | snatch! 💀 |
+|----------------------|-------------|--------|---------------|---------------|---------------|------------------|------------------|------------|
+| **Owned**            | ✅ Container | ✅      | ✅             | ✅             | ❌             | ✅                | ❌                | ✅ danger!  |
+| **Hijacked 🔴**      | ❌           | ✅      | ❌             | ❌ Wrong group | ❌             | ❌ Wrong group    | ❌                | ✅ danger!  |
+| **Shared 🟢**        | ❌           | ✅*     | ❌ Wrong group | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group    | ❌                | ✅ danger!  |
+| **Watched 🟤**       | ❌           | ❌      | ❌ Wrong group | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group    | ❌                | ✅ danger!  |
+| **ThreadShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌ Wrong group | ❌             | ✅ Inc Arc        | ✅ Create weak    | ✅ danger!  |
+| **ThreadWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌ Wrong group | ❌             | ✅ Via try_       | ✅ Multiple       | ✅ danger!  |
+| **Snatched 💀**      | ❌           | ❌      | ❌             | ❌             | ❌             | ❌                | ❌                | ❌ Already  |
 
 *Only when RC/Arc = 1
 
@@ -535,21 +514,21 @@ func shared_cache() -> Dict<Shared<String>, Shared<Document>> {
 ```razorforge
 class ThreadSafeNode {
     value: i32,
-    next: SyncShared<ThreadSafeNode>?,
-    prev: SyncWatched<ThreadSafeNode>?
+    next: threadShared<ThreadSafeNode>?,
+    prev: threadWatched<ThreadSafeNode>?
 }
 
-func build_concurrent_list() -> SyncShared<ThreadSafeNode> {
+func build_concurrent_list() -> threadShared<ThreadSafeNode> {
     let node = ThreadSafeNode(1, none, none)
-    let sync = node.sync_share!()   # node invalidated
+    let thread = node.thread_share!()   # node invalidated
     
     # Pass to thread with explicit parameter (lambdas are pure)
-    func increment(n: SyncShared<ThreadSafeNode>) {
+    func increment(n: threadShared<ThreadSafeNode>) {
         n.value += 10
     }
-    spawn_thread_func!(increment, sync)
+    spawn_thread_func!(increment, thread)
     
-    return sync
+    return thread
 }
 ```
 
@@ -557,7 +536,7 @@ func build_concurrent_list() -> SyncShared<ThreadSafeNode> {
 
 ```razorforge
 # Pure lambdas (no captures allowed)
-func process_data(items: Referred<List<i32>>) -> List<i32> {
+func process_data(items: Hijacked<List<i32>>) -> List<i32> {
     items
         .where(x => x > 0)           # Keep positive numbers
         .select(x => x * x)          # Square them
@@ -621,9 +600,9 @@ Every memory operation (except creating multiple readers/watchers) invalidates i
 | **Container Types**      | Owned or Shared<T>     | Any type           | Any type              | Any type              | Any type           |
 | **Dict vs Map**          | Dict                   | HashMap            | map/unordered_map     | Dictionary            | map                |
 | **Mutable Borrow**       | `hijack!()` 🔴         | `&mut T`           | `T&` or `T*`          | `inout`               | Everything mutable |
-| **Immutable Borrow**     | `refer!()` 🟡          | `&T`               | `const T&`            | `let` binding         | N/A                |
+| **Immutable Borrow**     | `hijack!()` 🔴         | `&T`               | `const T&`            | `let` binding         | N/A                |
 | **Reference Counting**   | `share!()` 🟢          | `Rc<RefCell<T>>`   | `shared_ptr`          | `class` (ARC)         | GC                 |
-| **Thread-Safe RC**       | `sync_share!()` 🔵     | `Arc<Mutex<T>>`    | `shared_ptr` + mutex  | Actors                | Channels           |
+| **Thread-Safe RC**       | `thread_share!()` 🔵   | `Arc<Mutex<T>>`    | `shared_ptr` + mutex  | Actors                | Channels           |
 | **Weak References**      | `watch!()` 🟤          | `Weak<T>`          | `weak_ptr`            | `weak`                | N/A                |
 | **Lifetime Annotations** | ❌ Not needed!          | ✅ Required         | ❌ None                | ❌ None                | ❌ None             |
 | **Memory Safety**        | Compile-time + runtime | Compile-time       | Manual                | Runtime (ARC)         | GC                 |
