@@ -54,7 +54,6 @@ let obj = get_node()        # obj links to node
 
 # ANY of these invalidates obj:
 let h = obj.hijack!()       # obj becomes deadref
-let r = obj.refer!()        # obj becomes deadref
 let s = obj.share!()        # obj becomes deadref
 let ss = obj.thread_share!()  # obj becomes deadref
 
@@ -192,7 +191,7 @@ func create_node() -> Node {
 # ❌ FORBIDDEN - Cannot return references
 # func get_reference() -> Hijacked<Node> {
 #     let node = Node()
-#     return node.refer!()  # COMPILER ERROR: Can't return token!
+#     return node.hijack!()  # COMPILER ERROR: Can't return token!
 # }
 ```
 
@@ -241,7 +240,6 @@ let exclusive = data.hijack!()  # data invalidated, exclusive has wrapped link
 exclusive.push(42)              # Can modify through exclusive access
 
 # data.push(1)                  # ERROR: data is dead
-# let r = exclusive.refer!()    # ERROR: Can't refer while hijacked
 # let s = exclusive.share!()    # ERROR: Can't share while hijacked
 ```
 
