@@ -19,7 +19,7 @@ cake hello.cake
 # hello.rf
 import Console/{display}
 
-func main() {
+recipe main() {
     display("Hello from RazorForge! ⚔️")
 }
 ```
@@ -54,7 +54,7 @@ recipe main():
 ```razorforge
 import Console/{display, input_line}
 
-func main() {
+recipe main() {
     display("What's your name?")
     
     # Unhappy path first

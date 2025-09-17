@@ -48,7 +48,7 @@ class BankAccount:
     private var balance: i32 = 0
     private var pin: Text = "0000"
     
-    public func get_balance() -> i32:
+    public recipe get_balance() -> i32:
         return my.balance  # Can access own private members
 ```
 
@@ -60,12 +60,12 @@ class BankAccount:
 ```cake
 class Vehicle:
     public(family) var engine: Text = "V6"
-    public(family) func start_engine():
+    public(family) recipe start_engine():
         # Protected method for subclasses
         pass
 
 class Car from Vehicle:
-    public func drive():
+    public recipe drive():
         my.start_engine()  # Can access parent's protected members
 ```
 
@@ -77,7 +77,7 @@ class Car from Vehicle:
 ```cake
 class DatabaseConnection:
     public(module) var connection_string: Text
-    public(module) func connect():
+    public(module) recipe connect():
         # Internal implementation details
         pass
 ```
@@ -89,7 +89,7 @@ class DatabaseConnection:
 
 ```cake
 class Calculator:
-    public func add(a: i32, b: i32) -> i32:
+    public recipe add(a: i32, b: i32) -> i32:
         return a + b
     
     public var result: i32 = 0
@@ -104,11 +104,11 @@ class Counter:
     typewise private var total_created: i32 = 0
     private var instance_id: i32
     
-    public func new() -> Counter:
+    public recipe new() -> Counter:
         typewise total_created += 1
         return Counter(instance_id: typewise total_created)
     
-    public func get_total_count() -> i32:
+    public recipe get_total_count() -> i32:
         return total_created
 ```
 
@@ -123,7 +123,7 @@ class Counter:
 class Person:
     public var name: Text
     
-    public func set_name(name: Text):
+    public recipe set_name(name: Text):
         my.name = name  # Disambiguates parameter from field
 ```
 
@@ -134,12 +134,12 @@ class Person:
 
 ```cake
 class Animal:
-    public func speak():
+    public recipe speak():
         # Base implementation
         pass
 
 class Dog from Animal:
-    public func speak():
+    public recipe speak():
         parent.speak()  # Call parent method
         # Additional dog-specific behavior
         pass
@@ -167,7 +167,7 @@ class Employee:
     typewise var company_name: Text = "TechCorp"
     typewise var total_employees: Integer = 0
     
-    public func __init__(name: Text, email: Text, department: Text) -> Employee:
+    public recipe __init__(name: Text, email: Text, department: Text) -> Employee:
         typewise total_employees += 1
         my.name = name
         my.email = email
@@ -176,19 +176,19 @@ class Employee:
         my.start_date = Date.today()
         return my
     
-    public func get_public_info() -> Text:
+    public recipe get_public_info() -> Text:
         return f"Name: {my.name}, Email: {my.email}"
     
-    public(family) func get_department_info() -> Text:
+    public(family) recipe get_department_info() -> Text:
         return f"Department: {my.department}"
     
-    private func get_salary_info() -> Text:
+    private recipe get_salary_info() -> Text:
         return f"Salary: ${my.salary}"
 
 class Manager(Employee):
     public var team_size: i32 = 0
     
-    public func get_team_info() -> Text:
+    public recipe get_team_info() -> Text:
         # Can access protected parent members
         return f"{my.get_department_info()}, Team Size: {my.team_size}"
 ```

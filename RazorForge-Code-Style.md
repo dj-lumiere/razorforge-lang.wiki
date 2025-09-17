@@ -19,7 +19,7 @@ Use snake_case:
 let user_name = "Alice"
 let total_count = 42
 
-func calculate_total(items: List<Item>) -> i32 {
+recipe calculate_total(items: List<Item>) -> i32 {
     # Calculate sum
 }
 ```
@@ -79,7 +79,7 @@ class Person {
     name: Text,
     age: i32
     
-    func __init__(name: Text, age: i32) {
+    recipe __init__(name: Text, age: i32) {
         my.name = name
         my.age = age
     }
@@ -116,7 +116,7 @@ let num = text.i32()        # Parse to i32
 Multi-argument methods with `forward` parameter:
 
 ```razorforge
-typewise func i32(forward a: Text, base: i32) -> i32 {
+typewise recipe i32(forward a: Text, base: i32) -> i32 {
     # Parse with base
 }
 let hex = "FF".i32(16)  # "FF" goes first due to 'forward'

@@ -16,7 +16,7 @@ The `!` suffix marks operations that can crash/panic on invalid use - these are 
 When you "catch" a floating object, you're not taking possession - you're establishing a symbolic link to it:
 
 ```razorforge
-func create() -> Node {
+recipe create() -> Node {
     return Node(42)  # Object exists in memory, floating (no links yet)
 }
 
@@ -134,7 +134,7 @@ Dict<i32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
 
 ```razorforge
 # Creating floating objects
-func create() -> Node {
+recipe create() -> Node {
     return Node(42)  # Object exists, floating, no links
 }
 
@@ -184,21 +184,21 @@ Snatched<T>     # Forcibly taken, ignoring all rules
 
 ```razorforge
 # ✅ ALLOWED - Returns floating object
-func create_node() -> Node {
+recipe create_node() -> Node {
     return Node(42)  # Object floats out, waiting for a link
 }
 
 # ✅ ALLOWED - Returns shared tokens (Group 2/3)
-func create_shared() -> Shared<Node> {
+recipe create_shared() -> Shared<Node> {
     return Node(42).share!()  # Regular functions CAN return shared tokens
 }
 
-func create_thread_shared() -> ThreadShared<Node> {
+recipe create_thread_shared() -> ThreadShared<Node> {
     return Node(42).thread_share!()  # Also fine
 }
 
 # ❌ FORBIDDEN - Regular functions cannot return exclusive tokens
-func get_exclusive() -> Hijacked<Node> {
+recipe get_exclusive() -> Hijacked<Node> {
     let node = Node()
     return node.hijack!()  # COMPILER ERROR: Only usurping functions can return Hijacked!
 }
@@ -210,12 +210,12 @@ ONLY for exclusive tokens (Hijacked), we need special handling:
 
 ```razorforge
 # Exclusive tokens require usurping keyword
-usurping func transform(h: Hijacked<Node>) -> Hijacked<Node> {
+usurping recipe transform(h: Hijacked<Node>) -> Hijacked<Node> {
     h.value *= 2
     return h  # Transfers exclusive ownership
 }
 
-usurping func pick_best(h1: Hijacked<Node>, h2: Hijacked<Node>) -> Hijacked<Node> {
+usurping recipe pick_best(h1: Hijacked<Node>, h2: Hijacked<Node>) -> Hijacked<Node> {
     return if h1.value > h2.value then h1 else h2
 }
 ```
@@ -246,8 +246,8 @@ let data = create_data()  # Automatically establishes link to floating return
 
 ```razorforge
 # Functions declare what token type they need
-func modify(doc: Hijacked<Document>) { }
-func share_work(doc: Shared<Document>) { }
+recipe modify(doc: Hijacked<Document>) { }
+recipe share_work(doc: Shared<Document>) { }
 
 # Callers just pass the object - automatic token creation!
 let doc = Document()
@@ -322,7 +322,7 @@ thread1.value = 42                 # Lock, modify, unlock
 thread2.value = 100                # Lock, modify, unlock
 
 # Send across threads (lambdas are pure, no captures)
-func increment(n: threadShared<Node>) {
+recipe increment(n: threadShared<Node>) {
     n.value += 10
 }
 spawn_thread_func!(increment, thread2)
@@ -403,7 +403,7 @@ danger! {
 ### Working with Snatched Types
 
 ```razorforge
-func process_snatched(node: Snatched<Node>) {
+recipe process_snatched(node: Snatched<Node>) {
     danger! {
         # Must be in danger! to access snatched data
         node.value = 42
@@ -419,7 +419,7 @@ danger! {
 }
 
 # Real use case: emergency resource cleanup
-func emergency_shutdown(resources: Hijacked<List<Shared<Resource>>>) {
+recipe emergency_shutdown(resources: Hijacked<List<Shared<Resource>>>) {
     danger! {
         for shared_res in resources {
             # Don't care about other references, must clean up NOW
@@ -431,7 +431,7 @@ func emergency_shutdown(resources: Hijacked<List<Shared<Resource>>>) {
     }
 }
 
-func cleanup_resource(res: Snatched<Resource>) {
+recipe cleanup_resource(res: Snatched<Resource>) {
     danger! {
         res.file_handle.close!()
         res.network_socket.shutdown!()
@@ -508,7 +508,7 @@ class Node {
     prev: Watched<Node>?  # Weak to prevent cycles
 }
 
-func link_two_nodes(n1: Shared<Node>, n2: Shared<Node>) {
+recipe link_two_nodes(n1: Shared<Node>, n2: Shared<Node>) {
     n1.next = n2
     n2.prev = n1.watch!()  # Create weak back-reference
 }
@@ -518,7 +518,7 @@ func link_two_nodes(n1: Shared<Node>, n2: Shared<Node>) {
 
 ```razorforge
 # Owned container - moves values
-func process_list() -> List<Node> {
+recipe process_list() -> List<Node> {
     let list: List<Node> = List()
     
     let n1 = Node(1)
@@ -531,7 +531,7 @@ func process_list() -> List<Node> {
 }
 
 # Shared container - for multiple access
-func shared_cache() -> Dict<Shared<String>, Shared<Document>> {
+recipe shared_cache() -> Dict<Shared<String>, Shared<Document>> {
     let cache = Dict()
     
     let key = String("report")

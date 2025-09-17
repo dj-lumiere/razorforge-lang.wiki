@@ -9,7 +9,7 @@ struct Container<T> {
     value: T
 }
 
-func process<T>(item: T) -> T {
+recipe process<T>(item: T) -> T {
     return item
 }
 ```
@@ -47,7 +47,7 @@ Require type to implement features/traits:
 
 ```razorforge
 @type_requirement(T => T follows Comparable)
-func sort<T>(list: List<T>) {
+recipe sort<T>(list: List<T>) {
     # Can use Comparable methods on T
 }
 
@@ -104,7 +104,7 @@ if dogs from List<Animal> {
 Use the `from` operator to check type relationships at runtime:
 
 ```razorforge
-func feed_animals(animals: List<Animal>) {
+recipe feed_animals(animals: List<Animal>) {
     if animals from List<Dog> {
         # Special handling for dogs
     }
@@ -119,7 +119,7 @@ Generic types can have dependent/associated types:
 @type_requirement(T => T follows Container)
 struct Processor<T> {
     # T.Element is an associated type from Container
-    func process(container: T) -> T.Element {
+    recipe process(container: T) -> T.Element {
         return container.first()
     }
 }
@@ -132,12 +132,12 @@ Methods can have their own type parameters:
 ```razorforge
 struct DataStore {
     @type_requirement(T => T follows Serializable)
-    func save<T>(item: T) {
+    recipe save<T>(item: T) {
         # Serialize and save
     }
     
     @type_requirement(T => T from BaseModel)
-    func load<T>() -> T? {
+    recipe load<T>() -> T? {
         # Load and deserialize
     }
 }
@@ -151,7 +151,7 @@ The compiler infers types where possible:
 let list = List<i32>()  # Explicit
 list.push(42)           # T inferred as i32
 
-func identity<T>(x: T) -> T {
+recipe identity<T>(x: T) -> T {
     return x
 }
 
@@ -199,11 +199,11 @@ class SortedContainer<T>:
 struct Stack<T> {
     items: List<T>
     
-    func push(item: T) {
+    recipe push(item: T) {
         items.push(item)
     }
     
-    func pop() -> T? {
+    recipe pop() -> T? {
         if items.is_empty() {
             return none
         }
@@ -221,7 +221,7 @@ let value = int_stack.pop()  # i32?
 
 ```razorforge
 @type_requirement(T => T follows Numeric)
-func sum<T>(values: List<T>) -> T {
+recipe sum<T>(values: List<T>) -> T {
     var total = T.zero()  # Numeric provides zero()
     for value in values {
         total += value  # Numeric provides += operator

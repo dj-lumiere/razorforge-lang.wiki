@@ -15,7 +15,7 @@ This separation provides clear distinction between user input, program output, a
 ```razorforge
 import console/input_line
 
-func main() {
+recipe main() {
     # Read a line from stdin
     let name = input_line()
 }
@@ -41,7 +41,7 @@ let age = loop {
 ```razorforge
 import Console/display
 
-func main() {
+recipe main() {
     # Write with newline
     display_line("Hello, world!")
     
@@ -77,7 +77,7 @@ display_colored("Error!", color: Red)
 ```razorforge
 import Console/debug
 
-func main() {
+recipe main() {
     # Debug information
     debug_line("Starting application...")
 }
@@ -116,7 +116,7 @@ recipe main():
 ### Menu Systems
 
 ```razorforge
-func show_menu() -> int {
+recipe show_menu() -> int {
     display_line("Choose an option:")
     display_line("1. Create file")
     display_line(''2. Read file'') 
@@ -138,7 +138,7 @@ func show_menu() -> int {
 
 ```razorforge
 # Simple progress bar
-func show_progress(current: int, total: int) {
+recipe show_progress(current: int, total: int) {
     let percent = (current * 100) / total
     let bar_length = 50
     let filled = (current * bar_length) / total
@@ -163,7 +163,7 @@ for i in 0..100 {
 ### Graceful Input Handling
 
 ```razorforge
-func safe_input<T>(prompt: Text, parser: func(Text) -> Result<T, ParseError>) -> T {
+recipe safe_input<T>(prompt: Text, parser: recipe(Text) -> Result<T, ParseError>) -> T {
     loop {
         let input_text = input.read_line(prompt)
         whem input_text.parser() {

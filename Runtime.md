@@ -54,7 +54,7 @@ import runtime/reflection  # Enables codegen in RazorForge
 reflection.get_type_name(obj) -> Text
 reflection.get_fields(obj) -> List<FieldInfo>     # Public only
 reflection.set_field(target, new_value)           # Public only
-reflection.get_methods(obj) -> List<Func>         # Public only
+reflection.get_methods(obj) -> List<recipe>         # Public only
 
 # Code generation
 reflection.generate_class!(Text) -> T()

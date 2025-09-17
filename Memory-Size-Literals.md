@@ -120,7 +120,7 @@ let total_data = bandwidth * duration     # 6,000 megabits = 750 MB
 ### Conditional Allocation
 
 ```razorforge
-func allocate_appropriate(size: MemorySize) -> cptr<u8> {
+recipe allocate_appropriate(size: MemorySize) -> cptr<u8> {
     if size < 1kib {
         return get_stack(size)             # Small: use stack
     } else if size < 1mib {

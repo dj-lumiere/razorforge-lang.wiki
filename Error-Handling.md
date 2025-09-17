@@ -11,13 +11,13 @@ struct MyError follows Crashable {
     message: Text
     code: i32
     
-    func crash_message() -> Text {
+    recipe crash_message() -> Text {
         return f"Error {code}: {message}"
     }
 }
 
 # Throwing errors
-func risky_operation() -> i32 {
+recipe risky_operation() -> i32 {
     if something_wrong {
         crash!(MyError { message: "Operation failed", code: 500 })
     }
@@ -101,7 +101,7 @@ write(f"Found user: {user.name}")
 
 ```razorforge
 # RazorForge also uses ? suffix for nullable
-func try_divide(a: i32, b: i32) -> i32? {
+recipe try_divide(a: i32, b: i32) -> i32? {
     unless b != 0:
         return None
     return a / b
@@ -119,7 +119,7 @@ write(f"Result: {result}")
 ### Result Type (check_ prefix) - No Wrappers
 
 ```razorforge
-func check_parse_number(text: Text) -> Result<i32> {
+recipe check_parse_number(text: Text) -> Result<i32> {
     # Returns direct value or Error
 }
 
@@ -134,12 +134,12 @@ whem check_parse_number("42") {
 
 ```razorforge
 # try_ prefix for nullable (T?)
-func try_find(id: i32) -> User? {
+recipe try_find(id: i32) -> User? {
     # Returns User or None
 }
 
 # check_ prefix for Result<T> (can error)
-func check_divide(a: i32, b: i32) -> Result<i32> {
+recipe check_divide(a: i32, b: i32) -> Result<i32> {
     if b == 0 {
         return Error("Division by zero")
     }
@@ -147,7 +147,7 @@ func check_divide(a: i32, b: i32) -> Result<i32> {
 }
 
 # ! suffix for operations that can crash
-func divide!(a: i32, b: i32) -> i32 {
+recipe divide!(a: i32, b: i32) -> i32 {
     if b == 0 {
         crash!("Division by zero")
     }
@@ -158,7 +158,7 @@ func divide!(a: i32, b: i32) -> i32 {
 ### Error Propagation
 
 ```razorforge
-func check_process() -> Result<Data> {
+recipe check_process() -> Result<Data> {
     let input = check_read_file("input.txt")?  # ? propagates Error
     let parsed = check_parse_data(input)?
     let result = check_transform(parsed)?

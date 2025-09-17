@@ -167,20 +167,20 @@ Itertools respect RazorForge's memory model:
 
 ```razorforge
 # Operations on different wrapper types
-func process_shared(items: Shared<List<i32>>) {
+recipe process_shared(items: Shared<List<i32>>) {
     # Shared allows mutation through iterator
     items.where(x => x > 0)
          .select(x => x * 2)
          .to_list()
 }
 
-func process_referred(items: Referred<List<i32>>) {
+recipe process_referred(items: Referred<List<i32>>) {
     # Referred allows read-only operations
     let sum = items.sum(x => x)
     let max = items.max(x => x)
 }
 
-func process_hijacked(items: Hijacked<List<i32>>) {
+recipe process_hijacked(items: Hijacked<List<i32>>) {
     # Hijacked allows full mutation
     items.where(x => x < 0)
          .for_each(x => x.negate!())  # Mutate in place
@@ -198,7 +198,7 @@ let threshold = 100
 list.where(x => x > threshold)
 
 # ✅ OK: Use named function
-func above_100(x: i32) -> bool {
+recipe above_100(x: i32) -> bool {
     x > 100
 }
 list.where(above_100)
@@ -212,7 +212,7 @@ list.where_greater_than(100)
 ### Pipeline Processing
 
 ```razorforge
-func process_records(records: Referred<List<Record>>) -> List<Summary> {
+recipe process_records(records: Referred<List<Record>>) -> List<Summary> {
     records
         .where(r => r.valid)
         .group_by(r => r.category)
@@ -229,7 +229,7 @@ func process_records(records: Referred<List<Record>>) -> List<Summary> {
 ### Data Analysis
 
 ```razorforge
-func analyze_data(data: Referred<List<DataPoint>>) {
+recipe analyze_data(data: Referred<List<DataPoint>>) {
     let stats = {
         mean: data.average(d => d.value),
         min: data.min(d => d.value),
@@ -245,7 +245,7 @@ func analyze_data(data: Referred<List<DataPoint>>) {
 ### Batch Processing
 
 ```razorforge
-func batch_process(items: Hijacked<List<Item>>) {
+recipe batch_process(items: Hijacked<List<Item>>) {
     items
         .chunk(100)                 # Process in batches of 100
         .for_each_parallel(batch => {
