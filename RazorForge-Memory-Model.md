@@ -4,16 +4,16 @@
 
 RazorForge memory management follows a simple narrative:
 
-1. **Functions create floating objects** - exist in memory but no one has a link to them
-2. **First person establishes a link** - "catching" creates a symbolic link (pointer) to the object
-3. **Creating tokens invalidates source** - each token transformation breaks the previous link
-4. **Out of scope = everything dies** - links severed, objects destroyed, no questions asked
+1. **Functions create floating objects**—exist in memory but no one has a link to them
+2. **First person establishes a link**—"catching" creates a symbolic link (pointer) to the object
+3. **Creating tokens invalidates source**—each token transformation breaks the previous link
+4. **Out of scope = everything dies**—links severed, objects destroyed, no questions asked
 
-The `!` suffix marks operations that can crash/panic on invalid use - these are the "dangerous" actions in our story.
+The `!` suffix marks operations that can crash/panic on invalid use—these are the "dangerous" actions in our story.
 
 ## Core Concept: Links, Not Ownership
 
-When you "catch" a floating object, you're not taking possession - you're establishing a symbolic link to it:
+When you "catch" a floating object, you're not taking possession—you're establishing a symbolic link to it:
 
 ```razorforge
 recipe create() -> Node {
@@ -31,17 +31,17 @@ source link:**
 
 ### Group 1—Exclusive Borrowing (Single-threaded, requires usurping)
 
-- 🔴 **`hijack!`** - Exclusive write access
+- 🔴 **`hijack!`**—Exclusive write access
 
 ### Group 2—Reference Counting (Single-threaded)
 
-- 🟢 **`share!`** - Shared ownership with interior mutability (RC+RefCell)
-- 🟤 **`watch!`** - Weak observer (doesn't prevent destruction)
+- 🟢 **`share!`**—Shared ownership with interior mutability (RC+RefCell)
+- 🟤 **`watch!`**—Weak observer (doesn't prevent destruction)
 
 ### Group 3—Thread-Safe Reference Counting
 
-- 🔵 **`thread_share!`** - Thread-safe shared ownership (Arc+Mutex)
-- 🟣 **`thread_watch!`** - Thread-safe weak observer
+- 🔵 **`thread_share!`**—Thread-safe shared ownership (Arc+Mutex)
+- 🟣 **`thread_watch!`**—Thread-safe weak observer
 
 **Critical Rule**: Once you choose a group, you cannot mix with other groups. Pick your color scheme and commit!
 
@@ -269,7 +269,7 @@ thread.field = 100             # Compiler handles mutex lock/unlock
 
 ## Detailed Token Behaviors
 
-### 🔴 hijack! - Exclusive Rewritable Access
+### 🔴 hijack!—Exclusive Rewritable Access
 
 ```razorforge
 let data = List<s32>()
@@ -280,7 +280,7 @@ exclusive.push(42)              # Can modify through exclusive access
 # let s = exclusive.share!()    # ERROR: Can't share while hijacked
 ```
 
-### 🟢 share! - Single-Thread Shared Ownership
+### 🟢 share!—Single-Thread Shared Ownership
 
 ```razorforge
 let data = Node()
@@ -295,7 +295,7 @@ shared2.value = 100             # Both can modify
 let weak = shared1.watch!()     # shared1 still valid (can watch shared)
 ```
 
-### 🟤 watch! - Single-Thread Weak Observer
+### 🟤 watch!—Single-Thread Weak Observer
 
 ```razorforge
 let data = Node()
@@ -310,7 +310,7 @@ if watched.try_share!() is Shared<Node> s {
 }
 ```
 
-### 🔵 thread_share! - Thread-Safe Shared Ownership
+### 🔵 thread_share!—Thread-Safe Shared Ownership
 
 ```razorforge
 let data = Node()
@@ -328,7 +328,7 @@ recipe increment(n: threadShared<Node>) {
 spawn_thread_func!(increment, thread2)
 ```
 
-### 🟣 thread_watch! - Thread-Safe Weak Observer
+### 🟣 thread_watch!—Thread-Safe Weak Observer
 
 ```razorforge
 let data = Node()
@@ -340,7 +340,7 @@ if watched.try_thread_share!() is threadShared<Node> s {
 }
 ```
 
-### steal! - Reclaim Direct Link
+### steal!—Reclaim Direct Link
 
 ```razorforge
 let data = Node()
@@ -353,7 +353,7 @@ let hij = mine_again.hijack!()
 let mine_again2 = hij.steal!() # possible always for hijack and refer.
 ```
 
-### release! - Release the RC.
+### release!—Release the RC.
 
 ```razorforge
 let shared = data.share!()  # RC = 1
@@ -376,15 +376,15 @@ s2.release!()               # Removed from tracking
 
 # At scope end or steal attempt:
 let owned = shared.steal!() # Debug: WARNING: Unreleased references!
-# - "s3" created at line 12
+# "s3" created at line 12
 # RC=2, cannot steal (need RC=1)
 ```
 
-## danger! Zone - Breaking All Rules
+## danger! Zone—Breaking All Rules
 
 In `danger!` blocks, you can violate all safety rules:
 
-### snatch! - Force Ownership (Unsafe)
+### snatch!—Force Ownership (Unsafe)
 
 ```razorforge
 danger! {
@@ -466,10 +466,10 @@ danger! {
 
 #### Why Snatched<T> Is Important
 
-- Type safety even in unsafe code - Can't accidentally mix snatched with normal types
-- Clear contamination - Snatched data is visibly tainted
-- Function arguments - Can pass snatched data to functions
-- Audit trail - Can grep for Snatched< to find all violent operations
+- Type safety even in unsafe code—Can't accidentally mix snatched with normal types
+- Clear contamination—Snatched data is visibly tainted
+- Function arguments—Can pass snatched data to functions
+- Audit trail—Can grep for Snatched< to find all violent operations
 
 #### Warning
 
@@ -543,6 +543,61 @@ recipe shared_cache() -> Dict<Shared<String>, Shared<Document>> {
     return cache
 }
 ```
+
+## Inline Equivalency
+
+Non-usurping functions preserve tokens through inline equivalency:
+
+```razorforge
+recipe process(h: Hijacked<Node>) {
+    h.value = 42
+}
+
+let h = node.hijack!()
+process(h)  # h still valid - not consumed
+use(h)  # Can still use h
+
+# This is equivalent to inlining:
+let h = node.hijack!()
+{ h.value = 42 }  # Inlined body
+use(h)  # Of course h is still valid!
+```
+
+Only usurping functions transfer ownership.
+
+## Container Element Access
+
+Elements in containers cannot be individually hijacked:
+```razorforge
+let list: List<Node> = [Node(1), Node(2), Node(3)]
+# let h = list[0].hijack!()  # ERROR: Can't hijack element in place
+
+# Must remove from container first:
+let elem = list.pop()
+let h = elem.hijack!()  # OK: Now owned
+
+# Or hijack the entire container:
+let h_list = list.hijack!()
+h_list[0].value = 42  # Modify through container
+```
+
+## No Partial Hijacking
+
+Objects maintain validity as a whole—you cannot hijack individual fields:
+```razorforge
+class Person {
+    first_name: String
+    last_name: String
+}
+
+let p = Person!("John", "Doe")
+# let h_first = p.first_name.hijack!()  # ERROR: Would break object validity
+
+let h = p.hijack!()  # Hijack whole person
+h.first_name = "Jane"  # Modify through whole object
+```
+
+This maintains object invariants established by constructors.
 
 ### Thread-Safe Structures
 
@@ -647,21 +702,21 @@ Every memory operation (except creating multiple readers/watchers) invalidates i
 
 RazorForge introduces several novel concepts:
 
-1. **Floating Objects** - Functions return unlinked objects that must be caught
-2. **Invalidation Principle** - Every token creation invalidates the source
-3. **Container Ownership** - Containers own by default, move semantics
-4. **No Mixed Types** - Containers can't mix owned and shared
-5. **Colored Token System** - Six explicit access types in three exclusive groups
-6. **Theatrical Operations** - Memory operations as dramatic actions (steal!, hijack!, snatch!)
-7. **No Lifetime Annotations** - Prevented by design, not checked
-8. **Explicit Crashability** - `!` suffix warns of panic potential
+1. **Floating Objects**—Functions return unlinked objects that must be caught
+2. **Invalidation Principle**—Every token creation invalidates the source
+3. **Container Ownership**—Containers own by default, move semantics
+4. **No Mixed Types**—Containers can't mix owned and shared
+5. **Colored Token System**—Six explicit access types in three exclusive groups
+6. **Theatrical Operations**—Memory operations as dramatic actions (steal!, hijack!, snatch!)
+7. **No Lifetime Annotations**—Prevented by design, not checked
+8. **Explicit Crashability**—`!` suffix warns of panic potential
 
 This creates a memory model that is:
 
-- **Teachable** - Visual metaphors everyone understands
-- **Safe** - Compile-time guarantees with runtime checks where needed
-- **Explicit** - Every dangerous operation is visible
-- **Complete** - Covers single-thread, multi-thread, and unsafe scenarios
+- **Teachable**—Visual metaphors everyone understands
+- **Safe**—Compile-time guarantees with runtime checks where needed
+- **Explicit**—Every dangerous operation is visible
+- **Complete**—Covers single-thread, multi-thread, and unsafe scenarios
 
 The model proves you can have memory safety without lifetime annotations by simply preventing the operations that would
 require them, while making all memory operations explicit and invalidating sources to prevent aliasing bugs.

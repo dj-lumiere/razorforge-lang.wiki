@@ -2,15 +2,29 @@
 
 ## Core Types
 
+## Type Hierarchy
+
+### Default Types (UTF-32)
+
+- `letter` - 32-bit Unicode codepoint (default)
+- `Text` - List<letter> (default)
+
+### Compatibility Types
+
+- `letter8`, `letter16` - For legacy encodings
+- `Text8`, `Text16` - For system interfaces
+
+Most code should use the default `letter` and `Text`.
+
 ### Letter Types
 
 #### Letter
 
 A single Unicode codepoint. The actual storage size varies by suffix:
 
-- **letter8**: 8-bit character (ASCII/extended ASCII)
-- **letter16**: 16-bit character (BMP characters)
-- **Letter**: Alias that defaults to the appropriate size for the language context (32-bit)
+- **letter8**: 8-bit letter (ASCII/extended ASCII)
+- **letter16**: 16-bit letter (BMP characters)
+- **letter**: 32-bit letter (UTF-32 encoded)
 
 ```razorforge
 let a: Letter = 'A'      # Latin letter
@@ -24,15 +38,12 @@ let bmp: letter16 = l16'中'
 
 ### Text Types
 
-#### Text = List<Letter>
+#### Text = List<letter>
 
-**Text is simply a mutable list of letters.** No special string type - it's just a regular collection.
-
-- **RazorForge**: `Text` is `List<letter8>` (UTF-8 compatible)
-- **Cake**: `Text` is `List<letter32>` (for simplicity and O(1) access)
+**Text is simply a mutable list of letters.** No special string type—it's just a regular collection.
 
 ```razorforge
-let message = "Hello, 世界!"  # Creates List<letter8> in RazorForge
+let message = "Hello, 世界!"  # Creates List<letter>
 let multiline = "This is
 a multiline
 text" # It supports multiline by default!
@@ -41,6 +52,8 @@ text" # It supports multiline by default!
 message[0] = 'h'  # Now "hello, 世界!"
 message.append('!')  # Now "hello, 世界!!"
 message.insert(5, ',')  # Insert at position
+let indexed = "Hello"
+indexed[2] = 'L'  # O(1) access and modification
 ```
 
 #### Text8 = List<letter8>
@@ -63,22 +76,6 @@ let utf16 = t16"Hello"
 utf16.append(l16'!')  # Append a 16-bit character
 ```
 
-#### Text32 = List<letter32>
-
-32-bit text (UTF-32) for O(1) character access.
-
-```razorforge
-let indexed = t32"Hello"
-indexed[2] = 'L'  # O(1) access and modification
-```
-
-#### Language-Specific Defaults
-
-- **RazorForge**:
-    - `"text"` → `List<letter8>` (UTF-8 compatible, memory efficient)
-- **Cake**:
-    - `"text"` → `List<letter32>` (UTF-32, simpler indexing)
-
 ## String Literals
 
 ```razorforge
@@ -88,9 +85,9 @@ let raw = r"C:\Users\path"         # Raw text (no escapes)
 let formatted = f"Value: {x}"      # String interpolation
 
 # Specific encodings
-let text8 = t8"ASCII only"        # List<letter8>
-let text16 = t16"한글"             # List<letter16>
-let text32 = t32"😀🎉"            # List<letter32>
+let text8 = t8"ASCII only"        # List<letter8>, encoded to utf-8
+let text16 = t16"한글"             # List<letter16>, encoded to utf-16
+let Text = "😀🎉"            # List<letter>, encoded to utf-32
 
 # Character literals
 let letter = 'A'                    # Single character
@@ -137,8 +134,8 @@ for letter in text {
 ```razorforge
 # Convert between encodings (creates new lists)
 let utf8 = "Hello"         # List<letter8>
-let utf16 = utf8.to_text16()  # List<letter16>
-let utf32 = utf8.to_text32()  # List<letter32>
+let utf16 = utf8.Text16()  # List<letter16>
+let utf32 = utf8.Text()    # List<letter>
 
 # Explicit encoding
 let legacy = text.encode(encoding: CP949)
@@ -260,11 +257,11 @@ let num_str = locale.format_number(1234.56)
 In Cake, text handling is even simpler:
 
 ```cake
-# Just use text - always List<letter32>
+# Just use text - always List<letter>
 let message = "Hello, 世界!"
 
 # Automatic conversion from literals
-let greeting = "Hello"  # Automatically List<letter32>
+let greeting = "Hello"  # Automatically List<letter>
 
 # Since it's a list, all list operations work
 message[0] = 'h'  # "hello, 世界!" (uses Letter which is 32-bit in Cake)
@@ -273,16 +270,14 @@ message.append('!')
 
 ## Performance Considerations
 
-| Operation         | Text (UTF-8)* | Text8   | Text16  | Text32  |
-|-------------------|---------------|---------|---------|---------|
-| Memory per ASCII  | 1 byte        | 1 byte  | 2 bytes | 4 bytes |
-| Memory per CJK    | 3 bytes       | N/A     | 2 bytes | 4 bytes |
-| Indexing          | O(1)          | O(1)    | O(1)    | O(1)    |
-| Modification      | O(1)          | O(1)    | O(1)    | O(1)    |
-| Iteration         | O(n)          | O(n)    | O(n)    | O(n)    |
-| Web compatibility | Native        | Convert | Convert | Convert |
-
-* this is true for RazorForge. In cake, Text == Text32.
+| Operation         | Text8   | Text16  | Text    |
+|-------------------|---------|---------|---------|
+| Memory per ASCII  | 1 byte  | 2 bytes | 4 bytes |
+| Memory per CJK    | 3 bytes | 2 bytes | 4 bytes |
+| Indexing          | O(1)    | O(1)    | O(1)    |
+| Modification      | O(1)    | O(1)    | O(1)    |
+| Iteration         | O(n)    | O(n)    | O(n)    |
+| Web compatibility | Native  | Convert | Convert |
 
 Since text is just a list, you get all the performance characteristics of the underlying list implementation.
 
@@ -306,11 +301,23 @@ RazorForge specific:
 
 - Text8: `t8"text"`
 - Text16: `t16"text"`
-- Text32: `t32"text"`
+- Text: `"text"`
+
+## Why UTF-32 Default?
+
+All languages default to UTF-32 (`text`/`letter`) for:
+- O(1) character indexing
+- No encoding errors
+- Simplest mental model
+
+Use `text8`/`text16` only when:
+- Interfacing with system APIs
+- Reading legacy files
+- Memory is critically constrained
 
 ## Key Insight: Text = List<Letter>
 
-The fundamental insight is that **text is not a special type** - it's just a regular list of letters. This means:
+The fundamental insight is that **text is not a special type**—it's just a regular list of letters. This means:
 
 - All list operations work on text
 - Text is mutable by default

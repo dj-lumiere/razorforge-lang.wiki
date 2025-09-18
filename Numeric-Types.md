@@ -123,3 +123,13 @@ Both languages support:
 3.14e10     # Scientific notation
 1_000_000   # Underscores for readability
 ```
+
+## System Types
+
+`syssint` and `sysuint` have special semantics:
+- Always wrapping arithmetic
+- Implicit conversions
+- Display as hex
+- "Black hole" in type coercion—always win
+
+These are for addresses and system values, not mathematical operations.
