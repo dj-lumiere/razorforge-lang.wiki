@@ -19,7 +19,7 @@ bits.push(false)
 **`List<T>`**: Dynamic array (like std::vector or Vec). Grows by doubling capacity. O(1) push/pop at end.
 
 ```razorforge
-let items = List<i32>()
+let items = List<s32>()
 items.push(42)  # Amortized O(1)
 ```
 
@@ -46,7 +46,7 @@ if unique.contains("apple") {
 **`Dict<K, V>`**: Hash map. O(1) average operations. Handles collisions with chaining or open addressing.
 
 ```razorforge
-let users = Dict<i32, User>()
+let users = Dict<s32, User>()
 users[123] = User("Alice")
 ```
 
@@ -55,7 +55,7 @@ users[123] = User("Alice")
 **`SortedSet<T>`**: B-tree set. Always sorted, O(log n) operations. Range queries efficient.
 
 ```razorforge
-let sorted = SortedSet<i32>()
+let sorted = SortedSet<s32>()
 sorted.insert(5)  # O(log n)
 let range = sorted.range(1, 10)  # Get all 1-10
 ```
@@ -98,7 +98,7 @@ list.insert_after(iter, new_node)  # O(1)
 **`Tuple`**: Heterogeneous fixed-size collection, struct under the hood.
 
 ```razorforge
-let t: Tuple<i32, Text, f64> = (42, "hello", 3.14)
+let t: Tuple<s32, Text, f64> = (42, "hello", 3.14)
 let first = t[0]   # 42
 let second = t[1]  # "hello"
 ```
@@ -157,7 +157,7 @@ let data: AnyArray<3> = [42, "hello", 3.14]
 
 ```razorforge
 # Stack-allocated slice - no heap allocation
-let stack_data = StackSlice<i32, 100>()
+let stack_data = StackSlice<s32, 100>()
 stack_data[0] = 42
 stack_data[99] = 100
 
@@ -170,7 +170,7 @@ let first = tiny[0]
 
 ```razorforge
 # Dynamic heap slice
-let heap_data = HeapSlice<i32>(1000)
+let heap_data = HeapSlice<s32>(1000)
 heap_data[0] = 42
 # Automatically freed when out of scope
 ```
@@ -190,7 +190,7 @@ let first = numbers[0]
 **RazorForge:**
 
 ```razorforge
-let numbers = List<i32>()
+let numbers = List<s32>()
 numbers.push(42)
 numbers.push(13)
 
@@ -200,7 +200,7 @@ let first = numbers[0]
 ### SortedSet with Indexing
 
 ```razorforge
-let sorted = SortedSet<i32>()
+let sorted = SortedSet<s32>()
 sorted.insert(5)
 sorted.insert(1)
 sorted.insert(3)
@@ -270,7 +270,7 @@ All sorted collections (SortedSet, SortedList, SortedDict) use the same B-tree s
 Collections are initialized using constructors with type specification:
 
 ```razorforge
-let list = List<i32>()
-let dict = Dict<Text, i32>()
+let list = List<s32>()
+let dict = Dict<Text, s32>()
 let sorted = SortedSet<Text>()
 ```

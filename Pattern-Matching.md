@@ -42,7 +42,7 @@ recipe divide(a: Integer, b: Integer) -> Fraction?:
 
 ```razorforge
 # Nullable with ? suffix
-let maybe_value: i32? = try_get_value()
+let maybe_value: s32? = try_get_value()
 unless maybe_value:
     write("No value!")
     return
@@ -68,7 +68,7 @@ whem check_parse("42") {
 ```razorforge
 variant Message {
     Text(Text),
-    Number(i32),
+    Number(s32),
     Quit
 }
 

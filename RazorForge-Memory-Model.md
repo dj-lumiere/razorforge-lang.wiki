@@ -29,16 +29,16 @@ let mine = create()  # 'mine' establishes first link to the floating object
 Once you link to an object, you can transform it into different access patterns. **Each transformation invalidates the
 source link:**
 
-### Group 1 - Exclusive Borrowing (Single-threaded, requires usurping)
+### Group 1—Exclusive Borrowing (Single-threaded, requires usurping)
 
 - 🔴 **`hijack!`** - Exclusive write access
 
-### Group 2 - Reference Counting (Single-threaded)
+### Group 2—Reference Counting (Single-threaded)
 
 - 🟢 **`share!`** - Shared ownership with interior mutability (RC+RefCell)
 - 🟤 **`watch!`** - Weak observer (doesn't prevent destruction)
 
-### Group 3 - Thread-Safe Reference Counting
+### Group 3—Thread-Safe Reference Counting
 
 - 🔵 **`thread_share!`** - Thread-safe shared ownership (Arc+Mutex)
 - 🟣 **`thread_watch!`** - Thread-safe weak observer
@@ -60,7 +60,7 @@ let ss = obj.thread_share!()  # obj becomes deadref
 # obj.value = 42            # ERROR: obj is invalidated!
 ```
 
-This prevents bypassing the memory safety system - you can't have both direct access and wrapped access simultaneously.
+This prevents bypassing the memory safety system—you can't have both direct access and wrapped access simultaneously.
 
 ## Container Semantics
 
@@ -104,7 +104,7 @@ Dict keys must be Copyable or explicitly shared:
 
 ```razorforge
 # Option 1: Copyable keys (primitives, structs with Copyable)
-let dict: Dict<i32, Node> = Dict()
+let dict: Dict<s32, Node> = Dict()
 dict.insert(42, node)  # Key copied, value moved
 
 # Option 2: Shared keys for classes
@@ -121,13 +121,13 @@ dict.insert(key.copy!(), node)  # Key copied, value moved
 
 ```razorforge
 # Owned list in dict
-Dict<i32, List<Node>>  # Dict owns Lists, Lists own Nodes
+Dict<s32, List<Node>>  # Dict owns Lists, Lists own Nodes
 
 # Shared structures  
 Dict<Shared<String>, Shared<List<Shared<Node>>>>  # Everything shared
 
 # Mixed ownership
-Dict<i32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
+Dict<s32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
 ```
 
 ## Core Operations
@@ -272,7 +272,7 @@ thread.field = 100             # Compiler handles mutex lock/unlock
 ### 🔴 hijack! - Exclusive Rewritable Access
 
 ```razorforge
-let data = List<i32>()
+let data = List<s32>()
 let exclusive = data.hijack!()  # data invalidated, exclusive has wrapped link
 exclusive.push(42)              # Can modify through exclusive access
 
@@ -503,7 +503,7 @@ If you're snatching regularly, reconsider your architecture.
 
 ```razorforge
 class Node {
-    value: i32,
+    value: s32,
     next: Shared<Node>?,
     prev: Watched<Node>?  # Weak to prevent cycles
 }
@@ -548,7 +548,7 @@ recipe shared_cache() -> Dict<Shared<String>, Shared<Document>> {
 
 ```razorforge
 class ThreadSafeNode {
-    value: i32,
+    value: s32,
     next: threadShared<ThreadSafeNode>?,
     prev: threadWatched<ThreadSafeNode>?
 }
@@ -571,7 +571,7 @@ func build_concurrent_list() -> threadShared<ThreadSafeNode> {
 
 ```razorforge
 # Pure lambdas (no captures allowed)
-func process_data(items: Hijacked<List<i32>>) -> List<i32> {
+func process_data(items: Hijacked<List<s32>>) -> List<s32> {
     items
         .where(x => x > 0)           # Keep positive numbers
         .select(x => x * x)          # Square them
@@ -596,25 +596,25 @@ By forbidding reference returns from functions, we eliminate the entire category
 Containers are just another form of ownership:
 
 - Moving into container invalidates source (deadref)
-- No lifetime issues because original is dead
+- No lifetime issues because the original is dead
 - Must explicitly use `Shared<T>` for shared access
 
 ### Theatrical Memory Management
 
 Every operation is dramatic and visible:
 
-- **steal!** - Taking back what's yours
-- **hijack!** - Forceful exclusive control
-- **snatch!** - Violent taking (danger only)
-- **share!** - Giving everyone RC keys
-- **watch!** - Observing from distance
+- **steal!**—Taking back what's yours
+- **hijack!**—Forceful exclusive control
+- **snatch!**—Violent taking (danger only)
+- **share!**—Giving everyone RC keys
+- **watch!**—Observing from a distance
 
 ### Clear Mental Model
 
 1. Objects float until linked
-2. Choose your token type (invalidates source)
+2. Choose your token type (invalidates the source)
 3. Containers own by default (move semantics)
-4. Everything dies at scope end
+4. Everything dies at the scope end
 
 ### The Invalidation Principle
 

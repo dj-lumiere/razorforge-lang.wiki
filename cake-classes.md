@@ -45,10 +45,10 @@ This allows fine-grained control over field access without writing explicit gett
 
 ```cake
 class BankAccount:
-    private var balance: i32 = 0
+    private var balance: s32 = 0
     private var pin: Text = "0000"
     
-    public recipe get_balance() -> i32:
+    public recipe get_balance() -> s32:
         return my.balance  # Can access own private members
 ```
 
@@ -89,10 +89,10 @@ class DatabaseConnection:
 
 ```cake
 class Calculator:
-    public recipe add(a: i32, b: i32) -> i32:
+    public recipe add(a: s32, b: s32) -> s32:
         return a + b
     
-    public var result: i32 = 0
+    public var result: s32 = 0
 ```
 
 ## Type-wise (Static) Members
@@ -101,14 +101,14 @@ Use `typewise` for class-level members shared across all instances:
 
 ```cake
 class Counter:
-    typewise private var total_created: i32 = 0
-    private var instance_id: i32
+    typewise private var total_created: s32 = 0
+    private var instance_id: s32
     
     public recipe new() -> Counter:
         typewise total_created += 1
         return Counter(instance_id: typewise total_created)
     
-    public recipe get_total_count() -> i32:
+    public recipe get_total_count() -> s32:
         return total_created
 ```
 
@@ -186,7 +186,7 @@ class Employee:
         return f"Salary: ${my.salary}"
 
 class Manager(Employee):
-    public var team_size: i32 = 0
+    public var team_size: s32 = 0
     
     public recipe get_team_info() -> Text:
         # Can access protected parent members

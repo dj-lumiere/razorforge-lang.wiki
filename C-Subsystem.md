@@ -10,7 +10,7 @@ RazorForge has comprehensive C interoperability for system programming.
 
 - `cptr<T>` - Pointer to T
 - `ccptr<T>` - Const pointer to T
-- `cvoid` - void (actually usys)
+- `cvoid` - void (actually sysuint)
 - `cnull` - NULL pointer
 - `cbool` - C bool
 
@@ -34,7 +34,7 @@ RazorForge has comprehensive C interoperability for system programming.
 - `carray<T>` - C array
 - `ccarray<T>` - Const C array
 
-Note: Most C types are just aliases to `usys` internally.
+Note: Most C types are just aliases to `sysuint` internally.
 
 #### Memory Allocation and Management
 
@@ -44,7 +44,7 @@ The `using` statement provides automatic memory management for C-allocated resou
 # Automatic heap allocation and cleanup
 using get_heap(1024b) as heap_ptr {         # malloc(1024)
     # Use heap_ptr
-    write_as<i32>(heap_ptr, 42)
+    write_as<s32>(heap_ptr, 42)
 }  # Automatically freed via use_logout
 
 using get_stack(256b) as stack_ptr {        # alloca(256)
@@ -71,9 +71,9 @@ C-allocated memory is properly freed even if errors occur.
 
 ```razorforge
 external "C" {
-    recipe malloc(size: usys) -> cptr<cvoid>
+    recipe malloc(size: sysuint) -> cptr<cvoid>
     recipe free(ptr: cptr<cvoid>)
-    recipe strlen(s: cptr<cchar>) -> usys
+    recipe strlen(s: cptr<cchar>) -> sysuint
     recipe printf(fmt: ccptr<cchar>, ...) -> cint
 }
 ```

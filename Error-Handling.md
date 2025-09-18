@@ -9,7 +9,7 @@ Both languages support custom error types by implementing the `Crashable` featur
 ```razorforge
 struct MyError follows Crashable {
     message: Text
-    code: i32
+    code: s32
     
     recipe crash_message() -> Text {
         return f"Error {code}: {message}"
@@ -17,7 +17,7 @@ struct MyError follows Crashable {
 }
 
 # Throwing errors
-recipe risky_operation() -> i32 {
+recipe risky_operation() -> s32 {
     if something_wrong {
         crash!(MyError { message: "Operation failed", code: 500 })
     }
@@ -101,14 +101,14 @@ write(f"Found user: {user.name}")
 
 ```razorforge
 # RazorForge also uses ? suffix for nullable
-recipe try_divide(a: i32, b: i32) -> i32? {
+recipe try_divide(a: s32, b: s32) -> s32? {
     unless b != 0:
         return None
     return a / b
 }
 
 # Usage with auto-unwrap
-let result: i32? = try_divide(10, 2)
+let result: s32? = try_divide(10, 2)
 unless result:
     write("Division failed")
     return
@@ -119,7 +119,7 @@ write(f"Result: {result}")
 ### Result Type (check_ prefix) - No Wrappers
 
 ```razorforge
-recipe check_parse_number(text: Text) -> Result<i32> {
+recipe check_parse_number(text: Text) -> Result<s32> {
     # Returns direct value or Error
 }
 
@@ -134,12 +134,12 @@ whem check_parse_number("42") {
 
 ```razorforge
 # try_ prefix for nullable (T?)
-recipe try_find(id: i32) -> User? {
+recipe try_find(id: s32) -> User? {
     # Returns User or None
 }
 
 # check_ prefix for Result<T> (can error)
-recipe check_divide(a: i32, b: i32) -> Result<i32> {
+recipe check_divide(a: s32, b: s32) -> Result<s32> {
     if b == 0 {
         return Error("Division by zero")
     }
@@ -147,7 +147,7 @@ recipe check_divide(a: i32, b: i32) -> Result<i32> {
 }
 
 # ! suffix for operations that can crash
-recipe divide!(a: i32, b: i32) -> i32 {
+recipe divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
         crash!("Division by zero")
     }

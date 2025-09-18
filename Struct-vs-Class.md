@@ -61,14 +61,14 @@ In both languages:
 
 ```razorforge
 struct Valid {
-    x: i32,
+    x: s32,
     y: f64,
     point: Point        # OK: Point is also a struct
 }
 
 struct Invalid {
-    x: i32,
-    # list: List<i32>  # ERROR: List is a class!
+    x: s32,
+    # list: List<s32>  # ERROR: List is a class!
 }
 ```
 
@@ -81,7 +81,7 @@ Classes are **reference types** that are shared via references.
 ```razorforge
 class Document {
     title: Text,
-    pages: i32
+    pages: s32
 }
 
 # RazorForge - explicit memory operations
@@ -197,8 +197,8 @@ be classes:
 ```razorforge
 # RCBlock must be a class to use memory operations
 class RCBlock<T> {
-    strong_count: usys,
-    weak_count: usys,
+    strong_count: sysuint,
+    weak_count: sysuint,
     data: T
 }
 ```

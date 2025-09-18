@@ -141,7 +141,7 @@ recipe in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> Boo
 ### Finding Patterns
 
 ```razorforge
-recipe find_plateau(arr: List<i32>, i: usys) -> bool {
+recipe find_plateau(arr: List<s32>, i: sysuint) -> bool {
     if i == 0 or i >= arr.len() - 1 {
         return false
     }

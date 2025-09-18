@@ -20,8 +20,8 @@ danger! {
 
 ```razorforge
 danger! {
-    let ptr: cptr<i32> = cnull
-    let value = reveal_as<i32>(ptr)  # No check, undefined behavior
+    let ptr: cptr<s32> = cnull
+    let value = reveal_as<s32>(ptr)  # No check, undefined behavior
 }
 ```
 
@@ -41,7 +41,7 @@ danger! {
 danger! {
     # Direct memory manipulation
     let addr = 0xDEADBEEF
-    write_as<i32>(addr, 999)  # Write to arbitrary address
+    write_as<s32>(addr, 999)  # Write to arbitrary address
     
     # Type punning
     let float: f32 = 3.14
@@ -104,12 +104,12 @@ danger! {
 ```razorforge
 danger! {
     # Read from address
-    let value = read_as<i32>(address)           # *(i32*)addr
-    let vol = volatile_read<i32>(address)       # *(volatile i32*)addr
+    let value = read_as<s32>(address)           # *(s32*)addr
+    let vol = volatile_read<s32>(address)       # *(volatile s32*)addr
     
     # Write to address  
-    write_as<i32>(address, 42)                  # *(i32*)addr = 42
-    volatile_write<i32>(address, 42)            # *(volatile i32*)addr = 42
+    write_as<s32>(address, 42)                  # *(s32*)addr = 42
+    volatile_write<s32>(address, 42)            # *(volatile s32*)addr = 42
     
     # Invalidate memory
     invalidate<T>(value)                        # Force invalidate, free(value)
@@ -121,12 +121,12 @@ danger! {
 ```razorforge
 danger! {
     # Get address of object as different pointer type
-    let int_val: i32 = 42
+    let int_val: s32 = 42
     let ptr = obtain_as<u32>(int_val)           # (u32*)&int_val
     
     # Dereference pointer as different type
     let float_ptr: cptr<f32> = get_some_ptr()
-    let as_int = reveal_as<i32>(float_ptr)      # *(i32*)float_ptr
+    let as_int = reveal_as<s32>(float_ptr)      # *(s32*)float_ptr
 }
 ```
 
@@ -135,7 +135,7 @@ danger! {
 ```razorforge
 danger! {
     let obj = MyStruct { x: 10, y: 20 }
-    let address = addr_of(obj)                  # &obj as usys
+    let address = addr_of(obj)                  # &obj as sysuint
 }
 ```
 
@@ -166,13 +166,13 @@ danger! {
 ```razorforge
 danger! {
     # Memory-mapped I/O
-    const GPIO_BASE: usys = 0x40020000
+    const GPIO_BASE: sysuint = 0x40020000
     volatile_write<u32>(GPIO_BASE + 0x14, 0xFF)  # Set GPIO pins
     
     # DMA setup
-    const DMA_SRC: usys = 0x20000000
-    const DMA_DST: usys = 0x20001000
-    write_as<usys>(DMA_CONTROL, DMA_SRC)
+    const DMA_SRC: sysuint = 0x20000000
+    const DMA_DST: sysuint = 0x20001000
+    write_as<sysuint>(DMA_CONTROL, DMA_SRC)
 }
 ```
 
@@ -199,7 +199,7 @@ danger! {
 danger! {
     # Call C function with raw pointers
     let buffer = get_heap(256b)
-    let c_str = obtain_as<i8>(buffer)
+    let c_str = obtain_as<s8>(buffer)
     
     # Call external C function
     let result = c_function(c_str, 256)

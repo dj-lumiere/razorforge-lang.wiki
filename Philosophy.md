@@ -35,7 +35,7 @@ Most languages try to be everything to everyone and end up mediocre at everythin
 **RazorForge**: Explicit operations because systems programmers need to know exactly when allocations happen
 
 ```razorforge
-let data = List<i32>()
+let data = List<s32>()
 let shared = data.share!()  # Explicit RC creation via method chaining
 ```
 

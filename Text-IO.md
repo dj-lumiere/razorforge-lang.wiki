@@ -8,8 +8,8 @@
 
 A single Unicode codepoint. The actual storage size varies by suffix:
 
-- **Letter8**: 8-bit character (ASCII/extended ASCII)
-- **Letter16**: 16-bit character (BMP characters)
+- **letter8**: 8-bit character (ASCII/extended ASCII)
+- **letter16**: 16-bit character (BMP characters)
 - **Letter**: Alias that defaults to the appropriate size for the language context (32-bit)
 
 ```razorforge
@@ -18,8 +18,8 @@ let emoji: Letter = '😀'  # Emoji (single codepoint)
 let cjk: Letter = '中'   # CJK character
 
 # Explicit sizing
-let ascii: Letter8 = l8'A'
-let bmp: Letter16 = l16'中'
+let ascii: letter8 = l8'A'
+let bmp: letter16 = l16'中'
 ```
 
 ### Text Types
@@ -28,11 +28,11 @@ let bmp: Letter16 = l16'中'
 
 **Text is simply a mutable list of letters.** No special string type - it's just a regular collection.
 
-- **RazorForge**: `Text` is `List<Letter8>` (UTF-8 compatible)
-- **Cake**: `Text` is `List<Letter32>` (for simplicity and O(1) access)
+- **RazorForge**: `Text` is `List<letter8>` (UTF-8 compatible)
+- **Cake**: `Text` is `List<letter32>` (for simplicity and O(1) access)
 
 ```razorforge
-let message = "Hello, 世界!"  # Creates List<Letter8> in RazorForge
+let message = "Hello, 世界!"  # Creates List<letter8> in RazorForge
 let multiline = "This is
 a multiline
 text" # It supports multiline by default!
@@ -43,18 +43,18 @@ message.append('!')  # Now "hello, 世界!!"
 message.insert(5, ',')  # Insert at position
 ```
 
-#### Text8 = List<Letter8>
+#### Text8 = List<letter8>
 
 8-bit text, primarily UTF-8 but also supports legacy encodings.
 
 ```razorforge
-let utf8 = t8"Hello, 世界!"        # List<Letter8>
+let utf8 = t8"Hello, 世界!"        # List<letter8>
 let ascii = t8"Hello"              # ASCII/Latin-1
 # Since it's just a list, you can modify it
 utf8[0] = l8'h'  # Now "hello, 世界!"
 ```
 
-#### Text16 = List<Letter16>
+#### Text16 = List<letter16>
 
 16-bit text for Windows interop and Asian encodings.
 
@@ -63,7 +63,7 @@ let utf16 = t16"Hello"
 utf16.append(l16'!')  # Append a 16-bit character
 ```
 
-#### Text32 = List<Letter32>
+#### Text32 = List<letter32>
 
 32-bit text (UTF-32) for O(1) character access.
 
@@ -75,30 +75,30 @@ indexed[2] = 'L'  # O(1) access and modification
 #### Language-Specific Defaults
 
 - **RazorForge**:
-    - `"text"` → `List<Letter8>` (UTF-8 compatible, memory efficient)
+    - `"text"` → `List<letter8>` (UTF-8 compatible, memory efficient)
 - **Cake**:
-    - `"text"` → `List<Letter32>` (UTF-32, simpler indexing)
+    - `"text"` → `List<letter32>` (UTF-32, simpler indexing)
 
 ## String Literals
 
 ```razorforge
 # Text literals (creates List<Letter>)
-let text = "Hello, world!"         # List<Letter8> in RazorForge
+let text = "Hello, world!"         # List<letter8> in RazorForge
 let raw = r"C:\Users\path"         # Raw text (no escapes)
 let formatted = f"Value: {x}"      # String interpolation
 
 # Specific encodings
-let text8 = t8"ASCII only"        # List<Letter8>
-let text16 = t16"한글"             # List<Letter16>
-let text32 = t32"😀🎉"            # List<Letter32>
+let text8 = t8"ASCII only"        # List<letter8>
+let text16 = t16"한글"             # List<letter16>
+let text32 = t32"😀🎉"            # List<letter32>
 
 # Character literals
 let letter = 'A'                    # Single character
 let unicode = '\u00FF'              # Unicode escape (\uXX for 8-bit)
 let unicode16 = '\u1234'            # Unicode escape (\uXXXX for 16-bit)
 let unicode32 = '\u12345678'        # Unicode escape (\uXXXXXXXX for 32-bit)
-let letter8 = l8'A'
-let letter16 = l16'A'
+let l8 = l8'A'
+let l16 = l16'A'
 ```
 
 ## Common Operations
@@ -108,7 +108,7 @@ Since text is just `List<Letter>`, all list operations work:
 ### Basic List Operations
 
 ```razorforge
-let text = "Hello"  # List<Letter8>
+let text = "Hello"  # List<letter8>
 
 # Indexing and modification
 text[0] = l8'h'     # "hello"
@@ -136,9 +136,9 @@ for letter in text {
 
 ```razorforge
 # Convert between encodings (creates new lists)
-let utf8 = "Hello"         # List<Letter8>
-let utf16 = utf8.to_text16()  # List<Letter16>
-let utf32 = utf8.to_text32()  # List<Letter32>
+let utf8 = "Hello"         # List<letter8>
+let utf16 = utf8.to_text16()  # List<letter16>
+let utf32 = utf8.to_text32()  # List<letter32>
 
 # Explicit encoding
 let legacy = text.encode(encoding: CP949)
@@ -167,7 +167,7 @@ Since text is just a list, building is straightforward:
 
 ```razorforge
 # Building texts (just list operations)
-var text = List<Letter8>()
+var text = List<letter8>()
 text.extend("Hello")    # Append all letters from "Hello"
 text.append(l8' ')
 text.extend("World")
@@ -221,7 +221,7 @@ write_file("output.txt", message)  # Always UTF-8
 
 ```razorforge
 # Store all user-facing text as UTF-8
-let message = "Hello, 世界!"  # List<Letter8>
+let message = "Hello, 世界!"  # List<letter8>
 
 # Use resource files for translations
 import i18n/messages
@@ -260,11 +260,11 @@ let num_str = locale.format_number(1234.56)
 In Cake, text handling is even simpler:
 
 ```cake
-# Just use text - always List<Letter32>
+# Just use text - always List<letter32>
 let message = "Hello, 世界!"
 
 # Automatic conversion from literals
-let greeting = "Hello"  # Automatically List<Letter32>
+let greeting = "Hello"  # Automatically List<letter32>
 
 # Since it's a list, all list operations work
 message[0] = 'h'  # "hello, 世界!" (uses Letter which is 32-bit in Cake)

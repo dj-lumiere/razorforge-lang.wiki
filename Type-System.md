@@ -31,11 +31,11 @@ CakeObject (root)
 ### RazorForge Type Categories
 
 - **Numeric Types**
-    - Signed fixed-size integers: `i8`, `i16`, `i32`, `i64`, `i128`
+    - Signed fixed-size integers: `s8`, `s16`, `s32`, `s64`, `s128`
     - Unsigned fixed-size integers: `u8`, `u16`, `u32`, `u64`, `u128`
     - IEEE754 binary floating point numbers: `f16`, `f32`, `f64`, `f128`
     - IEEE754 decimal floating point numbers: `d32`, `d64`, `d128`
-    - System specific integers: `isys`, `usys`
+    - System specific integers: `isys`, `sysuint`
 - **Text Types**: `Text`, `Text8`, `Text16`, `Text32`, `Bytes`
 - **Memory Wrappers**: `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `Referred<T>`
 - **Variants**: `Option<T>`, `Result<T>`
@@ -46,10 +46,10 @@ CakeObject (root)
 **Important**: No types are allowed to interoperate without explicit conversion.
 
 ```razorforge
-let x: i32 = 42
-let y: i64 = 100
-# let z = x + y  # ERROR: Cannot add i32 and i64
-let z = x.i64() + y  # OK: Explicit conversion
+let x: s32 = 42
+let y: s64 = 100
+# let z = x + y  # ERROR: Cannot add s32 and s64
+let z = x.s64() + y  # OK: Explicit conversion
 ```
 
 However, cake's `Integer`, `Decimal`, `Fraction` is exception, and the tier is `Decimal` > `Fraction` > `Integer`.
@@ -77,14 +77,14 @@ unless maybe_value:
 ### RazorForge
 
 ```razorforge
-let maybe_value: i32? = try_get_value()
+let maybe_value: s32? = try_get_value()
 unless maybe_value:
     write("No value!")
     return
 # maybe_value is auto-unwrapped here
 
 # Option<T> also available for compatibility
-let opt: Option<i32> = try_something()
+let opt: Option<s32> = try_something()
 whem opt {
     None => write("Nothing"),
     value => write(value)  # Direct value

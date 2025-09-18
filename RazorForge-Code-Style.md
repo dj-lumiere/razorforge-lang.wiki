@@ -19,7 +19,7 @@ Use snake_case:
 let user_name = "Alice"
 let total_count = 42
 
-recipe calculate_total(items: List<Item>) -> i32 {
+recipe calculate_total(items: List<Item>) -> s32 {
     # Calculate sum
 }
 ```
@@ -30,7 +30,7 @@ Use PascalCase:
 
 ```razorforge
 struct UserAccount {
-    user_id: i64,
+    user_id: s64,
     created_at: DateTime
 }
 
@@ -77,9 +77,9 @@ Use `__init__` for constructors:
 ```razorforge
 class Person {
     name: Text,
-    age: i32
+    age: s32
     
-    recipe __init__(name: Text, age: i32) {
+    recipe __init__(name: Text, age: s32) {
         my.name = name
         my.age = age
     }
@@ -107,17 +107,17 @@ if condition {
 Single-argument methods can be chained:
 
 ```razorforge
-let data = List<i32>()
-let shared = data.share!()  # Convert to Shared<List<i32>>
+let data = List<s32>()
+let shared = data.share!()  # Convert to Shared<List<s32>>
 let text = "42"
-let num = text.i32()        # Parse to i32
+let num = text.s32()        # Parse to s32
 ```
 
 Multi-argument methods with `forward` parameter:
 
 ```razorforge
-typewise recipe i32(forward a: Text, base: i32) -> i32 {
+typewise recipe s32(forward a: Text, base: s32) -> s32 {
     # Parse with base
 }
-let hex = "FF".i32(16)  # "FF" goes first due to 'forward'
+let hex = "FF".s32(16)  # "FF" goes first due to 'forward'
 ```

@@ -29,10 +29,10 @@ let big = 999999999999999999999999  # No overflow!
 Available in `bitter` mode or with explicit import:
 
 ```cake
-import std/fixed_width_numeral/{i32, f64, d64}
+import std/fixed_width_numeral/{s32, f64, d64}
 
 bitter recipe performance():
-    let x: i32 = 42      # 32-bit integer
+    let x: s32 = 42      # 32-bit integer
     let y: f64 = 3.14    # 64-bit binary float
     let z: d64 = 0.1     # 64-bit decimal float (exact 0.1)
 ```
@@ -41,25 +41,25 @@ bitter recipe performance():
 
 ### Integer Types
 
-| Type | Size     | Range              |
-|------|----------|--------------------|
-| i8   | 8 bits   | -128 to 127        |
-| i16  | 16 bits  | -32,768 to 32,767  |
-| i32  | 32 bits  | -2^31 to 2^31-1    |
-| i64  | 64 bits  | -2^63 to 2^63-1    |
-| i128 | 128 bits | -2^127 to 2^127-1  |
-| isys | Platform | Platform dependent |
+| Type    | Size     | Range              |
+|---------|----------|--------------------|
+| s8      | 8 bits   | -128 to 127        |
+| s16     | 16 bits  | -32,768 to 32,767  |
+| s32     | 32 bits  | -2^31 to 2^31-1    |
+| s64     | 64 bits  | -2^63 to 2^63-1    |
+| s128    | 128 bits | -2^127 to 2^127-1  |
+| syssint | Platform | Platform dependent |
 
 ### Unsigned Types
 
-| Type | Size     | Range              |
-|------|----------|--------------------|
-| u8   | 8 bits   | 0 to 255           |
-| u16  | 16 bits  | 0 to 65,535        |
-| u32  | 32 bits  | 0 to 2^32-1        |
-| u64  | 64 bits  | 0 to 2^64-1        |
-| u128 | 128 bits | 0 to 2^128-1       |
-| usys | Platform | Platform dependent |
+| Type    | Size     | Range              |
+|---------|----------|--------------------|
+| u8      | 8 bits   | 0 to 255           |
+| u16     | 16 bits  | 0 to 65,535        |
+| u32     | 32 bits  | 0 to 2^32-1        |
+| u64     | 64 bits  | 0 to 2^64-1        |
+| u128    | 128 bits | 0 to 2^128-1       |
+| sysuint | Platform | Platform dependent |
 
 ### Binary Floating Point Types (IEEE 754 Binary)
 

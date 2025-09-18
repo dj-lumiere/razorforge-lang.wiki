@@ -52,7 +52,7 @@ bitter recipe low_level_processing():
 
 ```cake
 bitter recipe calculate():
-    let x: i32 = 42           # 32-bit integer
+    let x: s32 = 42           # 32-bit integer
     let y: f64 = 3.14159      # 64-bit float
     let z: d64 = 0.1          # Decimal float (exact 0.1)
 ```

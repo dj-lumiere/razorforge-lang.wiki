@@ -22,7 +22,7 @@ import runtime/compilerservice
 compilerservice.get_compile_type_name<T>() -> Text
 compilerservice.field_names<T>() -> List<Text>
 compilerservice.field_types<T>() -> List<Type>
-compilerservice.field_count<T>() -> i32
+compilerservice.field_count<T>() -> s32
 compilerservice.size_of<T>() -> Size
 compilerservice.align_of<T>() -> Size
 
@@ -30,8 +30,8 @@ compilerservice.align_of<T>() -> Size
 compilerservice.has_method<T>(name: Text) -> bool
 
 # Source location
-compilerservice.get_line_number() -> usys
-compilerservice.get_column_number() -> usys
+compilerservice.get_line_number() -> sysuint
+compilerservice.get_column_number() -> sysuint
 compilerservice.get_file_name() -> Text
 compilerservice.get_caller_name() -> Text
 compilerservice.get_variable_name<T>(var: T) -> Text
@@ -104,12 +104,12 @@ import runtime/objecthacker
 objecthacker.call_method(obj, method, args)
 
 # Vtable manipulation
-objecthacker.get_vtable(obj) -> usys
+objecthacker.get_vtable(obj) -> sysuint
 objecthacker.set_vtable(obj, new_vtable)
 
 # Field hacking
 objecthacker.hack_object(obj, field_name, new_value)
-objecthacker.find_field_by_name(obj, field_name) -> usys
+objecthacker.find_field_by_name(obj, field_name) -> sysuint
 ```
 
 ### Usage Example

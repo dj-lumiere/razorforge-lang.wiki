@@ -54,7 +54,7 @@ recipe sort<T>(list: List<T>) {
 # Multiple features
 @type_requirement(T => T follows Hashable, Comparable, Serializable)
 struct IndexedSet<T> {
-    items: Dict<i32, T>
+    items: Dict<s32, T>
 }
 ```
 
@@ -63,9 +63,9 @@ struct IndexedSet<T> {
 Require type to be a specific type:
 
 ```razorforge
-@type_requirement(T => T is i32)
+@type_requirement(T => T is s32)
 struct IntegerContainer<T> {
-    value: T  # Must be i32
+    value: T  # Must be s32
 }
 ```
 
@@ -148,14 +148,14 @@ struct DataStore {
 The compiler infers types where possible:
 
 ```razorforge
-let list = List<i32>()  # Explicit
-list.push(42)           # T inferred as i32
+let list = List<s32>()  # Explicit
+list.push(42)           # T inferred as s32
 
 recipe identity<T>(x: T) -> T {
     return x
 }
 
-let result = identity(5)  # T inferred as i32
+let result = identity(5)  # T inferred as s32
 ```
 
 ## Cake Specifics
@@ -212,9 +212,9 @@ struct Stack<T> {
 }
 
 # Usage
-let int_stack = Stack<i32>()
+let int_stack = Stack<s32>()
 int_stack.push(42)
-let value = int_stack.pop()  # i32?
+let value = int_stack.pop()  # s32?
 ```
 
 ### Constrained Generic Function

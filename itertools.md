@@ -43,7 +43,6 @@ list.group_by(x => x.category)      # Group by key selector
 list.group_by(x => x.type, v => v.value)  # Group with value selector
 
 # Aggregation
-list.count()                        # Count all elements
 list.count(x => x.active)           # Count matching elements
 list.sum(x => x.value)              # Sum values
 list.average(x => x.score)          # Average values
@@ -64,10 +63,6 @@ list.first_or_default()             # First element or default value
 list.first(x => x.active)           # First matching element
 list.last()                         # Last element
 list.last_or_default()              # Last element or default
-list.single()                       # Single element (crashes if not exactly 1)
-list.single_or_default()            # Single element or default
-list.element_at(5)                  # Element at index
-list.element_at_or_default(5)       # Element at index or default
 ```
 
 ### Set Operations
@@ -76,7 +71,7 @@ list.element_at_or_default(5)       # Element at index or default
 list1.union(list2)                  # Combine unique elements
 list1.intersect(list2)              # Common elements
 list1.except(list2)                 # Elements in list1 not in list2
-list1.concat(list2)                 # Concatenate (keeps duplicates)
+list1.extend(list2)                 # Concatenate (keeps duplicates)
 list.distinct()                     # Remove duplicates
 list.distinct_by(x => x.id)         # Remove duplicates by key
 ```
@@ -167,20 +162,20 @@ Itertools respect RazorForge's memory model:
 
 ```razorforge
 # Operations on different wrapper types
-recipe process_shared(items: Shared<List<i32>>) {
+recipe process_shared(items: Shared<List<s32>>) {
     # Shared allows mutation through iterator
     items.where(x => x > 0)
          .select(x => x * 2)
          .to_list()
 }
 
-recipe process_referred(items: Referred<List<i32>>) {
+recipe process_referred(items: Referred<List<s32>>) {
     # Referred allows read-only operations
     let sum = items.sum(x => x)
     let max = items.max(x => x)
 }
 
-recipe process_hijacked(items: Hijacked<List<i32>>) {
+recipe process_hijacked(items: Hijacked<List<s32>>) {
     # Hijacked allows full mutation
     items.where(x => x < 0)
          .for_each(x => x.negate!())  # Mutate in place
@@ -198,7 +193,7 @@ let threshold = 100
 list.where(x => x > threshold)
 
 # ✅ OK: Use named function
-recipe above_100(x: i32) -> bool {
+recipe above_100(x: s32) -> bool {
     x > 100
 }
 list.where(above_100)
