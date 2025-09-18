@@ -27,7 +27,8 @@ RazorForge has comprehensive C interoperability for system programming.
 - `cint`, `cuint` - int types
 - `clong`, `culong` - long types
 - `cll`, `cull` - long long types
-- `f32`, `f64` - float, double
+- `cfloat`, `cdouble` - float, double
+- `csptr`, `cuptr` - `intptr_t`, `uintptr_t`
 
 #### Arrays
 
@@ -58,7 +59,7 @@ using c_malloc(100) as ptr {
 }
 
 # Managing C resources
-using fopen("file.txt", "r") as file{
+using fopen("file.txt", "r") as file {
     # file is automatically closed when leaving scope
 }
 ```

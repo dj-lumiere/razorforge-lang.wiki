@@ -41,25 +41,23 @@ bitter recipe performance():
 
 ### Integer Types
 
-| Type    | Size     | Range              |
-|---------|----------|--------------------|
-| s8      | 8 bits   | -128 to 127        |
-| s16     | 16 bits  | -32,768 to 32,767  |
-| s32     | 32 bits  | -2^31 to 2^31-1    |
-| s64     | 64 bits  | -2^63 to 2^63-1    |
-| s128    | 128 bits | -2^127 to 2^127-1  |
-| syssint | Platform | Platform dependent |
+| Type | Size     | Range             |
+|------|----------|-------------------|
+| s8   | 8 bits   | -128 to 127       |
+| s16  | 16 bits  | -32,768 to 32,767 |
+| s32  | 32 bits  | -2^31 to 2^31-1   |
+| s64  | 64 bits  | -2^63 to 2^63-1   |
+| s128 | 128 bits | -2^127 to 2^127-1 |
 
 ### Unsigned Types
 
-| Type    | Size     | Range              |
-|---------|----------|--------------------|
-| u8      | 8 bits   | 0 to 255           |
-| u16     | 16 bits  | 0 to 65,535        |
-| u32     | 32 bits  | 0 to 2^32-1        |
-| u64     | 64 bits  | 0 to 2^64-1        |
-| u128    | 128 bits | 0 to 2^128-1       |
-| sysuint | Platform | Platform dependent |
+| Type | Size     | Range        |
+|------|----------|--------------|
+| u8   | 8 bits   | 0 to 255     |
+| u16  | 16 bits  | 0 to 65,535  |
+| u32  | 32 bits  | 0 to 2^32-1  |
+| u64  | 64 bits  | 0 to 2^64-1  |
+| u128 | 128 bits | 0 to 2^128-1 |
 
 ### Binary Floating Point Types (IEEE 754 Binary)
 
@@ -78,6 +76,43 @@ bitter recipe performance():
 | d64  | 64 bits  | Scientific calculations |
 | d128 | 128 bits | High-precision math     |
 
+### System-Dependent Integer Types
+
+Platform-native integer types that match the architecture's word size. Used for memory addresses, offsets, and low-level
+operations.
+
+| Type    | Size               | Range                                                                                                      | Usage                              |
+|---------|--------------------|------------------------------------------------------------------------------------------------------------|------------------------------------|
+| syssint | Platform-dependent | 64-bit: -9,223,372,036,854,775,808 to 9,223,372,036,854,775,807<br>32-bit: -2,147,483,648 to 2,147,483,647 | Memory offsets, pointer arithmetic |
+| sysuint | Platform-dependent | 64-bit: 0 to 18,446,744,073,709,551,615<br>32-bit: 0 to 4,294,967,295                                      | Memory addresses, sizes, indices   |
+
+#### Special Semantics
+
+Unlike regular integer types, `syssint` and `sysuint` have unique behaviors:
+
+- **Always wrapping arithmetic**—No overflow checking
+- **Implicit conversions**—Can implicitly convert from/to other numeric types
+- **Hexadecimal display**—Always print as hex (e.g., `0xDEADBEEF`)
+- **Type coercion dominance**—In mixed arithmetic, result is always sys type (sysuint and syssint cannot be mixed
+  )
+
+```razorforge
+# Example behaviors
+let addr: sysuint = 0xFFFFFFFF_FFFFFFFF
+let next = addr + 1 # Wraps to 0, no panic
+
+# Type coercion
+let x: u32 = 100
+let y: sysuint = x  # Implicit conversion
+let z = x + y  # Result is sysuint
+
+# Display
+write!(addr)  # Prints: "0xFFFF_FFFF_FFFF_FFFF"
+```
+
+Note: These types are intended for low-level system programming. Use regular integer types (`s32`, `u64`, etc.) for
+normal arithmetic operations.
+
 ## Division Operations
 
 ### True Division (`/`)
@@ -92,7 +127,7 @@ let result = a / b  # Result is Fraction(5/2), not 2.5 or 2
 
 ### Integer Division (`//`)
 
-Supported for: `Integer`, `i` types, `u` types (Euclidean quotient)
+Supported for: `Integer`, `i` types, `u` types (Euclidean quotient), `sys` types
 
 ```razorforge
 let a = 7
@@ -102,7 +137,7 @@ let quot = a // b  # 2 (Euclidean quotient)
 
 ### Remainder (`%`)
 
-Supported for: `Integer`, `i` types, `u` types (Euclidean remainder)
+Supported for: `Integer`, `i` types, `u` types (Euclidean remainder), `sys` types
 
 ```razorforge
 let a = -7
@@ -127,6 +162,7 @@ Both languages support:
 ## System Types
 
 `syssint` and `sysuint` have special semantics:
+
 - Always wrapping arithmetic
 - Implicit conversions
 - Display as hex

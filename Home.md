@@ -30,7 +30,7 @@ Rather than creating one mediocre language that compromises on everything, we pr
 - [Error Handling](Error-Handling.md)
 - [Numeric Types](Numeric-Types.md)
 - [Collections](Collections.md)
-- [Text and I/O](Text-IO.md)
+- [Text and I/O](text-io.md)
 - [DateTime and Duration](DateTime-Duration.md)
 - [Comparison Operators](Comparison-Operators.md)
 

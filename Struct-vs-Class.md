@@ -57,6 +57,7 @@ Stack:
 In both languages:
 
 - structs can **only contain other value types**
+- structs **CANNOT HAVE MEMORY TOKEN TYPES**
 - structs have a size limit of **32KiB**
 
 ```razorforge
@@ -69,6 +70,12 @@ struct Valid {
 struct Invalid {
     x: s32,
     # list: List<s32>  # ERROR: List is a class!
+    # int: Integer     # ERROR: Integer is also a class!
+}
+
+struct Invalid2 {
+    x: s32,
+    # y: Hijacked<List<s32> # ERROR: No token types on struct
 }
 ```
 
@@ -164,7 +171,7 @@ Stack:                    Heap:
 - Classes share automatically via RC and incremental GC
 - Seamless but with clear semantics
 
-## Common Pitfall: The 2D Array Problem
+## Common Pitfall: The 2D List Problem
 
 This is why Python's list multiplication is dangerous:
 
@@ -180,7 +187,7 @@ With proper struct/class distinction:
 ```cake
 # Cake - CORRECT!
 value Row:
-    values: Array<Integer, 3> = [0, 0, 0]
+    values: List<Integer, 3> = [0, 0, 0]
 
 let matrix = List<Row>(3)  # 3 independent Row copies
 matrix[0].values[0] = 1    # Only first row affected
