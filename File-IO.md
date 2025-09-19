@@ -116,12 +116,12 @@ using open("data.txt", mode: FileIO.Read) as file:
     let content = file.read_all()
 
 # Write file  
-using open(''output.txt'', mode: FileIO.Write) as file:
-    file.write(''Hello from Cake!'')
+using open("output.txt", mode: FileIO.Write) as file:
+    file.write("Hello from Cake!")
 
 # Append to file
-using open(''log.txt'', mode: FileIO.Append) as file:
-    file.write(''Log entry\n'')
+using open("log.txt", mode: FileIO.Append) as file:
+    file.write("Log entry\n")
 ```
 
 ## File System Operations
@@ -132,22 +132,22 @@ Beyond file I/O, additional file system operations:
 import fs
 
 # Check file existence
-if fs.exists(''file.txt'') {
+if fs.exists("file.txt") {
     process_file()
 }
 
 # Create directory
-fs.create_dir!(''new_folder'')
+fs.create_dir!("new_folder")
 
 # List directory contents
-let entries = fs.list_dir!(''./'')
+let entries = fs.list_dir!("./")
 
 # Copy and move files
-fs.copy!(''source.txt'', ''dest.txt'')
-fs.move!(''old.txt'', ''new.txt'')
+fs.copy!("source.txt", "dest.txt")
+fs.move!("old.txt", "new.txt")
 
 # Delete files
-fs.remove!(''unwanted.txt'')
+fs.remove!("unwanted.txt")
 ```
 
 ## Best Practices

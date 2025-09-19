@@ -4,7 +4,7 @@ Console I/O operations use three distinct functions for the three standard strea
 
 - `input()` - Get from console input, stdin equivalent
 - `display()` - Display into the console window, stdout equivalent
-- `debug()` - Display as debug into the console window, stderr equivalent
+- `alert()` - Alert into the console window, stderr equivalent
 
 This separation provides clear distinction between user input, program output, and debug/error information.
 
@@ -26,10 +26,10 @@ recipe main() {
 ```razorforge
 # Read with validation
 let age = loop {
-    whem input_line("Enter your age: ").check_i32() {
-        is Error => display_line("Please enter a valid number")
-        if value >= 0 and value <= 150 => display_line("Age must be between 0 and 150")
-        _ => pass
+    when input_line("Enter your age: ").check_s32() {
+        is Error => display_line("Please enter a valid number"),
+        value when value >= 0 and value <= 150 => break value,
+        _ => display_line("Age must be between 0 and 150")
     }
 }
 ```
@@ -51,7 +51,7 @@ recipe main() {
     # Formatted output
     let name = "Alice"
     let age = 30
-    display_line(f"User: {name}, Age: {age}")
+    display_line("User: {name}, Age: {age}")
 }
 ```
 
@@ -75,11 +75,11 @@ display_colored("Error!", color: Red)
 ### Debug and Error Output
 
 ```razorforge
-import Console/debug
+import Console/alert
 
 recipe main() {
     # Debug information
-    debug_line("Starting application...")
+    alert_line("Starting application...")
 }
 ```
 
@@ -87,9 +87,9 @@ recipe main() {
 
 ```razorforge
 # Debug only in debug builds
-debug.when_debug {
-    debug_line("Debug mode active")
-    debug_line(f"Memory usage: {get_memory_usage()}")
+when DEBUG {
+    alert_line("Debug mode active")
+    alert_line("Memory usage: {get_memory_usage()}")
 }
 ```
 
@@ -98,17 +98,17 @@ debug.when_debug {
 In Cake, console I/O uses the same three functions:
 
 ```cake
-import Console/{input, display, debug}
+import Console/{input, display, alert}
 
 recipe main():
     # Input
     let name = input_line("What's your name? ")
-    
+
     # Output
-    display_line(f"Hello, {name}!")
-    
+    display_line("Hello, {name}!")
+
     # Debug
-    debug("User interaction completed")
+    alert("User interaction completed")
 ```
 
 ## Interactive Applications
@@ -116,19 +116,19 @@ recipe main():
 ### Menu Systems
 
 ```razorforge
-recipe show_menu() -> int {
+recipe show_menu() -> s32 {
     display_line("Choose an option:")
     display_line("1. Create file")
-    display_line(''2. Read file'') 
-    display_line(''3. Delete file'')
-    display_line(''0. Exit'')
-    
+    display_line("2. Read file")
+    display_line("3. Delete file")
+    display_line("0. Exit")
+
     loop {
-        let choice = input.read_line(''Enter choice (0-3): '')
-        whem choice.try_integer() {
-            is None => display_line(''Invalid choice, please try again'')
-            n if n >= 0 && n <= 3 => return n
-            _ => display_line(''Invalid choice, please try again'')
+        let choice = input_line("Enter choice (0-3): ")
+        when choice.try_s32() {
+            is None => display_line("Invalid choice, please try again"),
+            n when n >= 0 and n <= 3 => return n,
+            _ => display_line("Invalid choice, please try again")
         }
     }
 }
@@ -143,11 +143,11 @@ recipe show_progress(current: int, total: int) {
     let bar_length = 50
     let filled = (current * bar_length) / total
     
-    let bar = ''=''.repeat(filled) + '' ''.repeat(bar_length - filled)
-    display(f''\r[{bar}] {percent}%'')
+    let bar = "=".repeat(filled) + " ".repeat(bar_length - filled)
+    display(f"\r[{bar}] {percent}%")
     
     if current == total {
-        display_line('''')  # New line when complete
+        display_line("")  # New line when complete
     }
 }
 
@@ -168,8 +168,8 @@ recipe safe_input<T>(prompt: Text, parser: recipe(Text) -> Result<T, ParseError>
         let input_text = input.read_line(prompt)
         whem input_text.parser() {
             is Error error => {
-                debug.error(f''Parse error: {error}'')
-                display.write_line(''Invalid input, please try again'')
+                debug.error(f"Parse error: {error}")
+                display.write_line("Invalid input, please try again")
             }
             value => return value
         }
@@ -177,7 +177,7 @@ recipe safe_input<T>(prompt: Text, parser: recipe(Text) -> Result<T, ParseError>
 }
 
 # Usage
-let age = safe_input(''Enter age: '', |s| s.parse_int())
+let age = safe_input("Enter age: ", |s| s.parse_int())
 ```
 
 ## Stream Redirection
@@ -203,7 +203,7 @@ Console I/O respects standard Unix stream redirection:
 1. **Use appropriate streams**:
     - `input` for user interaction
     - `display` for program output
-    - `debug` for diagnostics and errors
+    - `alert` for diagnostics and errors
 
 2. **Validate input**: Always check user input for validity
 
@@ -220,6 +220,6 @@ Console I/O respects standard Unix stream redirection:
 | `input_line()`   | Slow        | Line buffered | Waits for user input |
 | `display()`      | Fast        | Buffered      | Batched output       |
 | `display_line()` | Fast        | Line buffered | Flushes on newline   |
-| `debug()`        | Fast        | Unbuffered    | Immediate output     |
+| `alert()`        | Fast        | Unbuffered    | Immediate output     |
 
-For high-performance applications, batch display output and minimize debug output in release builds.
+For high-performance applications, batch display output and minimize alert output in release builds.

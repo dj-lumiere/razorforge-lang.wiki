@@ -156,7 +156,7 @@ Multi-argument methods with `forward` parameter:
 ```razorforge
 recipe Integer(forward a: Text, base: Integer) -> Integer:
     # Parse with base
-''42''.Integer(base: 16) # ''42'' goes first due to 'forward'
+"42".Integer(base: 16) # "42" goes first due to 'forward'
 ```
 
 ## Indentation Amount
