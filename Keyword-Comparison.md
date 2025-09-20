@@ -1,0 +1,62 @@
+﻿# RazorForge/Cake Keyword Reference
+
+## Keywords Different from Traditional Languages
+
+| Traditional         | RazorForge/Cake  | Purpose                              |
+|---------------------|------------------|--------------------------------------|
+| `function`/`func`   | `recipe`         | Function declaration                 |
+| `class`             | `entity`         | Reference type (reference on assign) |
+| `struct`            | `record`         | Value type (copy on assign)          |
+| `enum`              | `menu`           | Enumeration                          |
+| `interface`/`trait` | `protocol`       | Interface/trait definition           |
+| `self`/`this`       | `my`             | Current instance reference           |
+| `super`/`base`      | `parent`         | Parent class reference               |
+| `extends`           | `from`           | Inheritance                          |
+| `implements`        | `follows`        | Protocol implementation              |
+| `static` (class)    | `typewise`       | Class-level static                   |
+| `static` (file)     | `global`         | File-level static                    |
+| `const`             | `preset`         | Constant/compile-time value          |
+| `switch`/`match`    | `when`           | Pattern matching                     |
+| `protected`         | `public(family)` | Family access modifier               |
+| `internal`          | `public(module)` | Module access modifier               |
+| `alias`/`typedef`   | `define`         | Type alias                           |
+| `static_assert`     | `requires`       | Compile-time assertion               |
+| `yield`             | `generate`       | Generator/iterator yield             |
+| `async`             | `suspended`      | Asynchronous function                |
+| `await`             | `waitfor`        | Wait for async result                |
+| `unsafe`            | `danger`         | Unsafe code block                    |
+| `enum` (Rust-style) | `variant`        | Tagged union (danger zone only)      |
+| `move`              | `usurping`       | Transfer ownership                   |
+
+## Keywords Same as Traditional Languages
+
+| Keyword               | Purpose                             |
+|-----------------------|-------------------------------------|
+| `let`                 | Read-only binding                   |
+| `var`                 | Rewritable binding                  |
+| `if`/`elif`/`else`    | Conditional branching               |
+| `for`/`while`/`loop`  | Iteration                           |
+| `break`/`continue`    | Loop control                        |
+| `return`              | Function return                     |
+| `import`              | Module import                       |
+| `using`               | Resource management/using statement |
+| `as`                  | Type casting/aliasing               |
+| `with`                | Context/with statement              |
+| `where`               | Constraint clause                   |
+| `in`/`to`/`step`      | Range/iteration operators           |
+| `and`/`or`/`not`      | Logical operators                   |
+| `is`/`isnot`          | Type checking                       |
+| `true`/`false`/`none` | Boolean/null literals               |
+| `private`/`public`    | Access modifiers                    |
+| `external`            | External/foreign function           |
+| `pass`                | No-op statement                     |
+| `then`                | Conditional then clause             |
+| `unless`              | Negative conditional                |
+
+## Compound/Negation Keywords
+
+| Keyword      | Purpose                   |
+|--------------|---------------------------|
+| `notfrom`    | Not inheriting from       |
+| `notin`      | Not in collection         |
+| `notfollows` | Not implementing protocol |
