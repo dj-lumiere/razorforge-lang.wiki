@@ -49,7 +49,7 @@ entity BankAccount:
     private var pin: Text = "0000"
     
     public recipe get_balance() -> s32:
-        return my.balance  # Can access own private members
+        return me.balance  # Can access own private members
 ```
 
 ### `public(family)` (Protected)
@@ -66,7 +66,7 @@ entity Vehicle:
 
 entity Car from Vehicle:
     public recipe drive():
-        my.start_engine()  # Can access parent's protected members
+        me.start_engine()  # Can access parent's protected members
 ```
 
 ### `public(module)` (Internal)
@@ -114,7 +114,7 @@ entity Counter:
 
 ## Self and Parent References
 
-### `my` (Self Reference)
+### `me` (Self Reference)
 
 - Refers to the current instance (possessive form)
 - Use to access instance members, especially when names might be ambiguous
@@ -124,7 +124,7 @@ entity Person:
     public var name: Text
     
     public recipe set_name(name: Text):
-        my.name = name  # Disambiguates parameter from field
+        me.name = name  # Disambiguates parameter from field
 ```
 
 ### `parent` (Super Reference)
@@ -169,26 +169,26 @@ entity Employee:
     
     public recipe __init__(name: Text, email: Text, department: Text) -> Employee:
         common total_employees += 1
-        my.name = name
-        my.email = email
-        my.department = department
-        my.employee_id = generate_id()
-        my.start_date = Date.today()
-        return my
+        me.name = name
+        me.email = email
+        me.department = department
+        me.employee_id = generate_id()
+        me.start_date = Date.today()
+        return me
     
     public recipe get_public_info() -> Text:
-        return f"Name: {my.name}, Email: {my.email}"
+        return f"Name: {me.name}, Email: {me.email}"
     
     public(family) recipe get_department_info() -> Text:
-        return f"Department: {my.department}"
+        return f"Department: {me.department}"
     
     private recipe get_salary_info() -> Text:
-        return f"Salary: ${my.salary}"
+        return f"Salary: ${me.salary}"
 
 entity Manager(Employee):
     public var team_size: s32 = 0
     
     public recipe get_team_info() -> Text:
         # Can access protected parent members
-        return f"{my.get_department_info()}, Team Size: {my.team_size}"
+        return f"{me.get_department_info()}, Team Size: {me.team_size}"
 ```

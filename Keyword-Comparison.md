@@ -9,7 +9,7 @@
 | `struct`            | `record`         | Value type (copy on assign)          |
 | `enum`              | `option`         | Enumeration                          |
 | `interface`/`trait` | `protocol`       | Interface/trait definition           |
-| `self`/`this`       | `my`             | Current instance reference           |
+| `self`/`this`       | `me`             | Current instance reference           |
 | `super`/`base`      | `parent`         | Parent class reference               |
 | `extends`           | `from`           | Inheritance                          |
 | `implements`        | `follows`        | Protocol implementation              |

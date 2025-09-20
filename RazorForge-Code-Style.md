@@ -80,8 +80,8 @@ entity Person {
     age: s32
     
     recipe __init__(name: Text, age: s32) {
-        my.name = name
-        my.age = age
+        me.name = name
+        me.age = age
     }
 }
 

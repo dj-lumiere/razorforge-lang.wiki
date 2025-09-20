@@ -113,7 +113,7 @@ recipe main():
 
 ## Interactive Applications
 
-### Menu Systems
+### Option Systems
 
 ```razorforge
 recipe show_menu() -> s32 {
