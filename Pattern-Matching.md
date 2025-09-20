@@ -98,4 +98,4 @@ Both languages support:
 - **Binding patterns**: `is TypeName variable_name`
 - **Guard patterns**: `is TypeName x and condition`
 - **Tuple destructuring**: `(x, y, z)`
-- **Variant patterns**: Matching on menu/variant values
+- **Variant patterns**: Matching on option/variant values

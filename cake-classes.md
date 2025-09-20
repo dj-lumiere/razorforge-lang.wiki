@@ -95,18 +95,18 @@ entity Calculator:
     public var result: s32 = 0
 ```
 
-## Type-wise (Static) Members
+## Common (Static) Members
 
-Use `typewise` for entity-level members shared across all instances:
+Use `common` for entity-level members shared across all instances:
 
 ```cake
 entity Counter:
-    typewise private var total_created: s32 = 0
+    common private var total_created: s32 = 0
     private var instance_id: s32
     
     public recipe new() -> Counter:
-        typewise total_created += 1
-        return Counter(instance_id: typewise total_created)
+        common total_created += 1
+        return Counter(instance_id: common total_created)
     
     public recipe get_total_count() -> s32:
         return total_created
@@ -164,11 +164,11 @@ entity Employee:
     public var email: Text
     
     # Shared across all employees
-    typewise var company_name: Text = "TechCorp"
-    typewise var total_employees: Integer = 0
+    common var company_name: Text = "TechCorp"
+    common var total_employees: Integer = 0
     
     public recipe __init__(name: Text, email: Text, department: Text) -> Employee:
-        typewise total_employees += 1
+        common total_employees += 1
         my.name = name
         my.email = email
         my.department = department

@@ -116,7 +116,7 @@ let num = text.s32()        # Parse to s32
 Multi-argument methods with `forward` parameter:
 
 ```razorforge
-typewise recipe s32(forward a: Text, base: s32) -> s32 {
+common recipe s32(forward a: Text, base: s32) -> s32 {
     # Parse with base
 }
 let hex = "FF".s32(16)  # "FF" goes first due to 'forward'
