@@ -7,13 +7,13 @@
 | `function`/`func`   | `recipe`         | Function declaration                 |
 | `class`             | `entity`         | Reference type (reference on assign) |
 | `struct`            | `record`         | Value type (copy on assign)          |
-| `enum`              | `menu`           | Enumeration                          |
+| `enum`              | `option`         | Enumeration                          |
 | `interface`/`trait` | `protocol`       | Interface/trait definition           |
 | `self`/`this`       | `my`             | Current instance reference           |
 | `super`/`base`      | `parent`         | Parent class reference               |
 | `extends`           | `from`           | Inheritance                          |
 | `implements`        | `follows`        | Protocol implementation              |
-| `static` (class)    | `typewise`       | Class-level static                   |
+| `static` (class)    | `common`         | Class-level static                   |
 | `static` (file)     | `global`         | File-level static                    |
 | `const`             | `preset`         | Constant/compile-time value          |
 | `switch`/`match`    | `when`           | Pattern matching                     |
