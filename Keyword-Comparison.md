@@ -27,6 +27,7 @@
 | `unsafe`            | `danger`         | Unsafe code block                    |
 | `enum` (Rust-style) | `variant`        | Tagged union (danger zone only)      |
 | `move`              | `usurping`       | Transfer ownership                   |
+| `null`              | `none`           | null                                 |
 
 ## Keywords Same as Traditional Languages
 
