@@ -1,19 +1,17 @@
-﻿# Struct-vs-Class.md
-
-# Struct vs Class
+﻿# Record vs Entity
 
 ## Core Distinction
 
-The fundamental difference between structs and classes is about **value semantics** vs **reference semantics**.
+The fundamental difference between records and entities is about **value semantics** vs **reference semantics**.
 
-## Structs (Value Types)
+## Records (Value Types)
 
 ### Definition
 
-Structs are **value types** that are always copied when assigned or passed to functions.
+Records are **value types** that are always copied when assigned or passed to recipes.
 
 ```razorforge
-struct Point {
+record Point {
     x: f32,
     y: f32
 }
@@ -25,7 +23,7 @@ p2.x = 5.0               # Only p2 changes, p1.x is still 1.0
 ```
 
 ```cake
-struct Point:
+record Point:
     x: Decimal
     y: Decimal
 
@@ -43,6 +41,8 @@ p2.x = 5.0               # Only p2 changes, p1.x is still 1.0
 4. **No Null**: Cannot be null (unless explicitly nullable with `?`)
 5. **Performance**: Faster allocation, better cache locality
 6. **Byte-by-Byte Copy**: Deep copy of all data (no shallow copies)
+7. **Hashable**: Can be used in hash recipe.
+8. **No Rewrites**: Cannot be rewritten.
 
 ### Memory Layout
 
@@ -56,37 +56,37 @@ Stack:
 
 In both languages:
 
-- structs can **only contain other value types**
-- structs **CANNOT HAVE MEMORY TOKEN TYPES**
-- structs have a size limit of **32KiB**
+- records can **only contain other value types**
+- records **CANNOT HAVE MEMORY TOKEN TYPES**
+- records have a size limit of **32KiB**
 
 ```razorforge
-struct Valid {
+record Valid {
     x: s32,
     y: f64,
-    point: Point        # OK: Point is also a struct
+    point: Point        # OK: Point is also a record
 }
 
-struct Invalid {
+record Invalid {
     x: s32,
-    # list: List<s32>  # ERROR: List is a class!
-    # int: Integer     # ERROR: Integer is also a class!
+    # list: List<s32>  # ERROR: List is a entity!
+    # int: Integer     # ERROR: Integer is also a entity!
 }
 
-struct Invalid2 {
+record Invalid2 {
     x: s32,
-    # y: Hijacked<List<s32> # ERROR: No token types on struct
+    # y: Hijacked<List<s32> # ERROR: No token types on record
 }
 ```
 
-## Classes (Reference Types)
+## Entities (Reference Types)
 
 ### Definition
 
-Classes are **reference types** that are shared via references.
+Entities are **reference types** that are shared via references.
 
 ```razorforge
-class Document {
+entity Document {
     title: Text,
     pages: s32
 }
@@ -98,7 +98,7 @@ doc2.pages = 20                  # Both see the change
 ```
 
 ```cake
-class Document:
+entity Document:
     title: Text
     pages: Integer
 
@@ -114,7 +114,7 @@ doc2.pages = 20                  # Both see the change
 2. **Reference Semantics**: Assignment shares the reference
 3. **Inheritance**: Can inherit and be inherited
 4. **Nullable**: Can be null
-5. **Identity**: Has object identity (can compare references)
+5. **Identity**: Has object identity (can compare references) by id() method.
 6. **Memory Operations**: Can use RazorForge memory operations (share!, hijack!, etc.)
 
 ### Memory Layout
@@ -127,7 +127,7 @@ Stack:                    Heap:
 
 ## Decision Guide
 
-### Use Structs When:
+### Use Records When:
 
 - Data is small (typically < 16~32 bytes)
 - You want value semantics (independent copies)
@@ -135,7 +135,7 @@ Stack:                    Heap:
 - You need better performance (stack allocation)
 - Examples: Point, Color, Vector3, Complex numbers
 
-### Use Classes When:
+### Use Entities When:
 
 - Data is large or complex
 - You want shared references
@@ -146,7 +146,7 @@ Stack:                    Heap:
 
 ## Comparison Table
 
-| Aspect             | Struct              | Class                        |
+| Aspect             | Record              | Entity                        |
 |--------------------|---------------------|------------------------------|
 | **Storage**        | Stack/Inline        | Heap                         |
 | **Assignment**     | Copies entire value | Copies reference             |
@@ -161,14 +161,14 @@ Stack:                    Heap:
 
 ### RazorForge
 
-- Structs require explicit `copy!()` for assignment
-- Classes require explicit memory operations (`share!`, `hijack!`, etc.)
+- Records require explicit `copy!()` for assignment
+- Entities require explicit memory operations (`share!`, `hijack!`, etc.)
 - Both are explicit about their semantics
 
 ### Cake
 
-- Structs (called `value`) copy automatically
-- Classes share automatically via RC and incremental GC
+- Records (called `value`) copy automatically
+- Entities share automatically via RC and incremental GC
 - Seamless but with clear semantics
 
 ## Common Pitfall: The 2D List Problem
@@ -182,7 +182,7 @@ matrix[0][0] = 1
 # All rows now show [1,0,0] because they share the same reference!
 ```
 
-With proper struct/class distinction:
+With proper record/entity distinction:
 
 ```cake
 # Cake - CORRECT!
@@ -197,13 +197,13 @@ matrix[0].values[0] = 1    # Only first row affected
 
 ### RazorForge Memory Model
 
-Only classes can participate in the memory model (`share!`, `hijack!`, etc.). This is why internal types like RCBlock
+Only entities can participate in the memory model (`share!`, `hijack!`, etc.). This is why internal types like RCBlock
 must
-be classes:
+be entities:
 
 ```razorforge
-# RCBlock must be a class to use memory operations
-class RCBlock<T> {
+# RefCountController must be a entity to use memory operations
+entity RefCountController<T> {
     strong_count: sysuint,
     weak_count: sysuint,
     data: T

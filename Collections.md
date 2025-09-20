@@ -95,7 +95,7 @@ let iter = list.find(target)
 list.insert_after(iter, new_node)  # O(1)
 ```
 
-**`Tuple`**: Heterogeneous fixed-size collection, struct under the hood.
+**`Tuple`**: Heterogeneous fixed-size collection, record under the hood.
 
 ```razorforge
 let t: Tuple<s32, Text, f64> = (42, "hello", 3.14)
@@ -117,21 +117,21 @@ let buffer: StackSlice<u8, 256> = StackSlice()  # 256 bytes on stack
 let large = HeapSlice<f64>(10000)  # Heap allocated
 ```
 
-**`BitArray<N>`**: Stack-allocated bit array, optimized for small sizes (≤512 bits). Struct type with copy-on-assign
+**`BitArray<N>`**: Stack-allocated bit array, optimized for small sizes (≤512 bits). Record type with copy-on-assign
 semantics. Cache-line aware.
 
 ```razorforge
 let flags: BitArray<64> = BitArray()  # 8 bytes on stack
 flags[0] = true
-let copy = flags  # Copies entire bit array (struct copy)
+let copy = flags  # Copies entire bit array (record copy)
 ```
 
-**`Array<T, N>`**: Optimized for small sizes (≤64 elements typically). Stack allocated, cache-line aware. Struct type
+**`Array<T, N>`**: Optimized for small sizes (≤64 elements typically). Stack allocated, cache-line aware. Record type
 with copy-on-assign semantics.
 
 ```razorforge
 let coords: Array<f64, 3> = [1.0, 2.0, 3.0]  # Fits in cache line
-let copy = coords  # Copies entire array (struct copy)
+let copy = coords  # Copies entire array (record copy)
 ```
 
 ### Cake Specific
@@ -249,7 +249,7 @@ mixed.push(Person("Alice"))
 for item in mixed:
     when item:
         is Integer i => write("Number: {i}"),
-        is Text t => write("String: {t}"),
+        is Text t => write("Text: {t}"),
         is Person p => write("Person: {p.name}"),
         else => write("Unknown")
 ```

@@ -23,12 +23,12 @@ recipe calculate_total(items: List<Item>) -> Integer:
     # Calculate sum
 ```
 
-### Types and Classes
+### Types and Entities
 
 Use PascalCase:
 
 ```cake
-class UserAccount:
+entity UserAccount:
     user_id: Integer
     created_at: DateTime
     
@@ -46,7 +46,7 @@ value Point:
 Use `__init__` recipe for constructors:
 
 ```cake
-class Person:
+entity Person:
     name: Text
     age: Integer
     
@@ -118,7 +118,7 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 when value:
     is None => write("Nothing"),
     is Integer i => write(f"Number: {i}"),
-    is Text t => write(f"String: {t}"),
+    is Text t => write(f"Text: {t}"),
     else => write("Unknown")
 
 # Or with match
@@ -193,7 +193,7 @@ recipe bad_example():
 
 ## Design Rationale
 
-1. **No top-level statements**: Unless there are no function/struct/class/enum/variant declaration, you should
+1. **No top-level statements**: Unless there are no recipe/record/entity/menu/variant declaration, you should
    provide a entry point called main.
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions

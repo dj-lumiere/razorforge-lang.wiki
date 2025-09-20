@@ -25,7 +25,7 @@ Rather than creating one mediocre language that compromises on everything, we pr
 ## Core Language Features
 
 - [Type System](Type-System.md)
-- [Struct vs Class](Struct-vs-Class.md)
+- [Record vs Entity](Record-vs-Entity.md)
 - [Pattern Matching](Pattern-Matching.md)
 - [Error Handling](Error-Handling.md)
 - [Numeric Types](Numeric-Types.md)

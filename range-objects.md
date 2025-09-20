@@ -1,12 +1,12 @@
 # Range Objects
 
 ## Overview
-Range objects in RazorForge and Cake are value types (structs) that represent a span between two values. They provide an efficient way to represent intervals, slices, and sequences.
+Range objects in RazorForge and Cake are value types (records) that represent a span between two values. They provide an efficient way to represent intervals, slices, and sequences.
 
 ## Structure
-Ranges are implemented as structs for performance, containing:
-- `start`: The beginning value of the range (struct)
-- `end`: The ending value of the range (struct)
+Ranges are implemented as records for performance, containing:
+- `start`: The beginning value of the range (record)
+- `end`: The ending value of the range (record)
 
 ## Syntax
 ```razorforge
@@ -72,7 +72,7 @@ var skip_three = 0 to 15 step 3 # [0, 3, 6, 9, 12, 15]
 ```
 
 ## Performance Considerations
-- Ranges are stack-allocated structs (value types)
+- Ranges are stack-allocated records (value types)
 - No heap allocation overhead
 - Efficient for iteration and bounds checking
 - Copy-by-value semantics
@@ -86,14 +86,14 @@ Ranges integrate seamlessly with:
 
 ## Memory Layout
 ```razorforge
-struct Range<T> {
+record Range<T> {
     T start
     T end
     T step  # Optional, defaults to 1
     T current
 }
 ```
-All fields (`start`, `end`, and `step`) are also structs, ensuring the entire range object remains on the stack.
+All fields (`start`, `end`, and `step`) are also records, ensuring the entire range object remains on the stack.
 
 ## Iterator Interfaces
 

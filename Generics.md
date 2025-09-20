@@ -5,7 +5,7 @@
 Both Cake and RazorForge support generic types with type parameters:
 
 ```razorforge
-struct Container<T> {
+record Container<T> {
     value: T
 }
 
@@ -15,7 +15,7 @@ recipe process<T>(item: T) -> T {
 ```
 
 ```cake
-class Container<T>:
+entity Container<T>:
     value: T
 
 recipe process<T>(item: T) -> T:
@@ -28,11 +28,11 @@ Type constraints are specified using the `@type_requirement` attribute:
 
 ### Inheritance Constraints (from)
 
-Require type to inherit from a parent class:
+Require type to inherit from a parent entity:
 
 ```razorforge
 @type_requirement(T => T from Animal)
-struct Zoo<T> {
+record Zoo<T> {
     animals: List<T>
 }
 
@@ -53,7 +53,7 @@ recipe sort<T>(list: List<T>) {
 
 # Multiple features
 @type_requirement(T => T follows Hashable, Comparable, Serializable)
-struct IndexedSet<T> {
+record IndexedSet<T> {
     items: Dict<s32, T>
 }
 ```
@@ -64,7 +64,7 @@ Require type to be a specific type:
 
 ```razorforge
 @type_requirement(T => T is s32)
-struct IntegerContainer<T> {
+record IntegerContainer<T> {
     value: T  # Must be s32
 }
 ```
@@ -75,7 +75,7 @@ Multiple requirements can be combined:
 
 ```razorforge
 @type_requirement(T => T from Widget, T => T follows Drawable, Clickable)
-struct InteractiveWidget<T> {
+record InteractiveWidget<T> {
     component: T
 }
 ```
@@ -87,8 +87,8 @@ struct InteractiveWidget<T> {
 Collections are covariant - a collection of a subtype can be used where a collection of the supertype is expected:
 
 ```razorforge
-class Animal { }
-class Dog from Animal { }
+entity Animal { }
+entity Dog from Animal { }
 
 let dogs: List<Dog> = List<Dog>()
 let animals: List<Animal> = dogs  # OK: covariant
@@ -117,7 +117,7 @@ Generic types can have dependent/associated types:
 
 ```razorforge
 @type_requirement(T => T follows Container)
-struct Processor<T> {
+record Processor<T> {
     # T.Element is an associated type from Container
     recipe process(container: T) -> T.Element {
         return container.first()
@@ -130,7 +130,7 @@ struct Processor<T> {
 Methods can have their own type parameters:
 
 ```razorforge
-struct DataStore {
+record DataStore {
     @type_requirement(T => T follows Serializable)
     recipe save<T>(item: T) {
         # Serialize and save
@@ -164,7 +164,7 @@ In Cake, the syntax is similar but follows Cake conventions:
 
 ```cake
 @type_requirement(T => T from CakeObject, T => T follows Comparable)
-class SortedContainer<T>:
+entity SortedContainer<T>:
     items: List<T>
     
     recipe add(item: T):
@@ -196,7 +196,7 @@ class SortedContainer<T>:
 ### Generic Stack Implementation
 
 ```razorforge
-struct Stack<T> {
+record Stack<T> {
     items: List<T>
     
     recipe push(item: T) {

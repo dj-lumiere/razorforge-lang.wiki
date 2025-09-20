@@ -1,15 +1,15 @@
-# Classes in Cake
+# Entities in Cake
 
 ## Overview
 
-Classes in Cake provide object-oriented programming capabilities with intuitive, expressive syntax that prioritizes
+Entities in Cake provide object-oriented programming capabilities with intuitive, expressive syntax that prioritizes
 readability and clarity.
 
-## Basic Class Declaration
+## Basic Entity Declaration
 
 ```cake
-class User:
-    # Class body here
+entity User:
+    # Entity body here
     pass
 ```
 
@@ -22,7 +22,7 @@ Cake uses descriptive access modifiers that clearly express intent.
 You can specify different access levels for getters and setters using attributes:
 
 ```cake
-class Account:
+entity Account:
     @[public get, private set]
     var balance: Decimal = 0.0  # Public read, private write
     
@@ -41,10 +41,10 @@ This allows fine-grained control over field access without writing explicit gett
 ### `private` (Private)
 
 - Accessible only within the same instance
-- Cannot be accessed from outside the class or other instances
+- Cannot be accessed from outside the entity or other instances
 
 ```cake
-class BankAccount:
+entity BankAccount:
     private var balance: s32 = 0
     private var pin: Text = "0000"
     
@@ -54,17 +54,17 @@ class BankAccount:
 
 ### `public(family)` (Protected)
 
-- Accessible within the class and its subclasses
+- Accessible within the entity and its subclasses
 - Supports inheritance hierarchies
 
 ```cake
-class Vehicle:
+entity Vehicle:
     public(family) var engine: Text = "V6"
     public(family) recipe start_engine():
         # Protected method for subclasses
         pass
 
-class Car from Vehicle:
+entity Car from Vehicle:
     public recipe drive():
         my.start_engine()  # Can access parent's protected members
 ```
@@ -75,7 +75,7 @@ class Car from Vehicle:
 - Encapsulates implementation details at module level
 
 ```cake
-class DatabaseConnection:
+entity DatabaseConnection:
     public(module) var connection_string: Text
     public(module) recipe connect():
         # Internal implementation details
@@ -85,10 +85,10 @@ class DatabaseConnection:
 ### `public` (Public)
 
 - Accessible from anywhere
-- The default visibility for class members intended for external use
+- The default visibility for entity members intended for external use
 
 ```cake
-class Calculator:
+entity Calculator:
     public recipe add(a: s32, b: s32) -> s32:
         return a + b
     
@@ -97,10 +97,10 @@ class Calculator:
 
 ## Type-wise (Static) Members
 
-Use `typewise` for class-level members shared across all instances:
+Use `typewise` for entity-level members shared across all instances:
 
 ```cake
-class Counter:
+entity Counter:
     typewise private var total_created: s32 = 0
     private var instance_id: s32
     
@@ -120,7 +120,7 @@ class Counter:
 - Use to access instance members, especially when names might be ambiguous
 
 ```cake
-class Person:
+entity Person:
     public var name: Text
     
     public recipe set_name(name: Text):
@@ -129,16 +129,16 @@ class Person:
 
 ### `parent` (Super Reference)
 
-- Refers to the parent class
+- Refers to the parent entity
 - Use to call parent methods or access parent members
 
 ```cake
-class Animal:
+entity Animal:
     public recipe speak():
         # Base implementation
         pass
 
-class Dog from Animal:
+entity Dog from Animal:
     public recipe speak():
         parent.speak()  # Call parent method
         # Additional dog-specific behavior
@@ -148,7 +148,7 @@ class Dog from Animal:
 ## Complete Example
 
 ```cake
-class Employee:
+entity Employee:
     # Private data
     private var salary: Decimal
     private var employee_id: Text
@@ -185,7 +185,7 @@ class Employee:
     private recipe get_salary_info() -> Text:
         return f"Salary: ${my.salary}"
 
-class Manager(Employee):
+entity Manager(Employee):
     public var team_size: s32 = 0
     
     public recipe get_team_info() -> Text:

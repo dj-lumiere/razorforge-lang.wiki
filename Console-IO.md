@@ -1,6 +1,6 @@
 # Console I/O Operations
 
-Console I/O operations use three distinct functions for the three standard streams:
+Console I/O operations use three distinct recipes for the three standard streams:
 
 - `input()` - Get from console input, stdin equivalent
 - `display()` - Display into the console window, stdout equivalent
@@ -95,7 +95,7 @@ when DEBUG {
 
 ## Cake Simplifications
 
-In Cake, console I/O uses the same three functions:
+In Cake, console I/O uses the same three recipes:
 
 ```cake
 import Console/{input, display, alert}

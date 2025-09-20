@@ -22,9 +22,9 @@ Most code should use the default `letter` and `Text`.
 
 A single Unicode codepoint. The actual storage size varies by suffix:
 
-- **letter8**: 8-bit letter (ASCII/extended ASCII)
-- **letter16**: 16-bit letter (BMP characters)
-- **letter**: 32-bit letter (UTF-32 encoded)
+- record **letter8**: 8-bit letter (ASCII/extended ASCII)
+- record **letter16**: 16-bit letter (BMP characters)
+- record **letter**: 32-bit letter (UTF-32 encoded)
 
 ```razorforge
 let a: Letter = 'A'      # Latin letter
@@ -38,7 +38,7 @@ let bmp: letter16 = l16'中'
 
 ### Text Types
 
-#### Text = List<letter>
+#### Entity Text = List<letter>
 
 **Text is simply a mutable list of letters.** No special string type—it's just a regular collection.
 
@@ -56,7 +56,7 @@ let indexed = "Hello"
 indexed[2] = 'L'  # O(1) access and modification
 ```
 
-#### Text8 = List<letter8>
+#### Entity Text8 = List<letter8>
 
 8-bit text, primarily UTF-8 but also supports legacy encodings.
 
@@ -67,7 +67,7 @@ let ascii = t8"Hello"              # ASCII/Latin-1
 utf8[0] = l8'h'  # Now "hello, 世界!"
 ```
 
-#### Text16 = List<letter16>
+#### Entity Text16 = List<letter16>
 
 16-bit text for Windows interop and Asian encodings.
 
@@ -76,13 +76,26 @@ let utf16 = t16"Hello"
 utf16.append(l16'!')  # Append a 16-bit character
 ```
 
-## String Literals
+#### Record Chunk<N> = Array<letter, N>
+
+Short, read-only fixed-width text that can be used as Dict keys and hashing.
+If you don't specify the length, it defaults to 64.
+```razorforge
+let chunk = Chunk("Hello")  # Chunk<64> - default size
+let chunk2: Chunk<128> = Chunk("Hello, World!")  # Explicit size
+
+# Can be used as Dict keys since they're read only records:
+let dict: Dict<Chunk, s32> = Dict()
+dict[Chunk("key")] = 42
+```
+
+## Text Literals
 
 ```razorforge
 # Text literals (creates List<Letter>)
 let text = "Hello, world!"         # List<letter8> in RazorForge
 let raw = r"C:\Users\path"         # Raw text (no escapes)
-let formatted = f"Value: {x}"      # String interpolation
+let formatted = f"Value: {x}"      # Text interpolation
 
 # Specific encodings
 let text8 = t8"ASCII only"        # List<letter8>, encoded to utf-8

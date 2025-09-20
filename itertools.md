@@ -96,7 +96,7 @@ iter.position()                     # Current position
 # Zip operations
 iter1.zip(iter2)                    # Combine parallel elements into tuples
 iter1.zip_longest(iter2, default)   # Zip with default for shorter sequence
-iter1.zip_with(iter2, (a, b) => a + b)  # Zip with combiner function
+iter1.zip_with(iter2, (a, b) => a + b)  # Zip with combiner recipe
 
 # Cartesian product
 iter1.product(iter2)                # All combinations (a1,b1), (a1,b2), ...
@@ -192,7 +192,7 @@ let threshold = 100
 # ❌ ERROR: Cannot capture threshold
 list.where(x => x > threshold)
 
-# ✅ OK: Use named function
+# ✅ OK: Use named recipe
 recipe above_100(x: s32) -> bool {
     x > 100
 }

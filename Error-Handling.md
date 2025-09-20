@@ -7,7 +7,7 @@ Both languages support custom error types by implementing the `Crashable` featur
 ### RazorForge Custom Errors
 
 ```razorforge
-struct MyError follows Crashable {
+record MyError follows Crashable {
     message: Text
     code: s32
     
@@ -28,7 +28,7 @@ recipe risky_operation() -> s32 {
 ### Cake Custom Errors
 
 ```cake
-class MyError follows Crashable:
+entity MyError follows Crashable:
     message: Text
     code: Integer
     
@@ -46,9 +46,9 @@ recipe risky_operation() -> Integer:
 
 When `crash!` is invoked, the runtime captures:
 
-- **Stack trace**: Full call stack with function names
+- **Stack trace**: Full call stack with recipe names
 - **Location**: File name and line number
-- **Context**: Class/module name where error occurred
+- **Context**: Entity/module name where error occurred
 
 ## Cake Error Handling
 

@@ -30,7 +30,7 @@ p2.x = 3     # p1.x is still 1
 ### Reference Types Share Automatically
 
 ```cake
-class Document:
+entity Document:
     title: Text
     
     recipe __init__(title: Text):
@@ -46,7 +46,7 @@ doc2.title = "New"  # doc1.title is also "New"
 ### Automatic Cycle Handling
 
 ```cake
-class Node:
+entity Node:
     next: Node?
     prev: Node?
 

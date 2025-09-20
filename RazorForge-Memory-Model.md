@@ -4,7 +4,7 @@
 
 RazorForge memory management follows a simple narrative:
 
-1. **Functions create floating objects**—exist in memory but no one has a link to them
+1. **Recipes create floating objects**—exist in memory but no one has a link to them
 2. **First person establishes a link**—"catching" creates a symbolic link (pointer) to the object
 3. **Creating tokens invalidates source**—each token transformation breaks the previous link
 4. **Out of scope = everything dies**—links severed, objects destroyed, no questions asked
@@ -100,21 +100,17 @@ list.push(shared)           # Shared reference added
 
 ### Dict (Not Map) Key Semantics
 
-Dict keys must be Copyable or explicitly shared:
+Dict keys must be Hashable:
 
 ```razorforge
-# Option 1: Copyable keys (primitives, structs with Copyable)
+# Option 1: Copyable keys (primitives, records)
 let dict: Dict<s32, Node> = Dict()
 dict.insert(42, node)  # Key copied, value moved
 
-# Option 2: Shared keys for classes
-let dict: Dict<Shared<String>, Node> = Dict()
-let key = String("hello")
+# Option 2: Shared keys for entities
+let dict: Dict<Shared<Text>, Node> = Dict()
+let key = "hello"
 dict.insert(key.share!(), node)  # Key shared, value moved
-
-# Option 3: Explicit copy for String keys
-let dict: Dict<String, Node> = Dict()
-dict.insert(key.copy!(), node)  # Key copied, value moved
 ```
 
 ### Nested Container Types
@@ -124,7 +120,7 @@ dict.insert(key.copy!(), node)  # Key copied, value moved
 Dict<s32, List<Node>>  # Dict owns Lists, Lists own Nodes
 
 # Shared structures  
-Dict<Shared<String>, Shared<List<Shared<Node>>>>  # Everything shared
+Dict<Shared<Text>, Shared<List<Shared<Node>>>>  # Everything shared
 
 # Mixed ownership
 Dict<s32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
@@ -157,7 +153,7 @@ let out = list.pop()            # moved back out
 
 ## Wrapper Types
 
-**All class instances must be wrapped** - no naked objects allowed (except when owned)!
+**All entity instances must be wrapped** - no naked objects allowed (except when owned)!
 
 ```razorforge
 # Owned (no wrapper needed)
@@ -180,7 +176,7 @@ Snatched<T>     # Forcibly taken, ignoring all rules
 
 ## The Floating Object Rule
 
-**Functions can only return floating (unwrapped) objects or shared tokens**, never exclusive tokens:
+**Recipes can only return floating (unwrapped) objects or shared tokens**, never exclusive tokens:
 
 ```razorforge
 # ✅ ALLOWED - Returns floating object
@@ -190,21 +186,21 @@ recipe create_node() -> Node {
 
 # ✅ ALLOWED - Returns shared tokens (Group 2/3)
 recipe create_shared() -> Shared<Node> {
-    return Node(42).share!()  # Regular functions CAN return shared tokens
+    return Node(42).share!()  # Regular recipes CAN return shared tokens
 }
 
 recipe create_thread_shared() -> ThreadShared<Node> {
     return Node(42).thread_share!()  # Also fine
 }
 
-# ❌ FORBIDDEN - Regular functions cannot return exclusive tokens
+# ❌ FORBIDDEN - Regular recipes cannot return exclusive tokens
 recipe get_exclusive() -> Hijacked<Node> {
     let node = Node()
-    return node.hijack!()  # COMPILER ERROR: Only usurping functions can return Hijacked!
+    return node.hijack!()  # COMPILER ERROR: Only usurping recipes can return Hijacked!
 }
 ```
 
-## The Exception: Usurping Functions
+## The Exception: Usurping Recipes
 
 ONLY for exclusive tokens (Hijacked), we need special handling:
 
@@ -245,7 +241,7 @@ let data = create_data()  # Automatically establishes link to floating return
 ### Auto-Token Creation for Arguments
 
 ```razorforge
-# Functions declare what token type they need
+# Recipes declare what token type they need
 recipe modify(doc: Hijacked<Document>) { }
 recipe share_work(doc: Shared<Document>) { }
 
@@ -415,7 +411,7 @@ recipe process_snatched(node: Snatched<Node>) {
 
 danger! {
     let snatched = shared.snatch!()
-    process_snatched(snatched)  # Can pass to functions
+    process_snatched(snatched)  # Can pass to recipes
 }
 
 # Real use case: emergency resource cleanup
@@ -461,14 +457,14 @@ danger! {
 
 - Created only through `snatch!()` in danger! blocks
 - Indicates unsafe provenance
-- Can be passed to functions (satisfies wrapper requirement)
+- Can be passed to recipes (satisfies wrapper requirement)
 - Must be handled with extreme care
 
 #### Why Snatched<T> Is Important
 
 - Type safety even in unsafe code—Can't accidentally mix snatched with normal types
 - Clear contamination—Snatched data is visibly tainted
-- Function arguments—Can pass snatched data to functions
+- Recipe arguments—Can pass snatched data to recipes
 - Audit trail—Can grep for Snatched< to find all violent operations
 
 #### Warning
@@ -502,7 +498,7 @@ If you're snatching regularly, reconsider your architecture.
 ### Building Shared Data Structures
 
 ```razorforge
-class Node {
+entity Node {
     value: s32,
     next: Shared<Node>?,
     prev: Watched<Node>?  # Weak to prevent cycles
@@ -531,10 +527,10 @@ recipe process_list() -> List<Node> {
 }
 
 # Shared container - for multiple access
-recipe shared_cache() -> Dict<Shared<String>, Shared<Document>> {
+recipe shared_cache() -> Dict<Shared<Text>, Shared<Document>> {
     let cache = Dict()
     
-    let key = String("report")
+    let key = Text("report")
     let doc = Document()
     
     cache.insert(key.share!(), doc.share!())  # Both shared
@@ -546,7 +542,7 @@ recipe shared_cache() -> Dict<Shared<String>, Shared<Document>> {
 
 ## Inline Equivalency
 
-Non-usurping functions preserve tokens through inline equivalency:
+Non-usurping recipes preserve tokens through inline equivalency:
 
 ```razorforge
 recipe process(h: Hijacked<Node>) {
@@ -563,7 +559,7 @@ let h = node.hijack!()
 use(h)  # Of course h is still valid!
 ```
 
-Only usurping functions transfer ownership.
+Only usurping recipes transfer ownership.
 
 ## Container Element Access
 
@@ -585,9 +581,9 @@ h_list[0].value = 42  # Modify through container
 
 Objects maintain validity as a whole—you cannot hijack individual fields:
 ```razorforge
-class Person {
-    first_name: String
-    last_name: String
+entity Person {
+    first_name: Text
+    last_name: Text
 }
 
 let p = Person!("John", "Doe")
@@ -602,18 +598,18 @@ This maintains object invariants established by constructors.
 ### Thread-Safe Structures
 
 ```razorforge
-class ThreadSafeNode {
+entity ThreadSafeNode {
     value: s32,
     next: threadShared<ThreadSafeNode>?,
     prev: threadWatched<ThreadSafeNode>?
 }
 
-func build_concurrent_list() -> threadShared<ThreadSafeNode> {
+recipe build_concurrent_list() -> threadShared<ThreadSafeNode> {
     let node = ThreadSafeNode(1, none, none)
     let thread = node.thread_share!()   # node invalidated
     
     # Pass to thread with explicit parameter (lambdas are pure)
-    func increment(n: threadShared<ThreadSafeNode>) {
+    recipe increment(n: threadShared<ThreadSafeNode>) {
         n.value += 10
     }
     spawn_thread_func!(increment, thread)
@@ -626,7 +622,7 @@ func build_concurrent_list() -> threadShared<ThreadSafeNode> {
 
 ```razorforge
 # Pure lambdas (no captures allowed)
-func process_data(items: Hijacked<List<s32>>) -> List<s32> {
+recipe process_data(items: Hijacked<List<s32>>) -> List<s32> {
     items
         .where(x => x > 0)           # Keep positive numbers
         .select(x => x * x)          # Square them
@@ -640,7 +636,7 @@ func process_data(items: Hijacked<List<s32>>) -> List<s32> {
 
 ### No Lifetime Annotations Needed
 
-By forbidding reference returns from functions, we eliminate the entire category of lifetime problems:
+By forbidding reference returns from recipes, we eliminate the entire category of lifetime problems:
 
 - Can't return reference to local variable ✓
 - Can't create dangling references ✓
@@ -691,7 +687,7 @@ Every memory operation (except creating multiple readers/watchers) invalidates i
 | **Dict vs Map**          | Dict                   | HashMap            | map/unordered_map     | Dictionary            | map                |
 | **Mutable Borrow**       | `hijack!()` 🔴         | `&mut T`           | `T&` or `T*`          | `inout`               | Everything mutable |
 | **Immutable Borrow**     | `hijack!()` 🔴         | `&T`               | `const T&`            | `let` binding         | N/A                |
-| **Reference Counting**   | `share!()` 🟢          | `Rc<RefCell<T>>`   | `shared_ptr`          | `class` (ARC)         | GC                 |
+| **Reference Counting**   | `share!()` 🟢          | `Rc<RefCell<T>>`   | `shared_ptr`          | `entity` (ARC)         | GC                 |
 | **Thread-Safe RC**       | `thread_share!()` 🔵   | `Arc<Mutex<T>>`    | `shared_ptr` + mutex  | Actors                | Channels           |
 | **Weak References**      | `watch!()` 🟤          | `Weak<T>`          | `weak_ptr`            | `weak`                | N/A                |
 | **Lifetime Annotations** | ❌ Not needed!          | ✅ Required         | ❌ None                | ❌ None                | ❌ None             |

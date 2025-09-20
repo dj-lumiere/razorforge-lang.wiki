@@ -9,7 +9,7 @@ Both languages have strong, static type systems but with different philosophies:
 
 ## Value Types vs Reference Types
 
-See [Struct vs Class](Struct-vs-Class.md) for detailed information about value and reference semantics.
+See [Record vs Entity](Record-vs-Entity.md) for detailed information about value and reference semantics.
 
 ## Type Hierarchy
 
@@ -25,7 +25,7 @@ CakeObject (root)
 ├── List<T>
 ├── Dict<K,V>
 ├── Set<T>
-└── (all user classes)
+└── (all user entities)
 ```
 
 ### RazorForge Type Categories

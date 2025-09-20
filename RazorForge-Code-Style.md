@@ -24,18 +24,18 @@ recipe calculate_total(items: List<Item>) -> s32 {
 }
 ```
 
-### Types and Structs
+### Types and Records
 
 Use PascalCase:
 
 ```razorforge
-struct UserAccount {
+record UserAccount {
     user_id: s64,
     created_at: DateTime
 }
 
-class DocumentManager {
-    # Class implementation
+entity DocumentManager {
+    # Entity implementation
 }
 ```
 
@@ -75,7 +75,7 @@ import math.complex.operations
 Use `__init__` for constructors:
 
 ```razorforge
-class Person {
+entity Person {
     name: Text,
     age: s32
     
