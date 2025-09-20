@@ -18,36 +18,37 @@ Rather than creating one mediocre language that compromises on everything, we pr
 
 ## Getting Started
 
-- [Hello World Examples](Hello-World.md)
-- [Choosing Between Languages](Choosing-Language.md)
-- [Philosophy](Philosophy.md)
+- [Hello World Examples](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)
+- [Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)
+- [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
+- [Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)
 
 ## Core Language Features
 
-- [Type System](Type-System.md)
-- [Record vs Entity](Record-vs-Entity.md)
-- [Pattern Matching](Pattern-Matching.md)
-- [Error Handling](Error-Handling.md)
-- [Numeric Types](Numeric-Types.md)
-- [Collections](Collections.md)
-- [Text and I/O](text-io.md)
-- [DateTime and Duration](DateTime-Duration.md)
-- [Comparison Operators](Comparison-Operators.md)
+- [Type System](https://github.com/dj-lumiere/razorforge-lang/wiki/Type-System)
+- [Record vs Entity](https://github.com/dj-lumiere/razorforge-lang/wiki/Record-vs-Entity)
+- [Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)
+- [Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Error-Handling)
+- [Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types)
+- [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)
+- [Text and I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/text-io)
+- [DateTime and Duration](https://github.com/dj-lumiere/razorforge-lang/wiki/DateTime-Duration)
+- [Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators)
 
 ## RazorForge Documentation
 
-- [Memory Model](RazorForge-Memory-Model.md)
-- [Danger Blocks](RazorForge-Danger-Blocks.md)
-- [Code Style](RazorForge-Code-Style.md)
+- [Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)
+- [Danger Blocks](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Danger-Blocks)
+- [Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)
 
 ## Cake Documentation
 
-- [Memory Model](Cake-Memory-Model.md)
-- [Sweet vs Bitter Modes](Cake-Sweet-Bitter.md)
-- [Code Style](Cake-Code-Style.md)
+- [Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)
+- [Sweet vs Bitter Modes](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Sweet-Bitter)
+- [Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Code-Style)
 
 ## Advanced Topics
 
-- [C Subsystem](C-Subsystem.md)
-- [Runtime System](Runtime.md)
-- [Memory Size Literals](Memory-Size-Literals.md)
+- [C Subsystem](https://github.com/dj-lumiere/razorforge-lang/wiki/C-Subsystem)
+- [Runtime System](https://github.com/dj-lumiere/razorforge-lang/wiki/Runtime)
+- [Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)
