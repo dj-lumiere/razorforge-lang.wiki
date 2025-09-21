@@ -41,7 +41,6 @@ Rather than creating one mediocre language that compromises on everything, we pr
 ## RazorForge Documentation
 
 - [Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)
-- [Danger Blocks](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Danger-Blocks)
 - [Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)
 
 ## Cake Documentation
@@ -65,3 +64,4 @@ Rather than creating one mediocre language that compromises on everything, we pr
 
 - [C Subsystem](https://github.com/dj-lumiere/razorforge-lang/wiki/C-Subsystem)
 - [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender)
+- [Danger Blocks](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Danger-Blocks)
