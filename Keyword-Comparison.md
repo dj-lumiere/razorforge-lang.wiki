@@ -13,6 +13,7 @@
 | `super`/`base`      | `parent`         | Parent class reference               |
 | `extends`           | `from`           | Inheritance                          |
 | `implements`        | `follows`        | Protocol implementation              |
+| `Option<T>` (rust)  | `Maybe<T>`/`T?`  | Nullable                             |
 | `static` (class)    | `common`         | Class-level static                   |
 | `static` (file)     | `global`         | File-level static                    |
 | `const`             | `preset`         | Constant/compile-time value          |
