@@ -163,7 +163,7 @@ for i in 0..100 {
 ### Graceful Input Handling
 
 ```razorforge
-recipe safe_input<T>(prompt: Text, parser: recipe(Text) -> Result<T, ParseError>) -> T {
+recipe safe_input<T>(prompt: Text, parser: Hijacked<Recipe<(Hijacked<Text>), Result<T>>) -> T {
     loop {
         let input_text = input.read_line(prompt)
         whem input_text.parser() {
