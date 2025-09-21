@@ -643,8 +643,8 @@ Both `variant record` and `variant entity` use the **same tagged pointer layout*
 ┌─────────────────┬──────────────────┐
 │ Tag (4 bytes)   │ Padding (4 bytes)│
 ├─────────────────┼──────────────────┤
-│ Data Pointer (8 bytes)            │
-└───────────────────────────────────┘
+│ Data Pointer (8 bytes)             │
+└────────────────────────────────────┘
 Total: 16 bytes fixed size
 ```
 
