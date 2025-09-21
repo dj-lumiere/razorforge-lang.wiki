@@ -4,29 +4,29 @@
 
 RazorForge memory management follows a simple narrative:
 
-1. **Recipes create floating objects**—exist in memory but no one has a link to them
-2. **First person establishes a link**—"catching" creates a symbolic link (pointer) to the object
+1. **Recipes create floating entities**—exist in memory but no one has a link to them
+2. **First person establishes a link**—"catching" creates a symbolic link (pointer) to the entity
 3. **Creating tokens invalidates source**—each token transformation breaks the previous link
-4. **Out of scope = everything dies**—links severed, objects destroyed, no questions asked
+4. **Out of scope = everything dies**—links severed, entities destroyed, no questions asked
 
 The `!` suffix marks operations that can crash/panic on invalid use—these are the "dangerous" actions in our story.
 
 ## Core Concept: Links, Not Ownership
 
-When you "catch" a floating object, you're not taking possession—you're establishing a symbolic link to it:
+When you "catch" a floating entity, you're not taking possession—you're establishing a symbolic link to it:
 
 ```razorforge
 recipe create() -> Node {
-    return Node(42)  # Object exists in memory, floating (no links yet)
+    return Node(42)  # entity exists in memory, floating (no links yet)
 }
 
-let mine = create()  # 'mine' establishes first link to the floating object
+let mine = create()  # 'mine' establishes first link to the floating entity
                      # NOT moving/copying, just creating a pointer
 ```
 
 ## The 5 Access Tokens
 
-Once you link to an object, you can transform it into different access patterns. **Each transformation invalidates the
+Once you link to an entity, you can transform it into different access patterns. **Each transformation invalidates the
 source link:**
 
 ### Group 1—Exclusive Borrowing (Single-threaded, requires usurping)
@@ -81,10 +81,10 @@ retrieved.value = 10        # OK: now valid
 
 ### No Lifetime Issues
 
-Since moved objects become deadrefs, there are no lifetime problems:
+Since moved entities become deadrefs, there are no lifetime problems:
 
 - Original reference is invalidated
-- Container fully owns the object
+- Container fully owns the entity
 - Can only retrieve by moving out (pop, remove, etc.)
 
 ### Explicit Sharing When Needed
@@ -129,13 +129,13 @@ Dict<s32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
 ## Core Operations
 
 ```razorforge
-# Creating floating objects
+# Creating floating entities
 recipe create() -> Node {
-    return Node(42)  # Object exists, floating, no links
+    return Node(42)  # entity exists, floating, no links
 }
 
 # Establishing first link  
-let mine = create()  # 'mine' points to the floating object
+let mine = create()  # 'mine' points to the floating entity
 
 # Creating tokens (each invalidates source)
 let exclusive = mine.hijack!()  # mine invalidated, exclusive points through Hijacked wrapper
@@ -153,7 +153,7 @@ let out = list.pop()            # moved back out
 
 ## Wrapper Types
 
-**All entity instances must be wrapped** - no naked objects allowed (except when owned)!
+**All entity instances must be wrapped** - no naked entities allowed (except when owned)!
 
 ```razorforge
 # Owned (no wrapper needed)
@@ -174,14 +174,14 @@ ThreadWatched<T> # Thread-safe weak link
 Snatched<T>     # Forcibly taken, ignoring all rules
 ```
 
-## The Floating Object Rule
+## The Floating entity Rule
 
-**Recipes can only return floating (unwrapped) objects or shared tokens**, never exclusive tokens:
+**Recipes can only return floating (unwrapped) entities or shared tokens**, never exclusive tokens:
 
 ```razorforge
-# ✅ ALLOWED - Returns floating object
+# ✅ ALLOWED - Returns floating entity
 recipe create_node() -> Node {
-    return Node(42)  # Object floats out, waiting for a link
+    return Node(42)  # entity floats out, waiting for a link
 }
 
 # ✅ ALLOWED - Returns shared tokens (Group 2/3)
@@ -245,7 +245,7 @@ let data = create_data()  # Automatically establishes link to floating return
 recipe modify(doc: Hijacked<Document>) { }
 recipe share_work(doc: Shared<Document>) { }
 
-# Callers just pass the object - automatic token creation!
+# Callers just pass the entity - automatic token creation!
 let doc = Document()
 modify(doc)       # Automatic hijack!() + invalidate doc
 share_work(doc)   # Automatic share!() + invalidate doc
@@ -281,7 +281,7 @@ exclusive.push(42)              # Can modify through exclusive access
 ```razorforge
 let data = Node()
 let shared1 = data.share!()     # data invalidated, RC = 1
-let shared2 = shared1           # RC = 2, both point to same object
+let shared2 = shared1           # RC = 2, both point to same entity
 
 # Interior mutability (like Rc<RefCell<T>>)
 shared1.value = 42              # Through RC wrapper
@@ -564,6 +564,7 @@ Only usurping recipes transfer ownership.
 ## Container Element Access
 
 Elements in containers cannot be individually hijacked:
+
 ```razorforge
 let list: List<Node> = [Node(1), Node(2), Node(3)]
 # let h = list[0].hijack!()  # ERROR: Can't hijack element in place
@@ -579,7 +580,8 @@ h_list[0].value = 42  # Modify through container
 
 ## No Partial Hijacking
 
-Objects maintain validity as a whole—you cannot hijack individual fields:
+entities maintain validity as a whole—you cannot hijack individual fields:
+
 ```razorforge
 entity Person {
     first_name: Text
@@ -587,13 +589,13 @@ entity Person {
 }
 
 let p = Person!("John", "Doe")
-# let h_first = p.first_name.hijack!()  # ERROR: Would break object validity
+# let h_first = p.first_name.hijack!()  # ERROR: Would break entity validity
 
 let h = p.hijack!()  # Hijack whole person
-h.first_name = "Jane"  # Modify through whole object
+h.first_name = "Jane"  # Modify through whole entity
 ```
 
-This maintains object invariants established by constructors.
+This maintains entity invariants established by constructors.
 
 ### Thread-Safe Structures
 
@@ -662,7 +664,7 @@ Every operation is dramatic and visible:
 
 ### Clear Mental Model
 
-1. Objects float until linked
+1. entities float until linked
 2. Choose your token type (invalidates the source)
 3. Containers own by default (move semantics)
 4. Everything dies at the scope end
@@ -687,7 +689,7 @@ Every memory operation (except creating multiple readers/watchers) invalidates i
 | **Dict vs Map**          | Dict                   | HashMap            | map/unordered_map     | Dictionary            | map                |
 | **Mutable Borrow**       | `hijack!()` 🔴         | `&mut T`           | `T&` or `T*`          | `inout`               | Everything mutable |
 | **Immutable Borrow**     | `hijack!()` 🔴         | `&T`               | `const T&`            | `let` binding         | N/A                |
-| **Reference Counting**   | `share!()` 🟢          | `Rc<RefCell<T>>`   | `shared_ptr`          | `entity` (ARC)         | GC                 |
+| **Reference Counting**   | `share!()` 🟢          | `Rc<RefCell<T>>`   | `shared_ptr`          | `entity` (ARC)        | GC                 |
 | **Thread-Safe RC**       | `thread_share!()` 🔵   | `Arc<Mutex<T>>`    | `shared_ptr` + mutex  | Actors                | Channels           |
 | **Weak References**      | `watch!()` 🟤          | `Weak<T>`          | `weak_ptr`            | `weak`                | N/A                |
 | **Lifetime Annotations** | ❌ Not needed!          | ✅ Required         | ❌ None                | ❌ None                | ❌ None             |
@@ -698,7 +700,7 @@ Every memory operation (except creating multiple readers/watchers) invalidates i
 
 RazorForge introduces several novel concepts:
 
-1. **Floating Objects**—Functions return unlinked objects that must be caught
+1. **Floating entities**—Functions return unlinked entities that must be caught
 2. **Invalidation Principle**—Every token creation invalidates the source
 3. **Container Ownership**—Containers own by default, move semantics
 4. **No Mixed Types**—Containers can't mix owned and shared
