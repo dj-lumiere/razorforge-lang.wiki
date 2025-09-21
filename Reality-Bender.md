@@ -145,7 +145,7 @@ Returns information about all private fields in an object, including their names
 danger! {
     let private_fields = objecthacker.get_private_fields(user)
     for field in private_fields {
-        write("Private field: {field.name} of type {field.type}")
+        display("Private field: {field.name} of type {field.type}")
     }
 }
 ```
@@ -157,7 +157,7 @@ Returns information about ALL fields (public and private) in an object.
 ```razorforge
 danger! {
     let all_fields = objecthacker.get_all_fields(user)
-    write("Total fields: {all_fields.count()}")
+    display("Total fields: {all_fields.count()}")
 }
 ```
 
@@ -175,7 +175,7 @@ danger! {
     let account = BankAccount("12345", 1000)
     # Illegally access private balance
     let secret_balance = objecthacker.get_private_field_value(account, "balance")
-    write("Secret balance: {secret_balance}")
+    display("Secret balance: {secret_balance}")
 }
 ```
 
@@ -225,7 +225,7 @@ Returns information about all private methods in an object.
 danger! {
     let private_methods = objecthacker.get_private_methods(user)
     for method in private_methods {
-        write("Private method: {method.name}")
+        display("Private method: {method.name}")
     }
 }
 ```
@@ -237,7 +237,7 @@ Calls a public method by name with dynamic arguments.
 ```razorforge
 danger! {
     let result = objecthacker.invoke_method(user, "get_name", [])
-    write("Name: {result}")
+    display("Name: {result}")
 }
 ```
 
@@ -256,7 +256,7 @@ danger! {
     let service = SecretService()
     # Illegally call private method
     let secret = objecthacker.invoke_private_method(service, "classified_operation", [])
-    write("Stolen secret: {secret}")
+    display("Stolen secret: {secret}")
 }
 ```
 
@@ -279,7 +279,7 @@ Dynamically adds a new method to an object at runtime.
 
 ```razorforge
 danger! {
-    let new_method = recipe(args) { write("Injected method called!") }
+    let new_method = recipe(args) { display("Injected method called!") }
     objecthacker.add_method(user, "injected_method", new_method)
 }
 ```
@@ -305,7 +305,7 @@ Returns the virtual method table for an object. Modifying this can cause crashes
 ```razorforge
 danger! {
     let vtable = objecthacker.get_vtable(entity_obj)
-    write("VTable address: {vtable.address}")
+    display("VTable address: {vtable.address}")
 }
 ```
 
@@ -363,7 +363,7 @@ Executes arbitrary RazorForge/Cake code at runtime. **ULTIMATE DANGER** - never 
 danger! {
     let code = "let x = 42; x * 2"
     let result = objecthacker.eval(code)
-    write("Result: {result}")  # Prints: Result: 84
+    display("Result: {result}")  # Prints: Result: 84
 }
 ```
 
@@ -506,7 +506,7 @@ Returns the current variant tag without extracting data.
 ```razorforge
 danger! {
     let tag = variant.get_variant_tag(shape)
-    write("Shape type: {tag}")  # Prints: "Circle"
+    display("Shape type: {tag}")  # Prints: "Circle"
 }
 ```
 
@@ -518,7 +518,7 @@ Returns all possible variant cases for a variant type.
 danger! {
     let cases = variant.get_variant_cases<Shape>()
     for case in cases {
-        write("Case: {case.name}, Fields: {case.field_types}")
+        display("Case: {case.name}, Fields: {case.field_types}")
     }
     # Output:
     # Case: Circle, Fields: [f32]
@@ -535,7 +535,7 @@ Checks if a variant is currently holding a specific case.
 danger! {
     let is_circle = variant.is_variant_case(shape, "Circle")
     if is_circle {
-        write("It's a circle!")
+        display("It's a circle!")
     }
 }
 ```
@@ -598,13 +598,13 @@ danger! {
     # Must use pattern matching (safe but runtime cost):
     when payment {
         PaymentMethod.CreditCard(number, expiry) => {
-            write("Card number: {number}")  # Safe - we know it's a CreditCard
+            display("Card number: {number}")  # Safe - we know it's a CreditCard
         },
         PaymentMethod.PayPal(email) => {
-            write("PayPal email: {email}")  # Safe - we know it's PayPal
+            display("PayPal email: {email}")  # Safe - we know it's PayPal
         },
         PaymentMethod.Cash(amount) => {
-            write("Cash amount: {amount}")  # Safe - we know it's Cash
+            display("Cash amount: {amount}")  # Safe - we know it's Cash
         }
     }
 }
@@ -855,7 +855,7 @@ Returns information about all members in a mutant type.
 danger! {
     let members = mutant.get_members<NumberUnion>()
     for member in members {
-        write("Member: {member.name}, Type: {member.type}, Size: {member.size}")
+        display("Member: {member.name}, Type: {member.type}, Size: {member.size}")
     }
     # Output:
     # Member: as_int, Type: s32, Size: 4
@@ -871,7 +871,7 @@ Returns information about the largest member (determines union size).
 ```razorforge
 danger! {
     let largest = mutant.get_largest_member<NumberUnion>()
-    write("Largest member: {largest.name} ({largest.size} bytes)")
+    display("Largest member: {largest.name} ({largest.size} bytes)")
 }
 ```
 
@@ -967,8 +967,8 @@ danger! {
         let int_view = mutant.get_member<s32>(bits, "as_int")
         let bytes = mutant.get_member<Array<u8, 4>>(bits, "as_bytes")
 
-        write("Float {f} as int: {int_view}")
-        write("As bytes: {bytes}")
+        display("Float {f} as int: {int_view}")
+        display("As bytes: {bytes}")
     }
 }
 ```

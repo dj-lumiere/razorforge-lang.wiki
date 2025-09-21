@@ -233,7 +233,7 @@ flags[0] = true
 flags[7] = false
 
 if flags[0]:
-    write("First flag is set")
+    display("First flag is set")
 ```
 
 ### Cake - AnyList
@@ -248,10 +248,10 @@ mixed.push(Person("Alice"))
 
 for item in mixed:
     when item:
-        is Integer i => write("Number: {i}"),
-        is Text t => write("Text: {t}"),
-        is Person p => write("Person: {p.name}"),
-        else => write("Unknown")
+        is Integer i => display("Number: {i}"),
+        is Text t => display("Text: {t}"),
+        is Person p => display("Person: {p.name}"),
+        else => display("Unknown")
 ```
 
 ## Performance Characteristics

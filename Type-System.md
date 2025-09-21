@@ -69,7 +69,7 @@ Both languages use `?` suffix for nullable types:
 ```cake
 let maybe_value: Integer? = try_get_value()
 unless maybe_value:
-    write("No value!")
+    display("No value!")
     return
 # maybe_value is auto-unwrapped here
 ```
@@ -79,14 +79,14 @@ unless maybe_value:
 ```razorforge
 let maybe_value: s32? = try_get_value()
 unless maybe_value:
-    write("No value!")
+    display("No value!")
     return
 # maybe_value is auto-unwrapped here
 
 # Maybe<T> also available for compatibility
 let opt: Maybe<s32> = try_something()
 whem opt {
-    None => write("Nothing"),
-    value => write(value)  # Direct value
+    None => display("Nothing"),
+    value => display(value)  # Direct value
 }
 ```

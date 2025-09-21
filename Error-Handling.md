@@ -60,17 +60,17 @@ Cake encourages checking error conditions first:
 recipe read_config(path: Text) -> Config:
     let file = File.open(path)
     unless file:
-        write("Cannot open file: {path}")
+        display("Cannot open file: {path}")
         return Config.default()
     
     let content = file.read_all()
     unless content:
-        write("Cannot read file")
+        display("Cannot read file")
         return Config.default()
     
     let config = Config.parse(content)
     unless config:
-        write("Invalid config format")
+        display("Invalid config format")
         return Config.default()
     
     return config
@@ -89,10 +89,10 @@ recipe find_user(id: Integer) -> User?:
 # Usage
 let user = try_find_user(42)
 unless user:
-    write("User not found")
+    display("User not found")
     return
 # user is auto-unwrapped here
-write(f"Found user: {user.name}")
+display(f"Found user: {user.name}")
 ```
 
 ## RazorForge Error Handling
@@ -110,10 +110,10 @@ recipe try_divide(a: s32, b: s32) -> s32? {
 # Usage with auto-unwrap
 let result: s32? = try_divide(10, 2)
 unless result:
-    write("Division failed")
+    display("Division failed")
     return
 # result is auto-unwrapped here
-write(f"Result: {result}")
+display(f"Result: {result}")
 ```
 
 ### Result Type (check_ prefix on method) - No Wrappers
@@ -125,8 +125,8 @@ recipe check_parse_number(text: Text) -> Result<s32> {
 
 # Usage - check Error first (unhappy-first)
 whem check_parse_number("42") {
-    is Error e => write(f"Error: {e}"),
-    n => write(f"Number: {n}")  # Direct value
+    is Error e => display(f"Error: {e}"),
+    n => display(f"Number: {n}")  # Direct value
 }
 ```
 

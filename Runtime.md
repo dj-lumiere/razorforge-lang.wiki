@@ -28,7 +28,7 @@ import runtime/compilerservice
 recipe debug_type<T>(value: T) {
     let type_name = compilerservice.get_compile_type_name<T>()
     let size = compilerservice.size_of<T>()
-    write("Type: {type_name}, Size: {size}")
+    display("Type: {type_name}, Size: {size}")
 }
 ```
 
@@ -154,10 +154,10 @@ recipe inspect_object(obj: Entity) {
     let type_name = reflection.get_type_name(obj)
     let fields = reflection.get_serializable_fields(obj)
 
-    write("Inspecting {type_name}:")
+    display("Inspecting {type_name}:")
     for field in fields {
         let value = reflection.get_field_value(obj, field.name)
-        write("  {field.name}: {value}")
+        display("  {field.name}: {value}")
     }
 }
 ```
@@ -171,10 +171,10 @@ recipe inspect_anything(obj: CakeObject) {
     let type_name = reflection.get_type_name(obj)
     let methods = reflection.get_public_methods(obj)
 
-    write("Object type: {type_name}")
-    write("Available methods:")
+    display("Object type: {type_name}")
+    display("Available methods:")
     for method in methods {
-        write("  {method.name}({method.parameters})")
+        display("  {method.name}({method.parameters})")
     }
 }
 ```
@@ -198,7 +198,7 @@ Returns a unique identifier for the object's type, useful for type comparisons.
 let id1 = reflection.get_type_id(person1)
 let id2 = reflection.get_type_id(person2)
 if id1 == id2 {
-    write("Same type")
+    display("Same type")
 }
 ```
 
@@ -250,9 +250,9 @@ Returns information about all public methods available on the object.
 ```razorforge
 let methods = reflection.get_public_methods(person)
 for method in methods {
-    write("Method: {method.name}")
-    write("Returns: {method.return_type}")
-    write("Parameters: {method.parameters}")
+    display("Method: {method.name}")
+    display("Returns: {method.return_type}")
+    display("Parameters: {method.parameters}")
 }
 ```
 

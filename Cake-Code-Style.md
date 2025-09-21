@@ -116,10 +116,10 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 ```cake
 # Allowed for pattern matching ONLY
 when value:
-    is None => write("Nothing"),
-    is Integer i => write(f"Number: {i}"),
-    is Text t => write(f"Text: {t}"),
-    else => write("Unknown")
+    is None => display("Nothing"),
+    is Integer i => display(f"Number: {i}"),
+    is Text t => display(f"Text: {t}"),
+    else => display("Unknown")
 
 # Or with match
 whem result:

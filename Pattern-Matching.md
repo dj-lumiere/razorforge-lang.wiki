@@ -10,11 +10,11 @@
 
 ```cake
 when value:
-    is None => write("Nothing"),
-    is Integer i and i > 0 => write(f"Positive: {i}"),
-    is Integer i and i < 0 => write(f"Negative: {i}"),
-    is Text t => write(f"Text: {t}"),
-    else => write("Unknown")
+    is None => display("Nothing"),
+    is Integer i and i > 0 => display(f"Positive: {i}"),
+    is Integer i and i < 0 => display(f"Negative: {i}"),
+    is Text t => display(f"Text: {t}"),
+    else => display("Unknown")
 ```
 
 ### unless Pattern (Negative-First)
@@ -22,15 +22,15 @@ when value:
 ```cake
 recipe process(data: Data?):
     unless data:
-        write("No data")
+        display("No data")
         return
     
     # data is auto-unwrapped to Data here
-    write(f"Processing {data.name}")
+    display(f"Processing {data.name}")
 
 recipe divide(a: Integer, b: Integer) -> Fraction?:
     unless b != 0:
-        write("Cannot divide by zero")
+        display("Cannot divide by zero")
         return None
     
     return a / b
@@ -44,26 +44,26 @@ recipe divide(a: Integer, b: Integer) -> Fraction?:
 # Nullable with ? suffix
 let maybe_value: s32? = try_get_value()
 unless maybe_value:
-    write("No value!")
+    display("No value!")
     return
 # maybe_value is auto-unwrapped here
 
 # Kind matching for compatibility
 whem try_something() {
-    None => write("Nothing"),
-    x if x > 0 => write(f"Positive: {x}"),
-    x if x < 0 => write(f"Negative: {x}"),
-    0 => write("Zero")
+    None => display("Nothing"),
+    x if x > 0 => display(f"Positive: {x}"),
+    x if x < 0 => display(f"Negative: {x}"),
+    0 => display("Zero")
 }
 
 # Result matching - check Error first
 whem check_parse("42") {
-    is Error e => write(f"Error: {e}"),
-    value => write(f"Parsed: {value}")
+    is Error e => display(f"Error: {e}"),
+    value => display(f"Parsed: {value}")
 }
 ```
 
-### Variant Matching
+### Variant Matching (Danger zone)
 
 ```razorforge
 variant Message {
@@ -72,7 +72,7 @@ variant Message {
     Quit
 }
 
-whem msg {
+when msg {
     Message.Text(t) => process_text(t),
     Message.Number(n) => process_number(n),
     Message.Quit => exit!(0)
@@ -82,11 +82,11 @@ whem msg {
 ### unless with Auto-Unwrap
 
 ```razorforge
-let result = check_parse("42")
+let result = check_s32("42")
 unless result is Error e {
     # result is auto-unwrapped to direct value
     let value = result * 2  # Works directly on unwrapped value
-    write(value)
+    display(value)
 }
 ```
 

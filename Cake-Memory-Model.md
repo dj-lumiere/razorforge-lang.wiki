@@ -83,7 +83,7 @@ Interactive development with JIT-like experience:
 ```bash
 $ cake repl
 >>> let x = 42
->>> write(x * 2)
+>>> display(x * 2)
 84
 >>> # Instant feedback
 ```

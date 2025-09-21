@@ -116,7 +116,7 @@ Basic forward iteration support.
 ```razorforge
 var range = 0 to 10
 while !range.is_end() {
-    write(range.current)
+    display(range.current)
     range.next()
 }
 ```
