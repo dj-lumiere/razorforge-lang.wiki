@@ -1302,9 +1302,9 @@ abstractions.
 
 The Reality Bender exists because **sometimes you need to break the rules**. But remember:
 
-🔴 **ObjectHacker** - Breaks encapsulation (security risk)
-🟡 **Variant** - Breaks compile-time safety (performance + complexity)
-🔴 **Mutant** - Breaks memory safety (corruption + undefined behavior)
+🔴 **ObjectHacker** - Breaks encapsulation (security risk)  
+🟡 **Variant** - Breaks compile-time safety (performance + complexity)  
+🔴 **Mutant** - Breaks memory safety (corruption + undefined behavior)  
 
 **99.9% of the time**, RazorForge's safe alternatives are better:
 
