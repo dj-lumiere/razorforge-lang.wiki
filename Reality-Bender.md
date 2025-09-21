@@ -482,6 +482,40 @@ recipe get_denominator(num: IntFrac) -> s64 {
 
 **Only available in `danger!` blocks:**
 
+### Critical Rule: Entity Contamination
+
+**If ANY variant case contains an entity type, the ENTIRE variant MUST be `variant entity`**:
+
+```razorforge
+danger! {
+    # WRONG - mixing value and reference types
+    # variant record MixedData {   # ❌ Compiler error!
+    #     Number(s32),              # record (value type)
+    #     User(UserEntity)          # entity (reference type)
+    # }
+
+    # CORRECT - all cases force entity variant
+    variant entity MixedData {      # ✅ Must be entity variant
+        Number(s32),                # Even though s32 is a value type
+        User(UserEntity)             # Because User is an entity
+    }
+}
+```
+
+This rule ensures:
+
+- **Semantic consistency** - No mixing value and reference semantics
+- **Memory safety** - Consistent allocation and cleanup
+- **Clear intent** - Variant is either all-value or all-reference
+
+**Decision table for variant type**:
+
+| Cases contain              | Must use                               |
+|----------------------------|----------------------------------------|
+| All records/primitives     | `variant record`                       |
+| At least one entity        | `variant entity`                       |
+| Mixed records and entities | `variant entity` (entity contaminates) |
+
 ### Basic Operations
 
 ```razorforge

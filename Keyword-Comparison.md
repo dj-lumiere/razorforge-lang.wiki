@@ -2,34 +2,34 @@
 
 ## Keywords Different from Traditional Languages
 
-| Traditional         | RazorForge/Cake  | Purpose                              |
-|---------------------|------------------|--------------------------------------|
-| `function`/`func`   | `recipe`         | Function declaration                 |
-| `class`             | `entity`         | Reference type (reference on assign) |
-| `struct`            | `record`         | Value type (copy on assign)          |
-| `enum`              | `kind`           | Enumeration                          |
-| `interface`/`trait` | `protocol`       | Interface/trait definition           |
-| `self`/`this`       | `me`             | Current instance reference           |
-| `super`/`base`      | `parent`         | Parent class reference               |
-| `extends`           | `from`           | Inheritance                          |
-| `implements`        | `follows`        | Protocol implementation              |
-| `Option<T>` (rust)  | `Maybe<T>`/`T?`  | Nullable                             |
-| `static` (class)    | `common`         | Class-level static                   |
-| `static` (file)     | `global`         | File-level static                    |
-| `const`             | `preset`         | Constant/compile-time value          |
-| `switch`/`match`    | `when`           | Pattern matching                     |
-| `protected`         | `public(family)` | Family access modifier               |
-| `internal`          | `public(module)` | Module access modifier               |
-| `alias`/`typedef`   | `define`         | Type alias                           |
-| `static_assert`     | `requires`       | Compile-time assertion               |
-| `yield`             | `generate`       | Generator/iterator yield             |
-| `async`             | `suspended`      | Asynchronous function                |
-| `await`             | `waitfor`        | Wait for async result                |
-| `unsafe`            | `danger`         | Unsafe code block                    |
-| `enum` (rust)       | Not supported    | Tagged union (danger zone only)      |
-| `union`             | `mutant`         | Untagged union (danger zone only)    |
-| `move`              | `usurping`       | Transfer ownership                   |
-| `null`              | `none`           | Absence of value                     |
+| Traditional         | RazorForge/Cake                   | Purpose                              |
+|---------------------|-----------------------------------|--------------------------------------|
+| `function`/`func`   | `recipe`                          | Function declaration                 |
+| `class`             | `entity`                          | Reference type (reference on assign) |
+| `struct`            | `record`                          | Value type (copy on assign)          |
+| `enum`              | `kind`                            | Enumeration                          |
+| `interface`/`trait` | `protocol`                        | Interface/trait definition           |
+| `self`/`this`       | `me`                              | Current instance reference           |
+| `super`/`base`      | `parent`                          | Parent class reference               |
+| `extends`           | `from`                            | Inheritance                          |
+| `implements`        | `follows`                         | Protocol implementation              |
+| `Option<T>` (rust)  | `Maybe<T>`/`T?`                   | Nullable                             |
+| `static` (class)    | `common`                          | Class-level static                   |
+| `static` (file)     | `global`                          | File-level static                    |
+| `const`             | `preset`                          | Constant/compile-time value          |
+| `switch`/`match`    | `when`                            | Pattern matching                     |
+| `protected`         | `public(family)`                  | Family access modifier               |
+| `internal`          | `public(module)`                  | Module access modifier               |
+| `alias`/`typedef`   | `define`                          | Type alias                           |
+| `static_assert`     | `requires`                        | Compile-time assertion               |
+| `yield`             | `generate`                        | Generator/iterator yield             |
+| `async`             | `suspended`                       | Asynchronous function                |
+| `await`             | `waitfor`                         | Wait for async result                |
+| `unsafe`            | `danger`                          | Unsafe code block                    |
+| `enum` (rust)       | `variant record`/`variant entity` | Tagged union (danger zone only)      |
+| `union`             | `mutant`                          | Untagged union (danger zone only)    |
+| `move`              | `usurping`                        | Transfer ownership                   |
+| `null`              | `none`                            | Absence of value                     |
 
 ## Keywords Same as Traditional Languages
 
