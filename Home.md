@@ -31,9 +31,12 @@ Rather than creating one mediocre language that compromises on everything, we pr
 - [Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Error-Handling)
 - [Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types)
 - [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)
-- [Text and I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/text-io)
+- [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text)
 - [DateTime and Duration](https://github.com/dj-lumiere/razorforge-lang/wiki/DateTime-Duration)
 - [Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators)
+- [Range Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Range-Records)
+- [Itertools](https://github.com/dj-lumiere/razorforge-lang/wiki/Itertools)
+- [Generics](https://github.com/dj-lumiere/razorforge-lang/wiki/Generics)
 
 ## RazorForge Documentation
 
@@ -46,9 +49,19 @@ Rather than creating one mediocre language that compromises on everything, we pr
 - [Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)
 - [Sweet vs Bitter Modes](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Sweet-Bitter)
 - [Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Code-Style)
+- [Cake Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entitites)
 
 ## Advanced Topics
 
-- [C Subsystem](https://github.com/dj-lumiere/razorforge-lang/wiki/C-Subsystem)
 - [Runtime System](https://github.com/dj-lumiere/razorforge-lang/wiki/Runtime)
 - [Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)
+
+## I/O and System Interaction
+
+- [Console I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/Console-IO)
+- [File I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/File-IO)
+
+## Dangerous Operations
+
+- [C Subsystem](https://github.com/dj-lumiere/razorforge-lang/wiki/C-Subsystem)
+- [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender)

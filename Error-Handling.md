@@ -97,10 +97,10 @@ write(f"Found user: {user.name}")
 
 ## RazorForge Error Handling
 
-### Nullable Types (? suffix)
+### Maybe Types (? suffix/`Maybe<T>`)
 
 ```razorforge
-# RazorForge also uses ? suffix for nullable
+# RazorForge also uses ? suffix for maybe types
 recipe try_divide(a: s32, b: s32) -> s32? {
     unless b != 0:
         return None
@@ -116,7 +116,7 @@ unless result:
 write(f"Result: {result}")
 ```
 
-### Result Type (check_ prefix) - No Wrappers
+### Result Type (check_ prefix on method) - No Wrappers
 
 ```razorforge
 recipe check_parse_number(text: Text) -> Result<s32> {
