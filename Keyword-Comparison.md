@@ -26,7 +26,8 @@
 | `async`             | `suspended`      | Asynchronous function                |
 | `await`             | `waitfor`        | Wait for async result                |
 | `unsafe`            | `danger`         | Unsafe code block                    |
-| `union`             | `variant`        | Untagged union (danger zone only)    |
+| `enum` (rust)       | Not supported    | Tagged union (danger zone only)      |
+| `union`             | `mutant`         | Untagged union (danger zone only)    |
 | `move`              | `usurping`       | Transfer ownership                   |
 | `null`              | `none`           | Absence of value                     |
 
