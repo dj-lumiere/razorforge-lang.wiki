@@ -27,7 +27,7 @@
 | `unsafe`            | `danger`         | Unsafe code block                    |
 | `enum` (Rust-style) | `variant`        | Tagged union (danger zone only)      |
 | `move`              | `usurping`       | Transfer ownership                   |
-| `null`              | `none`           | null                                 |
+| `null`              | `none`           | Absence of value                     |
 
 ## Keywords Same as Traditional Languages
 
@@ -44,7 +44,8 @@
 | `as`                  | Type casting/aliasing               |
 | `with`                | Context/with statement              |
 | `where`               | Constraint clause                   |
-| `in`/`to`/`step`      | Range/iteration operators           |
+| `in`                  | Containment                         |
+| `to`/`step`           | Range/iteration operators           |
 | `and`/`or`/`not`      | Logical operators                   |
 | `is`/`isnot`          | Type checking                       |
 | `true`/`false`/`none` | Boolean/null literals               |
