@@ -44,25 +44,65 @@ we:
 
 Violates object boundaries and access controls.
 
-**Powers**: Access private fields, replace methods, manipulate vtables, generate code at runtime
+**Powers**: 
+- Read/write private fields
+- invoke private methods
+- replace method implementations
+- add/remove fields dynamically
+- manipulate vtables
+- generate classes at runtime
+- execute arbitrary code via eval()
+- inject raw assembly/LLVM IR
 
-**Dangers**: Security holes, broken invariants, crashes from invalid state
+**Dangers**: 
+- Complete encapsulation bypass
+- object invariant corruption
+- privilege escalation attacks
+- code injection vulnerabilities
+- vtable poisoning leading to arbitrary code execution
+- memory layout corruption
+- runtime crashes from invalid object state
 
 ### 🟡 Variant - Break Compile-Time Safety
 
 Forces runtime type checking where compile-time checking should suffice.
 
-**Powers**: Tagged unions with pattern matching
+**Powers**: 
+- Rust-style tagged unions
+- exhaustive pattern matching
+- safe field access through destructuring
+- heterogeneous data storage in single type
+- runtime type tag inspection
+- algebraic data type simulation
 
-**Dangers**: Runtime errors, the incompatible field problem, performance overhead
+**Dangers**: 
+- Mandatory runtime type checking
+- performance degradation from heap allocation + indirection
+- cache misses from pointer chasing
+- branch prediction failures
+- no compile-time optimization opportunities
+- complexity explosion in pattern matching
 
 ### 🔴 Mutant - Break Memory Safety
 
 Raw, untagged unions with zero validation.
 
-**Powers**: C-style unions, bit manipulation, exact FFI compatibility
+**Powers**: 
+- Untagged unions with shared memory
+- direct bit pattern manipulation
+- zero-overhead member access
+- exact C union layout matching
+- raw byte-level control
+- maximum performance memory reinterpretation
 
-**Dangers**: Memory corruption, undefined behavior, security vulnerabilities
+**Dangers**: 
+- Type confusion attacks
+- buffer overflows via size mismatches
+- use-after-free vulnerabilities
+- arbitrary memory reads/writes
+- undefined behavior from wrong member access
+- function pointer hijacking
+- complete memory safety violation
 
 ## Entering the Reality Bender
 
@@ -597,7 +637,7 @@ tag checking.
 
 ## Memory Layout
 
-Variants use a **tagged union** layout:
+Both `variant record` and `variant entity` use the **same tagged pointer layout**:
 
 ```
 ┌─────────────────┬──────────────────┐
@@ -609,8 +649,10 @@ Total: 16 bytes fixed size
 ```
 
 - **Tag**: Identifies which variant case is active
-- **Data Pointer**: Points to the actual variant data (heap allocated)
+- **Data Pointer**: Points to the actual variant data (doesn't care if stack or heap)
 - **Fixed size**: All variants are exactly 16 bytes regardless of content
+
+**Performance Note**: `variant record` and `variant entity` have **identical performance characteristics**. The pointer dereference cost is the same whether pointing to stack or heap memory. The only difference is semantic (value vs reference semantics).
 
 ## Type Safety vs Runtime Performance
 
