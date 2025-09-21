@@ -183,8 +183,8 @@ entity SortedContainer<T>:
 
 ### Result Types
 
-- `Option<T>` - May contain value of type T
-- `Result<T, E>` - Success with T or error with E
+- `Maybe<T>` - May contain value of type T
+- `Result<T>` - Success with T or error with E
 
 ### Smart Pointers
 

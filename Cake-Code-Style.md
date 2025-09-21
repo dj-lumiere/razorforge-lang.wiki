@@ -193,7 +193,7 @@ recipe bad_example():
 
 ## Design Rationale
 
-1. **No top-level statements**: Unless there are no recipe/record/entity/option/variant declaration, you should
+1. **No top-level statements**: Unless there are no recipe/record/entity/kind/variant declaration, you should
    provide a entry point called main.
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions

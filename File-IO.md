@@ -5,10 +5,10 @@ text handling.
 
 ## FileIO Modes
 
-The `FileIO` option defines the modes for file operations:
+The `FileIO` kind defines the modes for file operations:
 
 ```razorforge
-option FileIO {
+kind FileIO {
     Read,    # Open file for reading
     Write,   # Open file for writing (truncates existing)
     Append   # Open file for appending

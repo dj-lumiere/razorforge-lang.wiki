@@ -7,7 +7,7 @@
 | `function`/`func`   | `recipe`         | Function declaration                 |
 | `class`             | `entity`         | Reference type (reference on assign) |
 | `struct`            | `record`         | Value type (copy on assign)          |
-| `enum`              | `option`         | Enumeration                          |
+| `enum`              | `kind`           | Enumeration                          |
 | `interface`/`trait` | `protocol`       | Interface/trait definition           |
 | `self`/`this`       | `me`             | Current instance reference           |
 | `super`/`base`      | `parent`         | Parent class reference               |

@@ -38,7 +38,7 @@ CakeObject (root)
     - System specific integers: `isys`, `sysuint`
 - **Text Types**: `Text`, `Text8`, `Text16`, `Text32`, `Bytes`
 - **Memory Wrappers**: `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `Referred<T>`
-- **Variants**: `Option<T>`, `Result<T>`
+- **Variants**: `Maybe<T>`, `Result<T>`
 - **Collections**: `List<T>`, `Dict<K,V>`, etc.
 
 ## No Implicit Type Conversions
@@ -83,8 +83,8 @@ unless maybe_value:
     return
 # maybe_value is auto-unwrapped here
 
-# Option<T> also available for compatibility
-let opt: Option<s32> = try_something()
+# Maybe<T> also available for compatibility
+let opt: Maybe<s32> = try_something()
 whem opt {
     None => write("Nothing"),
     value => write(value)  # Direct value

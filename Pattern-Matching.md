@@ -48,7 +48,7 @@ unless maybe_value:
     return
 # maybe_value is auto-unwrapped here
 
-# Option matching for compatibility
+# Kind matching for compatibility
 whem try_something() {
     None => write("Nothing"),
     x if x > 0 => write(f"Positive: {x}"),
@@ -98,4 +98,4 @@ Both languages support:
 - **Binding patterns**: `is TypeName variable_name`
 - **Guard patterns**: `is TypeName x and condition`
 - **Tuple destructuring**: `(x, y, z)`
-- **Variant patterns**: Matching on option/variant values
+- **Variant patterns**: Matching on kind/variant values
