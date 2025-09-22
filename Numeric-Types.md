@@ -26,7 +26,7 @@ let big = 999999999999999999999999  # No overflow!
 
 ### Fixed-Width Types (via import)
 
-Available in `bitter` mode or with explicit import:
+Available in `bitter` mode and with explicit import:
 
 ```cake
 import std/fixed_width_numeral/{s32, f64, d64}
@@ -98,13 +98,13 @@ Unlike regular integer types, `syssint` and `sysuint` have unique behaviors:
 
 ```razorforge
 # Example behaviors
-let addr: sysuint = 0xFFFFFFFF_FFFFFFFF
-let next = addr + 1 # Wraps to 0, no panic
+let addr: sysuint = 0xFFFF_FFFF_FFFF_FFFF
+let next = addr +% 1 # Wraps to 0, no panic
 
 # Type coercion
 let x: u32 = 100
 let y: sysuint = x  # Implicit conversion
-let z = x + y  # Result is sysuint
+let z = x +% y  # Result is sysuint
 
 # Display
 write!(addr)  # Prints: "0xFFFF_FFFF_FFFF_FFFF"
