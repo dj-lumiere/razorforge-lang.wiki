@@ -7,7 +7,7 @@
 | `function`/`func`   | `recipe`         | Function declaration                 |
 | `class`             | `entity`         | Reference type (reference on assign) |
 | `struct`            | `record`         | Value type (copy on assign)          |
-| `enum`              | `kind`           | Enumeration                          |
+| `enum`              | `choice`         | Enumeration                          |
 | `interface`/`trait` | `protocol`       | Interface/trait definition           |
 | `self`/`this`       | `me`             | Current instance reference           |
 | `super`/`base`      | `parent`         | Parent class reference               |
@@ -26,7 +26,8 @@
 | `async`             | `suspended`      | Asynchronous function                |
 | `await`             | `waitfor`        | Wait for async result                |
 | `unsafe`            | `danger`         | Unsafe code block                    |
-| `enum` (rust)       | `variant`        | Tagged union (danger zone only)      |
+| `enum` (rust)       | `variant`        | Tagged union (only records)          |
+| `enum` (rust)       | `chimera`        | Tagged union (danger zone only)      |
 | `union`             | `mutant`         | Untagged union (danger zone only)    |
 | `move`              | `usurping`       | Transfer ownership                   |
 | `null`              | `none`           | Absence of value                     |
