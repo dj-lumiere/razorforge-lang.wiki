@@ -45,28 +45,29 @@
 
 ## Feature Comparison
 
-| Feature                            | Cake Sweet | Cake Bitter | RazorForge Normal | RazorForge Danger |
-|------------------------------------|------------|-------------|-------------------|-------------------|
-| Arbitrary Precision Math           | Supported  | Supported   | Supported         | Supported         |
-| Collections                        | Supported  | Supported   | Supported         | Supported         |
-| `Maybe<T>`, `Result<T>`            | Supported  | Supported   | Supported         | Supported         |
-| CompilerService                    | Supported  | Supported   | Supported         | Supported         |
-| Reflection                         | Supported  | Supported   | Opt-in            | Opt-in            |
-| Text, letter                       | Supported  | Supported   | Supported         | Supported         |
-| Duration/MemorySize literal        | Supported  | Supported   | Supported         | Supported         |
-| record                             | -          | Supported   | Supported         | Supported         |
-| Array, BitArray, Chunk, ValueTuple | -          | Supported   | Supported         | Supported         |
-| sN, uN, fN, dN types               | -          | Supported   | Supported         | Supported         |
-| variant                            | -          | Supported   | Supported         | Supported         |
-| Text8, Text16, letter8, letter16   | -          | -           | Supported         | Supported         |
-| memory management by token         | -          | -           | Supported         | Supported         |
-| SIMD Intrinsics                    | -          | -           | Supported         | Supported         |
-| Compile Time Function Evaluation   | -          | -           | Supported         | Supported         |
-| CTFE with preset time and memory   | -          | -           | Supported         | Supported         |
-| Custom allocator support           | -          | -           | -                 | Supported         |
-| Object Hacker                      | -          | -           | -                 | Supported         |
-| chimera                            | -          | -           | -                 | Supported         |
-| mutant                             | -          | -           | -                 | Supported         |
-| C FFI                              | -          | -           | -                 | Supported         |
-| raw memory type                    | -          | -           | -                 | Supported         |
-| shell commanding                   | -          | -           | -                 | Supported         |
+| Feature                            | Cake Sweet | Cake Bitter | RazorForge Normal | RazorForge Danger | RazorForge Mayhem |
+|------------------------------------|------------|-------------|-------------------|-------------------|-------------------|
+| Arbitrary Precision Math           | Supported  | Supported   | Supported         | Supported         | Supported         |
+| Collections                        | Supported  | Supported   | Supported         | Supported         | Supported         |
+| `Maybe<T>`, `Result<T>`            | Supported  | Supported   | Supported         | Supported         | Supported         |
+| CompilerService                    | Supported  | Supported   | Supported         | Supported         | Supported         |
+| Reflection                         | Supported  | Supported   | Opt-in            | Opt-in            | Opt-in            |
+| Text, letter                       | Supported  | Supported   | Supported         | Supported         | Supported         |
+| Duration/MemorySize literal        | Supported  | Supported   | Supported         | Supported         | Supported         |
+| record                             | -          | Supported   | Supported         | Supported         | Supported         |
+| Array, BitArray, Chunk, ValueTuple | -          | Supported   | Supported         | Supported         | Supported         |
+| sN, uN, fN, dN types               | -          | Supported   | Supported         | Supported         | Supported         |
+| variant                            | -          | Supported   | Supported         | Supported         | Supported         |
+| Text8, Text16, letter8, letter16   | -          | -           | Supported         | Supported         | Supported         |
+| memory management by token         | -          | -           | Supported         | Supported         | Supported         |
+| SIMD Intrinsics                    | -          | -           | Supported         | Supported         | Supported         |
+| Compile Time Function Evaluation   | -          | -           | Supported         | Supported         | Supported         |
+| CTFE with preset time and memory   | -          | -           | Supported         | Supported         | Supported         |
+| Custom allocator support           | -          | -           | -                 | Supported         | Supported         |
+| Object Hacker                      | -          | -           | -                 | Supported         | Supported         |
+| chimera                            | -          | -           | -                 | Supported         | Supported         |
+| mutant                             | -          | -           | -                 | Supported         | Supported         |
+| C FFI                              | -          | -           | -                 | Supported         | Supported         |
+| raw memory type                    | -          | -           | -                 | Supported         | Supported         |
+| Metamorph                          | -          | -           | -                 | -                 | Supported         |
+| shell commanding                   | -          | -           | -                 | -                 | Supported         |

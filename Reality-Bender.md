@@ -63,12 +63,12 @@ Violates object boundaries and access controls.
 - memory layout corruption
 - runtime crashes from invalid object state
 
-### 🟡 Chimera—Break Compile-Time Safety
+### 🔴 Chimera—Break Compile-Time Safety
 
 Forces runtime type checking where compile-time checking should suffice.
 
 **Powers**: 
-- Rust-style tagged unions
+- Rust-style tagged unions with `entity`s
 - exhaustive pattern matching
 - safe field access through destructuring
 - heterogeneous data storage in single type
@@ -106,7 +106,7 @@ Raw, untagged unions with zero validation.
 
 ## Entering the Reality Bender
 
-All reality-bending operations require the `danger!` incantation:
+Reality-bending operations require appropriate danger incantations:
 
 ```razorforge
 # Normal reality—safe, predictable
@@ -115,29 +115,42 @@ let value = data.value
 
 # Reality bending—here be dragons
 danger! {
-    import realitybender/objecthacker
+    import realitybender/objecthacker  # Field access, basic introspection
     import realitybender/chimera
     import realitybender/mutant
 
-    # Now you can break all the rules...
+    # Break encapsulation
     objecthacker.set_private_field(data, "secret", "hacked")
+}
+
+# Ultimate chaos—modify program structure at runtime
+mayhem! {
+    import realitybender/metamorph     # Method manipulation, code execution
+
+    # Replace methods, execute arbitrary code
+    metamorph.replace_method(obj, "authenticate", evil_impl)
+    metamorph.eval("arbitrary_code_here")
 }
 ```
 
 ## The Gradient of Danger
 
 ```
-Safe Zone    →    Compile-Time Violation    →    Memory Violation
-   ↓                        ↓                           ↓
-Records           →       Chimera            →        Mutant
-Reflection        →    ObjectHacker          →   Raw Assembly
+Safe Zone    →    DANGER!         →    MAYHEM!           →    Memory Violation
+   ↓                ↓                     ↓                        ↓
+Records      →   ObjectHacker    →   Metamorph         →        Mutant
+Reflection   →     Chimera       →   Code Execution    →    Raw Assembly
 ```
 
 ## Navigation
 
-- [ObjectHacker](#objecthacker)—Break encapsulation and object integrity
+### DANGER! Level
+- [ObjectHacker](#objecthacker)—Break encapsulation and basic introspection
 - [Chimera](#chimera)—Break compile-time type safety
 - [Mutant](#mutant)—Break memory safety entirely
+
+### MAYHEM! Level
+- [Metamorph](#metamorph)—Modify program structure and execute arbitrary code
 
 ---
 
@@ -270,59 +283,6 @@ danger! {
 }
 ```
 
-### invoke_method(obj, method_name, args) -> Any
-
-Calls a public method by name with dynamic arguments.
-
-```razorforge
-danger! {
-    let result = objecthacker.invoke_method(user, "get_name", [])
-    display("Name: {result}")
-}
-```
-
-### invoke_private_method(obj, method_name, args) -> Any
-
-Calls a private method, bypassing access controls completely.
-
-```razorforge
-entity SecretService {
-    private recipe classified_operation() -> Text {
-        return "TOP SECRET DATA"
-    }
-}
-
-danger! {
-    let service = SecretService()
-    # Illegally call private method
-    let secret = objecthacker.invoke_private_method(service, "classified_operation", [])
-    display("Stolen secret: {secret}")
-}
-```
-
-### replace_method(obj, method_name, new_impl)
-
-Replaces the implementation of an existing method at runtime. Extremely dangerous!
-
-```razorforge
-danger! {
-    # Replace a security method with malicious implementation
-    let evil_impl = recipe(args) { return "HACKED" }
-    objecthacker.replace_method(security_obj, "authenticate", evil_impl)
-    # All security checks are now compromised!
-}
-```
-
-### add_method(obj, method_name, impl)
-
-Dynamically adds a new method to an object at runtime.
-
-```razorforge
-danger! {
-    let new_method = recipe(args) { display("Injected method called!") }
-    objecthacker.add_method(user, "injected_method", new_method)
-}
-```
 
 ## Object Creation/Manipulation
 
@@ -349,60 +309,150 @@ danger! {
 }
 ```
 
+
+## Security Implications
+
+ObjectHacker can be used for:
+
+### ✅ Legitimate Uses
+
+- **System diagnostics**—examining internal state for debugging
+- **Object introspection**—analyzing object structure and contents
+- **FFI integration**—reading/writing object data for C interop
+- **Emergency recovery**—accessing corrupted object data
+
+### ❌ Malicious Uses
+
+- **Breaking encapsulation**—accessing private data without authorization
+- **Data corruption**—modifying objects in invalid ways
+- **Privacy violation**—reading sensitive private information
+- **State manipulation**—changing object state to invalid values
+
+**Note**: The most dangerous operations (method replacement, code execution) have been moved to the Metamorph module requiring `mayhem!` blocks.
+
+## Best Practices
+
+1. **Use sparingly**—ObjectHacker is a last resort
+2. **Audit thoroughly**—All ObjectHacker usage should be code-reviewed
+3. **Document reasoning**—Always explain why ObjectHacker is necessary
+4. **Test extensively**—ObjectHacker code is prone to crashes and corruption
+5. **Consider alternatives**—Can the same goal be achieved safely?
+
+---
+
+# Metamorph
+
+The Metamorph module provides **program structure modification** that is only available in `mayhem!` blocks. These operations go beyond breaking encapsulation—they modify the very structure and behavior of your program at runtime.
+
+## ⚠️ ULTIMATE DANGER WARNING ⚠️
+
+Metamorph operations are **the most dangerous features** in RazorForge:
+
+- **Runtime code modification**—change program behavior while running
+- **Method replacement**—swap implementations at runtime
+- **Arbitrary code execution**—run untrusted code via eval()
+- **VTable manipulation**—can cause immediate crashes or security exploits
+- **No safety nets**—absolutely no validation or protection
+
+**Only use metamorph for**:
+
+- **Emergency debugging** of production systems
+- **Dynamic loading** of plugins/modules
+- **Runtime optimization** based on profiling data
+- **Research/experimentation** with program behavior
+
+## Usage
+
+```razorforge
+import realitybender/metamorph
+
+mayhem! {
+    # All Metamorph operations must be in mayhem! blocks
+    metamorph.replace_method(obj, "authenticate", new_impl)
+    let result = metamorph.eval("dynamic_code_here")
+}
+```
+
+## Method Manipulation
+
+### invoke_method(obj, method_name, args) -> Any
+
+Calls a public method by name with dynamic arguments.
+
+```razorforge
+mayhem! {
+    let result = metamorph.invoke_method(user, "get_name", [])
+    display("Name: {result}")
+}
+```
+
+### invoke_private_method(obj, method_name, args) -> Any
+
+Calls a private method, bypassing access controls completely.
+
+```razorforge
+entity SecretService {
+    private recipe classified_operation() -> Text {
+        return "TOP SECRET DATA"
+    }
+}
+
+mayhem! {
+    let service = SecretService()
+    # Illegally call private method
+    let secret = metamorph.invoke_private_method(service, "classified_operation", [])
+    display("Stolen secret: {secret}")
+}
+```
+
+### replace_method(obj, method_name, new_impl)
+
+Replaces the implementation of an existing method at runtime. Extremely dangerous!
+
+```razorforge
+mayhem! {
+    # Replace a security method with malicious implementation
+    let evil_impl = recipe(args) { return "HACKED" }
+    metamorph.replace_method(security_obj, "authenticate", evil_impl)
+    # All security checks are now compromised!
+}
+```
+
+### add_method(obj, method_name, impl)
+
+Dynamically adds a new method to an object at runtime.
+
+```razorforge
+mayhem! {
+    let new_method = recipe(args) { display("Injected method called!") }
+    metamorph.add_method(user, "injected_method", new_method)
+}
+```
+
+## VTable Manipulation
+
 ### set_vtable(obj, vtable)
 
 Replaces an object's vtable with a different one. **EXTREMELY DANGEROUS**—can cause immediate crashes or worse!
 
 ```razorforge
-danger! {
+mayhem! {
     let evil_vtable = create_malicious_vtable()
-    objecthacker.set_vtable(victim_obj, evil_vtable)
+    metamorph.set_vtable(victim_obj, evil_vtable)
     # Any method call on victim_obj now executes malicious code!
 }
 ```
 
-## Code Generation
-
-### generate_class(definition: Text) -> Type
-
-Generates a new class/entity type at runtime from a text definition.
-
-```razorforge
-danger! {
-    let class_def = """
-    entity DynamicUser {
-        public name: Text
-        public created_at: DateTime
-    }
-    """
-    let DynamicType = objecthacker.generate_class(class_def)
-    let instance = DynamicType("Alice", DateTime.now())
-}
-```
-
-### generate_method(code: Text) -> Method
-
-Compiles a method from text at runtime.
-
-```razorforge
-danger! {
-    let method_code = """
-    recipe dynamic_greeting(name: Text) -> Text {
-        return "Hello, {name}!"
-    }
-    """
-    let method = objecthacker.generate_method(method_code)
-}
-```
+## Code Execution
 
 ### eval(code: Text) -> Any
 
 Executes arbitrary RazorForge/Cake code at runtime. **ULTIMATE DANGER**—never use with user input!
 
 ```razorforge
-danger! {
+mayhem! {
     let code = "let x = 42; x * 2"
-    let result = objecthacker.eval(code)
+    let result = metamorph.eval(code)
     display("Result: {result}")  # Prints: Result: 84
 }
 ```
@@ -412,42 +462,42 @@ danger! {
 Injects raw LLVM IR or assembly code into the running program. Reserved for experts only!
 
 ```razorforge
-danger! {
+mayhem! {
     # Inject optimized assembly for critical hot path
     let asm_code = """
     mov rax, rdi
     shl rax, 1
     ret
     """
-    objecthacker.inject(asm_code)
+    metamorph.inject(asm_code)
 }
 ```
 
 ## Security Implications
 
-ObjectHacker can be used for:
+Metamorph enables the most dangerous attacks:
 
-### ✅ Legitimate Uses
+### ❌ Extreme Malicious Uses
 
-- **System diagnostics**—examining internal state for debugging
-- **Performance optimization**—bypassing abstractions in hot paths
-- **FFI integration**—interfacing with C libraries that need direct memory access
-- **Emergency recovery**—fixing corrupted objects in crash handlers
+- **Runtime code injection**—execute arbitrary malicious code
+- **Method hijacking**—replace security functions with backdoors
+- **VTable poisoning**—redirect all method calls to malicious code
+- **Program transformation**—turn benign programs into malware
 
-### ❌ Malicious Uses
+### ✅ Legitimate Uses (Extremely Rare)
 
-- **Breaking encapsulation**—accessing private data
-- **Code injection**—inserting malicious methods
-- **Privilege escalation**—bypassing security checks
-- **Data corruption**—modifying objects in invalid ways
+- **Dynamic plugin loading** in sandboxed environments
+- **Runtime optimization** based on performance profiling
+- **Emergency debugging** of critical production systems
+- **Research** into program behavior and transformation
 
 ## Best Practices
 
-1. **Use sparingly**—ObjectHacker is a last resort
-2. **Audit thoroughly**—All ObjectHacker usage should be code-reviewed
-3. **Document reasoning**—Always explain why ObjectHacker is necessary
-4. **Test extensively**—ObjectHacker code is prone to crashes and corruption
-5. **Consider alternatives**—Can the same goal be achieved safely?
+1. **Avoid completely**—Metamorph should almost never be used
+2. **Sandbox heavily**—Run in isolated environments only
+3. **Never with user input**—All code must be trusted and validated
+4. **Audit everything**—Every metamorph operation needs security review
+5. **Document extensively**—Explain why no other approach works
 
 ---
 
