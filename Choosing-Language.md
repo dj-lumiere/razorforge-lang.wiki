@@ -57,7 +57,7 @@
 | record                             | -          | Supported   | Supported         | Supported         | Supported         |
 | Array, BitArray, Chunk, ValueTuple | -          | Supported   | Supported         | Supported         | Supported         |
 | sN, uN, fN, dN types               | -          | Supported   | Supported         | Supported         | Supported         |
-| variant                            | -          | Supported   | Supported         | Supported         | Supported         |
+| variant                            | -          | -           | Supported         | Supported         | Supported         |
 | Text8, Text16, letter8, letter16   | -          | -           | Supported         | Supported         | Supported         |
 | memory management by token         | -          | -           | Supported         | Supported         | Supported         |
 | SIMD Intrinsics                    | -          | -           | Supported         | Supported         | Supported         |
