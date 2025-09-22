@@ -11,8 +11,8 @@
 
 ### Compatibility Types
 
-- `letter8`, `letter16`—For legacy encodings
-- `Text8`, `Text16`—For system interfaces
+- `letter8`, `letter16`
+- `Text8`, `Text16`
 
 Most code should use the default `letter` and `Text`.
 

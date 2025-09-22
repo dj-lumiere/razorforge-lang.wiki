@@ -63,17 +63,17 @@ whem check_parse("42") {
 }
 ```
 
-### Variant Matching (Danger zone)
+### Variant Matching
 
 ```razorforge
 variant Message {
-    Text(Text),
+    CHUNK(Chunk),
     Number(s32),
     Quit
 }
 
 when msg {
-    Message.Text(t) => process_text(t),
+    Message.CHUNK(c) => process_chunk(c),
     Message.Number(n) => process_number(n),
     Message.Quit => exit!(0)
 }
@@ -98,4 +98,4 @@ Both languages support:
 - **Binding patterns**: `is TypeName variable_name`
 - **Guard patterns**: `is TypeName x and condition`
 - **Tuple destructuring**: `(x, y, z)`
-- **Variant patterns**: Matching on kind/variant values
+- **Variant patterns**: Matching on choice/variant values

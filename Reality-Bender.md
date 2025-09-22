@@ -7,7 +7,7 @@ Welcome to the **Reality Bender**—where the normal rules of RazorForge cease t
 The Reality Bender contains operations that **fundamentally alter how RazorForge works**:
 
 - **ObjectHacker**—Breaks encapsulation and object integrity
-- **Variant**—Breaks compile-time type safety
+- **Chimera**—Breaks compile-time type safety
 - **Mutant**—Breaks memory safety entirely
 
 These are not merely "dangerous operations"—they are **reality-bending powers** that violate RazorForge's core design
@@ -18,7 +18,7 @@ principles.
 RazorForge believes in **honest unsafety**. Rather than hiding dangerous operations behind "mostly safe" abstractions,
 we:
 
-1. **Name them dramatically**—ObjectHacker, Variant, Mutant
+1. **Name them dramatically**—ObjectHacker, Chimera, Mutant
 2. **Require explicit zones**—Only work inside `danger!` blocks
 3. **Document thoroughly**—Every way they can break your program
 4. **Provide alternatives**—Safe ways to achieve the same goals
@@ -34,7 +34,7 @@ we:
 
 ❌ **The 99.9% of cases where you should use safe alternatives**:
 
-- Use `kind` + explicit fields instead of variants
+- Use `choice` + explicit fields instead of chimeras
 - Use proper serialization instead of mutants
 - Use public APIs instead of ObjectHacker
 
@@ -63,7 +63,7 @@ Violates object boundaries and access controls.
 - memory layout corruption
 - runtime crashes from invalid object state
 
-### 🟡 Variant—Break Compile-Time Safety
+### 🟡 Chimera—Break Compile-Time Safety
 
 Forces runtime type checking where compile-time checking should suffice.
 
@@ -77,7 +77,6 @@ Forces runtime type checking where compile-time checking should suffice.
 
 **Dangers**: 
 - Mandatory runtime type checking
-- performance degradation from heap allocation + indirection
 - cache misses from pointer chasing
 - branch prediction failures
 - no compile-time optimization opportunities
@@ -117,7 +116,7 @@ let value = data.value
 # Reality bending—here be dragons
 danger! {
     import realitybender/objecthacker
-    import realitybender/variant
+    import realitybender/chimera
     import realitybender/mutant
 
     # Now you can break all the rules...
@@ -130,14 +129,14 @@ danger! {
 ```
 Safe Zone    →    Compile-Time Violation    →    Memory Violation
    ↓                        ↓                           ↓
-Records           →       Variant            →        Mutant
+Records           →       Chimera            →        Mutant
 Reflection        →    ObjectHacker          →   Raw Assembly
 ```
 
 ## Navigation
 
 - [ObjectHacker](#objecthacker)—Break encapsulation and object integrity
-- [Variant](#variant)—Break compile-time type safety
+- [Chimera](#chimera)—Break compile-time type safety
 - [Mutant](#mutant)—Break memory safety entirely
 
 ---
@@ -452,30 +451,30 @@ ObjectHacker can be used for:
 
 ---
 
-# Variant
+# Chimera
 
-The Variant module provides **tagged union support** that is only available in `danger!` blocks. Unlike safe
-alternatives (`kind` + explicit fields), variants introduce runtime type checking and potential safety issues.
+The Chimera module provides **tagged union support** that is only available in `danger!` blocks. Unlike safe
+alternatives (`choice` + explicit fields), chimeras introduce runtime type checking and potential safety issues.
 
 ## ⚠️ DESIGN WARNING ⚠️
 
-Variants are **philosophically inconsistent** with RazorForge's design principles:
+Chimeras are **philosophically inconsistent** with RazorForge's design principles:
 
 - **Break compile-time safety** by requiring runtime type checks
 - **Violate "explicit over implicit"**—single type that contains multiple behaviors
 
-**Recommended approach**: Use `kind` enums with explicit fields instead of variants.
+**Recommended approach**: Use `choice` enums with explicit fields instead of chimeras.
 
-## Why Variants are Reality Benders
+## Why Chimeras are Reality Benders
 
 ```razorforge
-# The problem with variants:
+# The problem with chimeras:
 danger! {
-    import realitybender/variant
+    import realitybender/chimera
 
-    variant IntFrac {
-        Integer(s64),                    # Rust-style: positional data only
-        Fraction(s64, s64)               # No direct field access allowed
+    chimera IntFrac {
+        INTEGER: s64,                    # Rust-style: positional data only
+        FRACTION: (s64, s64)             # No direct field access allowed
     }
 
     let result = IntFrac.Integer(42)
@@ -492,7 +491,7 @@ danger! {
 }
 ```
 
-Variants still require **runtime type checking** even though field access is safe through pattern matching.
+Chimeras still require **runtime type checking** even though field access is safe through pattern matching.
 
 ## Safe Alternative
 
@@ -501,36 +500,36 @@ Instead of variants, use RazorForge's safe approach:
 ```razorforge
 # Safe, compile-time approach
 record IntFrac {
-    public kind: NumberKind      # Integer | Fraction
+    public choice: NumberKind      # Integer | Fraction
     public numerator: Integer    # Always present
     public denominator: Integer  # Always present (1 for integers)
 }
 
-kind NumberKind {
+choice NumberKind {
     Integer,
     Fraction
 }
 
 recipe get_denominator(num: IntFrac) -> s64 {
-    when num.kind {
+    when num.choice {
         Integer => 1,
         Fraction => num.denominator
     }
 }
 ```
 
-## Variant API (If You Must Use Them)
+## Chimera API (If You Must Use Them)
 
 **Only available in `danger!` blocks:**
 
-### Simplified Variant Declaration
+### Simplified Chimera Declaration
 
-**All variants use the same syntax regardless of content type**:
+**All chimeras use the same syntax regardless of content type**:
 
 ```razorforge
 danger! {
-    # All variants use 'variant' keyword—no record/entity distinction needed
-    variant MixedData {
+    # All chimeras use 'chimera' keyword—no record/entity distinction needed
+    chimera MixedData {
         Number(s32),              # value type
         User(UserEntity),         # reference type
         Text(Text)                # mixed content is fine
@@ -538,16 +537,16 @@ danger! {
 }
 ```
 
-Since both variant records and variant entities use identical tagged pointer layout with the same performance characteristics, the separation has been removed for simplicity.
+Since all chimeras use identical tagged pointer layout with the same performance characteristics, the syntax has been simplified.
 
 ### Basic Operations
 
 ```razorforge
 danger! {
-    import realitybender/variant
+    import realitybender/chimera
 
-    # Define a variant (only in danger! blocks)—Rust-style
-    variant Shape {
+    # Define a chimera (only in danger! blocks)—Rust-style
+    chimera Shape {
         Circle(f32),                     # radius
         Rectangle(f32, f32),             # width, height
         Triangle(f32, f32)               # base, height
@@ -557,24 +556,24 @@ danger! {
 }
 ```
 
-### get_variant_tag(v) -> Tag
+### get_chimera_tag(v) -> Tag
 
-Returns the current variant tag without extracting data.
+Returns the current chimera tag without extracting data.
 
 ```razorforge
 danger! {
-    let tag = variant.get_variant_tag(shape)
+    let tag = chimera.get_chimera_tag(shape)
     display("Shape type: {tag}")  # Prints: "Circle"
 }
 ```
 
-### get_variant_cases(Type) -> List<Case>
+### get_chimera_cases(Type) -> List<Case>
 
-Returns all possible variant cases for a variant type.
+Returns all possible chimera cases for a chimera type.
 
 ```razorforge
 danger! {
-    let cases = variant.get_variant_cases<Shape>()
+    let cases = chimera.get_chimera_cases<Shape>()
     for case in cases {
         display("Case: {case.name}, Fields: {case.field_types}")
     }
@@ -585,13 +584,13 @@ danger! {
 }
 ```
 
-### is_variant_case(v, case_name) -> bool
+### is_chimera_case(v, case_name) -> bool
 
-Checks if a variant is currently holding a specific case.
+Checks if a chimera is currently holding a specific case.
 
 ```razorforge
 danger! {
-    let is_circle = variant.is_variant_case(shape, "Circle")
+    let is_circle = chimera.is_chimera_case(shape, "Circle")
     if is_circle {
         display("It's a circle!")
     }
@@ -600,7 +599,7 @@ danger! {
 
 ## Pattern Matching (Runtime Checking Required)
 
-Variants enable pattern matching, but only in `danger!` blocks and require runtime type checking:
+Chimeras enable pattern matching, but only in `danger!` blocks and require runtime type checking:
 
 ```razorforge
 danger! {
@@ -621,7 +620,7 @@ tag checking.
 
 ## Memory Layout
 
-All variants use the **same tagged pointer layout**:
+All chimeras use the **same tagged pointer layout**:
 
 ```
 ┌─────────────────┬──────────────────┐
@@ -634,9 +633,9 @@ Total: 16 bytes fixed size
 
 - **Tag**: Identifies which variant case is active
 - **Data Pointer**: Points to the actual variant data (stack or heap as appropriate)
-- **Fixed size**: All variants are exactly 16 bytes regardless of content
+- **Fixed size**: All chimeras are exactly 16 bytes regardless of content
 
-**Performance Note**: All variants have identical performance characteristics regardless of the content types they contain.
+**Performance Note**: All chimeras have identical performance characteristics regardless of the content types they contain.
 
 ## Type Safety vs Runtime Performance
 
@@ -644,7 +643,7 @@ Total: 16 bytes fixed size
 
 ```razorforge
 danger! {
-    variant PaymentMethod {
+    chimera PaymentMethod {
         CreditCard(Text, Date),          # number, expiry
         PayPal(Text),                    # email
         Cash(Currency)                   # amount
@@ -674,22 +673,22 @@ danger! {
 
 ### Runtime Overhead
 
-Variants introduce significant runtime costs:
+Chimeras introduce significant runtime costs:
 
 - **Tag checking** on every pattern match (unavoidable)
-- **Heap allocation** for variant data
+- **Heap allocation** for chimera data
 - **Cache misses** due to pointer indirection
 - **Branch prediction** issues in hot loops
 - **No compile-time optimization**—compiler can't eliminate tag checks
 
-## When NOT to Use Variants
+## When NOT to Use Chimeras
 
 ❌ **Most use cases** can be solved better with safe alternatives:
 
 ```razorforge
-# Instead of this variant:
+# Instead of this chimera:
 danger! {
-    variant UserData {
+    chimera UserData {
         Admin(Text, s32),           # name, permissions
         Regular(Text),              # name
         Guest()                     # no data
@@ -698,19 +697,19 @@ danger! {
 
 # Use RazorForge's safe approach:
 record UserData {
-    public kind: UserKind
+    public choice: UserKind
     public name: Text?              # Present for Admin and Regular
     public permissions: s32?        # Only for Admin
 }
 
-kind UserKind {
+choice UserKind {
     Admin,
     Regular,
     Guest
 }
 ```
 
-## When Variants Might Be Justified
+## When Chimeras Might Be Justified
 
 ✅ **Rare cases** where safe alternatives are truly insufficient:
 
@@ -725,18 +724,18 @@ Even then, consider if the complexity is worth abandoning compile-time safety.
 
 | Approach            | Compile Time | Runtime Check | Memory         | Cache  |
 |---------------------|--------------|---------------|----------------|--------|
-| **kind + fields**   | ✅ Known      | ❌ None needed | Inline         | ✅ Good |
-| **variants**        | ❌ Unknown    | ✅ Required    | Pointer        | ❌ Poor |
+| **choice + fields** | ✅ Known      | ❌ None needed | Inline         | ✅ Good |
+| **chimeras**        | ❌ Unknown    | ✅ Required    | Pointer        | ❌ Poor |
 | **Maybe<T> fields** | ✅ Known      | ✅ Optional    | Inline         | ✅ Good |
 
-## Migration from Variants
+## Migration from Chimeras
 
-If you have variant code, migrate to safe alternatives:
+If you have chimera code, migrate to safe alternatives:
 
 ```razorforge
-# Before (variant):
+# Before (chimera):
 danger! {
-    variant Animal {
+    chimera Animal {
         Dog(Text, Text),        # name, breed
         Cat(Text, s32),         # name, age
         Bird(Text, Text)        # name, species
@@ -745,14 +744,14 @@ danger! {
 
 # After (safe):
 record Animal {
-    public kind: AnimalKind
+    public choice: AnimalKind
     public name: Text           # Common to all
     public breed: Text?         # Only for dogs
     public age: s32?            # Only for cats
     public species: Text?       # Only for birds
 }
 
-kind AnimalKind {
+choice AnimalKind {
     Dog,
     Cat,
     Bird
@@ -761,18 +760,18 @@ kind AnimalKind {
 
 ## Conclusion
 
-Variants are provided for **emergency use cases** where no safe alternative exists. However, in 99% of cases,
-RazorForge's safe alternatives (`kind` + explicit fields, optional types with `?`) provide better:
+Chimeras are provided for **emergency use cases** where no safe alternative exists. However, in 99% of cases,
+RazorForge's safe alternatives (`choice` + explicit fields, optional types with `?`) provide better:
 
 - **Compile-time safety**
 - **Performance**
 - **Code clarity**
 - **Maintainability**
 
-The fact that variants require `danger!` blocks is **intentional**—they represent a philosophical compromise that
+The fact that chimeras require `danger!` blocks is **intentional**—they represent a philosophical compromise that
 should be avoided in most RazorForge code.
 
-**Note**: `Result<T>` and `Maybe<T>` are always safe and compile-time optimized—they are NOT variants and do not
+**Note**: `Result<T>` and `Maybe<T>` are always safe and compile-time optimized—they are NOT chimeras and do not
 require `danger!` blocks.
 
 ---
@@ -1201,9 +1200,9 @@ danger! {
 
 ```razorforge
 # Instead of mutant for different types:
-# Use variant (if you must) or better yet:
+# Use chimera (if you must) or better yet:
 record FlexibleData {
-    public kind: DataKind
+    public choice: DataKind
     public int_value: s32?
     public float_value: f32?
     public text_value: Text?
@@ -1272,7 +1271,7 @@ Mutants are RazorForge's **most dangerous feature**—untagged unions with zero 
 In 99.9% of cases, use safer alternatives:
 
 - **Records** with optional fields
-- **`kind` enums** with explicit fields
+- **`choice` enums** with explicit fields
 - **Bitwise operations** for bit manipulation
 - **Proper serialization** for data conversion
 
@@ -1287,12 +1286,12 @@ abstractions.
 The Reality Bender exists because **sometimes you need to break the rules**. But remember:
 
 🔴 **ObjectHacker**—Breaks encapsulation (security risk)  
-🟡 **Variant**—Breaks compile-time safety (performance + complexity)  
+🟡 **Chimera**—Breaks compile-time safety (performance + complexity)  
 🔴 **Mutant**—Breaks memory safety (corruption + undefined behavior)  
 
 **99.9% of the time**, RazorForge's safe alternatives are better:
 
-- Records with `kind` fields
+- Records with `choice` fields
 - Proper access methods
 - Bitwise operations
 - Optional types with `?`

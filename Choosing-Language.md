@@ -30,7 +30,7 @@
 - Creating games (Cake for game logic, RazorForge for engine)
 - System integration (Cake for orchestration, RazorForge for native interop)
 
-## Feature Comparison
+## Use Case Comparison
 
 | Need              | Cake                | RazorForge       |
 |-------------------|---------------------|------------------|
@@ -42,3 +42,21 @@
 | Data science      | ✅ Great             | ⚠️ Too low-level |
 | Embedded systems  | ❌ Too heavy         | ✅ Perfect        |
 | Teaching          | ✅ Beginner-friendly | ❌ Too complex    |
+
+## Feature Comparison
+
+| Feature                            | Cake Sweet | Cake Bitter | RazorForge Normal | RazorForge Danger |
+|------------------------------------|------------|-------------|-------------------|-------------------|
+| Arbitrary Precision Math           | Supported  | Supported   | Supported         | Supported         |
+| Collections                        | Supported  | Supported   | Supported         | Supported         |
+| `Maybe<T>`, `Result<T>`            | Supported  | Supported   | Supported         | Supported         |
+| CompilerService                    | Supported  | Supported   | Supported         | Supported         |
+| Reflection                         | Supported  | Supported   | Opt-in            | Opt-in            |
+| record                             | -          | Supported   | Supported         | Supported         |
+| Array, BitArray, Chunk, ValueTuple | -          | Supported   | Supported         | Supported         |
+| sN, uN, fN, dN types               | -          | Supported   | Supported         | Supported         |
+| variant                            | -          | Supported   | Supported         | Supported         |
+| memory management by token         | -          | -           | Supported         | Supported         |
+| reality bender                     | -          | -           | -                 | Supported         |
+| C FFI                              | -          | -           | -                 | Supported         |
+| raw memory type                    | -          | -           | -                 | Supported         |

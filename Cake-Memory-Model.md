@@ -18,7 +18,7 @@ list2.push(42)     # Both list1 and list2 see the change
 ### Value Types Copy Automatically
 
 ```cake
-value Point:
+record Point:
     x: Integer
     y: Integer
 
