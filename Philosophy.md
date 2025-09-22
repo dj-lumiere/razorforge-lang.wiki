@@ -56,7 +56,7 @@ Both languages use:
 
 ### Error Handling Philosophy
 
-Both languages use **unhappy-first pattern** - handle errors before happy path:
+Both languages use **unhappy-first pattern**—handle errors before happy path:
 
 - **RazorForge**: Result types with no wrappers, check errors first
 - **Cake**: unless pattern and nullable types (T?)

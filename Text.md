@@ -6,13 +6,13 @@
 
 ### Default Types (UTF-32)
 
-- `letter` - 32-bit Unicode codepoint (default)
-- `Text` - List<letter> (default)
+- `letter`—32-bit Unicode codepoint (default)
+- `Text`—List<letter> (default)
 
 ### Compatibility Types
 
-- `letter8`, `letter16` - For legacy encodings
-- `Text8`, `Text16` - For system interfaces
+- `letter8`, `letter16`—For legacy encodings
+- `Text8`, `Text16`—For system interfaces
 
 Most code should use the default `letter` and `Text`.
 

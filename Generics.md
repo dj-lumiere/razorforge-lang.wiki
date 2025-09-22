@@ -84,7 +84,7 @@ record InteractiveWidget<T> {
 
 ### Covariance
 
-Collections are covariant - a collection of a subtype can be used where a collection of the supertype is expected:
+Collections are covariant—a collection of a subtype can be used where a collection of the supertype is expected:
 
 ```razorforge
 entity Animal { }
@@ -176,20 +176,20 @@ entity SortedContainer<T>:
 
 ### Collections
 
-- `List<T>` - Dynamic array
-- `Dict<K, V>` - Hash map with key type K, value type V
-- `Set<T>` - Unique values
-- `Array<T, N>` - Fixed size N array
+- `List<T>`—Dynamic array
+- `Dict<K, V>`—Hash map with key type K, value type V
+- `Set<T>`—Unique values
+- `Array<T, N>`—Fixed size N array
 
 ### Result Types
 
-- `Maybe<T>` - May contain value of type T
-- `Result<T>` - Success with T or error with E
+- `Maybe<T>`—May contain value of type T
+- `Result<T>`—Success with T or error with E
 
 ### Smart Pointers
 
-- `Shared<T>` - Reference counted pointer
-- `Weak<T>` - Weak reference
+- `Shared<T>`—Reference counted pointer
+- `Weak<T>`—Weak reference
 
 ## Examples
 

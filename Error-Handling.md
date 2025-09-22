@@ -116,7 +116,7 @@ unless result:
 display(f"Result: {result}")
 ```
 
-### Result Type (check_ prefix on method) - No Wrappers
+### Result Type (check_ prefix on method)—No Wrappers
 
 ```razorforge
 recipe check_parse_number(text: Text) -> Result<s32> {

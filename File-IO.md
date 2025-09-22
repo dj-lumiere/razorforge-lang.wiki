@@ -154,9 +154,9 @@ fs.remove!("unwanted.txt")
 
 1. **Always use `using` blocks** for automatic resource cleanup
 2. **Handle encoding explicitly** when working with non-UTF-8 files
-3. **Use appropriate file modes** - don't use Write when you mean Append
-4. **Consider error handling** - file operations can fail
-5. **Separate file I/O from text manipulation** - don't mix concerns
+3. **Use appropriate file modes**—don't use Write when you mean Append
+4. **Consider error handling**—file operations can fail
+5. **Separate file I/O from text manipulation**—don't mix concerns
 
 ## Performance Considerations
 

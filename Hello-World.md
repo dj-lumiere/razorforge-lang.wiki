@@ -33,7 +33,7 @@ razorforge build hello.rf
 
 ## Interactive Versions
 
-### Cake - With User Input
+### Cake—With User Input
 
 ```cake
 import Console/{display, input_line}
@@ -49,7 +49,7 @@ recipe main():
     display(f"Hello, {name}! Welcome to Cake!")
 ```
 
-### RazorForge - With Error Handling
+### RazorForge—With Error Handling
 
 ```razorforge
 import Console/{display, input_line}

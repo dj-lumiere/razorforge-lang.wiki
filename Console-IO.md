@@ -2,9 +2,9 @@
 
 Console I/O operations use three distinct recipes for the three standard streams:
 
-- `input()` - Get from console input, stdin equivalent
-- `display()` - Display into the console window, stdout equivalent
-- `alert()` - Alert into the console window, stderr equivalent
+- `input()`—Get from console input, stdin equivalent
+- `display()`—Display into the console window, stdout equivalent
+- `alert()`—Alert into the console window, stderr equivalent
 
 This separation provides clear distinction between user input, program output, and debug/error information.
 

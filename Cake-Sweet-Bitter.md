@@ -2,7 +2,7 @@
 
 ## Sweet Mode (Default)
 
-The default mode for Cake - safe, automatic, and developer-friendly.
+The default mode for Cake—safe, automatic, and developer-friendly.
 
 ### Features
 

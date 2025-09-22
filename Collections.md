@@ -236,7 +236,7 @@ if flags[0]:
     display("First flag is set")
 ```
 
-### Cake - AnyList
+### Cake—AnyList
 
 Can hold mixed types since everything inherits from CakeObject:
 

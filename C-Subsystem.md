@@ -8,32 +8,32 @@ RazorForge has comprehensive C interoperability for system programming.
 
 #### Basic Types
 
-- `cptr<T>` - Pointer to T
-- `ccptr<T>` - Const pointer to T
-- `cvoid` - void (actually sysuint)
-- `cnull` - NULL pointer
-- `cbool` - C bool
+- `cptr<T>`—Pointer to T
+- `ccptr<T>`—Const pointer to T
+- `cvoid`—void (actually sysuint)
+- `cnull`—NULL pointer
+- `cbool`—C bool
 
 #### Character Types
 
-- `cchar`, `cschar`, `cuchar` - char types
-- `cwchar` - wide char
-- `cchar8`, `cchar16`, `cchar32` - UTF char types
-- `ccchar`, `ccschar`, etc. - const versions
+- `cchar`, `cschar`, `cuchar`—char types
+- `cwchar`—wide char
+- `cchar8`, `cchar16`, `cchar32`—UTF char types
+- `ccchar`, `ccschar`, etc.—const versions
 
 #### Numeric Types
 
-- `cshort`, `cushort` - short types
-- `cint`, `cuint` - int types
-- `clong`, `culong` - long types
-- `cll`, `cull` - long long types
-- `cfloat`, `cdouble` - float, double
-- `csptr`, `cuptr` - `intptr_t`, `uintptr_t`
+- `cshort`, `cushort`—short types
+- `cint`, `cuint`—int types
+- `clong`, `culong`—long types
+- `cll`, `cull`—long long types
+- `cfloat`, `cdouble`—float, double
+- `csptr`, `cuptr`—`intptr_t`, `uintptr_t`
 
 #### Arrays
 
-- `carray<T>` - C array
-- `ccarray<T>` - Const C array
+- `carray<T>`—C array
+- `ccarray<T>`—Const C array
 
 Note: Most C types are just aliases to `sysuint` internally.
 

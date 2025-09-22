@@ -5,8 +5,8 @@ different problems while sharing a common runtime.
 
 ## Quick Overview
 
-- **RazorForge**: "New Generation Programming Language for Hi-Tech People" - Systems programming with explicit control
-- **Cake**: "Make Programming Sweet Again" - Developer-friendly with automatic memory management
+- **RazorForge**: "New Generation Programming Language for Hi-Tech People"—Systems programming with explicit control
+- **Cake**: "Make Programming Sweet Again"—Developer-friendly with automatic memory management
 
 ## Why Two Languages?
 

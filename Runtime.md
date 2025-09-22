@@ -4,8 +4,8 @@
 
 The runtime provides essential services for both languages with a clear safety hierarchy:
 
-- **CompilerService** - Compile-time information available at runtime (always safe)
-- **Reflection** - Runtime type introspection (opt-in in RazorForge, always available in Cake)
+- **CompilerService**—Compile-time information available at runtime (always safe)
+- **Reflection**—Runtime type introspection (opt-in in RazorForge, always available in Cake)
 
 ## Safety Philosophy
 
@@ -18,7 +18,7 @@ The runtime follows RazorForge's "explicit over implicit" design:
 
 # CompilerService
 
-CompilerService provides compile-time information at runtime with **zero overhead** - all data is embedded during compilation.
+CompilerService provides compile-time information at runtime with **zero overhead**—all data is embedded during compilation.
 
 ## Usage
 
@@ -140,9 +140,9 @@ Reflection provides **runtime type introspection** and **dynamic code generation
 
 ## Safety Model
 
-- **RazorForge**: Opt-in via `import runtime/reflection` - enables codegen and runtime type manipulation
-- **Cake**: Always available - everything inherits from CakeObject
-- **Public only**: Reflection respects access modifiers - no private field/method access
+- **RazorForge**: Opt-in via `import runtime/reflection`—enables codegen and runtime type manipulation
+- **Cake**: Always available—everything inherits from CakeObject
+- **Public only**: Reflection respects access modifiers—no private field/method access
 - **Type safe**: All operations return proper types or throw exceptions
 
 ## Usage in RazorForge

@@ -153,7 +153,7 @@ let out = list.pop()            # moved back out
 
 ## Wrapper Types
 
-**All entity instances must be wrapped** - no naked entities allowed (except when owned)!
+**All entity instances must be wrapped**—no naked entities allowed (except when owned)!
 
 ```razorforge
 # Owned (no wrapper needed)

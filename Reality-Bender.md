@@ -1,16 +1,16 @@
 # Reality Bender
 
-Welcome to the **Reality Bender** - where the normal rules of RazorForge cease to apply.
+Welcome to the **Reality Bender**—where the normal rules of RazorForge cease to apply.
 
 ## ⚠️ ABANDON ALL SAFETY, YE WHO ENTER HERE ⚠️
 
 The Reality Bender contains operations that **fundamentally alter how RazorForge works**:
 
-- **ObjectHacker** - Breaks encapsulation and object integrity
-- **Variant** - Breaks compile-time type safety
-- **Mutant** - Breaks memory safety entirely
+- **ObjectHacker**—Breaks encapsulation and object integrity
+- **Variant**—Breaks compile-time type safety
+- **Mutant**—Breaks memory safety entirely
 
-These are not merely "dangerous operations" - they are **reality-bending powers** that violate RazorForge's core design
+These are not merely "dangerous operations"—they are **reality-bending powers** that violate RazorForge's core design
 principles.
 
 ## Philosophy: Honest Violation
@@ -18,10 +18,10 @@ principles.
 RazorForge believes in **honest unsafety**. Rather than hiding dangerous operations behind "mostly safe" abstractions,
 we:
 
-1. **Name them dramatically** - ObjectHacker, Variant, Mutant
-2. **Require explicit zones** - Only work inside `danger!` blocks
-3. **Document thoroughly** - Every way they can break your program
-4. **Provide alternatives** - Safe ways to achieve the same goals
+1. **Name them dramatically**—ObjectHacker, Variant, Mutant
+2. **Require explicit zones**—Only work inside `danger!` blocks
+3. **Document thoroughly**—Every way they can break your program
+4. **Provide alternatives**—Safe ways to achieve the same goals
 
 ## When Reality Bending is Justified
 
@@ -40,7 +40,7 @@ we:
 
 ## The Three Reality Benders
 
-### 🔴 ObjectHacker - Break Encapsulation
+### 🔴 ObjectHacker—Break Encapsulation
 
 Violates object boundaries and access controls.
 
@@ -63,7 +63,7 @@ Violates object boundaries and access controls.
 - memory layout corruption
 - runtime crashes from invalid object state
 
-### 🟡 Variant - Break Compile-Time Safety
+### 🟡 Variant—Break Compile-Time Safety
 
 Forces runtime type checking where compile-time checking should suffice.
 
@@ -82,8 +82,9 @@ Forces runtime type checking where compile-time checking should suffice.
 - branch prediction failures
 - no compile-time optimization opportunities
 - complexity explosion in pattern matching
+- no heap/stack separation
 
-### 🔴 Mutant - Break Memory Safety
+### 🔴 Mutant—Break Memory Safety
 
 Raw, untagged unions with zero validation.
 
@@ -109,11 +110,11 @@ Raw, untagged unions with zero validation.
 All reality-bending operations require the `danger!` incantation:
 
 ```razorforge
-# Normal reality - safe, predictable
+# Normal reality—safe, predictable
 let data = Node(42)
 let value = data.value
 
-# Reality bending - here be dragons
+# Reality bending—here be dragons
 danger! {
     import realitybender/objecthacker
     import realitybender/variant
@@ -135,9 +136,9 @@ Reflection        →    ObjectHacker          →   Raw Assembly
 
 ## Navigation
 
-- [ObjectHacker](#objecthacker) - Break encapsulation and object integrity
-- [Variant](#variant) - Break compile-time type safety
-- [Mutant](#mutant) - Break memory safety entirely
+- [ObjectHacker](#objecthacker)—Break encapsulation and object integrity
+- [Variant](#variant)—Break compile-time type safety
+- [Mutant](#mutant)—Break memory safety entirely
 
 ---
 
@@ -225,7 +226,7 @@ Sets the value of a private field, potentially breaking object invariants.
 
 ```razorforge
 danger! {
-    # Illegally modify private field - breaks encapsulation!
+    # Illegally modify private field—breaks encapsulation!
     objecthacker.set_private_field_value(account, "balance", -999999)
     # Object is now in invalid state!
 }
@@ -351,7 +352,7 @@ danger! {
 
 ### set_vtable(obj, vtable)
 
-Replaces an object's vtable with a different one. **EXTREMELY DANGEROUS** - can cause immediate crashes or worse!
+Replaces an object's vtable with a different one. **EXTREMELY DANGEROUS**—can cause immediate crashes or worse!
 
 ```razorforge
 danger! {
@@ -397,7 +398,7 @@ danger! {
 
 ### eval(code: Text) -> Any
 
-Executes arbitrary RazorForge/Cake code at runtime. **ULTIMATE DANGER** - never use with user input!
+Executes arbitrary RazorForge/Cake code at runtime. **ULTIMATE DANGER**—never use with user input!
 
 ```razorforge
 danger! {
@@ -429,25 +430,25 @@ ObjectHacker can be used for:
 
 ### ✅ Legitimate Uses
 
-- **System diagnostics** - examining internal state for debugging
-- **Performance optimization** - bypassing abstractions in hot paths
-- **FFI integration** - interfacing with C libraries that need direct memory access
-- **Emergency recovery** - fixing corrupted objects in crash handlers
+- **System diagnostics**—examining internal state for debugging
+- **Performance optimization**—bypassing abstractions in hot paths
+- **FFI integration**—interfacing with C libraries that need direct memory access
+- **Emergency recovery**—fixing corrupted objects in crash handlers
 
 ### ❌ Malicious Uses
 
-- **Breaking encapsulation** - accessing private data
-- **Code injection** - inserting malicious methods
-- **Privilege escalation** - bypassing security checks
-- **Data corruption** - modifying objects in invalid ways
+- **Breaking encapsulation**—accessing private data
+- **Code injection**—inserting malicious methods
+- **Privilege escalation**—bypassing security checks
+- **Data corruption**—modifying objects in invalid ways
 
 ## Best Practices
 
-1. **Use sparingly** - ObjectHacker is a last resort
-2. **Audit thoroughly** - All ObjectHacker usage should be code-reviewed
-3. **Document reasoning** - Always explain why ObjectHacker is necessary
-4. **Test extensively** - ObjectHacker code is prone to crashes and corruption
-5. **Consider alternatives** - Can the same goal be achieved safely?
+1. **Use sparingly**—ObjectHacker is a last resort
+2. **Audit thoroughly**—All ObjectHacker usage should be code-reviewed
+3. **Document reasoning**—Always explain why ObjectHacker is necessary
+4. **Test extensively**—ObjectHacker code is prone to crashes and corruption
+5. **Consider alternatives**—Can the same goal be achieved safely?
 
 ---
 
@@ -461,7 +462,7 @@ alternatives (`kind` + explicit fields), variants introduce runtime type checkin
 Variants are **philosophically inconsistent** with RazorForge's design principles:
 
 - **Break compile-time safety** by requiring runtime type checks
-- **Violate "explicit over implicit"** - single type that contains multiple behaviors
+- **Violate "explicit over implicit"**—single type that contains multiple behaviors
 
 **Recommended approach**: Use `kind` enums with explicit fields instead of variants.
 
@@ -472,21 +473,21 @@ Variants are **philosophically inconsistent** with RazorForge's design principle
 danger! {
     import realitybender/variant
 
-    variant entity IntFrac {
+    variant IntFrac {
         Integer(s64),                    # Rust-style: positional data only
         Fraction(s64, s64)               # No direct field access allowed
     }
 
     let result = IntFrac.Integer(42)
 
-    # This is still the problem - runtime type checking required:
+    # This is still the problem—runtime type checking required:
     when result {                        # Runtime dispatch required
         IntFrac.Integer(value) => ...,   # Implicit type narrowing
         IntFrac.Fraction(n, d) => ...    # Different behavior based on runtime tag
     }
 
     # No direct field access possible:
-    # let value = result.0              # ❌ Compiler error - no direct access
+    # let value = result.0              # ❌ Compiler error—no direct access
     # Must always use pattern matching for safety
 }
 ```
@@ -522,39 +523,22 @@ recipe get_denominator(num: IntFrac) -> s64 {
 
 **Only available in `danger!` blocks:**
 
-### Critical Rule: Entity Contamination
+### Simplified Variant Declaration
 
-**If ANY variant case contains an entity type, the ENTIRE variant MUST be `variant entity`**:
+**All variants use the same syntax regardless of content type**:
 
 ```razorforge
 danger! {
-    # WRONG - mixing value and reference types
-    # variant record MixedData {   # ❌ Compiler error!
-    #     Number(s32),              # record (value type)
-    #     User(UserEntity)          # entity (reference type)
-    # }
-
-    # CORRECT - all cases force entity variant
-    variant entity MixedData {      # ✅ Must be entity variant
-        Number(s32),                # Even though s32 is a value type
-        User(UserEntity)             # Because User is an entity
+    # All variants use 'variant' keyword—no record/entity distinction needed
+    variant MixedData {
+        Number(s32),              # value type
+        User(UserEntity),         # reference type
+        Text(Text)                # mixed content is fine
     }
 }
 ```
 
-This rule ensures:
-
-- **Semantic consistency** - No mixing value and reference semantics
-- **Memory safety** - Consistent allocation and cleanup
-- **Clear intent** - Variant is either all-value or all-reference
-
-**Decision table for variant type**:
-
-| Cases contain              | Must use                               |
-|----------------------------|----------------------------------------|
-| All records/primitives     | `variant record`                       |
-| At least one entity        | `variant entity`                       |
-| Mixed records and entities | `variant entity` (entity contaminates) |
+Since both variant records and variant entities use identical tagged pointer layout with the same performance characteristics, the separation has been removed for simplicity.
 
 ### Basic Operations
 
@@ -562,8 +546,8 @@ This rule ensures:
 danger! {
     import realitybender/variant
 
-    # Define a variant (only in danger! blocks) - Rust-style
-    variant record Shape {
+    # Define a variant (only in danger! blocks)—Rust-style
+    variant Shape {
         Circle(f32),                     # radius
         Rectangle(f32, f32),             # width, height
         Triangle(f32, f32)               # base, height
@@ -637,7 +621,7 @@ tag checking.
 
 ## Memory Layout
 
-Both `variant record` and `variant entity` use the **same tagged pointer layout**:
+All variants use the **same tagged pointer layout**:
 
 ```
 ┌─────────────────┬──────────────────┐
@@ -649,10 +633,10 @@ Total: 16 bytes fixed size
 ```
 
 - **Tag**: Identifies which variant case is active
-- **Data Pointer**: Points to the actual variant data (doesn't care if stack or heap)
+- **Data Pointer**: Points to the actual variant data (stack or heap as appropriate)
 - **Fixed size**: All variants are exactly 16 bytes regardless of content
 
-**Performance Note**: `variant record` and `variant entity` have **identical performance characteristics**. The pointer dereference cost is the same whether pointing to stack or heap memory. The only difference is semantic (value vs reference semantics).
+**Performance Note**: All variants have identical performance characteristics regardless of the content types they contain.
 
 ## Type Safety vs Runtime Performance
 
@@ -660,7 +644,7 @@ Total: 16 bytes fixed size
 
 ```razorforge
 danger! {
-    variant entity PaymentMethod {
+    variant PaymentMethod {
         CreditCard(Text, Date),          # number, expiry
         PayPal(Text),                    # email
         Cash(Currency)                   # amount
@@ -669,18 +653,18 @@ danger! {
     let payment = PaymentMethod.PayPal("user@example.com")
 
     # Direct access is forbidden by design:
-    # let email = payment.0             # ❌ Compiler error - no direct access
+    # let email = payment.0             # ❌ Compiler error—no direct access
 
     # Must use pattern matching (safe but runtime cost):
     when payment {
         PaymentMethod.CreditCard(number, expiry) => {
-            display("Card number: {number}")  # Safe - we know it's a CreditCard
+            display("Card number: {number}")  # Safe—we know it's a CreditCard
         },
         PaymentMethod.PayPal(email) => {
-            display("PayPal email: {email}")  # Safe - we know it's PayPal
+            display("PayPal email: {email}")  # Safe—we know it's PayPal
         },
         PaymentMethod.Cash(amount) => {
-            display("Cash amount: {amount}")  # Safe - we know it's Cash
+            display("Cash amount: {amount}")  # Safe—we know it's Cash
         }
     }
 }
@@ -696,7 +680,7 @@ Variants introduce significant runtime costs:
 - **Heap allocation** for variant data
 - **Cache misses** due to pointer indirection
 - **Branch prediction** issues in hot loops
-- **No compile-time optimization** - compiler can't eliminate tag checks
+- **No compile-time optimization**—compiler can't eliminate tag checks
 
 ## When NOT to Use Variants
 
@@ -705,7 +689,7 @@ Variants introduce significant runtime costs:
 ```razorforge
 # Instead of this variant:
 danger! {
-    variant record UserData {
+    variant UserData {
         Admin(Text, s32),           # name, permissions
         Regular(Text),              # name
         Guest()                     # no data
@@ -742,7 +726,7 @@ Even then, consider if the complexity is worth abandoning compile-time safety.
 | Approach            | Compile Time | Runtime Check | Memory         | Cache  |
 |---------------------|--------------|---------------|----------------|--------|
 | **kind + fields**   | ✅ Known      | ❌ None needed | Inline         | ✅ Good |
-| **variants**        | ❌ Unknown    | ✅ Required    | Heap + pointer | ❌ Poor |
+| **variants**        | ❌ Unknown    | ✅ Required    | Pointer        | ❌ Poor |
 | **Maybe<T> fields** | ✅ Known      | ✅ Optional    | Inline         | ✅ Good |
 
 ## Migration from Variants
@@ -752,7 +736,7 @@ If you have variant code, migrate to safe alternatives:
 ```razorforge
 # Before (variant):
 danger! {
-    variant record Animal {
+    variant Animal {
         Dog(Text, Text),        # name, breed
         Cat(Text, s32),         # name, age
         Bird(Text, Text)        # name, species
@@ -785,27 +769,27 @@ RazorForge's safe alternatives (`kind` + explicit fields, optional types with `?
 - **Code clarity**
 - **Maintainability**
 
-The fact that variants require `danger!` blocks is **intentional** - they represent a philosophical compromise that
+The fact that variants require `danger!` blocks is **intentional**—they represent a philosophical compromise that
 should be avoided in most RazorForge code.
 
-**Note**: `Result<T>` and `Maybe<T>` are always safe and compile-time optimized - they are NOT variants and do not
+**Note**: `Result<T>` and `Maybe<T>` are always safe and compile-time optimized—they are NOT variants and do not
 require `danger!` blocks.
 
 ---
 
 # Mutant
 
-The Mutant module provides **untagged union support** - the most dangerous memory operation available in RazorForge.
+The Mutant module provides **untagged union support**—the most dangerous memory operation available in RazorForge.
 Unlike variants (which have tags), mutants provide raw, C-style unions with **zero safety guarantees**.
 
 ## ⚠️ EXTREME DANGER WARNING ⚠️
 
 Mutants are **the most unsafe feature** in RazorForge:
 
-- **No type checking** - compiler cannot verify which member is active
-- **Memory corruption** - accessing wrong member can corrupt data
-- **Undefined behavior** - misuse leads to crashes or security vulnerabilities
-- **No runtime validation** - absolutely no safety nets
+- **No type checking**—compiler cannot verify which member is active
+- **Memory corruption**—accessing wrong member can corrupt data
+- **Undefined behavior**—misuse leads to crashes or security vulnerabilities
+- **No runtime validation**—absolutely no safety nets
 
 **Only use mutants for**:
 
@@ -841,7 +825,7 @@ danger! {
     # Set one member
     mutant.set_member(num, "as_int", 42)
 
-    # Read a different member - UNDEFINED BEHAVIOR!
+    # Read a different member—UNDEFINED BEHAVIOR!
     let float_view = mutant.get_member<f32>(num, "as_float")
     # This reads the integer 42 as if it were a float!
 }
@@ -906,7 +890,7 @@ Returns the size of a mutant type (size of largest member).
 ```razorforge
 danger! {
     let size = mutant.get_size<NumberUnion>()
-    # Returns: Size(4) - largest member is 4 bytes
+    # Returns: Size(4)—largest member is 4 bytes
 }
 ```
 
@@ -917,7 +901,7 @@ Returns the alignment requirement of a mutant type.
 ```razorforge
 danger! {
     let align = mutant.get_alignment<NumberUnion>()
-    # Returns: Size(4) - strictest alignment requirement
+    # Returns: Size(4)—strictest alignment requirement
 }
 ```
 
@@ -1116,15 +1100,15 @@ entity SafeNumberUnion {
 4. **Concurrent access**: Multiple threads accessing same mutant
 
 ```razorforge
-# DANGEROUS - DO NOT DO THIS
+# DANGEROUS—DO NOT DO THIS
 danger! {
     let bad = NumberUnion()
     mutant.set_member(bad, "as_int", 42)
 
-    # UNDEFINED BEHAVIOR - reading float representation of integer
+    # UNDEFINED BEHAVIOR—reading float representation of integer
     let garbage = mutant.get_member<f32>(bad, "as_float")
 
-    # ALSO BAD - uninitialized access
+    # ALSO BAD—uninitialized access
     let uninitialized = NumberUnion()
     let random = mutant.get_member<s32>(uninitialized, "as_int")  # Random memory!
 }
@@ -1196,7 +1180,7 @@ danger! {
     # Set small buffer
     mutant.set_member(data, "small_buffer", Array<u8> [1, 2, 3, 4])
 
-    # Read as large buffer - accesses memory beyond bounds!
+    # Read as large buffer—accesses memory beyond bounds!
     let overflow = mutant.get_member<Array<u8, 1024>>(data, "large_buffer")
 }
 ```
@@ -1213,7 +1197,7 @@ danger! {
 
 ## When NOT to Use Mutants
 
-❌ **Almost always** - consider these alternatives first:
+❌ **Almost always**—consider these alternatives first:
 
 ```razorforge
 # Instead of mutant for different types:
@@ -1237,10 +1221,10 @@ let packed = (u32(r)) << 24 | (u32(g)) << 16 | (u32(b)) << 8 | (u32(a))
 
 ✅ **Only when absolutely necessary**:
 
-1. **Exact C FFI matching** - C library requires specific union layout
-2. **Performance-critical bit manipulation** - Hot loops where every cycle counts
-3. **Memory-constrained systems** - Embedded where every byte matters
-4. **Legacy protocol compatibility** - Must match existing binary formats
+1. **Exact C FFI matching**—C library requires specific union layout
+2. **Performance-critical bit manipulation**—Hot loops where every cycle counts
+3. **Memory-constrained systems**—Embedded where every byte matters
+4. **Legacy protocol compatibility**—Must match existing binary formats
 
 ## Migration Strategy
 
@@ -1279,11 +1263,11 @@ record IpAddress {
 
 ## Conclusion
 
-Mutants are RazorForge's **most dangerous feature** - untagged unions with zero safety guarantees. They exist for:
+Mutants are RazorForge's **most dangerous feature**—untagged unions with zero safety guarantees. They exist for:
 
-1. **C FFI compatibility** - When you must match C union layouts exactly
-2. **Ultimate performance** - When safety checks are too expensive
-3. **System programming** - When you need raw memory control
+1. **C FFI compatibility**—When you must match C union layouts exactly
+2. **Ultimate performance**—When safety checks are too expensive
+3. **System programming**—When you need raw memory control
 
 In 99.9% of cases, use safer alternatives:
 
@@ -1292,7 +1276,7 @@ In 99.9% of cases, use safer alternatives:
 - **Bitwise operations** for bit manipulation
 - **Proper serialization** for data conversion
 
-The `danger!` requirement is **intentional** - mutants represent the ultimate escape hatch that should almost never be
+The `danger!` requirement is **intentional**—mutants represent the ultimate escape hatch that should almost never be
 used. Their existence proves RazorForge is honest about unsafety rather than hiding it behind "mostly safe"
 abstractions.
 
@@ -1302,9 +1286,9 @@ abstractions.
 
 The Reality Bender exists because **sometimes you need to break the rules**. But remember:
 
-🔴 **ObjectHacker** - Breaks encapsulation (security risk)  
-🟡 **Variant** - Breaks compile-time safety (performance + complexity)  
-🔴 **Mutant** - Breaks memory safety (corruption + undefined behavior)  
+🔴 **ObjectHacker**—Breaks encapsulation (security risk)  
+🟡 **Variant**—Breaks compile-time safety (performance + complexity)  
+🔴 **Mutant**—Breaks memory safety (corruption + undefined behavior)  
 
 **99.9% of the time**, RazorForge's safe alternatives are better:
 
@@ -1313,7 +1297,7 @@ The Reality Bender exists because **sometimes you need to break the rules**. But
 - Bitwise operations
 - Optional types with `?`
 
-The Reality Bender proves RazorForge is **honest about unsafety** - we don't hide dangerous operations behind "mostly
+The Reality Bender proves RazorForge is **honest about unsafety**—we don't hide dangerous operations behind "mostly
 safe" abstractions. When you enter the Reality Bender, you know exactly what rules you're breaking and why.
 
 **Use your reality-bending powers wisely.**
