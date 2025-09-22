@@ -52,11 +52,21 @@
 | `Maybe<T>`, `Result<T>`            | Supported  | Supported   | Supported         | Supported         |
 | CompilerService                    | Supported  | Supported   | Supported         | Supported         |
 | Reflection                         | Supported  | Supported   | Opt-in            | Opt-in            |
+| Text, letter                       | Supported  | Supported   | Supported         | Supported         |
+| Duration/MemorySize literal        | Supported  | Supported   | Supported         | Supported         |
 | record                             | -          | Supported   | Supported         | Supported         |
 | Array, BitArray, Chunk, ValueTuple | -          | Supported   | Supported         | Supported         |
 | sN, uN, fN, dN types               | -          | Supported   | Supported         | Supported         |
 | variant                            | -          | Supported   | Supported         | Supported         |
+| Text8, Text16, letter8, letter16   | -          | -           | Supported         | Supported         |
 | memory management by token         | -          | -           | Supported         | Supported         |
-| reality bender                     | -          | -           | -                 | Supported         |
+| SIMD Intrinsics                    | -          | -           | Supported         | Supported         |
+| Compile Time Function Evaluation   | -          | -           | Supported         | Supported         |
+| CTFE with preset time and memory   | -          | -           | Supported         | Supported         |
+| Custom allocator support           | -          | -           | -                 | Supported         |
+| Object Hacker                      | -          | -           | -                 | Supported         |
+| chimera                            | -          | -           | -                 | Supported         |
+| mutant                             | -          | -           | -                 | Supported         |
 | C FFI                              | -          | -           | -                 | Supported         |
 | raw memory type                    | -          | -           | -                 | Supported         |
+| shell commanding                   | -          | -           | -                 | Supported         |
