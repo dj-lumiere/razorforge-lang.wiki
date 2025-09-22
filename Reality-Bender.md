@@ -4,11 +4,15 @@ Welcome to the **Reality Bender**—where the normal rules of RazorForge cease t
 
 ## ⚠️ ABANDON ALL SAFETY, YE WHO ENTER HERE ⚠️
 
-The Reality Bender contains operations that **fundamentally alter how RazorForge works**:
+The Reality Bender contains operations that **fundamentally alter how RazorForge works** across two danger levels:
 
+**DANGER! Level (for system programming and FFI):**
 - **ObjectHacker**—Breaks encapsulation and object integrity
 - **Chimera**—Breaks compile-time type safety
 - **Mutant**—Breaks memory safety entirely
+
+**MAYHEM! Level (for ultimate unsafe operations):**
+- **Metamorph**—Breaks program structure and enables arbitrary code execution
 
 These are not merely "dangerous operations"—they are **reality-bending powers** that violate RazorForge's core design
 principles.
@@ -38,34 +42,46 @@ we:
 - Use proper serialization instead of mutants
 - Use public APIs instead of ObjectHacker
 
-## The Three Reality Benders
+## The Four Reality Benders
 
-### 🔴 ObjectHacker—Break Encapsulation
+### 🔴 ObjectHacker—Break Encapsulation (DANGER! Level)
 
-Violates object boundaries and access controls.
+Violates object boundaries and access controls. Available in `danger!` blocks for system programming and FFI needs.
 
-**Powers**: 
+**Powers**:
 - Read/write private fields
-- invoke private methods
-- replace method implementations
-- add/remove fields dynamically
-- manipulate vtables
-- generate classes at runtime
-- execute arbitrary code via eval()
-- inject raw assembly/LLVM IR
+- Invoke private methods
+- Basic field manipulation and introspection
+- Object state examination and modification
 
-**Dangers**: 
+**Dangers**:
 - Complete encapsulation bypass
-- object invariant corruption
-- privilege escalation attacks
-- code injection vulnerabilities
-- vtable poisoning leading to arbitrary code execution
-- memory layout corruption
-- runtime crashes from invalid object state
+- Object invariant corruption
+- Privilege escalation through access control bypass
+- Runtime crashes from invalid object state
 
-### 🔴 Chimera—Break Compile-Time Safety
+### 🔴 Metamorph—Break Program Structure (MAYHEM! Level)
 
-Forces runtime type checking where compile-time checking should suffice.
+Modifies program structure and enables arbitrary code execution. Only available in `mayhem!` blocks for ultimate unsafe operations.
+
+**Powers**:
+- Replace method implementations at runtime
+- Add/remove methods and fields dynamically
+- Manipulate vtables and function pointers
+- Generate classes and code at runtime
+- Execute arbitrary code via eval()
+- Inject raw assembly/LLVM IR
+
+**Dangers**:
+- Complete program structure corruption
+- Code injection vulnerabilities
+- Vtable poisoning leading to arbitrary code execution
+- Memory layout corruption
+- Runtime security compromise
+
+### 🟡 Chimera—Break Compile-Time Safety (DANGER! Level)
+
+Forces runtime type checking where compile-time checking should suffice. Available in `danger!` blocks for type-unsafe operations.
 
 **Powers**: 
 - Rust-style tagged unions with `entity`s
@@ -83,9 +99,9 @@ Forces runtime type checking where compile-time checking should suffice.
 - complexity explosion in pattern matching
 - no heap/stack separation
 
-### 🔴 Mutant—Break Memory Safety
+### 🔴 Mutant—Break Memory Safety (DANGER! Level)
 
-Raw, untagged unions with zero validation.
+Raw, untagged unions with zero validation. Available in `danger!` blocks for maximum performance memory operations.
 
 **Powers**: 
 - Untagged unions with shared memory
@@ -136,11 +152,16 @@ mayhem! {
 ## The Gradient of Danger
 
 ```
-Safe Zone    →    DANGER!         →    MAYHEM!           →    Memory Violation
-   ↓                ↓                     ↓                        ↓
-Records      →   ObjectHacker    →   Metamorph         →        Mutant
-Reflection   →     Chimera       →   Code Execution    →    Raw Assembly
+Safe Zone    →      DANGER!          →      MAYHEM!       →    Memory Violation
+   ↓                   ↓                       ↓                     ↓
+Records      →  ObjectHacker     →     Metamorph       →      Raw Assembly
+Reflection   →    Chimera        →   Code Execution   →      Undefined Behavior
+Safe Types   →    Mutant         →   Program Rewrite  →      Complete Chaos
 ```
+
+The four reality benders span these danger levels:
+- **DANGER!**: ObjectHacker, Chimera, Mutant (system programming, FFI)
+- **MAYHEM!**: Metamorph (program structure modification, code execution)
 
 ## Navigation
 
@@ -1335,9 +1356,13 @@ abstractions.
 
 The Reality Bender exists because **sometimes you need to break the rules**. But remember:
 
-🔴 **ObjectHacker**—Breaks encapsulation (security risk)  
-🟡 **Chimera**—Breaks compile-time safety (performance + complexity)  
-🔴 **Mutant**—Breaks memory safety (corruption + undefined behavior)  
+**DANGER! Level:**
+🔴 **ObjectHacker**—Breaks encapsulation (security risk)
+🟡 **Chimera**—Breaks compile-time safety (performance + complexity)
+🔴 **Mutant**—Breaks memory safety (corruption + undefined behavior)
+
+**MAYHEM! Level:**
+🔴 **Metamorph**—Breaks program structure (ultimate security risk + code injection)  
 
 **99.9% of the time**, RazorForge's safe alternatives are better:
 
