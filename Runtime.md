@@ -72,7 +72,7 @@ Returns the memory size of the type in bytes.
 
 ```razorforge
 let size = compilerservice.size_of<s64>()
-# Returns: Size(8)
+# Returns: 8B
 ```
 
 ### align_of<T>() -> Size
@@ -80,7 +80,7 @@ Returns the memory alignment requirement of the type.
 
 ```razorforge
 let align = compilerservice.align_of<s64>()
-# Returns: Size(8)
+# Returns: 8B
 ```
 
 ## Method Inspection

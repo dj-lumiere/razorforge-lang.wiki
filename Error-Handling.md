@@ -102,16 +102,18 @@ display(f"Found user: {user.name}")
 ```razorforge
 # RazorForge also uses ? suffix for maybe types
 recipe try_divide(a: s32, b: s32) -> s32? {
-    unless b != 0:
+    unless b != 0 {
         return None
+    }
     return a / b
 }
 
 # Usage with auto-unwrap
 let result: s32? = try_divide(10, 2)
-unless result:
+unless result {
     display("Division failed")
     return
+}
 # result is auto-unwrapped here
 display(f"Result: {result}")
 ```

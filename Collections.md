@@ -87,7 +87,7 @@ tasks.push(high_priority_task)
 let next = tasks.pop!()  # Gets highest priority
 ```
 
-**`Tuple`**: Heterogeneous fixed-size collection, record under the hood.
+**`Tuple`**: Heterogeneous fixed-size collection, entity under the hood.
 
 ```razorforge
 let t: Tuple<s32, Text, f64> = (42, "hello", 3.14)
@@ -112,6 +112,14 @@ with copy-on-assign semantics.
 ```razorforge
 let coords: Array<f64, 3> = [1.0, 2.0, 3.0]  # Fits in cache line
 let copy = coords  # Copies entire array (record copy)
+```
+
+**`ValueTuple`**: Heterogeneous fixed-size collection, record under the hood.
+
+```razorforge
+let t: ValueTuple<s32, u32, f64> = (42, 69, 3.14)
+let first = t[0]   # 42
+let second = t[1]  # 69
 ```
 
 ### List (Must specify type)

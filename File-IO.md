@@ -84,24 +84,14 @@ using open!("output.bin", mode: FileIO.Write) as file {
 File operations use the `!` suffix to indicate they can crash. For non-crashing alternatives:
 
 ```razorforge
-# Using try-catch for error handling
-try {
-    using open!("might_not_exist.txt", mode: FileIO.Read) as file {
-        let content = file.read_all!()
-        process(content)
-    }
-} catch FileNotFoundError {
-    handle_missing_file()
-} catch IOError as e {
-    handle_io_error(e)
-}
-
 # Using optional return values (safer alternative)
-whem try_open("uncertain.txt", mode: FileIO.Read) {
-    is Error error => handle_error(error)
-    _ => {
-        let content = file.read_all()
-        process(content)
+using check_open("uncertain.txt", mode: FileIO.Read) as file {
+    when file {
+        is Error error => handle_error(error)
+        _ => {
+            let content = file.read_all()
+            process(content)
+        }
     }
 }
 ```

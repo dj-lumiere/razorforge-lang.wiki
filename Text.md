@@ -93,19 +93,19 @@ dict[Chunk("key")] = 42
 
 ```razorforge
 # Text literals (creates List<Letter>)
-let text = "Hello, world!"         # List<letter8> in RazorForge
+let text = "Hello, world!"         # List<letter>
 let raw = r"C:\Users\path"         # Raw text (no escapes)
 let formatted = f"Value: {x}"      # Text interpolation
 
 # Specific encodings
 let text8 = t8"ASCII only"        # List<letter8>, encoded to utf-8
 let text16 = t16"한글"             # List<letter16>, encoded to utf-16
-let Text = "😀🎉"            # List<letter>, encoded to utf-32
+let Text = "😀🎉"                 # List<letter>, encoded to utf-32
 
 # Character literals
 let letter = 'A'                    # Single character
-let unicode = '\u00FF'              # Unicode escape (\uXX for 8-bit)
-let unicode16 = '\u1234'            # Unicode escape (\uXXXX for 16-bit)
+let unicode = l8'\uFF'              # Unicode escape (\uXX for 8-bit)
+let unicode16 = l16'\u1234'         # Unicode escape (\uXXXX for 16-bit)
 let unicode32 = '\u12345678'        # Unicode escape (\uXXXXXXXX for 32-bit)
 let l8 = l8'A'
 let l16 = l16'A'
@@ -118,7 +118,7 @@ Since text is just `List<Letter>`, all list operations work:
 ### Basic List Operations
 
 ```razorforge
-let text = "Hello"  # List<letter8>
+let text = "Hello" 
 
 # Indexing and modification
 text[0] = l8'h'     # "hello"
@@ -146,9 +146,9 @@ for letter in text {
 
 ```razorforge
 # Convert between encodings (creates new lists)
-let utf8 = "Hello"         # List<letter8>
-let utf16 = utf8.Text16()  # List<letter16>
-let utf32 = utf8.Text()    # List<letter>
+let utf32 = "Hello"
+let utf16 = ut32.Text16()  # List<letter16>
+let utf8 = utf32.Text8()   # List<letter>
 
 # Explicit encoding
 let legacy = text.encode(encoding: CP949)
