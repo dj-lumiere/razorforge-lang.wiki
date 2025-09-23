@@ -35,7 +35,7 @@ import std/fixed_width_numeral/{s32, f64, d128}
 bitter recipe performance():
     let x: s32 = 42      # 32-bit integer
     let y: f64 = 3.14    # 64-bit binary float
-    let z: d128 = 0.1     # 64-bit decimal float (exact 0.1)
+    let z: d128 = 0.1    # 128-bit decimal float (exact 0.1)
 ```
 
 ## RazorForge Numeric Types
