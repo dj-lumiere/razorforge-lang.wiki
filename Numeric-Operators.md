@@ -26,7 +26,6 @@ For signed and unsigned integer types (`s8`, `s16`, `s32`, `s64`, `s128`, `u8`, 
 
 | Suffix | Name       | Behavior                                 |
 |--------|------------|------------------------------------------|
-| `!`    | Crashing   | Crash on overflow (default for most ops) |
 | `%`    | Wrapping   | Wrap around on overflow                  |
 | `^`    | Saturating | Clamp to type's min/max values           |
 | `?`    | Checked    | Return `Maybe<T>` (None on overflow)     |
@@ -131,6 +130,7 @@ let quot4 = -7 // -3  # 2
 # With overflow variants
 let big: s32 = S32_MAX
 let safe_quot = big //? 1  # S32_MAX
+let safe_quot2 = big //? -1  # None
 ```
 
 ### Remainder (`%`)
