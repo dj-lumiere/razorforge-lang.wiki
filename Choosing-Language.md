@@ -74,5 +74,5 @@
 | Metamorph                           | -          | -           | -                 | -                 | Supported         |
 | shell commanding                    | -          | -           | -                 | -                 | Supported         |
 
-† s32, s64, s128, u32, u64, u128, f32, f64, f128, d32, d64, d128
+† s32, s64, s128, u32, u64, u128, f32, f64, d128  
 ‡ syssint, sysuint
