@@ -87,14 +87,6 @@ tasks.push(high_priority_task)
 let next = tasks.pop!()  # Gets highest priority
 ```
 
-**`LinkedList<T>`**: Doubly-linked for O(1) insertion/removal at any position with iterator. Poor cache locality.
-
-```razorforge
-let list = LinkedList<Node>()
-let iter = list.find(target)
-list.insert_after(iter, new_node)  # O(1)
-```
-
 **`Tuple`**: Heterogeneous fixed-size collection, record under the hood.
 
 ```razorforge
