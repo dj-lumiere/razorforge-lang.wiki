@@ -182,13 +182,13 @@ let result = a + b  # s32 (same type)
 let x: s8 = 100
 let y: s32 = 200
 # let error = x + y    # Compile error: s8 and s32 are incompatible
-let correct = x as s32 + y  # OK: explicit conversion
+let correct = s32(x) + y  # OK: explicit conversion
 
 # Different type families require explicit conversion
 let u: u32 = 100
 let s: s32 = 200
 # let error = u + s    # Compile error: u32 and s32 are incompatible
-let correct = u as s32 + s  # OK: explicit conversion (check range first!)
+let correct = s32(u) + s  # OK: explicit conversion (check range first!)
 ```
 
 ### System Type Dominance
@@ -220,13 +220,13 @@ let result = a * b  # f32
 let c: f32 = 3.14
 let d: f64 = 2.71
 # let error = c * d    # Compile error: f32 and f64 are incompatible
-let correct = c as f64 * d  # OK: explicit conversion
+let correct = f64(c) * d  # OK: explicit conversion
 
 # Binary and decimal floats never mix implicitly
 let binary: f64 = 1.1
 let decimal: d64 = 2.2
 # let error = binary + decimal  # Compile error: different float families
-let corrected = binary as d64 + decimal  # OK: explicit conversion
+let corrected = d64(binary) + decimal  # OK: explicit conversion
 ```
 
 ### Conversion Guidelines
@@ -234,12 +234,12 @@ let corrected = binary as d64 + decimal  # OK: explicit conversion
 ```razorforge
 # Use explicit conversions for clarity and safety
 recipe convert_safely(value: s8) -> s32 {
-    return value as s32  # Sign extension is safe
+    return s32(value)  # Sign extension is safe
 }
 
 recipe convert_with_check(value: s64) -> Maybe<s32> {
-    if value >= S32_MIN as s64 && value <= S32_MAX as s64 {
-        return Some(value as s32)
+    if s64(S32_MIN) <= value <= s64(S32_MAX) {
+        return s32(value)
     } else {
         return None
     }
@@ -259,7 +259,7 @@ recipe safe_multiply(a: s32, b: s32) -> Maybe<s32> {
     return a *? b
 }
 
-recipe saturating_add_array(arr: slice<u8>) -> u8 {
+recipe saturating_add_array(arr: Array<u8>) -> u8 {
     let sum: u8 = 0
     for value in arr {
         sum = sum +^ value  # Never overflows, clamps to 255
