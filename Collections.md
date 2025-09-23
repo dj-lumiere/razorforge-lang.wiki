@@ -103,19 +103,7 @@ let first = t[0]   # 42
 let second = t[1]  # "hello"
 ```
 
-### Memory-Specific Collections (RazorForge)
-
-**`StackSlice<T, N>`**: Views into stack memory. No allocation, just pointer and length. For temporary work.
-
-```razorforge
-let buffer: StackSlice<u8, 256> = StackSlice()  # 256 bytes on stack
-```
-
-**`HeapSlice<T>`**: Views into heap memory. Owns the allocation, resizable.
-
-```razorforge
-let large = HeapSlice<f64>(10000)  # Heap allocated
-```
+### Memory-Specific Collections
 
 **`BitArray<N>`**: Stack-allocated bit array, optimized for small sizes (≤512 bits). Record type with copy-on-assign
 semantics. Cache-line aware.
@@ -132,47 +120,6 @@ with copy-on-assign semantics.
 ```razorforge
 let coords: Array<f64, 3> = [1.0, 2.0, 3.0]  # Fits in cache line
 let copy = coords  # Copies entire array (record copy)
-```
-
-### Cake Specific
-
-**`AnyList`**: Heterogeneous dynamic list using type erasure. Each element boxed with type info.
-
-```cake
-let mixed = AnyList()
-mixed.push(42)
-mixed.push("hello")
-mixed.push(User("Alice"))
-```
-
-**`AnyArray<N>`**: Fixed-size heterogeneous array. Type info stored per element.
-
-```cake
-let data: AnyArray<3> = [42, "hello", 3.14]
-```
-
-## Usage Examples
-
-### Stack-Allocated Collections (RazorForge)
-
-```razorforge
-# Stack-allocated slice - no heap allocation
-let stack_data = StackSlice<s32, 100>()
-stack_data[0] = 42
-stack_data[99] = 100
-
-# Tiny array for small data
-let tiny = TinyArray<f32>([1.0, 2.0, 3.0])
-let first = tiny[0]
-```
-
-### Heap-Allocated Slice (RazorForge)
-
-```razorforge
-# Dynamic heap slice
-let heap_data = HeapSlice<s32>(1000)
-heap_data[0] = 42
-# Automatically freed when out of scope
 ```
 
 ### List (Must specify type)
@@ -234,24 +181,6 @@ flags[7] = false
 
 if flags[0]:
     display("First flag is set")
-```
-
-### Cake—AnyList
-
-Can hold mixed types since everything inherits from CakeObject:
-
-```cake
-let mixed = AnyList()
-mixed.push(42)
-mixed.push("Hello")
-mixed.push(Person("Alice"))
-
-for item in mixed:
-    when item:
-        is Integer i => display("Number: {i}"),
-        is Text t => display("Text: {t}"),
-        is Person p => display("Person: {p.name}"),
-        else => display("Unknown")
 ```
 
 ## Performance Characteristics

@@ -45,34 +45,24 @@
 
 ## Feature Comparison
 
-| Feature                             | Cake Sweet | Cake Bitter | RazorForge Normal | RazorForge Danger | RazorForge Mayhem |
-|-------------------------------------|------------|-------------|-------------------|-------------------|-------------------|
-| Arbitrary Precision Math            | Supported  | Supported   | Supported         | Supported         | Supported         |
-| Collections                         | Supported  | Supported   | Supported         | Supported         | Supported         |
-| `Maybe<T>`, `Result<T>`             | Supported  | Supported   | Supported         | Supported         | Supported         |
-| CompilerService                     | Supported  | Supported   | Supported         | Supported         | Supported         |
-| Reflection                          | Supported  | Supported   | Opt-in            | Opt-in            | Opt-in            |
-| Text, letter                        | Supported  | Supported   | Supported         | Supported         | Supported         |
-| Duration/MemorySize literal         | Supported  | Supported   | Supported         | Supported         | Supported         |
-| record                              | -          | Supported   | Supported         | Supported         | Supported         |
-| Array, BitArray, Chunk, ValueTuple  | -          | Supported   | Supported         | Supported         | Supported         |
-| selected fixed width numeral types† | -          | Supported   | Supported         | Supported         | Supported         |
-| variant                             | -          | -           | Supported         | Supported         | Supported         |
-| Text8, Text16, letter8, letter16    | -          | -           | Supported         | Supported         | Supported         |
-| memory management by token          | -          | -           | Supported         | Supported         | Supported         |
-| SIMD Intrinsics                     | -          | -           | Supported         | Supported         | Supported         |
-| Compile Time Function Evaluation    | -          | -           | Supported         | Supported         | Supported         |
-| CTFE with preset time and memory    | -          | -           | Supported         | Supported         | Supported         |
-| full fixed width numeral types      | -          | -           | Supported         | Supported         | Supported         |
-| system dependent integer types‡     | -          | -           | Supported         | Supported         | Supported         |
-| Custom allocator support            | -          | -           | -                 | Supported         | Supported         |
-| Object Hacker                       | -          | -           | -                 | Supported         | Supported         |
-| chimera                             | -          | -           | -                 | Supported         | Supported         |
-| mutant                              | -          | -           | -                 | Supported         | Supported         |
-| C FFI                               | -          | -           | -                 | Supported         | Supported         |
-| raw memory type                     | -          | -           | -                 | Supported         | Supported         |
-| Metamorph                           | -          | -           | -                 | -                 | Supported         |
-| shell commanding                    | -          | -           | -                 | -                 | Supported         |
+| Feature                     | Cake Sweet | Cake Bitter | RazorForge Normal | RazorForge Danger | RazorForge Mayhem |
+|-----------------------------|------------|-------------|-------------------|-------------------|-------------------|
+| Core Application Features¹  | ✅          | ✅           | ✅                 | ✅                 | ✅                 |
+| Performance Value Types²    | ❌          | ✅           | ✅                 | ✅                 | ✅                 |
+| Explicit Systems Control³   | ❌          | ❌           | ✅                 | ✅                 | ✅                 |
+| Unsafe Memory Manipulation⁴ | ❌          | ❌           | ❌                 | ✅                 | ✅                 |
+| Arbitrary Code Execution⁵   | ❌          | ❌           | ❌                 | ❌                 | ✅                 |
 
-† s32, s64, s128, u32, u64, u128, f32, f64, d128  
-‡ syssint, sysuint
+Feature Group Details  
+¹ Core Application Features: Includes arbitrary-precision math, collections, `Maybe<T>`/`Result<T>`, compiler service,
+reflection, the default `Text`/`letter` (32 bit based) type, `Duration`/`MemorySize` literals, and file system API.  
+² Performance Value Types: Adds `record`s, fixed-size collections (`Array`, `BitArray`, `Chunk`, `ValueTuple`), and a
+curated set of fixed-width numeric
+types†.  
+³ Explicit Systems Control: Unlocks token-based memory management, variants, all fixed-width numeric types‡, SIMD, and
+advanced compile-time features.  
+⁴ Unsafe Memory Manipulation: Enables `mutant`, `chimera`, C FFI, custom allocators, and Object Hacker.  
+⁵ Arbitrary Code Execution: Allows the use of `Metamorph` (for `eval`, `inject`, etc.) module and shell commands.
+
+† `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`  
+‡ Includes system-dependent integer types like `syssint` and `sysuint`.
