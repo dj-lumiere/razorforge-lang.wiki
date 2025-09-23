@@ -30,6 +30,7 @@ Rather than creating one mediocre language that compromises on everything, we pr
 - [Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)
 - [Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Error-Handling)
 - [Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types)
+- [Numeric Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Operators)
 - [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)
 - [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text)
 - [DateTime and Duration](https://github.com/dj-lumiere/razorforge-lang/wiki/DateTime-Duration)
