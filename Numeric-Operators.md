@@ -103,10 +103,18 @@ let a: Integer = 5
 let b: Integer = 2
 let result = a / b  # Fraction(5/2), not 2.5 or 2
 
+# Division by zero throws DivideByZeroError
+let error = a / 0  # Throws DivideByZeroError at runtime
+
 # Floating point division
 let x: f64 = 7.0
 let y: f64 = 3.0
 let quotient = x / y  # 2.333... (IEEE 754 double)
+
+# Floating point division by zero produces infinity/NaN
+let inf = 1.0 / 0.0    # +Infinity
+let neg_inf = -1.0 / 0.0  # -Infinity
+let nan = 0.0 / 0.0    # NaN
 
 # Decimal division
 let price: d64 = 19.99
@@ -127,10 +135,14 @@ let quot2 = -7 // 3   # -3 (not -2 like C)
 let quot3 = 7 // -3   # -2
 let quot4 = -7 // -3  # 2
 
+# Division by zero throws DivideByZeroError
+let error = 7 // 0    # Throws DivideByZeroError at runtime
+
 # With overflow variants
 let big: s32 = S32_MAX
 let safe_quot = big //? 1  # S32_MAX
 let safe_quot2 = big //? -1  # None
+let zero_div = 7 //? 0  # None (checked division by zero)
 ```
 
 ### Remainder (`%`)
@@ -145,6 +157,12 @@ let rem2 = 8 % 3     # 2
 # Negative dividend (Euclidean remainder)
 let rem3 = -7 % 3    # 2 (not -1 like C)
 let rem4 = -8 % 3    # 1 (not -2 like C)
+
+# Division by zero throws DivideByZeroError
+let error = 7 % 0    # Throws DivideByZeroError at runtime
+
+# Checked remainder with zero detection
+let safe_rem = 7 %? 0  # None (checked remainder by zero)
 
 # The invariant: a == (a // b) * b + (a % b)
 # And remainder is always: 0 <= (a % b) < |b|
@@ -191,9 +209,29 @@ let s: s32 = 200
 let correct = s32(u) + s  # OK: explicit conversion (check range first!)
 ```
 
-### System Type Dominance
+### Arbitrary Precision Type Promotions (Cake Only)
 
-System types (`sysuint`, `syssint`) are the exception—they dominate all other numeric types:
+Only Cake's arbitrary precision types (`Integer`, `Fraction`, `Decimal`) support implicit promotions:
+
+```cake
+# Integer promotes to Fraction
+let i: Integer = 5
+let f: Fraction = 1/3
+let result = i + f  # Fraction (Integer promoted to Fraction)
+
+# Integer and Fraction promote to Decimal
+let i: Integer = 42
+let d: Decimal = 3.14
+let mixed = i + d   # Decimal (Integer promoted to Decimal)
+
+let f: Fraction = 1/2
+let d: Decimal = 0.5
+let exact = f + d   # Decimal (Fraction promoted to Decimal)
+```
+
+### System Type Dominance (RazorForge Only)
+
+System types (`sysuint`, `syssint`) dominate all other numeric types in RazorForge:
 
 ```razorforge
 # System types win in mixed operations
