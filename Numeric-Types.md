@@ -27,14 +27,15 @@ let big = 999999999999999999999999  # No overflow!
 ### Fixed-Width Types (via import)
 
 Available in `bitter` mode and with explicit import:
+You can use `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`.
 
 ```cake
-import std/fixed_width_numeral/{s32, f64, d64}
+import std/fixed_width_numeral/{s32, f64, d128}
 
 bitter recipe performance():
     let x: s32 = 42      # 32-bit integer
     let y: f64 = 3.14    # 64-bit binary float
-    let z: d64 = 0.1     # 64-bit decimal float (exact 0.1)
+    let z: d128 = 0.1     # 64-bit decimal float (exact 0.1)
 ```
 
 ## RazorForge Numeric Types
@@ -69,6 +70,9 @@ bitter recipe performance():
 | f128 | 128 bits | Quadruple precision |
 
 ### Decimal Floating Point Types (IEEE 754 Decimal)
+
+Using Intel's libdfp for implementation. It is in **Binary Integer Decimal** mode.
+[More info](https://en.wikipedia.org/wiki/Decimal128_floating-point_format#BID_Binary_Integer_Decimal_significand_field)
 
 | Type | Size     | Use Case                |
 |------|----------|-------------------------|
