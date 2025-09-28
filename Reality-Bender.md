@@ -557,7 +557,7 @@ danger! {
     }
 
     # No direct field access possible:
-    # let value = result.0              # ❌ Compiler error—no direct access
+    # let value = result[0]              # ❌ Compiler error—no direct access
     # Must always use pattern matching for safety
 }
 ```
@@ -906,13 +906,13 @@ danger! {
 Mutants use **overlay memory** where all members share the same memory location:
 
 ```
-┌─────────────────────────────────┐
-│ Shared Memory (largest member)  │
-├─────────────────────────────────┤
-│ as_int: s32    (4 bytes)       │
-│ as_float: f32  (4 bytes)       │  ← All occupy same memory
+┌──────────────────────────────────┐
+│ Shared Memory (largest member)   │
+├──────────────────────────────────┤
+│ as_int: s32    (4 bytes)         │
+│ as_float: f32  (4 bytes)         │  ← All occupy same memory
 │ as_bytes: Array<u8, 4> (4 bytes) │
-└─────────────────────────────────┘
+└──────────────────────────────────┘
 Total size: 4 bytes (size of largest member)
 ```
 
