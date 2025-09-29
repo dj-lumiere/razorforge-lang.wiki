@@ -146,7 +146,7 @@ Stack:                    Heap:
 
 ## Comparison Table
 
-| Aspect             | Record              | Entity                        |
+| Aspect             | Record              | Entity                       |
 |--------------------|---------------------|------------------------------|
 | **Storage**        | Stack/Inline        | Heap                         |
 | **Assignment**     | Copies entire value | Copies reference             |

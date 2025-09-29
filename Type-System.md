@@ -35,8 +35,8 @@ CakeObject (root)
     - Unsigned fixed-size integers: `u8`, `u16`, `u32`, `u64`, `u128`
     - IEEE754 binary floating point numbers: `f16`, `f32`, `f64`, `f128`
     - IEEE754 decimal floating point numbers: `d32`, `d64`, `d128`
-    - System specific integers: `isys`, `sysuint`
-- **Text Types**: `Text`, `Text8`, `Text16`, `Text32`, `Bytes`
+    - System specific integers: `syssint`, `sysuint`
+- **Text Types**: `Text`, `Text8`, `Text16`, `Chunk`
 - **Memory Wrappers**: `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `Referred<T>`
 - **Variants**: `Maybe<T>`, `Result<T>`
 - **Collections**: `List<T>`, `Dict<K,V>`, etc.

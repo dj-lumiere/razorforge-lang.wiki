@@ -22,8 +22,8 @@ Most code should use the default `letter` and `Text`.
 
 A single Unicode codepoint. The actual storage size varies by suffix:
 
-- record **letter8**: 8-bit letter (ASCII/extended ASCII)
-- record **letter16**: 16-bit letter (BMP characters)
+- record **letter8**: 8-bit letter (ex. ASCII/extended ASCII)
+- record **letter16**: 16-bit letter (ex. BMP characters)
 - record **letter**: 32-bit letter (UTF-32 encoded)
 
 ```razorforge

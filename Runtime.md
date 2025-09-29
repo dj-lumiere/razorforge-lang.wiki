@@ -71,15 +71,15 @@ let count = compilerservice.field_count<Person>()
 Returns the memory size of the type in bytes.
 
 ```razorforge
-let size = compilerservice.size_of<s64>()
-# Returns: 8B
+let size = compilerservice.size_of<s32>()
+# Returns: 4B
 ```
 
 ### align_of<T>() -> Size
 Returns the memory alignment requirement of the type.
 
 ```razorforge
-let align = compilerservice.align_of<s64>()
+let align = compilerservice.align_of<s32>()
 # Returns: 8B
 ```
 
@@ -97,10 +97,10 @@ let has_push = compilerservice.has_method<List<s32>>("push")
 
 These functions provide source code location information for debugging and error reporting.
 
-### get_line_number() -> sysuint
+### get_line_number() -> s64
 Returns the current line number in source code.
 
-### get_column_number() -> sysuint
+### get_column_number() -> s64
 Returns the current column position in source code.
 
 ### get_file_name() -> Text
