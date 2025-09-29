@@ -14,11 +14,13 @@ The runtime follows RazorForge's "explicit over implicit" design:
 - **Safe by default**: CompilerService provides rich compile-time info without runtime overhead
 - **Opt-in complexity**: Reflection requires explicit import and enables codegen
 
-**Note**: Dangerous operations like ObjectHacker, Variant, and Mutant have been moved to the [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender) module
+**Note**: Dangerous operations like ObjectHacker, Variant, and Mutant have been moved to
+the [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender) module
 
 # CompilerService
 
-CompilerService provides compile-time information at runtime with **zero overhead**—all data is embedded during compilation.
+CompilerService provides compile-time information at runtime with **zero overhead**—all data is embedded during
+compilation.
 
 ## Usage
 
@@ -35,6 +37,7 @@ recipe debug_type<T>(value: T) {
 ## Type Information
 
 ### get_compile_type_name<T>() -> Text
+
 Returns the compile-time type name as it appears in source code.
 
 ```razorforge
@@ -43,6 +46,7 @@ let name = compilerservice.get_compile_type_name<List<s32>>()
 ```
 
 ### field_names<T>() -> List<Text>
+
 Returns list of field names for records and entities.
 
 ```razorforge
@@ -52,6 +56,7 @@ let fields = compilerservice.field_names<Person>()
 ```
 
 ### field_types<T>() -> List<Type>
+
 Returns compile-time type information for each field.
 
 ```razorforge
@@ -60,6 +65,7 @@ let types = compilerservice.field_types<Person>()
 ```
 
 ### field_count<T>() -> s32
+
 Returns number of fields in the type.
 
 ```razorforge
@@ -68,6 +74,7 @@ let count = compilerservice.field_count<Person>()
 ```
 
 ### size_of<T>() -> Size
+
 Returns the memory size of the type in bytes.
 
 ```razorforge
@@ -76,6 +83,7 @@ let size = compilerservice.size_of<s32>()
 ```
 
 ### align_of<T>() -> Size
+
 Returns the memory alignment requirement of the type.
 
 ```razorforge
@@ -86,6 +94,7 @@ let align = compilerservice.align_of<s32>()
 ## Method Inspection
 
 ### has_method<T>(name: Text) -> bool
+
 Checks if a type has a method with the given name at compile time.
 
 ```razorforge
@@ -98,18 +107,23 @@ let has_push = compilerservice.has_method<List<s32>>("push")
 These functions provide source code location information for debugging and error reporting.
 
 ### get_line_number() -> s64
+
 Returns the current line number in source code.
 
 ### get_column_number() -> s64
+
 Returns the current column position in source code.
 
 ### get_file_name() -> Text
+
 Returns the current source file name.
 
 ### get_caller_name() -> Text
+
 Returns the name of the calling function.
 
 ### get_variable_name<T>(var: T) -> Text
+
 Returns the variable name as it appears in source code.
 
 ```razorforge
@@ -121,9 +135,11 @@ let var_name = compilerservice.get_variable_name(user_data)
 ## Module and Attributes
 
 ### get_current_module() -> Text
+
 Returns the current module name.
 
 ### get_attributes<T>() -> List<Attribute>
+
 Returns compile-time attributes attached to a type.
 
 ```razorforge
@@ -136,7 +152,8 @@ let attrs = compilerservice.get_attributes<User>()
 
 # Reflection
 
-Reflection provides **runtime type introspection** and **dynamic code generation**. It's optional in RazorForge (requires explicit import) but always available in Cake.
+Reflection provides **runtime type introspection** and **dynamic code generation**. It's optional in RazorForge (
+requires explicit import) but always available in Cake.
 
 ## Safety Model
 
@@ -182,6 +199,7 @@ recipe inspect_anything(obj: CakeObject) {
 ## Type Information
 
 ### get_type_name(obj) -> Text
+
 Returns the runtime type name of an object.
 
 ```razorforge
@@ -192,6 +210,7 @@ let name = reflection.get_type_name(p)
 ```
 
 ### get_type_id(obj) -> TypeId
+
 Returns a unique identifier for the object's type, useful for type comparisons.
 
 ```razorforge
@@ -203,6 +222,7 @@ if id1 == id2 {
 ```
 
 ### get_base_types(obj) -> List<Type>
+
 Returns the inheritance chain for the object (entities only).
 
 ```razorforge
@@ -213,6 +233,7 @@ let bases = reflection.get_base_types(emp)
 ```
 
 ### get_interfaces(obj) -> List<Protocol>
+
 Returns all protocols implemented by the object's type.
 
 ```razorforge
@@ -227,6 +248,7 @@ let protocols = reflection.get_interfaces(circle)
 ## Field Access
 
 ### get_field_value(obj, field_name) -> Any
+
 Reads the value of a public field by name.
 
 ```razorforge
@@ -235,7 +257,9 @@ let value = reflection.get_field_value(person, "name")
 ```
 
 ### set_field_value!(obj, field_name, value)
-Sets the value of a public field by name. The `!` indicates it can throw if the field doesn't exist or is the wrong type.
+
+Sets the value of a public field by name. The `!` indicates it can throw if the field doesn't exist or is the wrong
+type.
 
 ```razorforge
 reflection.set_field_value!(person, "age", 31)
@@ -245,6 +269,7 @@ reflection.set_field_value!(person, "age", 31)
 ## Method Access
 
 ### get_public_methods(obj) -> List<MethodInfo>
+
 Returns information about all public methods available on the object.
 
 ```razorforge
@@ -259,6 +284,7 @@ for method in methods {
 ## Object Creation/Manipulation
 
 ### get_object_size(obj) -> Size
+
 Returns the actual runtime size of an object in memory.
 
 ```razorforge
@@ -271,6 +297,7 @@ let size = reflection.get_object_size(person)
 Reflection provides built-in serialization capabilities for objects marked with appropriate attributes.
 
 ### get_serializable_fields(obj) -> List<Field>
+
 Returns only fields marked as serializable (via `[Serializable]` attribute or public fields by default).
 
 ```razorforge
@@ -287,6 +314,7 @@ let fields = reflection.get_serializable_fields(user)
 ```
 
 ### to_json(obj) -> Text
+
 Serializes an object to JSON format using its serializable fields.
 
 ```razorforge
@@ -295,6 +323,7 @@ let json = reflection.to_json(user)
 ```
 
 ### from_json!(Type, json: Text) -> obj
+
 Deserializes an object from JSON. The `!` indicates it can throw on invalid JSON or type mismatches.
 
 ```razorforge
@@ -305,4 +334,5 @@ let user = reflection.from_json!(User, json)
 
 ## See Also
 
-For dangerous runtime operations including ObjectHacker, Variant, and Mutant support, see the [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender) module.
+For dangerous runtime operations including ObjectHacker, Variant, and Mutant support, see
+the [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender) module.

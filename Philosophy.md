@@ -54,6 +54,7 @@ bitter recipe process():
 ```
 
 Even when calling RazorForge from Cake Bitter, the memory management boundary is handled automatically at the FFI layer.
+
 ### Compilation Strategy
 
 Both languages use:

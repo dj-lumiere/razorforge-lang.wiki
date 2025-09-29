@@ -24,11 +24,11 @@ programming.
 
 For signed and unsigned integer types (`s8`, `s16`, `s32`, `s64`, `s128`, `u8`, `u16`, `u32`, `u64`, `u128`):
 
-| Suffix | Name       | Behavior                                 |
-|--------|------------|------------------------------------------|
-| `%`    | Wrapping   | Wrap around on overflow                  |
-| `^`    | Saturating | Clamp to type's min/max values           |
-| `?`    | Checked    | Return `Maybe<T>` (None on overflow)     |
+| Suffix | Name       | Behavior                             |
+|--------|------------|--------------------------------------|
+| `%`    | Wrapping   | Wrap around on overflow              |
+| `^`    | Saturating | Clamp to type's min/max values       |
+| `?`    | Checked    | Return `Maybe<T>` (None on overflow) |
 
 ## Type-Specific Behavior
 

@@ -30,6 +30,7 @@ recipe process_data(items: List<Data>):
 ### Concurrency Features
 
 Sweet mode has full concurrency support:
+
 - `suspended` recipes and `waitfor` for async
 - `spawn_task` for concurrent execution
 - Channels for message passing
@@ -77,11 +78,13 @@ bitter recipe call_razorforge():
 ```
 
 **What Bitter Mode Does NOT Give You:**
+
 - No manual token operations (`share!`, `hijack!`, etc.)
 - No `Hijacked<T>`, `Shared<T>` type syntax
 - Memory management remains automatic
 
 Bitter mode is for:
+
 - Using fixed-width numeric types
 - Calling RazorForge libraries
 - Performance-critical numeric code

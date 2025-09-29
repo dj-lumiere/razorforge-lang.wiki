@@ -27,7 +27,6 @@
 | `await`             | `waitfor`        | Wait for async result                |
 | `unsafe`            | `danger`         | Unsafe code block                    |
 | `enum` (rust)       | `variant`        | Tagged union (only records)          |
-| `enum` (rust)       | `chimera`        | Tagged union (danger zone only)      |
 | `union`             | `mutant`         | Untagged union (danger zone only)    |
 | `move`              | `usurping`       | Transfer ownership                   |
 | `null`              | `none`           | Absence of value                     |

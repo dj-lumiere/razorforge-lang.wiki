@@ -80,6 +80,7 @@ utf16.append(l16'!')  # Append a 16-bit character
 
 Short, read-only fixed-width text that can be used as Dict keys and hashing.
 If you don't specify the length, it defaults to 64.
+
 ```razorforge
 let chunk = Chunk("Hello")  # Chunk<64> - default size
 let chunk2: Chunk<128> = Chunk("Hello, World!")  # Explicit size
@@ -319,11 +320,13 @@ RazorForge specific:
 ## Why UTF-32 Default?
 
 All languages default to UTF-32 (`text`/`letter`) for:
+
 - O(1) character indexing
 - No encoding errors
 - Simplest mental model
 
 Use `text8`/`text16` only when:
+
 - Interfacing with system APIs
 - Reading legacy files
 - Memory is critically constrained

@@ -45,27 +45,28 @@
 
 ## Feature Comparison
 
-| Feature                     | Cake Sweet | Cake Bitter | RazorForge Normal | RazorForge Danger | RazorForge Mayhem |
-|-----------------------------|------------|-------------|-------------------|-------------------|-------------------|
-| Core Application Features¹  | ✅          | ✅           | ✅                 | ✅                 | ✅                 |
-| Performance Value Types²    | ❌          | ✅           | ✅                 | ✅                 | ✅                 |
-| Explicit Systems Control³   | ❌          | ❌           | ✅                 | ✅                 | ✅                 |
-| Unsafe Memory Manipulation⁴ | ❌          | ❌           | ❌                 | ✅                 | ✅                 |
-| Arbitrary Code Execution⁵   | ❌          | ❌           | ❌                 | ❌                 | ✅                 |
+| Feature                     | Cake | RazorForge Normal | RazorForge Danger |
+|-----------------------------|------|-------------------|-------------------|
+| Core Application Features¹  | ✅    | ✅                 | ✅                 |
+| Performance Value Types²    | ✅³   | ✅                 | ✅                 |
+| Explicit Systems Control⁴   | ❌    | ✅                 | ✅                 |
+| Unsafe Memory Manipulation⁵ | ❌    | ❌                 | ✅                 |
 
 Feature Group Details  
-¹ Core Application Features: Includes arbitrary-precision math, collections, `Maybe<T>`/`Result<T>`, compiler service,
-reflection, the default `Text`/`letter` (32 bit based) type, `Duration`/`MemorySize` literals, concurrency features, and 
-file system API.
-² Performance Value Types: Adds `record`s, fixed-size collections (`Array`, `BitArray`, `Chunk`, `ValueTuple`), and a
-curated set of fixed-width numeric
-types†.  
-³ Explicit Systems Control: Unlocks manual token-based memory management
-(Cake Sweet has automatic concurrency via `shared` keyword), variants, all fixed-width numeric types‡, 
-SIMD, and
-advanced compile-time features.  
-⁴ Unsafe Memory Manipulation: Enables `mutant`, `chimera`, C FFI, custom allocators, and Object Hacker.  
-⁵ Arbitrary Code Execution: Allows the use of `Metamorph` (for `eval`, `inject`, etc.) module and shell commands.
+¹ Core Application Features: Includes arbitrary-precision math, collections, `Maybe<T>`/`Result<T>`,
+compiler service, reflection, the default `Text`/`letter` (32-bit) type, `Duration`/`MemorySize` literals,
+concurrency features (with automatic `shared` keyword in Cake), and file system API.
 
-† `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`  
+² Performance Value Types: `record`s, fixed-size collections (`Array`, `BitArray`, `Chunk`, `ValueTuple`),
+and fixed-width numeric types†.
+
+³ In Cake, these features are opt-in via explicit imports (e.g., `import std/numerics/{s32, f64}`).
+
+⁴ Explicit Systems Control: Manual token-based memory management (`hijack!`, `share!`, `thread_share!`),
+all fixed-width numeric types‡, SIMD, and advanced compile-time features.
+
+⁵ Unsafe Memory Manipulation: Enables `mutant`, C FFI, custom allocators, ObjectHacker, and
+Metamorph (`eval`, code injection).
+
+† Common fixed-width types: `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`  
 ‡ Includes system-dependent integer types like `syssint` and `sysuint`.

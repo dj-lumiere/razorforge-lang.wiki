@@ -7,11 +7,10 @@ Welcome to the **Reality Bender**—where the normal rules of RazorForge cease t
 The Reality Bender contains operations that **fundamentally alter how RazorForge works** across two danger levels:
 
 **DANGER! Level (for system programming and FFI):**
+
 - **ObjectHacker**—Breaks encapsulation and object integrity
 - **Chimera**—Breaks compile-time type safety
 - **Mutant**—Breaks memory safety entirely
-
-**MAYHEM! Level (for ultimate unsafe operations):**
 - **Metamorph**—Breaks program structure and enables arbitrary code execution
 
 These are not merely "dangerous operations"—they are **reality-bending powers** that violate RazorForge's core design
@@ -49,22 +48,25 @@ we:
 Violates object boundaries and access controls. Available in `danger!` blocks for system programming and FFI needs.
 
 **Powers**:
+
 - Read/write private fields
 - Invoke private methods
 - Basic field manipulation and introspection
 - Object state examination and modification
 
 **Dangers**:
+
 - Complete encapsulation bypass
 - Object invariant corruption
 - Privilege escalation through access control bypass
 - Runtime crashes from invalid object state
 
-### 🔴 Metamorph—Break Program Structure (MAYHEM! Level)
+### 🔴 Metamorph—Break Program Structure
 
-Modifies program structure and enables arbitrary code execution. Only available in `mayhem!` blocks for ultimate unsafe operations.
+Modifies program structure and enables arbitrary code execution.
 
 **Powers**:
+
 - Replace method implementations at runtime
 - Add/remove methods and fields dynamically
 - Manipulate vtables and function pointers
@@ -73,37 +75,19 @@ Modifies program structure and enables arbitrary code execution. Only available 
 - Inject raw assembly/LLVM IR
 
 **Dangers**:
+
 - Complete program structure corruption
 - Code injection vulnerabilities
 - Vtable poisoning leading to arbitrary code execution
 - Memory layout corruption
 - Runtime security compromise
 
-### 🟡 Chimera—Break Compile-Time Safety (DANGER! Level)
-
-Forces runtime type checking where compile-time checking should suffice. Available in `danger!` blocks for type-unsafe operations.
-
-**Powers**: 
-- Rust-style tagged unions with `entity`s
-- exhaustive pattern matching
-- safe field access through destructuring
-- heterogeneous data storage in single type
-- runtime type tag inspection
-- algebraic data type simulation
-
-**Dangers**: 
-- Mandatory runtime type checking
-- cache misses from pointer chasing
-- branch prediction failures
-- no compile-time optimization opportunities
-- complexity explosion in pattern matching
-- no heap/stack separation
-
 ### 🔴 Mutant—Break Memory Safety (DANGER! Level)
 
 Raw, untagged unions with zero validation. Available in `danger!` blocks for maximum performance memory operations.
 
-**Powers**: 
+**Powers**:
+
 - Untagged unions with shared memory
 - direct bit pattern manipulation
 - zero-overhead member access
@@ -111,7 +95,8 @@ Raw, untagged unions with zero validation. Available in `danger!` blocks for max
 - raw byte-level control
 - maximum performance memory reinterpretation
 
-**Dangers**: 
+**Dangers**:
+
 - Type confusion attacks
 - buffer overflows via size mismatches
 - use-after-free vulnerabilities
@@ -132,7 +117,6 @@ let value = data.value
 # Reality bending—here be dragons
 danger! {
     import realitybender/objecthacker  # Field access, basic introspection
-    import realitybender/chimera
     import realitybender/mutant
 
     # Break encapsulation
@@ -140,7 +124,7 @@ danger! {
 }
 
 # Ultimate chaos—modify program structure at runtime
-mayhem! {
+danger! {
     import realitybender/metamorph     # Method manipulation, code execution
 
     # Replace methods, execute arbitrary code
@@ -149,28 +133,12 @@ mayhem! {
 }
 ```
 
-## The Gradient of Danger
-
-```
-Safe Zone    →      DANGER!          →      MAYHEM!       →    Memory Violation
-   ↓                   ↓                       ↓                     ↓
-Records      →  ObjectHacker     →     Metamorph       →      Raw Assembly
-Reflection   →    Chimera        →   Code Execution   →      Undefined Behavior
-Safe Types   →    Mutant         →   Program Rewrite  →      Complete Chaos
-```
-
-The four reality benders span these danger levels:
-- **DANGER!**: ObjectHacker, Chimera, Mutant (system programming, FFI)
-- **MAYHEM!**: Metamorph (program structure modification, code execution)
-
 ## Navigation
 
 ### DANGER! Level
-- [ObjectHacker](#objecthacker)—Break encapsulation and basic introspection
-- [Chimera](#chimera)—Break compile-time type safety
-- [Mutant](#mutant)—Break memory safety entirely
 
-### MAYHEM! Level
+- [ObjectHacker](#objecthacker)—Break encapsulation and basic introspection
+- [Mutant](#mutant)—Break memory safety entirely
 - [Metamorph](#metamorph)—Modify program structure and execute arbitrary code
 
 ---
@@ -304,7 +272,6 @@ danger! {
 }
 ```
 
-
 ## Object Creation/Manipulation
 
 ### create_instance(Type, args) -> obj
@@ -330,7 +297,6 @@ danger! {
 }
 ```
 
-
 ## Security Implications
 
 ObjectHacker can be used for:
@@ -349,7 +315,8 @@ ObjectHacker can be used for:
 - **Privacy violation**—reading sensitive private information
 - **State manipulation**—changing object state to invalid values
 
-**Note**: The most dangerous operations (method replacement, code execution) have been moved to the Metamorph module requiring `mayhem!` blocks.
+**Note**: The most dangerous operations (method replacement, code execution) have been moved to the Metamorph module
+requiring `danger!` blocks.
 
 ## Best Practices
 
@@ -363,7 +330,9 @@ ObjectHacker can be used for:
 
 # Metamorph
 
-The Metamorph module provides **program structure modification** that is only available in `mayhem!` blocks. These operations go beyond breaking encapsulation—they modify the very structure and behavior of your program at runtime.
+The Metamorph module provides **program structure modification** that is only available as opt-in in `danger!` blocks.
+These
+operations go beyond breaking encapsulation—they modify the very structure and behavior of your program at runtime.
 
 ## ⚠️ ULTIMATE DANGER WARNING ⚠️
 
@@ -385,10 +354,10 @@ Metamorph operations are **the most dangerous features** in RazorForge:
 ## Usage
 
 ```razorforge
-import realitybender/metamorph
 
-mayhem! {
-    # All Metamorph operations must be in mayhem! blocks
+danger! {
+    import realitybender/metamorph
+    # All Metamorph operations must be in danger! blocks
     metamorph.replace_method(obj, "authenticate", new_impl)
     let result = metamorph.eval("dynamic_code_here")
 }
@@ -401,7 +370,7 @@ mayhem! {
 Calls a public method by name with dynamic arguments.
 
 ```razorforge
-mayhem! {
+danger! {
     let result = metamorph.invoke_method(user, "get_name", [])
     display("Name: {result}")
 }
@@ -418,7 +387,7 @@ entity SecretService {
     }
 }
 
-mayhem! {
+danger! {
     let service = SecretService()
     # Illegally call private method
     let secret = metamorph.invoke_private_method(service, "classified_operation", [])
@@ -431,7 +400,7 @@ mayhem! {
 Replaces the implementation of an existing method at runtime. Extremely dangerous!
 
 ```razorforge
-mayhem! {
+danger! {
     # Replace a security method with malicious implementation
     let evil_impl = recipe(args) { return "HACKED" }
     metamorph.replace_method(security_obj, "authenticate", evil_impl)
@@ -444,7 +413,7 @@ mayhem! {
 Dynamically adds a new method to an object at runtime.
 
 ```razorforge
-mayhem! {
+danger! {
     let new_method = recipe(args) { display("Injected method called!") }
     metamorph.add_method(user, "injected_method", new_method)
 }
@@ -457,7 +426,7 @@ mayhem! {
 Replaces an object's vtable with a different one. **EXTREMELY DANGEROUS**—can cause immediate crashes or worse!
 
 ```razorforge
-mayhem! {
+danger! {
     let evil_vtable = create_malicious_vtable()
     metamorph.set_vtable(victim_obj, evil_vtable)
     # Any method call on victim_obj now executes malicious code!
@@ -471,7 +440,7 @@ mayhem! {
 Executes arbitrary RazorForge/Cake code at runtime. **ULTIMATE DANGER**—never use with user input!
 
 ```razorforge
-mayhem! {
+danger! {
     let code = "let x = 42; x * 2"
     let result = metamorph.eval(code)
     display("Result: {result}")  # Prints: Result: 84
@@ -483,7 +452,7 @@ mayhem! {
 Injects raw LLVM IR or assembly code into the running program. Reserved for experts only!
 
 ```razorforge
-mayhem! {
+danger! {
     # Inject optimized assembly for critical hot path
     let asm_code = """
     mov rax, rdi
@@ -519,333 +488,6 @@ Metamorph enables the most dangerous attacks:
 3. **Never with user input**—All code must be trusted and validated
 4. **Audit everything**—Every metamorph operation needs security review
 5. **Document extensively**—Explain why no other approach works
-
----
-
-# Chimera
-
-The Chimera module provides **tagged union support** that is only available in `danger!` blocks. Unlike safe
-alternatives (`choice` + explicit fields), chimeras introduce runtime type checking and potential safety issues.
-
-## ⚠️ DESIGN WARNING ⚠️
-
-Chimeras are **philosophically inconsistent** with RazorForge's design principles:
-
-- **Break compile-time safety** by requiring runtime type checks
-- **Violate "explicit over implicit"**—single type that contains multiple behaviors
-
-**Recommended approach**: Use `choice` enums with explicit fields instead of chimeras.
-
-## Why Chimeras are Reality Benders
-
-```razorforge
-# The problem with chimeras:
-danger! {
-    import realitybender/chimera
-
-    chimera IntFrac {
-        INTEGER: s64,                    # Rust-style: positional data only
-        FRACTION: (s64, s64)             # No direct field access allowed
-    }
-
-    let result = IntFrac.Integer(42)
-
-    # This is still the problem—runtime type checking required:
-    when result {                        # Runtime dispatch required
-        IntFrac.Integer(value) => ...,   # Implicit type narrowing
-        IntFrac.Fraction(n, d) => ...    # Different behavior based on runtime tag
-    }
-
-    # No direct field access possible:
-    # let value = result[0]              # ❌ Compiler error—no direct access
-    # Must always use pattern matching for safety
-}
-```
-
-Chimeras still require **runtime type checking** even though field access is safe through pattern matching.
-
-## Safe Alternative
-
-Instead of variants, use RazorForge's safe approach:
-
-```razorforge
-# Safe, compile-time approach
-record IntFrac {
-    public choice: NumberKind      # Integer | Fraction
-    public numerator: Integer    # Always present
-    public denominator: Integer  # Always present (1 for integers)
-}
-
-choice NumberKind {
-    Integer,
-    Fraction
-}
-
-recipe get_denominator(num: IntFrac) -> s64 {
-    when num.choice {
-        Integer => 1,
-        Fraction => num.denominator
-    }
-}
-```
-
-## Chimera API (If You Must Use Them)
-
-**Only available in `danger!` blocks:**
-
-### Simplified Chimera Declaration
-
-**All chimeras use the same syntax regardless of content type**:
-
-```razorforge
-danger! {
-    # All chimeras use 'chimera' keyword—no record/entity distinction needed
-    chimera MixedData {
-        Number(s32),              # value type
-        User(UserEntity),         # reference type
-        Text(Text)                # mixed content is fine
-    }
-}
-```
-
-Since all chimeras use identical tagged pointer layout with the same performance characteristics, the syntax has been simplified.
-
-### Basic Operations
-
-```razorforge
-danger! {
-    import realitybender/chimera
-
-    # Define a chimera (only in danger! blocks)—Rust-style
-    chimera Shape {
-        Circle(f32),                     # radius
-        Rectangle(f32, f32),             # width, height
-        Triangle(f32, f32)               # base, height
-    }
-
-    let shape = Shape.Circle(5.0)
-}
-```
-
-### get_chimera_tag(v) -> Tag
-
-Returns the current chimera tag without extracting data.
-
-```razorforge
-danger! {
-    let tag = chimera.get_chimera_tag(shape)
-    display("Shape type: {tag}")  # Prints: "Circle"
-}
-```
-
-### get_chimera_cases(Type) -> List<Case>
-
-Returns all possible chimera cases for a chimera type.
-
-```razorforge
-danger! {
-    let cases = chimera.get_chimera_cases<Shape>()
-    for case in cases {
-        display("Case: {case.name}, Fields: {case.field_types}")
-    }
-    # Output:
-    # Case: Circle, Fields: [f32]
-    # Case: Rectangle, Fields: [f32, f32]
-    # Case: Triangle, Fields: [f32, f32]
-}
-```
-
-### is_chimera_case(v, case_name) -> bool
-
-Checks if a chimera is currently holding a specific case.
-
-```razorforge
-danger! {
-    let is_circle = chimera.is_chimera_case(shape, "Circle")
-    if is_circle {
-        display("It's a circle!")
-    }
-}
-```
-
-## Pattern Matching (Runtime Checking Required)
-
-Chimeras enable pattern matching, but only in `danger!` blocks and require runtime type checking:
-
-```razorforge
-danger! {
-    recipe calculate_area(shape: Shape) -> f32 {
-        when shape {
-            Shape.Circle(radius) => 3.14159 * radius * radius,
-            Shape.Rectangle(width, height) => width * height,
-            Shape.Triangle(base, height) => 0.5 * base * height
-        }
-    }
-
-    let area = calculate_area(Shape.Circle(5.0))
-}
-```
-
-**Note**: Unlike direct field access (which is forbidden), pattern matching is memory-safe but still requires runtime
-tag checking.
-
-## Memory Layout
-
-All chimeras use the **same tagged pointer layout**:
-
-```
-┌─────────────────┬──────────────────┐
-│ Tag (4 bytes)   │ Padding (4 bytes)│
-├─────────────────┼──────────────────┤
-│ Data Pointer (8 bytes)             │
-└────────────────────────────────────┘
-Total: 16 bytes fixed size
-```
-
-- **Tag**: Identifies which variant case is active
-- **Data Pointer**: Points to the actual variant data (stack or heap as appropriate)
-- **Fixed size**: All chimeras are exactly 16 bytes regardless of content
-
-**Performance Note**: All chimeras have identical performance characteristics regardless of the content types they contain.
-
-## Type Safety vs Runtime Performance
-
-### Memory Safety Through Pattern Matching
-
-```razorforge
-danger! {
-    chimera PaymentMethod {
-        CreditCard(Text, Date),          # number, expiry
-        PayPal(Text),                    # email
-        Cash(Currency)                   # amount
-    }
-
-    let payment = PaymentMethod.PayPal("user@example.com")
-
-    # Direct access is forbidden by design:
-    # let email = payment.0             # ❌ Compiler error—no direct access
-
-    # Must use pattern matching (safe but runtime cost):
-    when payment {
-        PaymentMethod.CreditCard(number, expiry) => {
-            display("Card number: {number}")  # Safe—we know it's a CreditCard
-        },
-        PaymentMethod.PayPal(email) => {
-            display("PayPal email: {email}")  # Safe—we know it's PayPal
-        },
-        PaymentMethod.Cash(amount) => {
-            display("Cash amount: {amount}")  # Safe—we know it's Cash
-        }
-    }
-}
-```
-
-**Key insight**: Field access safety is achieved, but at the cost of **mandatory runtime type checking**.
-
-### Runtime Overhead
-
-Chimeras introduce significant runtime costs:
-
-- **Tag checking** on every pattern match (unavoidable)
-- **Heap allocation** for chimera data
-- **Cache misses** due to pointer indirection
-- **Branch prediction** issues in hot loops
-- **No compile-time optimization**—compiler can't eliminate tag checks
-
-## When NOT to Use Chimeras
-
-❌ **Most use cases** can be solved better with safe alternatives:
-
-```razorforge
-# Instead of this chimera:
-danger! {
-    chimera UserData {
-        Admin(Text, s32),           # name, permissions
-        Regular(Text),              # name
-        Guest()                     # no data
-    }
-}
-
-# Use RazorForge's safe approach:
-record UserData {
-    public choice: UserKind
-    public name: Text?              # Present for Admin and Regular
-    public permissions: s32?        # Only for Admin
-}
-
-choice UserKind {
-    Admin,
-    Regular,
-    Guest
-}
-```
-
-## When Chimeras Might Be Justified
-
-✅ **Rare cases** where safe alternatives are truly insufficient:
-
-- **Complex AST nodes** with many different shapes
-- **Protocol message parsing** with hundreds of message types
-- **Game entity systems** with vastly different component sets
-- **FFI with C unions** that must match exact memory layout
-
-Even then, consider if the complexity is worth abandoning compile-time safety.
-
-## Performance Comparison
-
-| Approach            | Compile Time | Runtime Check | Memory         | Cache  |
-|---------------------|--------------|---------------|----------------|--------|
-| **choice + fields** | ✅ Known      | ❌ None needed | Inline         | ✅ Good |
-| **chimeras**        | ❌ Unknown    | ✅ Required    | Pointer        | ❌ Poor |
-| **Maybe<T> fields** | ✅ Known      | ✅ Optional    | Inline         | ✅ Good |
-
-## Migration from Chimeras
-
-If you have chimera code, migrate to safe alternatives:
-
-```razorforge
-# Before (chimera):
-danger! {
-    chimera Animal {
-        Dog(Text, Text),        # name, breed
-        Cat(Text, s32),         # name, age
-        Bird(Text, Text)        # name, species
-    }
-}
-
-# After (safe):
-record Animal {
-    public choice: AnimalKind
-    public name: Text           # Common to all
-    public breed: Text?         # Only for dogs
-    public age: s32?            # Only for cats
-    public species: Text?       # Only for birds
-}
-
-choice AnimalKind {
-    Dog,
-    Cat,
-    Bird
-}
-```
-
-## Conclusion
-
-Chimeras are provided for **emergency use cases** where no safe alternative exists. However, in 99% of cases,
-RazorForge's safe alternatives (`choice` + explicit fields, optional types with `?`) provide better:
-
-- **Compile-time safety**
-- **Performance**
-- **Code clarity**
-- **Maintainability**
-
-The fact that chimeras require `danger!` blocks is **intentional**—they represent a philosophical compromise that
-should be avoided in most RazorForge code.
-
-**Note**: `Result<T>` and `Maybe<T>` are always safe and compile-time optimized—they are NOT chimeras and do not
-require `danger!` blocks.
-
----
 
 # Mutant
 
@@ -1270,15 +912,6 @@ danger! {
 ❌ **Almost always**—consider these alternatives first:
 
 ```razorforge
-# Instead of mutant for different types:
-# Use chimera (if you must) or better yet:
-record FlexibleData {
-    public choice: DataKind
-    public int_value: s32?
-    public float_value: f32?
-    public text_value: Text?
-}
-
 # Instead of mutant for bit manipulation:
 # Use bitwise operations on integers:
 let packed = (u32(r)) << 24 | (u32(g)) << 16 | (u32(b)) << 8 | (u32(a))
@@ -1289,7 +922,7 @@ let packed = (u32(r)) << 24 | (u32(g)) << 16 | (u32(b)) << 8 | (u32(a))
 
 ## When Mutants ARE Justified
 
-✅ **Only when absolutely necessary**:
+✅ **Only when necessary**:
 
 1. **Exact C FFI matching**—C library requires specific union layout
 2. **Performance-critical bit manipulation**—Hot loops where every cycle counts
@@ -1358,11 +991,8 @@ The Reality Bender exists because **sometimes you need to break the rules**. But
 
 **DANGER! Level:**
 🔴 **ObjectHacker**—Breaks encapsulation (security risk)
-🟡 **Chimera**—Breaks compile-time safety (performance + complexity)
 🔴 **Mutant**—Breaks memory safety (corruption + undefined behavior)
-
-**MAYHEM! Level:**
-🔴 **Metamorph**—Breaks program structure (ultimate security risk + code injection)  
+🔴 **Metamorph**—Breaks program structure (ultimate security risk + code injection)
 
 **99.9% of the time**, RazorForge's safe alternatives are better:
 

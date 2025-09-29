@@ -67,7 +67,6 @@ using fopen("file.txt", "r") as file {
 The `use_logout` function specifies the cleanup function to call when leaving the `using` block scope. This ensures
 C-allocated memory is properly freed even if errors occur.
 
-
 ### Declaring External Functions
 
 ```razorforge

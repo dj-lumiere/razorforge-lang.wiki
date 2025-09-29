@@ -724,6 +724,7 @@ require them, while making all memory operations explicit and invalidating sourc
 Cake handles memory tokens automatically:
 
 **RazorForge (explicit)**:
+
 ```razorforge
 let data = Node()
 let shared = data.share!()      // Manual RC
@@ -731,9 +732,11 @@ let thread = data.thread_share!() // Manual Arc + Mutex
 ```
 
 **Cake (automatic)**:
+
 ```cake
 let data = Node()                # Just works (RC)
 shared let data = Node()         # Thread-safe (Arc + Mutex)
 ```
 
-For full Cake concurrency details, see [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model).
+For full Cake concurrency details,
+see [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model).

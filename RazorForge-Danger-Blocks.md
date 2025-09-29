@@ -140,6 +140,7 @@ danger! {
 ```
 
 ### Invalidate Address & Object
+
 ```razorforge
 danger! {
     invalidate!(address: sysuint)               # deallocate memory in address

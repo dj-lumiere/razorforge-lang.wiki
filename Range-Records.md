@@ -1,14 +1,19 @@
 # Range Objects
 
 ## Overview
-Range objects in RazorForge and Cake are value types (records) that represent a span between two values. They provide an efficient way to represent intervals, slices, and sequences.
+
+Range objects in RazorForge and Cake are value types (records) that represent a span between two values. They provide an
+efficient way to represent intervals, slices, and sequences.
 
 ## Structure
+
 Ranges are implemented as records for performance, containing:
+
 - `start`: The beginning value of the range (record)
 - `end`: The ending value of the range (record)
 
 ## Syntax
+
 ```razorforge
 # RazorForge syntax
 var index_range = 0 to 10
@@ -22,12 +27,14 @@ var stepped_range = 2 to 20 step 2
 ## Usage Examples
 
 ### Array/List Slicing
+
 ```razorforge
 var numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 var slice = numbers[2 to 7]  # [3, 4, 5, 6, 7]
 ```
 
 ### Iteration
+
 ```razorforge
 for i in 0 to 10 {
     Console.WriteLine(i)
@@ -45,6 +52,7 @@ for i in 10 to 0 step -1 {
 ```
 
 ### Bounds Checking
+
 ```razorforge
 var valid_range = 0 to 100
 if value in valid_range {
@@ -55,6 +63,7 @@ if value in valid_range {
 ## Range Types
 
 ### Inclusive by Default
+
 The `to` keyword creates inclusive ranges (both start and end included):
 
 ```razorforge
@@ -63,6 +72,7 @@ var stepped = 0 to 10 step 2  # [0, 2, 4, 6, 8, 10]
 ```
 
 ### Step Values
+
 Step can be positive or negative:
 
 ```razorforge
@@ -72,19 +82,23 @@ var skip_three = 0 to 15 step 3 # [0, 3, 6, 9, 12, 15]
 ```
 
 ## Performance Considerations
+
 - Ranges are stack-allocated records (value types)
 - No heap allocation overhead
 - Efficient for iteration and bounds checking
 - Copy-by-value semantics
 
 ## Integration with Collections
+
 Ranges integrate seamlessly with:
+
 - Arrays
 - Lists
 - Text (for substring operations)
 - Custom collections implementing range indexing
 
 ## Memory Layout
+
 ```razorforge
 record Range<T> {
     T start
@@ -93,6 +107,7 @@ record Range<T> {
     T current
 }
 ```
+
 All fields (`start`, `end`, and `step`) are also records, ensuring the entire range object remains on the stack.
 
 ## Iterator Interfaces
@@ -100,14 +115,17 @@ All fields (`start`, `end`, and `step`) are also records, ensuring the entire ra
 Ranges implement various iterator interfaces for flexible traversal:
 
 ### Iterable
+
 Basic forward iteration support.
 
 **Computed Properties:**
+
 - `first`: Starting position of iteration
-- `last`: Ending position of iteration  
+- `last`: Ending position of iteration
 - `current`: Current position in iteration
 
 **Methods:**
+
 - `is_first()`: Check if at beginning
 - `is_last()`: Check if at end
 - `next()`: Move to next element
@@ -122,9 +140,11 @@ while !range.is_end() {
 ```
 
 ### ReverseIterable
+
 Bidirectional iteration support (extends Iterable).
 
 **Additional Methods:**
+
 - `prev()`: Move to previous element
 - `rewind(n)`: Move backward n elements
 
@@ -135,10 +155,12 @@ range.prev()    # Back to position 4
 range.rewind(2) # Back to position 2
 ```
 
-### IndexableIterable  
+### IndexableIterable
+
 Random access iteration support (extends ReverseIterable).
 
 **Additional Methods:**
+
 - `get_item(index)`: Access element at index (used by `[]` operator)
 
 ```razorforge
