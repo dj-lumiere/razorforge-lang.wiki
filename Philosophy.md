@@ -36,16 +36,24 @@ Most languages try to be everything to everyone and end up mediocre at everythin
 
 ```razorforge
 let data = List<s32>()
-let shared = data.share!()  # Explicit RC creation via method chaining
+let shared = data.share!()  # Explicit RC creation
 ```
 
-**Cake**: Automatic because most developers shouldn't worry about memory
+**Cake**: Automatic in ALL modes - no manual token operations ever
 
 ```cake
+# Sweet mode
 let data = List<Integer>()
-let shared = data  # Automatic RC + incremental GC for cycles
+let shared = data  # Automatic RC
+
+# Bitter mode  
+bitter recipe process():
+    let data = List<Integer>()
+    let shared = data  # Still automatic RC
+    # Bitter gives fixed-width types, not token control
 ```
 
+Even when calling RazorForge from Cake Bitter, the memory management boundary is handled automatically at the FFI layer.
 ### Compilation Strategy
 
 Both languages use:

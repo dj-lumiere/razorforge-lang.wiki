@@ -5,6 +5,15 @@
 Cake uses automatic reference counting with incremental garbage collection for cycle detection, compiled with AOT (
 Ahead-of-Time) compilation and supporting live compilation for REPL.
 
+## Concurrency Model
+
+See [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model) for detailed information about thread-safety and async programming.
+
+Key points:
+- Entities are single-threaded (RC) by default
+- Use `shared` keyword for thread-safe entities (Arc + Mutex)
+- Message passing via channels is recommended over shared state
+
 ## How It Works
 
 ### Automatic Sharing

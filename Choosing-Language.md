@@ -55,11 +55,14 @@
 
 Feature Group Details  
 ¹ Core Application Features: Includes arbitrary-precision math, collections, `Maybe<T>`/`Result<T>`, compiler service,
-reflection, the default `Text`/`letter` (32 bit based) type, `Duration`/`MemorySize` literals, and file system API.  
+reflection, the default `Text`/`letter` (32 bit based) type, `Duration`/`MemorySize` literals, concurrency features, and 
+file system API.
 ² Performance Value Types: Adds `record`s, fixed-size collections (`Array`, `BitArray`, `Chunk`, `ValueTuple`), and a
 curated set of fixed-width numeric
 types†.  
-³ Explicit Systems Control: Unlocks token-based memory management, variants, all fixed-width numeric types‡, SIMD, and
+³ Explicit Systems Control: Unlocks manual token-based memory management
+(Cake Sweet has automatic concurrency via `shared` keyword), variants, all fixed-width numeric types‡, 
+SIMD, and
 advanced compile-time features.  
 ⁴ Unsafe Memory Manipulation: Enables `mutant`, `chimera`, C FFI, custom allocators, and Object Hacker.  
 ⁵ Arbitrary Code Execution: Allows the use of `Metamorph` (for `eval`, `inject`, etc.) module and shell commands.

@@ -49,7 +49,8 @@ Rather than creating one mediocre language that compromises on everything, we pr
 - [Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)
 - [Sweet vs Bitter Modes](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Sweet-Bitter)
 - [Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Code-Style)
-- [Cake Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entitites)
+- [Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entitites)
+- [Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)
 
 ## Advanced Topics
 

@@ -718,3 +718,22 @@ This creates a memory model that is:
 
 The model proves you can have memory safety without lifetime annotations by simply preventing the operations that would
 require them, while making all memory operations explicit and invalidating sources to prevent aliasing bugs.
+
+## Cake Simplifications
+
+Cake handles memory tokens automatically:
+
+**RazorForge (explicit)**:
+```razorforge
+let data = Node()
+let shared = data.share!()      // Manual RC
+let thread = data.thread_share!() // Manual Arc + Mutex
+```
+
+**Cake (automatic)**:
+```cake
+let data = Node()                # Just works (RC)
+shared let data = Node()         # Thread-safe (Arc + Mutex)
+```
+
+For full Cake concurrency details, see [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model).

@@ -27,6 +27,14 @@ recipe process_data(items: List<Data>):
     return results
 ```
 
+### Concurrency Features
+
+Sweet mode has full concurrency support:
+- `suspended` recipes and `waitfor` for async
+- `spawn_task` for concurrent execution
+- Channels for message passing
+- `shared` keyword for thread-safe entities
+
 ## Bitter Mode
 
 Access RazorForge features when you need performance or control. The `bitter` modifier is **social signaling**, not
@@ -57,25 +65,28 @@ bitter recipe calculate():
     let z: d64 = 0.1          # Decimal float (exact 0.1)
 ```
 
-### Memory Operations
-
-```cake
-bitter recipe memory_control():
-    let data = List<Integer>()
-    let shared = share!(data)      # Explicit RC
-    let weak = watch!(shared)      # Weak reference
-    let exclusive = hijack!(data)  # Exclusive access
-```
-
 ### RazorForge Interop
 
 ```cake
 import razorforge_subsystem
 
 bitter recipe call_razorforge():
-    # Can directly use RazorForge modules
-    let result = razorforge_module.process!(data)
+    # Can call RazorForge modules that use manual tokens
+    let result = razorforge_module.process(data)
+    # But Cake itself never uses token syntax
 ```
+
+**What Bitter Mode Does NOT Give You:**
+- No manual token operations (`share!`, `hijack!`, etc.)
+- No `Hijacked<T>`, `Shared<T>` type syntax
+- Memory management remains automatic
+
+Bitter mode is for:
+- Using fixed-width numeric types
+- Calling RazorForge libraries
+- Performance-critical numeric code
+
+For thread-safety in Cake, use the `shared` keyword (available in both Sweet and Bitter modes).
 
 ## Code Review Culture
 
