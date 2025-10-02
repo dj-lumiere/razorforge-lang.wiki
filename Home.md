@@ -38,6 +38,7 @@ Rather than creating one mediocre language that compromises on everything, we pr
 - [Range Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Range-Records)
 - [Itertools](https://github.com/dj-lumiere/razorforge-lang/wiki/Itertools)
 - [Generics](https://github.com/dj-lumiere/razorforge-lang/wiki/Generics)
+- [Standard Libraries](https://github.com/dj-lumiere/razorforge-lang/wiki/Standard-Libraries)
 
 ## RazorForge Documentation
 
