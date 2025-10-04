@@ -2,12 +2,27 @@
 
 ## Core Principles
 
+We prioritize **total development cost** over raw runtime performance.
+
+### The Real Cost Equation
+
+```
+Total Cost = Dev Time + Maintenance Time + Runtime Cost + Bug Fixing
+```
+
+A program that runs 20% slower but:
+
+- Takes half the time to write
+- Has fewer bugs
+- Is easier to maintain
+
+...is cheaper overall.
+
 ### RazorForge Philosophy
 
 **"New Generation Programming Language for Hi-Tech People"**
 
 - **Explicit over Implicit**: Every operation is visible and intentional
-- **Zero-cost Abstractions**: You don't pay for what you don't use
 - **Control**: Direct access to memory and hardware when needed
 - **Safety with Escape Hatches**: Safe by default, but `danger!` blocks when required
 
@@ -39,7 +54,7 @@ let data = List<s32>()
 let shared = data.share!()  # Explicit RC creation
 ```
 
-**Cake**: Automatic in ALL modes - no manual token operations ever
+**Cake**: Automatic in ALL modes—no manual token operations ever
 
 ```cake
 # Sweet mode
@@ -53,32 +68,17 @@ bitter recipe process():
     # Bitter gives fixed-width types, not token control
 ```
 
-Even when calling RazorForge from Cake Bitter, the memory management boundary is handled automatically at the FFI layer.
-
-## Performance Philosophy
-
-We prioritize **total development cost** over raw runtime performance.
-
-### The Real Cost Equation
-
-```
-Total Cost = Dev Time + Maintenance Time + Runtime Cost + Bug Fixing
-```
-
-A program that runs 20% slower but:
-- Takes half the time to write
-- Has fewer bugs
-- Is easier to maintain
-
-...is cheaper overall.
+Even when calling RazorForge from Cake, the memory management boundary is handled automatically at the FFI layer.
 
 ### Our Trade-offs
 
 **We accept:**
+
 - Some compile-time overhead (type checking, optimization)
 - Some runtime overhead (GC, bounds checking, RC)
 
 **To reduce:**
+
 - Cognitive load (no lifetime annotations in RazorForge)
 - Development time (comprehensive stdlib, clear errors)
 - Bug count (memory safety, type safety)
@@ -87,6 +87,7 @@ A program that runs 20% slower but:
 ### When Performance Matters
 
 For the rare cases where runtime cost dominates:
+
 - RazorForge provides manual control
 - `danger!` blocks disable safety checks
 - FFI to C for maximum performance
