@@ -89,7 +89,7 @@ external "C" recipe razorforge_add(a: cint, b: cint) -> cint {
 
 ## Cake C Interop
 
-**Cake cannot directly interface with C**, even in bitter mode.
+**Cake cannot directly interface with C**.
 
 To use C libraries from Cake:
 
@@ -114,6 +114,6 @@ public recipe sqrt_wrapper(x: f64) -> f64 {
 import razorforge_subsystem
 import math_wrapper/{sqrt_wrapper}
 
-bitter recipe calculate():
+recipe calculate():
     let result = sqrt_wrapper(16.0)
 ```

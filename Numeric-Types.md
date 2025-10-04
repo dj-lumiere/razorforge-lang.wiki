@@ -26,13 +26,13 @@ let big = 999999999999999999999999  # No overflow!
 
 ### Fixed-Width Types (via import)
 
-Available in `bitter` mode and with explicit import:
+Available with explicit import:
 You can use `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`.
 
 ```cake
 import std/fixed_width_numeral/{s32, f64, d128}
 
-bitter recipe performance():
+recipe performance():
     let x: s32 = 42      # 32-bit integer
     let y: f64 = 3.14    # 64-bit binary float
     let z: d128 = 0.1    # 128-bit decimal float (exact 0.1)

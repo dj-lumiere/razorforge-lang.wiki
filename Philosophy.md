@@ -57,12 +57,10 @@ let shared = data.share!()  # Explicit RC creation
 **Cake**: Automatic in ALL modes—no manual token operations ever
 
 ```cake
-# Sweet mode
 let data = List<Integer>()
 let shared = data  # Automatic RC
 
-# Bitter mode  
-bitter recipe process():
+recipe process():
     let data = List<Integer>()
     let shared = data  # Still automatic RC
     # Bitter gives fixed-width types, not token control

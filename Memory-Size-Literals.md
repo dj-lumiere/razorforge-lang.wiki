@@ -86,18 +86,6 @@ let large_buffer = get_heap(100mib)       # 104,857,600 bytes
 let network_buffer = get_heap(64kb)       # 64,000 bytes (decimal)
 ```
 
-```cake
-# Cake (in bitter mode)
-bitter recipe allocate_buffers():
-    import razorforge_subsystem
-    
-    using get_heap(4kib) as cache {       # 4,096 bytes
-        # Use cache
-    }
-    
-    let video_buffer = get_heap(2gib)     # 2,147,483,648 bytes
-```
-
 ### Size Calculations
 
 ```razorforge
