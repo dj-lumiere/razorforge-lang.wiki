@@ -183,6 +183,10 @@ if flags[0]:
     display("First flag is set")
 ```
 
+### Tuple vs ValueTuple
+If all the elements in the tuple is record, compiler automatically chooses ValueTuple.
+Otherwise, Tuple is used.
+
 ## Performance Characteristics
 
 ### Sorted Collections
