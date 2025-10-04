@@ -58,7 +58,7 @@ In both languages:
 
 - records can **only contain other value types**
 - records **CANNOT HAVE MEMORY TOKEN TYPES**
-- records have a size limit of **32KiB**
+- records have a size limit of **32KiB** to protect from stack overflowing.
 
 ```razorforge
 record Valid {
