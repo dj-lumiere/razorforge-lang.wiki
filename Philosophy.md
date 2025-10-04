@@ -55,6 +55,44 @@ bitter recipe process():
 
 Even when calling RazorForge from Cake Bitter, the memory management boundary is handled automatically at the FFI layer.
 
+## Performance Philosophy
+
+We prioritize **total development cost** over raw runtime performance.
+
+### The Real Cost Equation
+
+```
+Total Cost = Dev Time + Maintenance Time + Runtime Cost + Bug Fixing
+```
+
+A program that runs 20% slower but:
+- Takes half the time to write
+- Has fewer bugs
+- Is easier to maintain
+
+...is cheaper overall.
+
+### Our Trade-offs
+
+**We accept:**
+- Some compile-time overhead (type checking, optimization)
+- Some runtime overhead (GC, bounds checking, RC)
+
+**To reduce:**
+- Cognitive load (no lifetime annotations in RazorForge)
+- Development time (comprehensive stdlib, clear errors)
+- Bug count (memory safety, type safety)
+- Maintenance burden (explicit over implicit)
+
+### When Performance Matters
+
+For the rare cases where runtime cost dominates:
+- RazorForge provides manual control
+- `danger!` blocks disable safety checks
+- FFI to C for maximum performance
+
+But default to productivity. Optimize only when profiling proves it necessary.
+
 ### Compilation Strategy
 
 Both languages use:
