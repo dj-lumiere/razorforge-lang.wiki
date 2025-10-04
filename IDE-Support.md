@@ -35,7 +35,7 @@ fundamental rule impossible to ignore.
 
 **Instantly Visualize the "Story of Memory"**
 
-When you create a token like hijack! or share!, the IDE visually marks the original variable as "invalidated." It's
+When you create a token like `hijack!` or `share!`, the IDE visually marks the original variable as "invalidated." It's
 greyed out with a strikethrough, and hovering over it explains exactly where its link was transferred. This provides an
 immediate, visual feedback loop that turns a complex memory model into an intuitive experience. You don't just learn the
 rules; you see them in action.
@@ -57,7 +57,7 @@ let doc = Document("Report", [])
 spawn_task(worker, doc) // <- Error: Document is not thread-safe.
 ```
 
-IDE Suggestion: Change to 'shared let doc ...' [Click to Apply]
+IDE Suggestion: `Change to 'shared let doc ...'` [Click to Apply]
 
 ```
 // After: Correct Code
@@ -72,13 +72,13 @@ block. The IDE ensures you—and your entire team—understand the gravity of th
 
 **Visual Demarcation for Unsafe Code**
 
-Any code inside a danger! block is rendered with a distinct, subtle background color. This serves as a constant, ambient
-reminder that the normal safety rails are off. Hovering over the danger! keyword provides a stern tooltip explaining
+Any code inside a `danger!` block is rendered with a distinct, subtle background color. This serves as a constant, ambient
+reminder that the normal safety rails are off. Hovering over the `danger!` keyword provides a stern tooltip explaining
 what checks have been disabled, encouraging developers to keep these blocks as small and well-documented as possible.
 
 ### 4. Rich Documentation on Hover
 
-The IDE parses the ### documentation syntax to provide rich, formatted tooltips for any recipe, entity, or record.
+The IDE parses the `###` documentation syntax to provide rich, formatted tooltips for any `recipe`, `entity`, or `record`.
 
 **Your Documentation, Integrated**
 
