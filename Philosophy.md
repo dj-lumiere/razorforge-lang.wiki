@@ -74,15 +74,15 @@ We believe that better naming is achieved by prioritizing user intent over imple
 
 #### Naming Priority
 
-1. **WHY (user intent)** - Default choice
+1. **WHY (user intent)**—Default choice
     - Names should communicate the purpose or use case
     - Example: `SortedDict` tells you why you'd use it (need sorted keys)
 
-2. **WHAT (semantic meaning)** - When WHY isn't clear enough
+2. **WHAT (semantic meaning)**—When WHY isn't clear enough
     - Names describe the semantic concept
     - Example: `Decimal` describes what it represents (decimal numbers)
 
-3. **HOW (implementation)** - ONLY when:
+3. **HOW (implementation)**—ONLY when:
     - Different HOWs are not substitutable (Liskov Substitution Principle fails)
     - Users must know which specific implementation
     - The HOW IS the distinguishing feature
@@ -92,14 +92,14 @@ We believe that better naming is achieved by prioritizing user intent over imple
 
 ##### Numeric Types
 
-Justified by LSP - precision matters, types are not substitutable:
+Justified by LSP—precision matters, types are not substitutable:
 
 - `s32`, `f64`, `d128` ✓ Different precision levels
 - `Integer`, `Decimal`, `Fraction` ✓ Different semantic meanings
 
 ##### Collections
 
-WHY-focused naming - describes the use case:
+WHY-focused naming—describes the use case:
 
 - `List` ✓ Dynamic sequence of elements
 - `Dict` ✓ Key-value mapping
@@ -118,7 +118,7 @@ Encoding matters for FFI, LSP-justified HOW naming:
 
 ##### Memory Tokens
 
-WHY-focused - describes the ownership pattern:
+WHY-focused—describes the ownership pattern:
 
 - `Shared<T>` ✓ Shared ownership (reference counted)
 - `Watched<T>` ✓ Non-owning observation (weak reference)
@@ -127,7 +127,7 @@ WHY-focused - describes the ownership pattern:
 
 ##### Concurrency Primitives
 
-WHY-focused - describes the intent:
+WHY-focused—describes the intent:
 
 - `spawn_task()` ✓ Create a concurrent task (green thread)
 - `spawn_thread()` ✓ Create an OS thread (explicit parallelism)
