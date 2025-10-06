@@ -68,6 +68,77 @@ recipe process():
 
 Even when calling RazorForge from Cake, the memory management boundary is handled automatically at the FFI layer.
 
+### Naming Philosophy
+
+We believe that better naming is achieved by prioritizing user intent over implementation details.
+
+#### Naming Priority
+
+1. **WHY (user intent)** - Default choice
+    - Names should communicate the purpose or use case
+    - Example: `SortedDict` tells you why you'd use it (need sorted keys)
+
+2. **WHAT (semantic meaning)** - When WHY isn't clear enough
+    - Names describe the semantic concept
+    - Example: `Decimal` describes what it represents (decimal numbers)
+
+3. **HOW (implementation)** - ONLY when:
+    - Different HOWs are not substitutable (Liskov Substitution Principle fails)
+    - Users must know which specific implementation
+    - The HOW IS the distinguishing feature
+    - Example: `SHA256Hash` vs `SHA512Hash` (different algorithms, not interchangeable)
+
+#### Examples
+
+##### Numeric Types
+
+Justified by LSP - precision matters, types are not substitutable:
+
+- `s32`, `f64`, `d128` ✓ Different precision levels
+- `Integer`, `Decimal`, `Fraction` ✓ Different semantic meanings
+
+##### Collections
+
+WHY-focused naming - describes the use case:
+
+- `List` ✓ Dynamic sequence of elements
+- `Dict` ✓ Key-value mapping
+- `Set` ✓ Collection of unique elements
+- `SortedDict`, `SortedSet` ✓ Need ordered iteration
+- `PriorityQueue` ✓ Priority-based access
+- `Deque` ✓ Double-ended queue (access both ends)
+
+##### Text Types
+
+Encoding matters for FFI, LSP-justified HOW naming:
+
+- `Text` ✓ Default UTF-32 representation
+- `Text8`, `Text16` ✓ Specific encodings for I/O boundaries
+- `Chunk<N>` ✓ Fixed-size, immutable text (inline storage)
+
+##### Memory Tokens
+
+WHY-focused - describes the ownership pattern:
+
+- `Shared<T>` ✓ Shared ownership (reference counted)
+- `Watched<T>` ✓ Non-owning observation (weak reference)
+- `Hijacked<T>` ✓ Exclusive mutable control
+- `ThreadShared<T>` ✓ Thread-safe shared ownership
+
+##### Concurrency Primitives
+
+WHY-focused - describes the intent:
+
+- `spawn_task()` ✓ Create a concurrent task (green thread)
+- `spawn_thread()` ✓ Create an OS thread (explicit parallelism)
+- `channel()` ✓ Communication channel between tasks
+- `waitfor` ✓ Suspend until async operation completes
+
+---
+
+This naming philosophy ensures that code is self-documenting - the names themselves explain when and why to use each
+feature, rather than requiring users to understand implementation details.
+
 ### Our Trade-offs
 
 **We accept:**
