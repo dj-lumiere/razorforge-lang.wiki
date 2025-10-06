@@ -134,8 +134,6 @@ WHY-focused - describes the intent:
 - `channel()` ✓ Communication channel between tasks
 - `waitfor` ✓ Suspend until async operation completes
 
----
-
 This naming philosophy ensures that code is self-documenting - the names themselves explain when and why to use each
 feature, rather than requiring users to understand implementation details.
 
