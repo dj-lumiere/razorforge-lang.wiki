@@ -2,8 +2,63 @@
 
 ## Overview
 
-RazorForge/Cake provides LINQ-style iteration operations for collections. All operations work with pure lambdas (no
-capture) and chain fluently.
+RazorForge/Cake provides LINQ-style iteration operations for collections. All operations work with lambdas that can
+capture copyable or sharable objects from their environment, and chain fluently.
+
+### Lambda Capture Rules
+
+A key feature of `Itertools` is the ability for lambdas (anonymous routines) to "capture" variables from their
+surrounding
+scope. This allows for concise and readable code. The safety of these captures is guaranteed by the core memory model of
+each language.
+
+Example:
+
+```
+let threshold = 100
+let numbers = [50, 120, 80, 200]
+
+# This lambda captures the 'threshold' variable.
+let large_numbers = numbers.where(n => n > threshold)
+```
+
+#### Capture Semantics in Cake
+
+In Cake, the capture behavior is automatic and safe:
+
+- Capturing a `record`: The `record` is copied by value into the lambda. The lambda works with an independent copy,
+  ensuring
+  no side effects.
+
+- Capturing an `entity`: The reference to the `entity` is shared (via reference counting). The lambda holds a reference
+  to the
+  original object.
+
+- Capturing a `shared entity`: The thread-safe reference is shared (via atomic reference counting), allowing the lambda
+  to
+  be used safely across concurrent tasks.
+
+#### Capture Semantics in RazorForge
+
+In RazorForge, captures must be explicit and align with the memory token system:
+
+- A lambda cannot capture a raw, owned `entity`. This would violate the ownership model.
+
+- A lambda can only capture `Shared<T>`, `ThreadShared<T>`, `Watched<T>`, `ThreadWatched<T>`. The token itself dictates
+  how
+  the captured
+  variable can be accessed, preserving RazorForge's memory safety guarantees. Note that `Hijacked<T>` CANNOT be
+  captured.
+
+```
+let data = MyData().share!() # Create a shared token
+
+# The lambda captures the 'Shared<MyData>' token, not the raw object.
+let results = my_list.select(item => item.process_with(data))
+```
+
+This approach provides the convenience of closures while upholding the explicitness and safety of RazorForge's memory
+model.
 
 ## Core Iteration Operations
 
@@ -267,4 +322,3 @@ recipe batch_process(items: Hijacked<List<Item>>) {
 | Group        | `group_by`    | `GroupBy`          | `groupby`             | `group_by`         | `groupBy`          |
 | Aggregate    | `sum`/`count` | `Sum`/`Count`      | `sum`/`len`           | `sum`/`count`      | `reduce`           |
 | Lazy eval    | ✅ Default     | ✅ Default          | ❌ Must use generators | ✅ Default          | ❌ Not lazy         |
-| Pure lambdas | ✅ Enforced    | ❌ Captures allowed | ❌ Captures allowed    | ❌ Captures allowed | ❌ Captures allowed |
