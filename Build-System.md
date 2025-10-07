@@ -122,7 +122,7 @@ A rich set of CLI commands provides a seamless developer experience.
 | `forge update`                 | Update dependencies to the latest compatible versions.                   |
 | `forge clean`                  | Remove all build artifacts.                                              |
 | `forge doc`                    | Generate documentation for the project.                                  |
-| `forge fmt`                    | Format all code in the project according to the official style.          |
+| `forge format`                 | Format all code in the project according to the official style.          |
 
 ## Simple Scripting
 
@@ -141,19 +141,3 @@ You can even use a shebang for executable scripts:
 #!/usr/bin/env bake
 show("Hello from a Cake script! 🍰")
 ```
-
-### Summary of Edits
-
-Here is a list of the corrections and formatting improvements I made to the document:
-
-* **Corrected TOML Syntax**: In the `razorforge.toml` example, the `repository` and `git` fields contained invalid
-  Markdown links. I corrected them to be standard TOML strings.
-* **Formatted Build Profiles**: The "Build Profiles" section was formatted into a proper bulleted list with bolded
-  profile names for better structure and readability.
-* **Formatted CLI Commands**: The "Command-Line Interface (CLI)" section was converted from plain text into a correctly
-  formatted Markdown table, which makes the commands and their purposes much easier to read.
-* **Standardized `fmt` Command**: The command for formatting code was changed from `forge format` to the more
-  conventional `forge fmt`.
-* **Added Missing Heading**: A `##` heading was added to the "Simple Scripting" section for proper document structure.
-* **Improved Code Blocks**: The shell command examples in the final section were placed into `bash` code blocks for
-  correct syntax highlighting and clarity.
