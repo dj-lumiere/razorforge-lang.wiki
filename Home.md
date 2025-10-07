@@ -40,6 +40,7 @@ Rather than creating one mediocre language that compromises on everything, we pr
 - [Generics](https://github.com/dj-lumiere/razorforge-lang/wiki/Generics)
 - [Standard Libraries](https://github.com/dj-lumiere/razorforge-lang/wiki/Standard-Libraries)
 - [IDE Support](https://github.com/dj-lumiere/razorforge-lang/wiki/IDE-Support)
+- [Build System](https://github.com/dj-lumiere/razorforge-lang/wiki/Build-System)
 
 ## RazorForge Documentation
 
