@@ -167,7 +167,7 @@ entity Employee:
     common var company_name: Text = "TechCorp"
     common var total_employees: Integer = 0
     
-    public recipe __init__(name: Text, email: Text, department: Text) -> Employee:
+    public recipe __create__(name: Text, email: Text, department: Text) -> Employee:
         common total_employees += 1
         me.name = name
         me.email = email

@@ -44,7 +44,7 @@ p2.x = 3     # p1.x is still 1
 entity Document:
     title: Text
     
-    recipe __init__(title: Text):
+    public recipe __create__(title: Text):
         me.title = title
 
 let doc1 = Document("Title")

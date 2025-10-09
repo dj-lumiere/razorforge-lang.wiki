@@ -72,14 +72,14 @@ import math.complex.operations
 
 ### Initialization
 
-Use `__init__` for constructors:
+Use `__create__` for constructors:
 
 ```razorforge
 entity Person {
     name: Text,
     age: s32
     
-    recipe __init__(name: Text, age: s32) {
+    public recipe __create__(name: Text, age: s32) {
         me.name = name
         me.age = age
     }

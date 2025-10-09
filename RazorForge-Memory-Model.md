@@ -16,11 +16,11 @@ The `!` suffix marks operations that can crash/panic on invalid use—these are 
 When you "catch" a floating entity, you're not taking possession—you're establishing a symbolic link to it:
 
 ```razorforge
-recipe create() -> Node {
+public recipe __create__() -> Node {
     return Node(42)  # entity exists in memory, floating (no links yet)
 }
 
-let mine = create()  # 'mine' establishes first link to the floating entity
+let mine = Node()  # 'mine' establishes first link to the floating entity
                      # NOT moving/copying, just creating a pointer
 ```
 
@@ -130,12 +130,12 @@ Dict<s32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
 
 ```razorforge
 # Creating floating entities
-recipe create() -> Node {
+public recipe __create__() -> Node {
     return Node(42)  # entity exists, floating, no links
 }
 
 # Establishing first link  
-let mine = create()  # 'mine' points to the floating entity
+let mine = Node()  # 'mine' points to the floating entity
 
 # Creating tokens (each invalidates source)
 let exclusive = mine.hijack!()  # mine invalidated, exclusive points through Hijacked wrapper
@@ -180,16 +180,16 @@ Snatched<T>     # Forcibly taken, ignoring all rules
 
 ```razorforge
 # ✅ ALLOWED - Returns floating entity
-recipe create_node() -> Node {
+public recipe __create___node() -> Node {
     return Node(42)  # entity floats out, waiting for a link
 }
 
 # ✅ ALLOWED - Returns shared tokens (Group 2/3)
-recipe create_shared() -> Shared<Node> {
+public recipe create_shared() -> Shared<Node> {
     return Node(42).share!()  # Regular recipes CAN return shared tokens
 }
 
-recipe create_thread_shared() -> ThreadShared<Node> {
+public recipe create_thread_shared() -> ThreadShared<Node> {
     return Node(42).thread_share!()  # Also fine
 }
 

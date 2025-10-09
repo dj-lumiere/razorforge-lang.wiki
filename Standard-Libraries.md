@@ -298,7 +298,7 @@ let response = waitfor client.request("GET", url, body: None)
 
 ```cake
 entity HttpClient:
-    recipe __init__(timeout: Duration, headers: Dict<Text, Text>)
+    public recipe __create__(timeout: Duration, headers: Dict<Text, Text>)
     suspended recipe request(method: Text, url: Text, body: Maybe<Text>) -> Result<Response>
 
 entity Response:
@@ -334,7 +334,7 @@ suspended recipe main():
 
 ```cake
 entity Server:
-    recipe __init__(port: Integer)
+    public recipe __create__(port: Integer)
     recipe route(path: Text, handler: Handler)
     recipe static_files(path: Text, directory: Text)
     recipe middleware(mw: Middleware)
@@ -350,7 +350,7 @@ entity Request:
     params: Dict<Text, Text>
 
 entity Response:
-    recipe __init__(status: Integer, body: Text, headers: Dict<Text, Text>)
+    public recipe __create__(status: Integer, body: Text, headers: Dict<Text, Text>)
 ```
 
 ### websocket

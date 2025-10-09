@@ -32,7 +32,7 @@ entity UserAccount:
     user_id: Integer
     created_at: DateTime
     
-    recipe __init__(id: Integer):
+    public recipe __create__(id: Integer):
         me.user_id = id
         me.created_at = DateTime.now()
 
@@ -43,14 +43,14 @@ record Point:
 
 ### Initialization
 
-Use `__init__` recipe for constructors:
+Use `__create__` recipe for constructors:
 
 ```cake
 entity Person:
     name: Text
     age: Integer
     
-    recipe __init__(name: Text, age: Integer):
+    public recipe __create__(name: Text, age: Integer):
         me.name = name
         me.age = age
 

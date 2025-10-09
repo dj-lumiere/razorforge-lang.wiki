@@ -12,7 +12,7 @@
 danger! {
     let array = [1, 2, 3]
     let x = array[10]  # No crash, returns garbage
-    let y = array[-5]  # No crash, returns garbage
+    let y = array[^5]  # No crash, returns garbage
 }
 ```
 
@@ -112,7 +112,7 @@ danger! {
     volatile_write<s32>(address, 42)            # *(volatile s32*)addr = 42
     
     # Invalidate memory
-    invalidate<T>(value)                        # Force invalidate, free(value)
+    invalidate!(addr_of(value))                        # Force invalidate, free(&value)
 }
 ```
 
