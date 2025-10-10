@@ -6,7 +6,7 @@ On one side are the high-productivity application languages, where development i
 shielded from the true power of the machine. On the other side are the high-performance systems languages, where you
 have absolute control, but you must first conquer a near-vertical learning curve of complexity and danger.
 
-Our mission is to demolish that wall and replace it with a smooth gradient: a single, continuous path that can take any
+Our mission is to demolish that wall and replace it with a **smooth gradient**: a single, continuous path that can take any
 developer from their first "Hello World" to writing their own operating system kernel, all within one cohesive,
 enjoyable ecosystem.
 
@@ -66,15 +66,15 @@ Instead of a wall of rules, we tell you a story: the **"Story of Memory."**
 
 At this stage, you are not just learning rules; you are developing a deep, intuitive understanding of how memory works.
 
-### Step 4: Full Control — The Systems Programmer (Mastering RazorForge)
+### Step 4: Full Control — The Precision Programmer (Mastering RazorForge)
 
-You are now a systems programmer. You are comfortable with RazorForge's memory model and can write sharp, fast code.
+You are now a precision programmer. You are comfortable with RazorForge's memory model and can write sharp, fast code.
 
-- You build high-performance libraries that your Cake applications can use.
+- You build high-performance game engines, financial trading systems, and scientific simulations.
 
 - You interface with C libraries using the safe FFI.
 
-- You read and write raw byte streams and control the exact memory layout of your data structures.
+- You control the exact memory layout of your data structures for maximum cache efficiency.
 
 At this stage, you have the skills to build the foundational layers of modern software.
 
@@ -85,10 +85,9 @@ break the rules, but you do so with knowledge and intent.
 
 - You enter a `danger!` block to squeeze out the last drop of performance.
 
-- You use the **Reality Bender** to "hack the language" for advanced debugging or to implement features the language
-  designers never even imagined.
+- You use the **Reality Bender** to "hack the language" for advanced debugging or to interact directly with hardware.
 
-- You compile your code with `@disable_standard_library` and write your own operating system kernel.
+- While RazorForge is powerful enough to write an OS kernel (using `@disable_standard_library`), its true power lies in building the complex, extreme-performance applications that define our modern world.
 
 At this stage, you are no longer just a user of the language; you are a master of the machine.
 
