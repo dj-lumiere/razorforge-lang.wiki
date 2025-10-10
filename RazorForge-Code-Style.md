@@ -88,6 +88,29 @@ entity Person {
 let person = Person("Alice", 30)
 ```
 
+### Destruction
+
+Use `__destroy__` for destructors:
+
+```razorforge
+entity FileHandle {
+    fd: cint
+    
+    recipe __create__(path: Text) {
+        self.fd = open(path.as_cstr())
+    }
+    
+    recipe __destroy__() {
+        close(self.fd)
+    }
+}
+
+# Usage
+let file = FileHandle("data.txt")  # Calls FileHandle.__create__
+# ... use file ...
+# file goes out of scope → __destroy__() called
+```
+
 ### No Single-Line Branches
 
 Always use blocks for branches:

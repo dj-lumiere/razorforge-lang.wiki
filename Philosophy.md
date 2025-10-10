@@ -1,4 +1,4 @@
-# Design Philosophy: From Sweet to Sharp, Seemlessly
+# Design Philosophy: "From Sweet to Sharp, Seemlessly"
 
 ## Core Principles
 
