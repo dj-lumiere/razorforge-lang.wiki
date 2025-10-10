@@ -14,7 +14,7 @@ The runtime follows RazorForge's "explicit over implicit" design:
 - **Safe by default**: CompilerService provides rich compile-time info without runtime overhead
 - **Opt-in complexity**: Reflection requires explicit import and enables codegen
 
-**Note**: Dangerous operations like ObjectHacker, Variant, and Mutant have been moved to
+**Note**: Dangerous operations like ObjectHacker and Mutant have been moved to
 the [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender) module
 
 # CompilerService
