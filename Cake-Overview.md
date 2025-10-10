@@ -69,7 +69,8 @@ suspended recipe fetch_user(id: Integer) -> Result<User>:
 spawn_task(worker, data)
 ```
 
-See [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model) for full details.
+See [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model) for full
+details.
 
 ### Collections and Text
 

@@ -184,6 +184,7 @@ if flags[0]:
 ```
 
 ### Tuple vs ValueTuple
+
 If all the elements in the tuple is record, compiler automatically chooses ValueTuple.
 Otherwise, Tuple is used.
 

@@ -6,7 +6,8 @@ On one side are the high-productivity application languages, where development i
 shielded from the true power of the machine. On the other side are the high-performance systems languages, where you
 have absolute control, but you must first conquer a near-vertical learning curve of complexity and danger.
 
-Our mission is to demolish that wall and replace it with a **smooth gradient**: a single, continuous path that can take any
+Our mission is to demolish that wall and replace it with a **smooth gradient**: a single, continuous path that can take
+any
 developer from their first "Hello World" to writing their own operating system kernel, all within one cohesive,
 enjoyable ecosystem.
 
@@ -87,7 +88,8 @@ break the rules, but you do so with knowledge and intent.
 
 - You use the **Reality Bender** to "hack the language" for advanced debugging or to interact directly with hardware.
 
-- While RazorForge is powerful enough to write an OS kernel (using `@disable_standard_library`), its true power lies in building the complex, extreme-performance applications that define our modern world.
+- While RazorForge is powerful enough to write an OS kernel (using `@disable_standard_library`), its true power lies in
+  building the complex, extreme-performance applications that define our modern world.
 
 At this stage, you are no longer just a user of the language; you are a master of the machine.
 

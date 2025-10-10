@@ -314,11 +314,11 @@ recipe batch_process(items: Hijacked<List<Item>>) {
 
 ## Comparison with Other Languages
 
-| Operation    | RazorForge    | C# LINQ            | Python                | Rust               | JavaScript         |
-|--------------|---------------|--------------------|-----------------------|--------------------|--------------------|
-| Filter       | `where`       | `Where`            | `filter`              | `filter`           | `filter`           |
-| Transform    | `select`      | `Select`           | `map`                 | `map`              | `map`              |
-| Sort         | `order_by`    | `OrderBy`          | `sorted`              | `sort_by`          | `sort`             |
-| Group        | `group_by`    | `GroupBy`          | `groupby`             | `group_by`         | `groupBy`          |
-| Aggregate    | `sum`/`count` | `Sum`/`Count`      | `sum`/`len`           | `sum`/`count`      | `reduce`           |
-| Lazy eval    | ✅ Default     | ✅ Default          | ❌ Must use generators | ✅ Default          | ❌ Not lazy         |
+| Operation | RazorForge    | C# LINQ       | Python                | Rust          | JavaScript |
+|-----------|---------------|---------------|-----------------------|---------------|------------|
+| Filter    | `where`       | `Where`       | `filter`              | `filter`      | `filter`   |
+| Transform | `select`      | `Select`      | `map`                 | `map`         | `map`      |
+| Sort      | `order_by`    | `OrderBy`     | `sorted`              | `sort_by`     | `sort`     |
+| Group     | `group_by`    | `GroupBy`     | `groupby`             | `group_by`    | `groupBy`  |
+| Aggregate | `sum`/`count` | `Sum`/`Count` | `sum`/`len`           | `sum`/`count` | `reduce`   |
+| Lazy eval | ✅ Default     | ✅ Default     | ❌ Must use generators | ✅ Default     | ❌ Not lazy |
