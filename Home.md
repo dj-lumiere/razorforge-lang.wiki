@@ -1,26 +1,24 @@
 # RazorForge and Cake Programming Languages
 
-Welcome to the official wiki for RazorForge and Cake, two complementary programming languages designed to solve
-different problems while sharing a common runtime.
+Welcome to the official wiki for the Cake and RazorForge ecosystem, a new generation of programming languages designed to bridge the world of high-productivity applications and high-performance systems.
 
-## Quick Overview
+## The Vision: A Smooth Gradient
+Our mission is to provide a single, continuous path that can take any developer from their first "Hello World" to 
+building world-class, performance-critical software, all within one cohesive, enjoyable ecosystem. Read [Our Mission]
+(https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission).
 
-- **RazorForge**: "Make Programming Sharp Again"—High-Performance Precision Programming with explicit control
-- **Cake**: "Make Programming Sweet Again"—High-Productivity Application Programming with automatic memory management
+## Our Languages
 
-## Why Two Languages?
-
-Rather than creating one mediocre language that compromises on everything, we provide:
-
-- **Cake** for rapid development and ease of use
-- **RazorForge** for precision programming and performance-critical code
-- Seamless interoperability between both
+- **Cake**: "Make Programming Sweet Again"—A Productivity-First Language for building modern applications quickly and
+  safely.
+- **RazorForge**: "Make Programming Sharp Again"—A Precision Systems Language for when you need absolute control and
+  deterministic performance.
 
 ## Getting Started
 
-- [Hello World Examples](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)
-- [Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)
 - [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
+- [Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)
+- [Hello World Examples](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)
 - [Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)
 
 ## Core Language Features
