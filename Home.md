@@ -13,7 +13,7 @@ different problems while sharing a common runtime.
 Rather than creating one mediocre language that compromises on everything, we provide:
 
 - **Cake** for rapid development and ease of use
-- **RazorForge** for systems programming and performance-critical code
+- **RazorForge** for precision programming and performance-critical code
 - Seamless interoperability between both
 
 ## Getting Started
