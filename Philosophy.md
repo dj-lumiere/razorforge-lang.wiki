@@ -39,25 +39,6 @@ A program that runs 20% slower but:
 
 **We optimize the equation, not just one term.**
 
-### RazorForge Philosophy
-
-**"Make Programming Sharp Again"**
-
-- **Explicit over Implicit**: Every operation is visible and intentional
-- **Zero Abstraction Overhead**: Abstractions cause no additional runtime overhead compared to the equivalent manual
-  code.
-- **Control**: Direct access to memory and hardware when needed
-- **Safety with Escape Hatches**: Safe by default, but `danger!` blocks when required
-
-### Cake Philosophy
-
-**"Make Programming Sweet Again"**
-
-- **Developer Happiness**: Writing code should be fun, not frustrating
-- **Correctness by Default**: Integer/Decimal instead of overflow-prone fixed types
-- **Automatic Memory Management**: Let the runtime handle the boring parts
-- **Simplicity**: One obvious way to do things
-
 ## Performance Philosophy
 
 ### We Don't Claim "Zero-Cost Abstractions"
