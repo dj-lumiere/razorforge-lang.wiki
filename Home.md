@@ -4,8 +4,7 @@ Welcome to the official wiki for the Cake and RazorForge ecosystem, a new genera
 
 ## The Vision: A Smooth Gradient
 Our mission is to provide a single, continuous path that can take any developer from their first "Hello World" to 
-building world-class, performance-critical software, all within one cohesive, enjoyable ecosystem. Read [Our Mission]
-(https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission).
+building world-class, performance-critical software, all within one cohesive, enjoyable ecosystem. Read [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission).
 
 ## Our Languages
 
