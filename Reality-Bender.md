@@ -9,7 +9,6 @@ The Reality Bender contains operations that **fundamentally alter how RazorForge
 **DANGER! Level (for system programming and FFI):**
 
 - **ObjectHacker**—Breaks encapsulation and object integrity
-- **Chimera**—Breaks compile-time type safety
 - **Mutant**—Breaks memory safety entirely
 - **Metamorph**—Breaks program structure and enables arbitrary code execution
 
@@ -21,7 +20,7 @@ principles.
 RazorForge believes in **honest unsafety**. Rather than hiding dangerous operations behind "mostly safe" abstractions,
 we:
 
-1. **Name them dramatically**—ObjectHacker, Chimera, Mutant
+1. **Name them dramatically**—ObjectHacker, Mutant
 2. **Require explicit zones**—Only work inside `danger!` blocks
 3. **Document thoroughly**—Every way they can break your program
 4. **Provide alternatives**—Safe ways to achieve the same goals
@@ -447,19 +446,19 @@ danger! {
 }
 ```
 
-### inject(code: Text)
+### inject_ir(code: Text), inject_asm(code: Text)
 
 Injects raw LLVM IR or assembly code into the running program. Reserved for experts only!
 
 ```razorforge
 danger! {
     # Inject optimized assembly for critical hot path
-    let asm_code = """
+    let asm_code = "
     mov rax, rdi
     shl rax, 1
     ret
-    """
-    metamorph.inject(asm_code)
+    "
+    metamorph.inject_asm(asm_code)
 }
 ```
 
