@@ -26,6 +26,101 @@ RazorForge provides low-level FFI bindings, Cake provides ergonomic wrappers.
 
 ---
 
+## Library Organization
+
+The standard library is organized into three tiers: **core** (language fundamentals), **std** (cross-platform
+utilities), and specialized modules.
+
+### Core Modules (`core/`)
+
+Language fundamentals and low-level primitives:
+
+- **`core/primitives`**: Fundamental built-in types
+    - `sN`, `uN`, `fN`, `dN` numeric types
+    - `letter` character types
+    - `boolean`
+
+- **`core/language`**: Core language feature support
+    - `Record`, `Choice`, `Variant` support
+    - `Entity` support (opt-out for heap-free environments)
+
+- **`core/control`**: Control flow and error handling primitives
+    - `Maybe`, `Result`
+
+- **`core/arch`**: Hardware-specific features
+    - Inline Assembly Support
+    - Atomics (`AtomicNumeric`)
+
+### Standard Library (`std/`)
+
+Cross-platform application utilities:
+
+- **`std/app`**: Application environment management
+    - `app/config`: OS detection, environment variables (`.env` file support)
+    - `app/cli`: Command-line argument parsing
+
+- **`std/io`**: High-level input/output operations
+    - `io/console`: Console I/O (`ask`, `show`, `warn`)
+    - `io/fs`: Cross-platform file system API
+
+- **`std/data`**: Data structures and formats
+    - `data/collections`: Core collection types (`List`, `Dict`, `SortedDict`, etc.)
+
+- **`std/text`**: Primary `Text` type and supporting functions
+    - `text/regex`: Regular expression support
+
+- **`std/time`**: Time handling
+    - `time/datetime`: `DateTime` and `Date` types
+    - `time/duration`: `Duration` type and literal support
+
+- **`std/net`**: Cross-platform networking
+    - `net/tcp`, `net/udp`
+
+- **`std/memory`**: Explicit memory management tools
+    - `memory/rc`: Single-threaded reference counting (`MemoryShare`)
+    - `memory/arc`: Atomic reference counting (`ThreadMemoryShare`)
+    - `memory/layout`: `MemorySize` literal support and alignment tools
+
+- **`std/threading`**: Low-level concurrency primitives
+    - `threading/thread`: Direct OS thread access
+    - `threading/mutex`: Synchronization tools
+
+- **`std/meta`**: Compiler and runtime interaction
+    - `meta/compiler`: The `CompilerService`
+
+- **`std/math`**: Mathematics related functions
+    - `math/random`: Secure random number generation
+
+- **`std/c_subsystem`**: C FFI features (Only for RazorForge)
+
+### Cake-Specific Features
+
+Modules that require Cake's runtime:
+
+- **`std/math`**: High-precision numeric types
+    - `Integer`, `Decimal`, `Fraction`
+
+- **`std/gc`**: Garbage collector for cycle detection in Cake's memory model
+
+### Post-v1.0 Modules
+
+Features planned after the initial release:
+
+- **`std/meta/reflection`**: Runtime reflection service
+- **`std/web`**: Official HTTP client/server framework
+- **`std/data`**: Extended format support
+    - `data/json`, `data/csv`, `data/compression`
+- **`std/db`**: Database connectors
+    - `db/sqlite`
+- **`std/security`**: Cryptography and hashing
+    - `security/crypto`
+- **`std/os`**: Platform-specific API access
+    - `os/windows`, `os/linux`, `os/macos`
+- **`std/realitybender`**: Ultimate "danger zone" tools (separate from a standard library)
+    - `realitybender/objecthacker`, `realitybender/metamorph`, `realitybender/mutant`
+
+---
+
 ## Core Language Features
 
 ### Collections
@@ -826,12 +921,12 @@ danger! {
 }
 ```
 
-### c_ffi
+### C_subsystem
 
 **Availability:** RazorForge only
 
 ```razorforge
-import c_ffi
+import C_subsystem
 
 external "C" {
     recipe malloc(size: sysuint) -> cptr<cvoid>
