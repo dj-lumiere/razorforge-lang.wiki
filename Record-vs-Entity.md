@@ -35,14 +35,11 @@ p2.x = 5.0               # Only p2 changes, p1.x is still 1.0
 
 ### Characteristics
 
-1. **Stack Allocation**: Usually allocated on the stack (or inline in containing types)
-2. **Copy Semantics**: Assignment always creates a complete copy
-3. **No Inheritance**: Cannot inherit from or be inherited by other types
-4. **No Null**: Cannot be null (unless explicitly nullable with `?`)
-5. **Performance**: Faster allocation, better cache locality
-6. **Byte-by-Byte Copy**: Deep copy of all data (no shallow copies)
-7. **Hashable**: Can be used in hash recipe.
-8. **No Rewrites**: Cannot be rewritten.
+1. **Value Type**: Stored inline where declared (stack locals, embedded in containers, etc.)
+2. **Copy Semantics**: Assignment creates a complete copy
+3. **No Inheritance**: Cannot inherit or be inherited
+4. **Non-Nullable**: Cannot be null (unless wrapped with `?`)
+5. **Byte-by-Byte Copy**: Deep copy of all data
 
 ### Memory Layout
 
@@ -110,12 +107,11 @@ doc2.pages = 20                  # Both see the change
 
 ### Characteristics
 
-1. **Heap Allocation**: Always allocated on the heap
+1. **Reference Type**: Objects allocated on heap, accessed via references
 2. **Reference Semantics**: Assignment shares the reference
-3. **Inheritance**: Can inherit and be inherited
-4. **Nullable**: Can be null
-5. **Identity**: Has object identity (can compare references) by id() method.
-6. **Memory Operations**: Can use RazorForge memory operations (share!, hijack!, etc.)
+3. **Inheritance**: Supports inheritance hierarchies
+4. **Identity**: Has object identity (comparable via id())
+5. **Memory Operations**: Supports Razorforge memory operations (share!, hijack!, etc.)
 
 ### Memory Layout
 

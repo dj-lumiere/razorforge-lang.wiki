@@ -88,8 +88,7 @@ break the rules, but you do so with knowledge and intent.
 
 - You use the **Reality Bender** to "hack the language" for advanced debugging or to interact directly with hardware.
 
-- While RazorForge is powerful enough to write an OS kernel (using `@disable_standard_library`), its true power lies in
-  building the complex, extreme-performance applications that define our modern world.
+- You prove your absolute mastery of the machine by using RazorForge's declarative runtime features to build software from the bare metal up, from custom firmware to the very kernel of an operating system.
 
 At this stage, you are no longer just a user of the language; you are a master of the machine.
 
