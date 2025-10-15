@@ -258,26 +258,14 @@ Configure the three memory spaces:
 ```toml
 [memory.spaces]
 # Temporary space - always required
-temporary = {
-region = "sram",
-size = "16kib",
-start = "0x20000000",
-grows_downward = false     # false = upward, true = downward
-}
+# grows_downward: false = upward, true = downward
+temporary = { region = "sram", size = "16kib", start = "0x20000000", grows_downward = false }
 
 # Persistent space - optional, required for 'global'
-persistent = {
-region = "sram",
-size = "48kib",
-start = "0x20004000"
-}
+persistent = { region = "sram", size = "48kib", start = "0x20004000" }
 
 # Dynamic space - optional, required for 'entity'
-dynamic = {
-region = "sram",
-size = "64kib",
-start = "0x20010000"
-}
+dynamic = { region = "sram", size = "64kib", start = "0x20010000" }
 ```
 
 **5. Advanced: Explicit .bss/.data Layout (Optional)**
@@ -505,41 +493,25 @@ Define physical memory regions:
 
 ```toml
 [memory.regions]
-flash = {
-start = "0x08000000", # Required: Starting address (hex string)
-size = "1mib", # Required: Size (b, kib, mib, gib)
-readonly = true, # Optional: Read-only? (default: false)
-executable = true, # Optional: Executable? (default: false)
-cacheable = true           # Optional: Cacheable? (default: true)
-}
+# start: Required: Starting address (hex string)
+# size: Required: Size (b, kib, mib, gib)
+# readonly: Optional: Read-only? (default: false)
+# executable: Optional: Executable? (default: false)
+# cacheable: Optional: Cacheable? (default: true)
+flash = { start = "0x08000000", size = "1mib", readonly = true, executable = true, cacheable = true }
 
-sram = {
-start = "0x20000000",
-size = "128kib",
-executable = false,
-cacheable = true
-}
+sram = { start = "0x20000000", size = "128kib", executable = false, cacheable = true }
 
 # Special regions
-ccm = {
-start = "0x10000000",
-size = "64kib",
-cacheable = false          # Already fast
-}
+# ccm is already fast, so cacheable is set to false
+ccm = { start = "0x10000000", size = "64kib", cacheable = false }
 
-backup_sram = {
-start = "0x40024000",
-size = "4kib",
-battery_backed = true      # Survives power loss
-}
+# Survives power loss
+backup_sram = { start = "0x40024000", size = "4kib", battery_backed = true }
 
-peripheral = {
-start = "0x40000000",
-size = "512mib",
-mmio = true, # Memory-mapped I/O
-executable = false,
-cacheable = false          # Never cache peripherals!
-}
+# Memory-mapped I/O
+# Never cache peripherals!
+peripheral = { start = "0x40000000", size = "512mib", mmio = true, executable = false, cacheable = false }
 ```
 
 **Field Reference:**
@@ -574,26 +546,21 @@ section_order = ["vector_table", "code", "rodata", "data", "bss"]
 ### Temporary Space (Required)
 
 ```toml
+# region: Physical region name (Required)
+# size: Size (Required)
+# start: Starting address (Required)
 [memory.spaces]
-temporary = {
-region = "sram", # Required: Physical region name
-size = "16kib", # Required: Size
-start = "0x20000000", # Required: Starting address
-grows_downward = false     # Required: Growth direction
-}
+temporary = { region = "sram", size = "16kib", start = "0x20000000", grows_downward = false }
 ```
 
 - `grows_downward = false` - Grows toward higher addresses
 - `grows_downward = true` - Grows toward lower addresses (traditional)
+- `grows_downward` is optional, and defaults to `true`
 
 ### Persistent Space (Optional)
 
 ```toml
-persistent = {
-region = "sram",
-size = "48kib",
-start = "0x20004000"
-}
+persistent = { region = "sram", size = "48kib", start = "0x20004000" }
 ```
 
 If not defined, the `global` keyword is disabled.
@@ -601,11 +568,7 @@ If not defined, the `global` keyword is disabled.
 ### Dynamic Space (Optional)
 
 ```toml
-dynamic = {
-region = "sram",
-size = "64kib",
-start = "0x20010000"
-}
+dynamic = { region = "sram", size = "64kib", start = "0x20010000" }
 ```
 
 If not defined (or if `persistent` is not defined), the `entity` keyword is disabled.
@@ -637,11 +600,7 @@ num_cores = 2
 core0_entry = "_start_core0"
 core1_entry = "_start_core1"
 
-shared_memory = {
-region = "sram",
-start = "0x20040000",
-size = "4kib"
-}
+shared_memory = { region = "sram", start = "0x20040000", size = "4kib" }
 ```
 
 ---
