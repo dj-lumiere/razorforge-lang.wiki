@@ -46,12 +46,13 @@ sram = { start = "0x20000000", size = "512kib" }
 code = { region = "flash" }
 rodata = { region = "flash" }
 
-# Define the three memory spaces of the RazorForge runtime
-# Each space is optional, but certain language features require specific spaces:
-# - 'global' keyword requires 'persistent' to be defined
-# - 'entity' keyword requires both 'persistent' and 'dynamic' to be defined
-stack = { region = "sram", size = "64kib", start = "0x20000000", increase_address = "false" }
+# Configure the three memory spaces of the RazorForge runtime.
+[memory.spaces]
+# 'temporary' space configuration (the scratchpad).
+temporary = { region = "sram", size = "64kib", start = "0x20000000", grows_downward = "false" }
+# 'persistent' space is required for global variables.
 persistent = { region = "sram", size = "192kib", start = "0x20010000" }
+# 'dynamic' space is required for 'entity' allocations.
 dynamic = { region = "sram", size = "256kib", start = "0x20040000" }
 
 # Advanced setup for persistent area. If you use this section, you must configure
@@ -67,24 +68,17 @@ noinit = { region = "sram", size = "32kib", start = "0x20038000" }  # Optional
 
 RazorForge's declarative runtime organizes memory into three distinct spaces, each with a specific purpose:
 
-1. **Stack**—Fast, automatic storage for local variables, function call frames, and records. Memory is allocated and
-   freed automatically as routines are called and return. The `increase_address` flag determines growth direction: `false`
-   means the stack grows downward (toward lower addresses), `true` means it grows upward. This space is **always
-   required**.
+1. **Temporary**—The "scratchpad." Fast, automatically managed storage for data with a temporary lifetime. This is the space for local variables, function call frames, and `record`s. Memory is automatically allocated and freed as routines are called and return. This space is **always required**.
 
-2. **Persistent**—The `.bss` and `.data` sections. Storage for global `var` and `let` declarations that persist for
-   the lifetime of the program. This space is initialized at startup (zero-initialized for `.bss`, initialized from ROM
-   for `.data`) and remains available throughout execution. This space is **optional** - if not defined, the `global`
-   keyword is disabled and will produce a compiler error.
+2. **Persistent**—Storage for variables that persist for the lifetime of the program. This is the space for `global` declarations. This space is optional; if not defined, the `global` keyword is disabled.
 
-3. **Dynamic**—The "heap", analogous to `malloc()` in C. This is where local `entity` instances are allocated. Your 
+3. **Dynamic**—Flexible, long-lived storage managed by you. This is where local `entity` instances are allocated. Your 
    custom
    allocator (defined in `target/dynamic.rf`) manages this space. This space is **optional** - if not defined (or if
    `persistent` is not defined), the `entity` keyword is disabled and will produce a compiler error.
 
 Each space must be explicitly mapped to a physical memory region in your `declare.toml` file. By making these spaces
-optional, RazorForge allows you to build extremely minimal systems - for example, a pure stack-based firmware that uses
-no heap allocation or global state.
+optional, RazorForge allows you to build extremely minimal systems—for example, a simple application might only define the `temporary` and `persistent` spaces, disabling heap allocation entirely.
 
 ### 2. The First Routine: `target/entry.rf`
 
@@ -102,8 +96,8 @@ This is where your RazorForge code begins. It must contain the routine specified
 @external("C")
 routine _start() -> None { # This routine never returns
 
-    # 1. Initialize the heap.
-    heap.initialize()
+    # 1. Initialize the dynamic memory allocator (if it exists).
+    dynamic.initialize()
 
     # 2. Call the main logic of our kernel or application.
     kernel_main()
@@ -137,18 +131,18 @@ memory access inside `danger!` blocks.
 # A simple "bump" allocator implementation for the dynamic memory space.
 # These globals live in the persistent space.
 global next_free: sysuint = 0
-global heap_end: sysuint = 0
+global dynamic_end: sysuint = 0
 
 # An initialization routine called from _start.
 # Sets up the allocator to manage the "dynamic" section from declare.toml.
 routine initialize() {
     next_free = 0x20040000  # Start of dynamic space from declare.toml
-    heap_end  = 0x20080000  # End of dynamic space (256 KiB)
+    dynamic_end  = 0x20080000  # End of dynamic space (256 KiB)
 }
 
-@[heap_allocator]
+@[dynamic_allocator]
 routine my_allocator(size: sysuint, align: sysuint) -> cptr<u8> {
-    if next_free + size > heap_end {
+    if next_free + size > dynamic_end {
         return cnull # Signal Out-of-Memory
     }
     let current_addr = next_free
@@ -187,7 +181,8 @@ you have complete control over your bare-metal environment:
 - `dynamic.rf` - Implement your allocator (only if using `dynamic` space)
 - `panic.rf` - Handle fatal errors
 
-The three-space memory model (`stack`, `persistent`, `dynamic`) provides flexibility: you can build minimal stack-only
+The three-space memory model (`temporary`, `persistent`, `dynamic`) provides flexibility: you can build minimal 
+stack-only
 systems for simple firmware, add `persistent` for `global` state, and enable `dynamic` when you need heap allocation. The
 compiler enforces these constraints, disabling language features that would require unavailable memory spaces.
 
