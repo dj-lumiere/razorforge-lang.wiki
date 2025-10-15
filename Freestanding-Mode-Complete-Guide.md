@@ -1,34 +1,40 @@
 # RazorForge Freestanding Mode: Complete Guide
 
-This is the complete guide to bare-metal programming with RazorForge. It covers everything from enabling freestanding mode to creating shareable Hardware Abstraction Packages.
+This is the complete guide to bare-metal programming with RazorForge. It covers everything from enabling freestanding
+mode to creating shareable Hardware Abstraction Packages.
 
 ## Table of Contents
 
 **Part I: Getting Started**
-1. [Introduction](#part-i-introduction)
-2. [Enabling Freestanding Mode](#enabling-freestanding-mode)
-3. [Using a HAL Package](#using-a-hal-package)
+
+- [Introduction](#part-i-introduction)
+- [Enabling Freestanding Mode](#enabling-freestanding-mode)
+- [Using a HAL Package](#using-a-hal-package)
 
 **Part II: Creating Your Runtime**
-4. [The Target Directory](#the-target-directory)
-5. [Writing declare.toml](#writing-declaretoml)
-6. [Writing entry.rf](#writing-entryrf)
-7. [Writing dynamic.rf](#writing-dynamicrf)
-8. [Writing panic.rf](#writing-panicrf)
+
+- [The Target Directory](#the-target-directory)
+- [Writing declare.toml](#writing-declaretoml)
+- [Writing entry.rf](#writing-entryrf)
+- [Writing dynamic.rf](#writing-dynamicrf)
+- [Writing panic.rf](#writing-panicrf)
 
 **Part III: declare.toml Reference**
-9. [Complete Field Reference](#part-iii-declaretoml-reference)
-10. [Common Patterns](#common-patterns)
-11. [Architecture Examples](#architecture-examples)
+
+- [Complete Field Reference](#part-iii-declaretoml-reference)
+- [Common Patterns](#common-patterns)
+- [Architecture Examples](#architecture-examples)
 
 **Part IV: Creating HAL Packages**
-12. [Why Create HAL Packages](#why-create-hal-packages)
-13. [Step-by-Step HAL Creation](#step-by-step-hal-creation)
-14. [Distributing Your HAL](#distributing-your-hal)
+
+- [Why Create HAL Packages](#why-create-hal-packages)
+- [Step-by-Step HAL Creation](#step-by-step-hal-creation)
+- [Distributing Your HAL](#distributing-your-hal)
 
 **Part V: Reference**
-15. [Troubleshooting](#troubleshooting)
-16. [Best Practices](#best-practices)
+
+- [Troubleshooting](#troubleshooting)
+- [Best Practices](#best-practices)
 
 ---
 
@@ -36,9 +42,12 @@ This is the complete guide to bare-metal programming with RazorForge. It covers 
 
 ## What is Freestanding Mode?
 
-While RazorForge provides a standard OS-symbiotic mode for building high-performance applications, its ultimate power lies in its ability to operate on bare metal. This is achieved through the **Declarative Runtime** system—a powerful, convention-based approach that allows you to define your own custom runtime environment.
+While RazorForge provides a standard OS-symbiotic mode for building high-performance applications, its ultimate power
+lies in its ability to operate on bare metal. This is achieved through the **Declarative Runtime** system—a powerful,
+convention-based approach that allows you to define your own custom runtime environment.
 
 Freestanding mode enables:
+
 - **Operating system development**
 - **Firmware programming**
 - **Kernel development**
@@ -51,13 +60,17 @@ This is the final step on the "smooth gradient"—the tool for true systems prog
 
 RazorForge's declarative runtime organizes memory into three distinct spaces:
 
-1. **Temporary** - The "scratchpad." Fast, automatically managed storage for local variables, call frames, and records. Memory is allocated and freed automatically as routines are called and return.
+1. **Temporary** - The "scratchpad." Fast, automatically managed storage for local variables, call frames, and records.
+   Memory is allocated and freed automatically as routines are called and return.
 
-2. **Persistent** - Storage for global variables that persist for the program's lifetime. Contains `.bss` (zero-initialized) and `.data` (initialized from ROM). Optional—if not defined, the `global` keyword is disabled.
+2. **Persistent** - Storage for global variables that persist for the program's lifetime. Contains `.bss` (
+   zero-initialized) and `.data` (initialized from ROM). Optional—if not defined, the `global` keyword is disabled.
 
-3. **Dynamic** - The heap for `entity` allocations. Managed by your custom allocator. Optional—if not defined (or if `persistent` is not defined), the `entity` keyword is disabled.
+3. **Dynamic** - The heap for `entity` allocations. Managed by your custom allocator. Optional—if not defined (or if
+   `persistent` is not defined), the `entity` keyword is disabled.
 
-By making these spaces optional, RazorForge allows you to build extremely minimal systems—for example, a pure temporary-only system for simple firmware.
+By making these spaces optional, RazorForge allows you to build extremely minimal systems—for example, a pure
+temporary-only system for simple firmware.
 
 ---
 
@@ -76,6 +89,7 @@ freestanding_mode = true
 ```
 
 That's it! With `freestanding_mode = true`, the build system will:
+
 - Look for a `target/` directory in your project root
 - Use your custom runtime instead of the standard OS runtime
 - Disable OS-dependent features
@@ -164,18 +178,21 @@ my-project/
 ```
 
 **Required files:**
+
 - `declare.toml` - Declares memory layout and hardware properties
 - `entry.rf` - Entry point and startup code
 - `panic.rf` - Fatal error handler
 
 **Optional files:**
+
 - `dynamic.rf` - Only needed if using the `dynamic` memory space
 
 ---
 
 ## Writing declare.toml
 
-The `declare.toml` file is the "master plan" for your hardware. It declaratively defines memory regions, architecture, and the three memory spaces.
+The `declare.toml` file is the "master plan" for your hardware. It declaratively defines memory regions, architecture,
+and the three memory spaces.
 
 ### Minimal Example
 
@@ -242,24 +259,24 @@ Configure the three memory spaces:
 [memory.spaces]
 # Temporary space - always required
 temporary = {
-    region = "sram",
-    size = "16kib",
-    start = "0x20000000",
-    grows_downward = false     # false = upward, true = downward
+region = "sram",
+size = "16kib",
+start = "0x20000000",
+grows_downward = false     # false = upward, true = downward
 }
 
 # Persistent space - optional, required for 'global'
 persistent = {
-    region = "sram",
-    size = "48kib",
-    start = "0x20004000"
+region = "sram",
+size = "48kib",
+start = "0x20004000"
 }
 
 # Dynamic space - optional, required for 'entity'
 dynamic = {
-    region = "sram",
-    size = "64kib",
-    start = "0x20010000"
+region = "sram",
+size = "64kib",
+start = "0x20010000"
 }
 ```
 
@@ -340,7 +357,8 @@ routine kernel_main() {
 
 ## Writing dynamic.rf
 
-This file implements the memory allocator for the `dynamic` space. **Only needed if you define a `dynamic` section in declare.toml.**
+This file implements the memory allocator for the `dynamic` space. **Only needed if you define a `dynamic` section in
+declare.toml.**
 
 ```razorforge
 # target/dynamic.rf
@@ -369,9 +387,11 @@ routine my_allocator(size: sysuint, align: sysuint) -> cptr<u8> {
 
 **The "Core Subset" Rule:**
 
-This file (and any modules it imports) is compiled in a special mode. The compiler will error if this code attempts to use any feature requiring heap allocation (e.g., creating an `entity` or using a `List`).
+This file (and any modules it imports) is compiled in a special mode. The compiler will error if this code attempts to
+use any feature requiring heap allocation (e.g., creating an `entity` or using a `List`).
 
 You must use only:
+
 - Primitive types
 - Records
 - Global variables
@@ -486,43 +506,44 @@ Define physical memory regions:
 ```toml
 [memory.regions]
 flash = {
-    start = "0x08000000",      # Required: Starting address (hex string)
-    size = "1mib",             # Required: Size (b, kib, mib, gib)
-    readonly = true,           # Optional: Read-only? (default: false)
-    executable = true,         # Optional: Executable? (default: false)
-    cacheable = true           # Optional: Cacheable? (default: true)
+start = "0x08000000", # Required: Starting address (hex string)
+size = "1mib", # Required: Size (b, kib, mib, gib)
+readonly = true, # Optional: Read-only? (default: false)
+executable = true, # Optional: Executable? (default: false)
+cacheable = true           # Optional: Cacheable? (default: true)
 }
 
 sram = {
-    start = "0x20000000",
-    size = "128kib",
-    executable = false,
-    cacheable = true
+start = "0x20000000",
+size = "128kib",
+executable = false,
+cacheable = true
 }
 
 # Special regions
 ccm = {
-    start = "0x10000000",
-    size = "64kib",
-    cacheable = false          # Already fast
+start = "0x10000000",
+size = "64kib",
+cacheable = false          # Already fast
 }
 
 backup_sram = {
-    start = "0x40024000",
-    size = "4kib",
-    battery_backed = true      # Survives power loss
+start = "0x40024000",
+size = "4kib",
+battery_backed = true      # Survives power loss
 }
 
 peripheral = {
-    start = "0x40000000",
-    size = "512mib",
-    mmio = true,               # Memory-mapped I/O
-    executable = false,
-    cacheable = false          # Never cache peripherals!
+start = "0x40000000",
+size = "512mib",
+mmio = true, # Memory-mapped I/O
+executable = false,
+cacheable = false          # Never cache peripherals!
 }
 ```
 
 **Field Reference:**
+
 - `start` (Required) - Starting address as hex string
 - `size` (Required) - Size with unit: `"b"`, `"kib"`, `"mib"`, `"gib"`
 - `readonly` (Optional, default: `false`) - ROM/flash?
@@ -555,10 +576,10 @@ section_order = ["vector_table", "code", "rodata", "data", "bss"]
 ```toml
 [memory.spaces]
 temporary = {
-    region = "sram",           # Required: Physical region name
-    size = "16kib",            # Required: Size
-    start = "0x20000000",      # Required: Starting address
-    grows_downward = false     # Required: Growth direction
+region = "sram", # Required: Physical region name
+size = "16kib", # Required: Size
+start = "0x20000000", # Required: Starting address
+grows_downward = false     # Required: Growth direction
 }
 ```
 
@@ -569,9 +590,9 @@ temporary = {
 
 ```toml
 persistent = {
-    region = "sram",
-    size = "48kib",
-    start = "0x20004000"
+region = "sram",
+size = "48kib",
+start = "0x20004000"
 }
 ```
 
@@ -581,9 +602,9 @@ If not defined, the `global` keyword is disabled.
 
 ```toml
 dynamic = {
-    region = "sram",
-    size = "64kib",
-    start = "0x20010000"
+region = "sram",
+size = "64kib",
+start = "0x20010000"
 }
 ```
 
@@ -617,9 +638,9 @@ core0_entry = "_start_core0"
 core1_entry = "_start_core1"
 
 shared_memory = {
-    region = "sram",
-    start = "0x20040000",
-    size = "4kib"
+region = "sram",
+start = "0x20040000",
+size = "4kib"
 }
 ```
 
@@ -863,7 +884,8 @@ You'll need the datasheet for your target hardware. Look for:
 
 ### Step 2: Create `declare.toml`
 
-Start with the minimal template and add details from the datasheet. See [Part III](#part-iii-declaretoml-reference) for complete field reference.
+Start with the minimal template and add details from the datasheet. See [Part III](#part-iii-declaretoml-reference) for
+complete field reference.
 
 ### Step 3: Write `entry.rf`
 
@@ -925,6 +947,7 @@ routine on_fatal_error(message: Text8) -> None {
 ### Step 6: Document Your HAL
 
 Create a `README.md` explaining:
+
 - What hardware this supports
 - Memory layout decisions you made
 - Any special considerations
@@ -933,6 +956,7 @@ Create a `README.md` explaining:
 ### Step 7: Test Thoroughly
 
 Test with various programs to ensure:
+
 - Memory spaces work correctly
 - Allocator doesn't corrupt memory
 - Panic handler provides useful feedback
@@ -994,26 +1018,32 @@ stm32f407-discovery/
 ## Troubleshooting
 
 ### "Region 'xyz' not found"
+
 - Check that the region name in `[memory.spaces]` matches a region in `[memory.regions]`
 
 ### "Memory spaces overlap"
+
 - Verify that start + size of one space doesn't overlap with another
 - Draw a memory map to visualize layout
 
 ### "Stack overflow"
+
 - Increase `temporary` space size
 - Check for large local variables or deep recursion
 
 ### "Out of memory in dynamic allocator"
+
 - Increase `dynamic` space size
 - Check for memory leaks in your code
 
 ### "`.data` section too large"
+
 - Minimize initialized global variables
 - Use `.bss` (zero-initialized) instead when possible
 - Consider loading data from flash on demand
 
 ### "Bootloader not found" or "Entry point not found"
+
 - Verify `entry_point` in `declare.toml` matches the routine name in `entry.rf`
 - Check that `entry.rf` is in the `target/` directory
 
@@ -1060,7 +1090,8 @@ stm32f407-discovery/
 
 ## Conclusion
 
-RazorForge's freestanding mode provides a powerful, declarative approach to bare-metal programming. With just 3-4 simple files and one line in `project.toml`, you have complete control over your hardware:
+RazorForge's freestanding mode provides a powerful, declarative approach to bare-metal programming. With just 3-4 simple
+files and one line in `project.toml`, you have complete control over your hardware:
 
 - `project.toml` - Enable freestanding mode with `freestanding_mode = true`
 - `target/declare.toml` - Define your memory layout
@@ -1068,8 +1099,11 @@ RazorForge's freestanding mode provides a powerful, declarative approach to bare
 - `target/dynamic.rf` - Implement your allocator (optional)
 - `target/panic.rf` - Handle fatal errors
 
-The three-space memory model (`temporary`, `persistent`, `dynamic`) provides flexibility for systems from minimal firmware to complex operating systems. The compiler enforces constraints, disabling language features that require unavailable memory spaces.
+The three-space memory model (`temporary`, `persistent`, `dynamic`) provides flexibility for systems from minimal
+firmware to complex operating systems. The compiler enforces constraints, disabling language features that require
+unavailable memory spaces.
 
-**Hardware knowledge becomes a shareable asset.** An expert can package these files once, and thousands of developers can immediately start coding for that hardware.
+**Hardware knowledge becomes a shareable asset.** An expert can package these files once, and thousands of developers
+can immediately start coding for that hardware.
 
 This is systems programming made declarative, explicit, and enjoyable.
