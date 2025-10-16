@@ -23,7 +23,6 @@ building world-class, performance-critical software, all within one cohesive, en
 ## Core Language Features
 
 - [Type System](https://github.com/dj-lumiere/razorforge-lang/wiki/Type-System)
-- [Record vs Entity](https://github.com/dj-lumiere/razorforge-lang/wiki/Record-vs-Entity)
 - [Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)
 - [Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Error-Handling)
 - [Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types)
@@ -41,12 +40,14 @@ building world-class, performance-critical software, all within one cohesive, en
 
 ## RazorForge Documentation
 
+- [Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)
 - [Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)
 - [Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)
 
 ## Cake Documentation
 
 - [Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)
+- [Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types)
 - [Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)
 - [Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)
 - [Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Code-Style)

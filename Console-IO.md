@@ -3,7 +3,7 @@
 Console I/O operations use three distinct recipes for the three standard streams:
 
 - `input()`—Get from console input, stdin equivalent
-- `display()`—Display into the console window, stdout equivalent
+- `show()`—Display into the console window, stdout equivalent
 - `alert()`—Alert into the console window, stderr equivalent
 
 This separation provides clear distinction between user input, program output, and debug/error information.
@@ -27,9 +27,9 @@ recipe main() {
 # Read with validation
 let age = loop {
     when input_line("Enter your age: ").check_s32() {
-        is Error => display_line("Please enter a valid number"),
+        is Error => show_line("Please enter a valid number"),
         value when value >= 0 and value <= 150 => break value,
-        _ => display_line("Age must be between 0 and 150")
+        _ => show_line("Age must be between 0 and 150")
     }
 }
 ```
@@ -39,19 +39,19 @@ let age = loop {
 ### Displaying Output
 
 ```razorforge
-import Console/display
+import Console/show
 
 recipe main() {
     # Write with newline
-    display_line("Hello, world!")
+    show_line("Hello, world!")
     
     # Write without newline
-    display("Name: ")
+    show("Name: ")
     
     # Formatted output
     let name = "Alice"
     let age = 30
-    display_line("User: {name}, Age: {age}")
+    show_line("User: {name}, Age: {age}")
 }
 ```
 
@@ -59,15 +59,15 @@ recipe main() {
 
 ```razorforge
 # Display formatted data
-display.print_table([
+show.print_table([
     ["Name", "Age", "City"],
     ["Alice", "30", "New York"],
     ["Bob", "25", "London"]
 ])
 
 # Display with colors (if terminal supports it)
-display_colored("Success!", color: Green)
-display_colored("Error!", color: Red)
+show_colored("Success!", color: Green)
+show_colored("Error!", color: Red)
 ```
 
 ## Standard Error (stderr)
@@ -98,14 +98,14 @@ when DEBUG {
 In Cake, console I/O uses the same three recipes:
 
 ```cake
-import Console/{input, display, alert}
+import Console/{input, show, alert}
 
 recipe main():
     # Input
     let name = input_line("What's your name? ")
 
     # Output
-    display_line("Hello, {name}!")
+    show_line("Hello, {name}!")
 
     # Debug
     alert("User interaction completed")
@@ -117,18 +117,18 @@ recipe main():
 
 ```razorforge
 recipe show_menu() -> s32 {
-    display_line("Choose an option:")
-    display_line("1. Create file")
-    display_line("2. Read file")
-    display_line("3. Delete file")
-    display_line("0. Exit")
+    show_line("Choose an option:")
+    show_line("1. Create file")
+    show_line("2. Read file")
+    show_line("3. Delete file")
+    show_line("0. Exit")
 
     loop {
         let choice = input_line("Enter choice (0-3): ")
         when choice.try_s32() {
-            is None => display_line("Invalid choice, please try again"),
+            is None => show_line("Invalid choice, please try again"),
             n when n >= 0 and n <= 3 => return n,
-            _ => display_line("Invalid choice, please try again")
+            _ => show_line("Invalid choice, please try again")
         }
     }
 }
@@ -144,10 +144,10 @@ recipe show_progress(current: int, total: int) {
     let filled = (current * bar_length) / total
     
     let bar = "=".repeat(filled) + " ".repeat(bar_length - filled)
-    display(f"\r[{bar}] {percent}%")
+    show(f"\r[{bar}] {percent}%")
     
     if current == total {
-        display_line("")  # New line when complete
+        show_line("")  # New line when complete
     }
 }
 
@@ -169,7 +169,7 @@ recipe safe_input<T>(prompt: Text, parser: Hijacked<Recipe<(Hijacked<Text>), Res
         whem input_text.parser() {
             is Error error => {
                 debug.error(f"Parse error: {error}")
-                display.write_line("Invalid input, please try again")
+                show.write_line("Invalid input, please try again")
             }
             value => return value
         }
@@ -185,7 +185,7 @@ let age = safe_input("Enter age: ", |s| s.parse_int())
 Console I/O respects standard Unix stream redirection:
 
 ```bash
-# Redirect stdout to file (display goes to file)
+# Redirect stdout to file (show goes to file)
 ./app > output.txt
 
 # Redirect stderr to file (debug goes to file) 
@@ -202,7 +202,7 @@ Console I/O respects standard Unix stream redirection:
 
 1. **Use appropriate streams**:
     - `input` for user interaction
-    - `display` for program output
+    - `show` for program output
     - `alert` for diagnostics and errors
 
 2. **Validate input**: Always check user input for validity
@@ -215,11 +215,11 @@ Console I/O respects standard Unix stream redirection:
 
 ## Performance Considerations
 
-| Operation        | Performance | Buffering     | Notes                |
-|------------------|-------------|---------------|----------------------|
-| `input_line()`   | Slow        | Line buffered | Waits for user input |
-| `display()`      | Fast        | Buffered      | Batched output       |
-| `display_line()` | Fast        | Line buffered | Flushes on newline   |
-| `alert()`        | Fast        | Unbuffered    | Immediate output     |
+| Operation      | Performance | Buffering     | Notes                |
+|----------------|-------------|---------------|----------------------|
+| `input_line()` | Slow        | Line buffered | Waits for user input |
+| `show()`       | Fast        | Buffered      | Batched output       |
+| `show_line()`  | Fast        | Line buffered | Flushes on newline   |
+| `alert()`      | Fast        | Unbuffered    | Immediate output     |
 
-For high-performance applications, batch display output and minimize alert output in release builds.
+For high-performance applications, batch show output and minimize alert output in release builds.

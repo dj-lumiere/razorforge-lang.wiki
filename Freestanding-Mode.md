@@ -1,6 +1,6 @@
-# RazorForge Freestanding Mode: Complete Guide
+# RazorForge Freestanding Mode
 
-This is the complete guide to bare-metal programming with RazorForge. It covers everything from enabling freestanding
+This is the guide to bare-metal programming with RazorForge. It covers everything from enabling freestanding
 mode to creating shareable Hardware Abstraction Packages.
 
 ## Table of Contents
@@ -563,7 +563,7 @@ temporary = { region = "sram", size = "16kib", start = "0x20000000", grows_downw
 persistent = { region = "sram", size = "48kib", start = "0x20004000" }
 ```
 
-If not defined, the `global` keyword is disabled.
+If not defined, the `global` and `resident` keyword is disabled.
 
 ### Dynamic Space (Optional)
 
@@ -571,7 +571,7 @@ If not defined, the `global` keyword is disabled.
 dynamic = { region = "sram", size = "64kib", start = "0x20010000" }
 ```
 
-If not defined (or if `persistent` is not defined), the `entity` keyword is disabled.
+If not defined, the `entity` keyword is disabled.
 
 ## `[memory.spaces.persistent]` - Advanced Layout (Optional)
 

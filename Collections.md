@@ -97,21 +97,23 @@ let second = t[1]  # "hello"
 
 ### Memory-Specific Collections
 
-**`BitArray<N>`**: Stack-allocated bit array, optimized for small sizes (≤512 bits). Record type with copy-on-assign
-semantics. Cache-line aware.
+**`FixedBitList<N>`**: **Razorforge Only**. Fixed size bit array, optimized for small sizes (≤512 bits). Resident type, 
+cache-line 
+aware.
 
 ```razorforge
-let flags: BitArray<64> = BitArray()  # 8 bytes on stack
+let flags: FixedBitList<64> = FixedBitList()  # 8 bytes on stack
 flags[0] = true
-let copy = flags  # Copies entire bit array (record copy)
+let copy = flags  # Copies entire bit array
 ```
 
-**`Array<T, N>`**: Optimized for small sizes (≤64 elements typically). Stack allocated, cache-line aware. Record type
-with copy-on-assign semantics.
+**`FixedList<T, N>`**: **Razorforge Only**. Optimized for small sizes (≤64 elements typically). Resident type,
+cache-line
+aware.
 
 ```razorforge
-let coords: Array<f64, 3> = [1.0, 2.0, 3.0]  # Fits in cache line
-let copy = coords  # Copies entire array (record copy)
+let coords: FixedList<f64, 3> = [1.0, 2.0, 3.0]  # Fits in cache line
+let copy = coords  # Copies entire array
 ```
 
 **`ValueTuple`**: Heterogeneous fixed-size collection, record under the hood.
