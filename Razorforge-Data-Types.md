@@ -10,13 +10,13 @@ Mastering these types is the key to writing sharp, performant, and safe systems-
 
 ## The Five Data Types of RazorForge
 
-| Keyword        | The "Why" (Intent)    | Semantics                             | Size    | Memory Space           |
-|:---------------|:----------------------|:--------------------------------------|:--------|:-----------------------|
-| **`record`**   | Temporary **Values**  | Value (Copy)                          | Fixed   | Mostly **`temporary`** |
-| **`resident`** | Permanent **Objects** | Reference (Share)                     | Fixed   | **`persistent`**       |
-| **`entity`**   | Dynamic **Objects**   | Reference (Share)                     | Dynamic | **`dynamic`**          |
-| **`choice`**   | A set of **States**   | Enumeration                           | Fixed   | Mostly **`temporary`** |
-| **`variant`**  | A set of **Forms**    | Tagged Union of **Records/Residents** | Fixed   | Mostly **`temporary`** |
+| Keyword        | The "Why" (Intent)    | Semantics                             | Size    | Memory Space            |
+|:---------------|:----------------------|:--------------------------------------|:--------|:------------------------|
+| **`record`**   | Temporary **Values**  | Value (Copy)                          | Fixed   | Mostly **`temporary`**  |
+| **`resident`** | Permanent **Objects** | Reference (Share)                     | Fixed   | Mostly **`persistent`** |
+| **`entity`**   | Dynamic **Objects**   | Reference (Share)                     | Dynamic | **`dynamic`**           |
+| **`choice`**   | A set of **States**   | Enumeration                           | Fixed   | Mostly **`temporary`**  |
+| **`variant`**  | A set of **Forms**    | Tagged Union of **Records/Residents** | Fixed   | Mostly **`temporary`**  |
 
 ---
 
@@ -54,6 +54,7 @@ let p2 = Point(0.0, 0.0)
     * Can only contain `record`s or `resident`s. It **cannot** contain other `entity`s.
     * It is the only reference type that can be a `global`, living in the **`persistent`** memory space.
     * Safe access requires a **Scope-Bound Resource Management (SBRM)** block (`using`).
+    * If `resident`s are declared in a scope, then it lives in `dynamic` space.
 
 <!-- end list -->
 
