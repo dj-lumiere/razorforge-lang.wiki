@@ -10,13 +10,13 @@ Mastering these types is the key to writing sharp, performant, and safe systems-
 
 ## The Five Data Types of RazorForge
 
-| Keyword        | The "Why" (Intent)    | Semantics                             | Size    | Memory Space            |
-|:---------------|:----------------------|:--------------------------------------|:--------|:------------------------|
-| **`record`**   | Temporary **Values**  | Value (Copy)                          | Fixed   | Mostly **`temporary`**  |
-| **`resident`** | Permanent **Objects** | Reference (Share)                     | Fixed   | Mostly **`persistent`** |
-| **`entity`**   | Dynamic **Objects**   | Reference (Share)                     | Dynamic | **`dynamic`**           |
-| **`choice`**   | A set of **States**   | Enumeration                           | Fixed   | Mostly **`temporary`**  |
-| **`variant`**  | A set of **Forms**    | Tagged Union of **Records/Residents** | Fixed   | Mostly **`temporary`**  |
+| Keyword        | The "Why" (Intent)    | Semantics                   | Size    | Memory Space            |
+|:---------------|:----------------------|:----------------------------|:--------|:------------------------|
+| **`record`**   | Temporary **Values**  | Value (Copy)                | Fixed   | Mostly **`temporary`**  |
+| **`resident`** | Permanent **Objects** | Reference (Share)           | Fixed   | Mostly **`persistent`** |
+| **`entity`**   | Dynamic **Objects**   | Reference (Share)           | Dynamic | **`dynamic`**           |
+| **`choice`**   | A set of **States**   | Enumeration                 | Fixed   | Mostly **`temporary`**  |
+| **`variant`**  | A set of **Forms**    | Tagged Union of **Records** | Fixed   | Mostly **`temporary`**  |
 
 ---
 
@@ -122,7 +122,7 @@ let mode = FileAccess.READ
 * **The "Why":** For modeling a value that can take one of several different **structures** or **forms**, where each
   form can carry a different data payload.
 * **The Rules:** A tagged union. The compiler enforces that you handle all possible forms. Also, the member of all
-  the branches should be `record`s or `resident`s, otherwise compile error.
+  the branches should be all `record`s, otherwise compile error.
 
 <!-- end list -->
 
@@ -130,7 +130,7 @@ let mode = FileAccess.READ
 variant NetworkEvent {
     CONNECT(None),
     DISCONNECT(None),
-    DATA_RECEIVED(payload: FixedList<u8, 1024>)
+    DATA_RECEIVED(payload: Chunk<u8, 1024>)
 }
 
 let event = NetworkEvent.DATA_RECEIVED(...)
