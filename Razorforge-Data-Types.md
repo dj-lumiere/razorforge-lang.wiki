@@ -68,13 +68,13 @@ global var logger = SystemLogger()
 recipe do_work() {
     # To safely interact with a global resident, you must acquire a
     # temporary, exclusive handle. This is a compile-time enforced lock.
-    using logger.hijack!() as handle {
+    hijack logger as handle {
         handle.log("System event occurred.")
     } # The "lock" is automatically released here.
 }
 ```
 
-**See Also**: [RazorForge Resident and Fixed Collections](RazorForge-Resident-and-Fixed-Collections.md) for detailed information about `resident` types and the fixed-size collections (`FixedList`, `FixedDict`, `FixedSet`, `FixedBitList`, `FixedDeque`) that use them.
+**See Also**: [RazorForge Resident](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident) for detailed information about `resident` types
 
 -----
 

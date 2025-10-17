@@ -30,14 +30,14 @@ at a distance."
 
 ```cake
 record Point:
-    x: Decimal
-    y: Decimal
+    x: f32
+    y: f32
 
-let p1 = Point(10, 20)
+let p1 = Point(10f32, 20f32)
 let p2 = p1 # p2 is a complete, new COPY of p1.
 
 # Mutating p2 does not affect p1.
-p2.x = 99
+p2.x = 99f32
 
 show(p1.x) # Output: 10
 ````

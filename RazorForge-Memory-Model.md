@@ -180,16 +180,16 @@ Snatched<T>     # Forcibly taken, ignoring all rules
 
 ```razorforge
 # ✅ ALLOWED - Returns floating entity
-public recipe __create___node() -> Node {
+public recipe __create__() -> Node {
     return Node(42)  # entity floats out, waiting for a link
 }
 
 # ✅ ALLOWED - Returns shared tokens (Group 2/3)
-public recipe create_shared() -> Shared<Node> {
+public recipe __create__() -> Shared<Node> {
     return Node(42).share!()  # Regular recipes CAN return shared tokens
 }
 
-public recipe create_thread_shared() -> ThreadShared<Node> {
+public recipe __create__() -> ThreadShared<Node> {
     return Node(42).thread_share!()  # Also fine
 }
 
