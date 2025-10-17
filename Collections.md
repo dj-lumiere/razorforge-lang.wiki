@@ -58,29 +58,19 @@ let list = List<s32>()
 let view: Slice<s32> = list.as_slice()
 ```
 
-### ValueText<N>
-Fixed-size text with value semantics and 32-bit per character encoding. Available in both Cake and RazorForge.
+### ValueText<N>, * ValueText8<N>, * ValueText16<N>
+Fixed-size text types with value semantics. Available encodings:
+- `ValueText<N>` - 32-bit per character (both Cake and RazorForge)
+- `ValueText8<N>` - 8-bit per character (RazorForge-only)
+- `ValueText16<N>` - 16-bit per character (RazorForge-only)
 
 ```razorforge
 let name: ValueText<32> = "Alice"
-# Text is copied by value, each character uses 32 bits
+let ascii: ValueText8<32> = "Hello"
+let utf16: ValueText16<32> = "World"
 ```
 
-### * ValueText8<N>
-**RazorForge-only**. Fixed-size text with value semantics and 8-bit per character encoding.
-
-```razorforge
-let name: ValueText8<32> = "Alice"
-# Each character uses 8 bits (1 byte)
-```
-
-### * ValueText16<N>
-**RazorForge-only**. Fixed-size text with value semantics and 16-bit per character encoding.
-
-```razorforge
-let name: ValueText16<32> = "Hello"
-# Each character uses 16 bits (2 bytes)
-```
+**See [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text) for comprehensive text handling documentation.**
 
 ---
 
@@ -149,33 +139,19 @@ let front = queue.pop_front()  # O(1)
 let back = queue.pop_back()    # O(1)
 ```
 
-### * FixedText<N>
-**RazorForge-only**. Fixed-capacity text buffer with 32-bit per character encoding. Can grow up to N characters.
+### * FixedText<N>, * FixedText8<N>, * FixedText16<N>
+**RazorForge-only**. Fixed-capacity text buffers with different character encodings. Can grow up to N characters.
+- `FixedText<N>` - 32-bit per character
+- `FixedText8<N>` - 8-bit per character
+- `FixedText16<N>` - 16-bit per character
 
 ```razorforge
 let name: FixedText<64> = FixedText()
 name.push_str("Hello")
 name.push_str(", World!")
-# Maximum 64 characters (32 bits per character)
 ```
 
-### * FixedText8<N>
-**RazorForge-only**. Fixed-capacity text buffer with 8-bit per character encoding. Can grow up to N characters.
-
-```razorforge
-let name: FixedText8<64> = FixedText8()
-name.push_str("Hello")
-# Maximum 64 characters (8 bits per character)
-```
-
-### * FixedText16<N>
-**RazorForge-only**. Fixed-capacity text buffer with 16-bit per character encoding. Can grow up to N characters.
-
-```razorforge
-let name: FixedText16<32> = FixedText16()
-name.push_str("Hello")
-# Maximum 32 characters (16 bits per character)
-```
+**See [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text) for comprehensive text handling documentation.**
 
 ### Reference Semantics Example
 
@@ -192,7 +168,7 @@ list2.push(3)      # Modifies the shared list
 write!(list1.len())  # Prints: 3 (not 2!)
 ```
 
-**See [RazorForge Resident and Fixed Collections](RazorForge-Resident-and-Fixed-Collections.md)** for detailed documentation on resident types, memory spaces, and the `Chunk<T, N>` type.
+**See [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections)** for detailed documentation on resident types, memory spaces, and the `Chunk<T, N>` type.
 
 ### Fixed Collections Overview
 
@@ -457,32 +433,18 @@ let first = mixed[0]   # 42
 let second = mixed[1]  # "hello"
 ```
 
-### Text
-Dynamic text with 32-bit per character encoding. Heap-allocated, growable. Available in both Cake and RazorForge.
+### Text, * Text8, * Text16
+Dynamic text types implemented as `List<letter>`. Heap-allocated, growable.
+- `Text` - 32-bit per character (both Cake and RazorForge)
+- `Text8` - 8-bit per character (RazorForge-only)
+- `Text16` - 16-bit per character (RazorForge-only)
 
 ```razorforge
 let message = Text("Hello, World!")
 message.push_str(" More text")
-# Each character uses 32 bits (4 bytes)
 ```
 
-### Text8
-**RazorForge-only**. Dynamic text with 8-bit per character encoding. Heap-allocated, growable.
-
-```razorforge
-let message = Text8("Hello, World!")
-message.push_str(" More text")
-# Each character uses 8 bits (1 byte)
-```
-
-### Text16
-**RazorForge-only**. Dynamic text with 16-bit per character encoding. Heap-allocated, growable.
-
-```razorforge
-let message = Text16("Hello, World!")
-message.push_str(" More text")
-# Each character uses 16 bits (2 bytes)
-```
+**See [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text) for comprehensive text handling documentation, including encoding details, operations, and internationalization.**
 
 ---
 
@@ -587,5 +549,5 @@ let tag: ValueText<16> = "HEADER"
 
 ## See Also
 
-- [RazorForge Resident and Fixed Collections](RazorForge-Resident-and-Fixed-Collections.md) - Detailed documentation on resident types
-- [Memory Models](Memory-Models.md) - Understanding record, resident, and entity semantics
+- [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections) - Detailed documentation on resident types
+- [Memory Models](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Models) - Understanding record, resident, and entity semantics

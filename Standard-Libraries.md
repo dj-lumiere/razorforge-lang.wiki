@@ -945,7 +945,7 @@ external "C" recipe add(a: cint, b: cint) -> cint {
 
 **Availability:** RazorForge only (danger! blocks)
 
-See [Reality Bender](Reality-Bender.md) for full documentation:
+See [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender) for full documentation:
 
 - `realitybender/objecthacker` - Break encapsulation
 - `realitybender/mutant` - Untagged unions

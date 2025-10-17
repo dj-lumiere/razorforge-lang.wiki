@@ -4,7 +4,6 @@
 
 - [The Resident Type](#the-resident-type)
 - [When to Use Resident](#when-to-use-resident)
-- [Chunk: Fixed-Size Arrays](#chunk-fixed-size-arrays)
 - [Fixed Collections](#fixed-collections)
 - [Performance Characteristics](#performance-characteristics)
 - [Memory Space Behavior](#memory-space-behavior)
@@ -120,7 +119,7 @@ system allows it to be embedded in other contexts where it follows the container
 
 ## Fixed Collections
 
-For detailed information about fixed collections (`FixedList`, `FixedBitList`, `FixedDict`, `FixedSet`, `FixedDeque`), see the [Collections](Collections.md#fixed-collections-overview) documentation.
+For detailed information about fixed collections (`FixedList`, `FixedBitList`, `FixedDict`, `FixedSet`, `FixedDeque`), see the [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview) documentation.
 
 All fixed collections are `resident` types with bounded capacity, designed for embedded systems, real-time systems, and cache-friendly code.
 
@@ -128,7 +127,7 @@ All fixed collections are `resident` types with bounded capacity, designed for e
 
 ## Performance Characteristics
 
-Resident types and fixed collections are optimized for predictable performance. See [Collections](Collections.md) for detailed performance characteristics of individual collection types.
+Resident types and fixed collections are optimized for predictable performance. See [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) for detailed performance characteristics of individual collection types.
 
 ---
 
@@ -186,4 +185,4 @@ RazorForge's `resident` type provides a powerful hybrid between stack-allocated 
 - **High-performance code** - Reference semantics with compile-time size guarantees
 - **Global shared state** - Persistent memory space for system resources
 
-For information about fixed collections (`FixedList`, `FixedDict`, etc.) and best practices, see the [Collections](Collections.md) documentation.
+For information about fixed collections (`FixedList`, `FixedDict`, etc.) and best practices, see the [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) documentation.

@@ -9,7 +9,7 @@ Both languages have strong, static type systems but with different philosophies:
 
 ## Value Types vs Reference Types
 
-See [Record vs Entity](Record-vs-Entity.md) for detailed information about value and reference semantics.
+See [Record vs Entity](https://github.com/dj-lumiere/razorforge-lang/wiki/Record-vs-Entity) for detailed information about value and reference semantics.
 
 ## Type Hierarchy
 

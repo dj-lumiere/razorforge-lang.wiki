@@ -2,6 +2,14 @@
 
 ## Core Types
 
+RazorForge provides several text types organized by memory model:
+
+| Type                                              | Memory Model       | Capacity      | Encoding Options     | Availability                                    |
+|:--------------------------------------------------|:-------------------|:--------------|:---------------------|:------------------------------------------------|
+| `Text`, `Text8`, `Text16`                         | Entity (dynamic)   | Growable      | 32/8/16-bit per char | Text: Both, Text8/16: RazorForge-only           |
+| `ValueText<N>`, `ValueText8<N>`, `ValueText16<N>` | Record (value)     | Fixed N chars | 32/8/16-bit per char | ValueText: Both, ValueText8/16: RazorForge-only |
+| `FixedText<N>`, `FixedText8<N>`, `FixedText16<N>` | Resident (bounded) | Up to N chars | 32/8/16-bit per char | RazorForge-only                                 |
+
 ## Type Hierarchy
 
 ### Default Types (UTF-32)
@@ -75,6 +83,97 @@ utf8[0] = l8'h'  # Now "hello, 世界!"
 let utf16 = t16"Hello"
 utf16.append(l16'!')  # Append a 16-bit character
 ```
+
+---
+
+## Fixed-Size Text Types (RazorForge)
+
+### ValueText<N>, ValueText8<N>, ValueText16<N> (Record Types)
+
+**RazorForge** provides fixed-size text with **value semantics**. These are record types that get copied when assigned.
+
+```razorforge
+# ValueText<N> - 32-bit per character (both Cake and RazorForge)
+let name: ValueText<32> = "Alice"
+let copy = name  # Full copy, 32 characters * 32 bits
+
+# ValueText8<N> - 8-bit per character (RazorForge-only)
+let ascii: ValueText8<32> = "Hello"
+let copy8 = ascii  # Full copy, 32 characters * 8 bits
+
+# ValueText16<N> - 16-bit per character (RazorForge-only)
+let utf16: ValueText16<32> = "World"
+let copy16 = utf16  # Full copy, 32 characters * 16 bits
+```
+
+**Use Cases:**
+
+- Small text buffers in records
+- Mathematical vectors with text labels
+- Network packet headers with fixed-size fields
+- Variant payloads requiring fixed size
+
+**Characteristics:**
+
+- **Value semantics**: Copied by value on assignment
+- **Fixed capacity**: N characters maximum
+- **Immutable**: Cannot grow or shrink
+- **Stack-allocated**: Lives in temporary space by default
+
+### FixedText<N>, FixedText8<N>, FixedText16<N> (Resident Types)
+
+**RazorForge-only**. Fixed-capacity text buffers with **resident semantics**. These are resident types designed for
+embedded systems.
+
+```razorforge
+# FixedText<N> - 32-bit per character
+let message: FixedText<64> = FixedText()
+message.push_str("Hello")
+message.push_str(", World!")
+# Maximum 64 characters (32 bits per character)
+
+# FixedText8<N> - 8-bit per character
+let log: FixedText8<256> = FixedText8()
+log.push_str("System started")
+# Maximum 256 characters (8 bits per character)
+
+# FixedText16<N> - 16-bit per character
+let buffer: FixedText16<128> = FixedText16()
+buffer.push_str("UTF-16 text")
+# Maximum 128 characters (16 bits per character)
+```
+
+**Reference Semantics:**
+
+```razorforge
+let text1: FixedText<32> = FixedText()
+text1.push_str("Hello")
+
+let text2 = text1  # Both reference the same text!
+text2.push_str(" World")
+
+write!(text1)  # Prints: "Hello World" (shared mutation)
+```
+
+**Use Cases:**
+
+- Global logging buffers in embedded systems
+- Fixed-size message queues
+- Hardware driver text buffers
+- Real-time systems with bounded memory
+
+**Characteristics:**
+
+- **Reference semantics**: Assignment creates references, not copies
+- **Bounded capacity**: Can grow up to N characters
+- **Mutable**: Can be modified even with `let` binding
+- **Persistent space**: For globals; dynamic space for locals
+- **No heap allocation**: Predictable memory usage
+
+**See [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)** for more details on resident types
+and [RazorForge Resident](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident) for the resident memory model.
+
+---
 
 ## Text Literals
 
