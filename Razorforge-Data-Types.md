@@ -47,14 +47,17 @@ let p2 = Point(0.0, 0.0)
 ## 2\. `resident`: The Foundational Pillar (For Permanent Objects)
 
 * **The "Why":** For defining **permanent, foundational objects** that serve as a stable cornerstone for your
-  application's architecture (e.g., a global logger, a hardware driver interface).
+  application's architecture (e.g., a global logger, a hardware driver interface, fixed-size collections).
 * **The Rules:**
     * Has **reference semantics** (a stable identity and memory address).
     * Must have a **fixed size** known at compile time.
-    * Can only contain `record`s or `resident`s. It **cannot** contain other `entity`s.
+    * Can only contain `record`s, or other `resident`s. It **cannot** contain `entity`s.
     * It is the only reference type that can be a `global`, living in the **`persistent`** memory space.
     * Safe access requires a **Scope-Bound Resource Management (SBRM)** block (`using`).
-    * If `resident`s are declared in a scope, then it lives in `dynamic` space.
+    * **Memory location is context-dependent**:
+        * Global `resident` → `persistent` space (intended primary use case)
+        * Local `resident` → `dynamic` space (heap-allocated)
+        * `resident` in `entity` → `dynamic` space (inline with entity)
 
 <!-- end list -->
 
@@ -70,6 +73,8 @@ recipe do_work() {
     } # The "lock" is automatically released here.
 }
 ```
+
+**See Also**: [RazorForge Resident and Fixed Collections](RazorForge-Resident-and-Fixed-Collections.md) for detailed information about `resident` types and the fixed-size collections (`FixedList`, `FixedDict`, `FixedSet`, `FixedBitList`, `FixedDeque`) that use them.
 
 -----
 

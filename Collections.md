@@ -124,6 +124,16 @@ let first = t[0]   # 42
 let second = t[1]  # 69
 ```
 
+**`Chunk<T, N>`**: **Razorforge Only**. Homogeneous fixed-size array with **immutable elements**. Record type (value semantics). Once created, elements cannot be modified - all values must be provided at construction time. Thread-safe for sharing. Ideal for variant payloads, network packets, and mathematical vectors.
+
+```razorforge
+let buffer: Chunk<u8, 256> = Chunk()  # Zero-initialized, immutable
+let vector = Chunk<f32, 3>(1.0, 2.0, 3.0)  # Immutable after creation
+# buffer[0] = 42  # ERROR: Cannot mutate Chunk
+```
+
+**See Also**: [RazorForge Resident and Fixed Collections](RazorForge-Resident-and-Fixed-Collections.md#chunk-fixed-size-arrays) for complete documentation.
+
 ### List (Must specify type)
 
 **Cake:**

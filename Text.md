@@ -76,20 +76,6 @@ let utf16 = t16"Hello"
 utf16.append(l16'!')  # Append a 16-bit character
 ```
 
-#### Record Chunk<N> = Array<letter, N>
-
-Short, read-only fixed-width text that can be used as Dict keys and hashing.
-If you don't specify the length, it defaults to 64.
-
-```razorforge
-let chunk = Chunk("Hello")  # Chunk<64> - default size
-let chunk2: Chunk<128> = Chunk("Hello, World!")  # Explicit size
-
-# Can be used as Dict keys since they're read only records:
-let dict: Dict<Chunk, s32> = Dict()
-dict[Chunk("key")] = 42
-```
-
 ## Text Literals
 
 ```razorforge
