@@ -5,13 +5,13 @@ representation, semantic analysis, LLVM code generation, and native runtime inte
 
 ## Overview
 
-Memory slices provide low-level memory management capabilities in RazorForge, enabling direct control over heap and
-stack memory allocation while maintaining type safety through the compiler's static analysis.
+Memory slices provide low-level memory management capabilities in RazorForge, enabling direct control over dynamic and
+temporary memory allocation while maintaining type safety through the compiler's static analysis.
 
 ### Key Features
 
-- **HeapSlice**: Dynamic heap-allocated memory buffers
-- **StackSlice**: Stack-allocated memory buffers with automatic cleanup
+- **DynamicSlice**: Dynamic memory buffers with manual lifetime control
+- **TemporarySlice**: Temporary memory buffers with automatic cleanup
 - **Generic Operations**: Type-safe read/write operations with `read<T>!()` and `write<T>!()`
 - **Memory Operations**: Size queries, address access, sub-slicing, and wrapper integration
 - **Danger Zone**: Unsafe operations for low-level memory manipulation
@@ -24,8 +24,8 @@ stack memory allocation while maintaining type safety through the compiler's sta
 #### Slice Constructors
 
 ```razorforge
-var heap_buffer = HeapSlice(64B)    # 64 bytes on heap
-var stack_buffer = StackSlice(32B)  # 32 bytes on stack
+var dynamic_buffer = DynamicSlice(64B)    # 64 bytes dynamically allocated
+var temp_buffer = TemporarySlice(32B)     # 32 bytes temporary allocation
 ```
 
 #### Generic Methods
@@ -71,7 +71,7 @@ danger! {
 
 - External function declarations: `external recipe func_name!() -> type`
 - Danger blocks: `danger! { ... }`
-- Slice constructors: `HeapSlice(size)`, `StackSlice(size)`
+- Slice constructors: `DynamicSlice(size)`, `TemporarySlice(size)`
 - Generic method calls: `obj.method<T>!(args)`
 - Memory operations: `obj.operation!(args)`
 
@@ -133,8 +133,8 @@ private object? HandleMemoryModelOperation(MemoryOperationExpression node, TypeI
 
 ```llvm
 ; Slice constructors
-%temp1 = call ptr @heap_alloc(i64 %size)
-%temp2 = call ptr @stack_alloc(i64 %size)
+%temp1 = call ptr @dynamic_alloc(i64 %size)
+%temp2 = call ptr @temporary_alloc(i64 %size)
 
 ; Generic methods
 %temp3 = call i32 @memory_read_s32(ptr %buffer, i64 %offset)
@@ -158,7 +158,7 @@ private string MapRazorForgeTypeToLLVM(string razorForgeType)
         "f32" => "float",
         "f64" => "double",
         "sysuint" => "i64",
-        "HeapSlice" or "StackSlice" => "ptr",
+        "DynamicSlice" or "TemporarySlice" => "ptr",
         // ... more mappings
     };
 }
@@ -169,10 +169,10 @@ private string MapRazorForgeTypeToLLVM(string razorForgeType)
 **Core Functions:**
 
 ```c
-sysuint heap_alloc(sysuint bytes);           // Heap allocation
-sysuint stack_alloc(sysuint bytes);          // Stack allocation (LLVM alloca)
-void heap_free(sysuint address);             // Heap deallocation
-sysuint heap_realloc(sysuint address, sysuint new_bytes);  // Reallocation
+sysuint dynamic_alloc(sysuint bytes);        // Dynamic allocation
+sysuint temporary_alloc(sysuint bytes);      // Temporary allocation (LLVM alloca)
+void dynamic_free(sysuint address);          // Dynamic deallocation
+sysuint dynamic_realloc(sysuint address, sysuint new_bytes);  // Reallocation
 void memory_copy(sysuint src, sysuint dst, sysuint bytes); // Memory copy
 ```
 
@@ -275,8 +275,8 @@ Testing: Parser → AST → Semantic Analysis → LLVM IR → Native Runtime
 ==========================================
 
 === Testing Slice Constructors ===
-HeapSlice created with size: 128
-StackSlice created with size: 64
+DynamicSlice created with size: 128
+TemporarySlice created with size: 64
 Slice constructor test completed
 
 === Testing Generic Methods ===
@@ -299,7 +299,7 @@ Generic method test completed
 
 ### Runtime
 
-- **Memory Allocation**: Direct calls to system malloc/free or LLVM alloca
+- **Memory Allocation**: Direct calls to system malloc/free for dynamic slices or LLVM alloca for temporary slices
 - **Type Operations**: Zero-overhead abstractions, no runtime type information
 - **Bounds Checking**: Optional runtime checks for safety vs performance trade-offs
 - **Generic Methods**: Monomorphized at compile time, no runtime overhead
@@ -319,7 +319,7 @@ Generic method test completed
 1. **Dead Code Elimination**: Remove unused slice operations
 2. **Bounds Check Elimination**: Remove redundant bounds checks
 3. **Memory Coalescing**: Combine adjacent memory operations
-4. **Escape Analysis**: Stack-allocate heap slices that don't escape scope
+4. **Escape Analysis**: Use temporary slices for dynamic slices that don't escape scope
 
 ## Conclusion
 
