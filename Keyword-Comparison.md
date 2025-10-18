@@ -31,6 +31,14 @@
 | `move`              | `usurping`       | Transfer ownership                   |
 | `null`              | `none`           | Absence of value                     |
 
+## Memory Allocation Terminology
+
+| Traditional Memory Area | RazorForge Concept | Purpose                                |
+|-------------------------|--------------------|----------------------------------------|
+| Stack memory            | `temporary`        | Auto-cleanup memory (TemporarySlice)   |
+| Heap memory             | `dynamic`          | Manual lifetime control (DynamicSlice) |
+| Static/BSS/Data         | `persistent`       | Program-lifetime persistent memory     |
+
 ## Keywords Same as Traditional Languages
 
 | Keyword               | Purpose                             |
