@@ -318,7 +318,7 @@ thread1.value = 42                 # Lock, modify, unlock
 thread2.value = 100                # Lock, modify, unlock
 
 # Send across threads (lambdas are pure, no captures)
-recipe increment(n: threadShared<Node>) {
+recipe increment(n: ThreadShared<Node>) {
     n.value += 10
 }
 spawn_thread_func!(increment, thread2)
@@ -331,8 +331,8 @@ let data = Node()
 let thread = data.thread_share!()       # data invalidated
 let watched = thread.thread_watch!()    # thread still valid
 
-if watched.try_thread_share!() is threadShared<Node> s {
-    s.value = 42                   
+if watched.try_thread_share!() is ThreadShared<Node> s {
+    s.value = 42
 }
 ```
 
@@ -602,20 +602,20 @@ This maintains entity invariants established by constructors.
 ```razorforge
 entity ThreadSafeNode {
     value: s32,
-    next: threadShared<ThreadSafeNode>?,
-    prev: threadWatched<ThreadSafeNode>?
+    next: ThreadShared<ThreadSafeNode>?,
+    prev: ThreadWatched<ThreadSafeNode>?
 }
 
-recipe build_concurrent_list() -> threadShared<ThreadSafeNode> {
+recipe build_concurrent_list() -> ThreadShared<ThreadSafeNode> {
     let node = ThreadSafeNode(1, none, none)
     let thread = node.thread_share!()   # node invalidated
-    
+
     # Pass to thread with explicit parameter (lambdas are pure)
-    recipe increment(n: threadShared<ThreadSafeNode>) {
+    recipe increment(n: ThreadShared<ThreadSafeNode>) {
         n.value += 10
     }
     spawn_thread_func!(increment, thread)
-    
+
     return thread
 }
 ```

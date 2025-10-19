@@ -20,95 +20,71 @@ Mastering these types is the key to writing sharp, performant, and safe systems-
 
 ---
 
-## 1. `record`: The Brick (For Values)
+## Quick Overview
 
-* **The "Why":** For simple **values** where the content *is* the identity. Used for coordinates, math vectors, or small
-  data packets that are cheap to copy.
-* **The Rules:**
-    * Has **value semantics**. Assignment copies the entire value.
-    * Mostly lives in the **`temporary`** memory space (the stack), but `record` inside `entity` lives in `dynamic` and
-      `record` inside `resident` lives in `persistent`.
-    * Must have a **fixed size** known at compile time.
-    * Can only contain other `record`s or primitives.
+### `record`: The Brick (For Values)
+
+**Use when:** You need simple values like coordinates, math vectors, or small data packets.
+
+**Key behavior:** Value semantics - copied on assignment. Fixed size, mostly stack-allocated.
 
 ```razorforge
 record Point { x: f32, y: f32 }
 
-# Mutability is controlled by the binding
 var p1 = Point(1.0, 2.0)
-p1.x = 99.0 # Allowed because p1 is a 'var'.
+let p2 = p1  # p2 is a copy
+p2.x = 99.0
+show(p1.x)  # Output: 1.0 (unchanged)
+```
 
-let p2 = Point(0.0, 0.0)
-# p2.x = 5.0 # COMPILE ERROR! Cannot mutate a 'let'-bound record.
-````
+**[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records)**
 
------
+---
 
-## 2\. `resident`: The Foundational Pillar (For Permanent Objects)
+### `resident`: The Foundational Pillar (For Permanent Objects)
 
-* **The "Why":** For defining **permanent, foundational objects** that serve as a stable cornerstone for your
-  application's architecture (e.g., a global logger, a hardware driver interface, fixed-size collections).
-* **The Rules:**
-    * Has **reference semantics** (a stable identity and memory address).
-    * Must have a **fixed size** known at compile time.
-    * Can only contain `record`s, or other `resident`s. It **cannot** contain `entity`s.
-    * It is the only reference type that can be a `global`, living in the **`persistent`** memory space.
-    * Safe access requires a **Scope-Bound Resource Management (SBRM)** block (`using`).
-    * **Memory location is context-dependent**:
-        * Global `resident` → `persistent` space (intended primary use case)
-        * Local `resident` → `dynamic` space (heap-allocated)
-        * `resident` in `entity` → `dynamic` space (inline with entity)
+**Use when:** You need permanent, foundational objects with stable addresses (e.g., global logger, hardware drivers).
 
-<!-- end list -->
+**Key behavior:** Reference semantics with fixed size. Can be global. Requires SBRM for safe access.
 
 ```razorforge
 resident SystemLogger { ... }
 global var logger = SystemLogger()
 
 recipe do_work() {
-    # To safely interact with a global resident, you must acquire a
-    # temporary, exclusive handle. This is a compile-time enforced lock.
     hijack logger as handle {
-        handle.log("System event occurred.")
-    } # The "lock" is automatically released here.
+        handle.log("Event occurred")
+    }
 }
 ```
 
-**See Also**: [RazorForge Resident](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident) for detailed information about `resident` types
+**[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Residents)**
 
------
+---
 
-## 3\. `entity`: The Steel Beam (For Dynamic Objects)
+### `entity`: The Steel Beam (For Dynamic Objects)
 
-* **The "Why":** For representing **complex objects with a dynamic lifetime and size**. This is your primary tool for
-  building the stateful, runtime-managed parts of your program.
-* **The Rules:**
-    * Has **reference semantics**.
-    * Its size can be **dynamic** (it can contain a `List`, `Dict`, etc.).
-    * Lives in the **`dynamic`** memory space (the heap).
-    * Follows the **Theatrical Memory Model**: all sharing and ownership transfers must be explicit. Simple assignment
-      is a compile error.
+**Use when:** You need complex objects with dynamic size and runtime-managed lifetime.
 
-<!-- end list -->
+**Key behavior:** Reference semantics with dynamic size. Explicit sharing required (Theatrical Memory Model).
 
 ```razorforge
-entity Document {
-    title: Text 
-}
+entity Document { title: Text }
 
-let doc1 = Document("My Doc")
-# let doc2 = doc1 # COMPILE ERROR! Must be explicit.
-let doc2 = doc1.share!() # OK: Creates an explicit shared reference. Also, the doc1 is not linked to anything.
+let doc1 = Document(title: "My Doc")
+# let doc2 = doc1  # ERROR! Must be explicit
+let doc2 = doc1.share!()  # OK: Explicit sharing
 ```
 
------
+**[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities)**
 
-## 4\. `choice`: The Switch (For States)
+---
 
-* **The "Why":** For modeling a value that can be one of a small, fixed set of simple, stateless **options**.
-* **The Rules:** A simple enumeration of named states.
+### `choice`: The Switch (For States)
 
-<!-- end list -->
+**Use when:** A value can be one of a small, fixed set of states.
+
+**Key behavior:** Type-safe enumeration. Perfect for pattern matching.
 
 ```razorforge
 choice FileAccess {
@@ -120,16 +96,15 @@ choice FileAccess {
 let mode = FileAccess.READ
 ```
 
------
+**[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Choices)**
 
-## 5\. `variant`: The Shape-Shifter (For Forms)
+---
 
-* **The "Why":** For modeling a value that can take one of several different **structures** or **forms**, where each
-  form can carry a different data payload.
-* **The Rules:** A tagged union. The compiler enforces that you handle all possible forms. Also, the member of all
-  the branches should be all `record`s, otherwise compile error.
+### `variant`: The Shape-Shifter (For Forms)
 
-<!-- end list -->
+**Use when:** A value can take one of several different structures, each carrying different data.
+
+**Key behavior:** Tagged union of records. Exhaustive pattern matching enforced.
 
 ```razorforge
 variant NetworkEvent {
@@ -138,10 +113,127 @@ variant NetworkEvent {
     DATA_RECEIVED(payload: Chunk<u8, 1024>)
 }
 
-let event = NetworkEvent.DATA_RECEIVED(...)
-
 when event {
     is NetworkEvent.CONNECT => show("Connected!"),
-    is NetworkEvent.DATA_RECEIVED(p) => process_payload(p),
-    is NetworkEvent.DISCONNECT => show("Disconnected.")
+    is NetworkEvent.DATA_RECEIVED(p) => process(p),
+    is NetworkEvent.DISCONNECT => show("Disconnected")
 }
+```
+
+**[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Variants)**
+
+---
+
+## Type System Philosophy
+
+RazorForge has a **strong, static type system** with the following characteristics:
+
+- **Explicit Types**: No universal root type
+- **No Implicit Conversions**: All conversions must be explicit
+- **Precision First**: Exact control over memory and performance
+- **Safety Through Explicitness**: Clear, predictable behavior
+
+### Type Categories
+
+- **Numeric Types**
+    - Signed fixed-size integers: `s8`, `s16`, `s32`, `s64`, `s128`
+    - Unsigned fixed-size integers: `u8`, `u16`, `u32`, `u64`, `u128`
+    - IEEE754 binary floating point: `f16`, `f32`, `f64`, `f128`
+    - IEEE754 decimal floating point: `d32`, `d64`, `d128`
+    - System specific integers: `syssint`, `sysuint`
+- **Text Types**: `Text`, `Text8`, `Text16`
+- **Memory Wrappers**: `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`, `Snatched<T>`
+- **Variants**: `Maybe<T>`, `Result<T>`
+- **Collections**: `List<T>`, `Dict<K,V>`, etc.
+
+---
+
+## No Implicit Type Conversions
+
+**Important**: No types are allowed to interoperate without explicit conversion.
+
+```razorforge
+let x: s32 = 42
+let y: s64 = 100
+# let z = x + y  # ERROR: Cannot add s32 and s64
+let z = x.s64() + y  # OK: Explicit conversion
+```
+
+This ensures:
+
+- No surprises with numeric precision
+- Clear performance characteristics
+- Explicit intent in code
+- Prevention of accidental type mixing
+
+---
+
+## Nullable Types
+
+RazorForge uses the `?` suffix for nullable types, integrated with control flow:
+
+```razorforge
+let maybe_value: s32? = try_get_value()
+unless maybe_value:
+    display("No value!")
+    return
+# maybe_value is auto-unwrapped here
+
+# Maybe<T> also available for compatibility
+let opt: Maybe<s32> = try_something()
+when opt {
+    None => display("Nothing"),
+    value => display(value)
+}
+```
+
+---
+
+## When to Use Which Type?
+
+| Need                                 | Use        | Why                                    |
+|--------------------------------------|------------|----------------------------------------|
+| Small fixed-size values              | `record`   | Stack-allocated, fast, value semantics |
+| Global state with stable address     | `resident` | Only type that can be global           |
+| Dynamic collections or complex state | `entity`   | Heap-allocated, dynamic size           |
+| Simple enumeration without data      | `choice`   | Type-safe states                       |
+| Multiple forms with different data   | `variant`  | Tagged union, pattern matching         |
+| Hardware buffers or FFI              | `resident` | Stable address, fixed size             |
+| Math operations on small data        | `record`   | Fast, predictable memory layout        |
+
+---
+
+## Memory Spaces
+
+RazorForge has three distinct memory spaces:
+
+| Space        | Used By               | Lifetime           | Characteristics                    |
+|--------------|-----------------------|--------------------|------------------------------------|
+| `temporary`  | `record`, `choice`    | Function scope     | Stack, fast, automatic cleanup     |
+| `persistent` | Global `resident`     | Application        | Fixed address, never moves         |
+| `dynamic`    | `entity`, local types | Managed by runtime | Heap, flexible, explicitly managed |
+
+---
+
+## Detailed Documentation
+
+### Core Types
+
+- **[Records](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records)** - Value types with fixed size
+- **[Residents](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Residents)** - Fixed-size reference types
+  for permanent objects
+- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities)** - Dynamic reference types
+- **[Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Choices)** - Enumeration types
+- **[Variants](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Variants)** - Tagged unions with data
+
+### Related Topics
+
+- **[Entity Access Modifiers](https://github.com/dj-lumiere/razorforge-lang/wiki/Entity-Access-Modifiers)** - Access
+  control for entities and residents
+- **[RazorForge Resident (Full Documentation)](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)
+  ** - Complete guide to residents
+
+---
+
+This five-part type system provides all the precision tools you need to build performant, safe systems-level code with
+explicit control over memory, performance, and behavior.

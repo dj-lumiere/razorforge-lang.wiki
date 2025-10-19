@@ -1,0 +1,168 @@
+# Records in RazorForge
+
+## Overview
+
+A `record` in RazorForge is a **value type** for simple values where the content *is* the identity. Used for coordinates, math vectors, or small data packets that are cheap to copy.
+
+## The "Why" of Records
+
+Use a `record` when you need:
+- Simple values like coordinates, colors, or configuration data
+- Data that should be copied rather than shared
+- Fixed-size data structures
+- Stack-allocated data for performance
+
+## The Brick Analogy
+
+Think of a `record` as a **brick**:
+- It's a simple, self-contained unit
+- When you need another one, you make a copy
+- Changing one brick doesn't affect any other brick
+- Each brick is independent and complete
+
+## Core Semantics
+
+### Value Semantics (Always Copied)
+
+In RazorForge, `record`s have **value semantics**. Assignment copies the entire value.
+
+```razorforge
+record Point { x: f32, y: f32 }
+
+# Mutability is controlled by the binding
+var p1 = Point(1.0, 2.0)
+p1.x = 99.0  # Allowed because p1 is a 'var'
+
+let p2 = Point(0.0, 0.0)
+# p2.x = 5.0  # COMPILE ERROR! Cannot mutate a 'let'-bound record
+```
+
+## Key Rules
+
+* Has **value semantics**. Assignment copies the entire value.
+* Mostly lives in the **`temporary`** memory space (the stack), but `record` inside `entity` lives in `dynamic` and `record` inside `resident` lives in `persistent`.
+* Must have a **fixed size** known at compile time.
+* Can only contain other `record`s or primitives.
+
+## Available Methods and Operators
+
+| Method / Operator | Type            | Description                                                                                                         |
+|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------|
+| `to_text()`       | Instance Method | Returns a string representation of the record's content. Essential for displaying the record.                       |
+| `to_debug()`      | Instance Method | Returns a detailed debug string showing the record's internal structure and values.                                 |
+| `memory_size()`   | Instance Method | Returns the size of the record in bytes. Useful for memory-conscious systems programming.                           |
+| `hash()`          | Instance Method | Returns a content-based hash value. Essential for using records as dictionary keys since they are immutable values. |
+| `==`              | Operator        | Value equality - compares records by their content. Returns `true` if all fields are equal.                         |
+| `is`              | Operator        | Type check - verifies if a value is of a specific record type.                                                      |
+
+## Example Usage
+
+```razorforge
+record Point { x: f32, y: f32 }
+
+# Mutability is controlled by the binding
+var p1 = Point(1.0, 2.0)
+p1.x = 99.0  # Allowed because p1 is a 'var'
+
+let p2 = Point(1.0, 2.0)
+let p3 = Point(5.0, 15.0)
+# p2.x = 5.0  # COMPILE ERROR! Cannot mutate a 'let'-bound record
+
+# Using instance methods
+show(p1.to_text())       # Output: "Point { x: 99.0, y: 2.0 }"
+show(p1.to_debug())      # Output: (detailed debug representation)
+show(p1.memory_size())   # Output: 8 (two f32s = 8 bytes)
+show(p1.hash())          # Output: (hash value based on content)
+
+# Value equality - compares by content
+let p4 = Point(1.0, 2.0)
+show(p2 == p4)  # Output: true (same content)
+show(p2 == p3)  # Output: false (different content)
+
+# Type checking
+show(p1 is Point)  # Output: true
+
+# Records are perfect as dictionary keys
+let positions: Dict<Point, Text> = {}
+positions[p1] = "Player 1"
+positions[Point(5.0, 15.0)] = "Player 2"
+```
+
+## Complete Example: 3D Vector Math
+
+```razorforge
+record Vec3 {
+    x: f32,
+    y: f32,
+    z: f32
+}
+
+recipe add_vec3(a: Vec3, b: Vec3) -> Vec3 {
+    return Vec3(
+        x: a.x + b.x,
+        y: a.y + b.y,
+        z: a.z + b.z
+    )
+}
+
+recipe dot_product(a: Vec3, b: Vec3) -> f32 {
+    return a.x * b.x + a.y * b.y + a.z * b.z
+}
+
+recipe main() {
+    let v1 = Vec3(1.0, 0.0, 0.0)
+    let v2 = Vec3(0.0, 1.0, 0.0)
+    let v3 = add_vec3(v1, v2)
+
+    show(v3.to_text())  # Output: "Vec3 { x: 1.0, y: 1.0, z: 0.0 }"
+    show(dot_product(v1, v2))  # Output: 0.0
+
+    # Records are stack-allocated and fast
+    show(v1.memory_size())  # Output: 12 (three f32s = 12 bytes)
+}
+```
+
+## Memory Layout
+
+Records have **fixed size** and predictable memory layout:
+
+```razorforge
+record Color {
+    r: u8,
+    g: u8,
+    b: u8,
+    a: u8
+}
+
+let c = Color(255, 128, 64, 255)
+show(c.memory_size())  # Output: 4 (four u8s = 4 bytes)
+
+# Padding example
+record Padded {
+    a: u8,   # 1 byte
+    # 3 bytes padding
+    b: u32,  # 4 bytes
+    c: u8    # 1 byte
+    # 3 bytes padding
+}
+
+let p = Padded(1, 100, 2)
+show(p.memory_size())  # Output: 12 (with padding for alignment)
+```
+
+## When to Use Record vs Entity vs Resident
+
+| Aspect       | `record`                | `resident`                   | `entity`                 |
+|--------------|-------------------------|------------------------------|--------------------------|
+| **Semantics**| Value (Copied)          | Reference (Fixed, Permanent) | Reference (Dynamic)      |
+| **Size**     | Fixed                   | Fixed                        | Dynamic                  |
+| **Memory**   | Stack (temporary)       | Persistent or Dynamic        | Heap (dynamic)           |
+| **Use case** | Simple values           | Global state                 | Complex runtime objects  |
+| **Analogy**  | Brick                   | Foundational Pillar          | Steel Beam               |
+
+## See Also
+
+- [RazorForge Residents](RazorForge-Residents.md) - Fixed-size reference types
+- [RazorForge Entities](RazorForge-Entities.md) - Dynamic reference types
+- [RazorForge Choices](RazorForge-Choices.md) - Enumeration types
+- [RazorForge Data Types](RazorForge-Data-Types.md) - Overview of the type system

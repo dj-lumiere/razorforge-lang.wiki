@@ -2,8 +2,72 @@
 
 ## Overview
 
-Entities in Cake provide object-oriented programming capabilities with intuitive, expressive syntax that prioritizes
-readability and clarity.
+An `entity` in Cake is a **reference type with automatic shared semantics**, designed for representing complex objects
+with unique identity that persist over time and can be shared across your application.
+
+## The "Why" of Entities
+
+Use an `entity` when you need to model:
+
+- Complex objects with unique identity (e.g., `User`, `Document`, `NetworkConnection`)
+- Objects that need to be shared and mutated across different parts of your code
+- Objects with dynamic size (containing `List`, `Dict`, or other collections)
+- Stateful objects that persist over time
+
+## The Steel Beam Analogy
+
+Think of an `entity` as a **steel beam** in a building:
+
+- It's a unique, structural component with a specific identity
+- Different parts of the building can connect to the same beam
+- If the beam is painted (mutated), everyone sees the change
+- The beam persists as long as it's structurally needed
+
+## Core Semantics
+
+### Reference Semantics (Shared by Default)
+
+When you assign an entity, you automatically create a **shared reference** to the original object:
+
+```cake
+entity User:
+    name: Text
+
+let u1 = User("Alice")
+
+# This automatically creates a new shared reference.
+# u1 and u2 now both point to the exact same User object.
+let u2 = u1
+
+# Mutating the object through one reference is visible to all others.
+u2.name = "Alice Smith"
+
+show(u1.name)  # Output: "Alice Smith"
+```
+
+### Automatic Memory Management
+
+Entities are managed by Cake's **Reference Counting (RC)** and **incremental garbage collector**:
+
+- Memory is automatically allocated when you create an entity
+- Memory is automatically freed when no references remain
+- Circular references are detected and cleaned up by the GC
+- You never need to manually free memory
+
+### Identity-Based Equality
+
+Two entities with identical data are still different objects:
+
+```cake
+entity Document:
+    title: Text
+
+let doc1 = Document("Title")
+let doc2 = Document("Title")
+
+# Even though they have the same content, they are different objects
+show(doc1 === doc2)  # Output: false (different identity)
+```
 
 ## Basic Entity Declaration
 
@@ -13,182 +77,102 @@ entity User:
     pass
 ```
 
-## Access Modifiers
+## Thread Safety
 
-Cake uses descriptive access modifiers that clearly express intent.
+### Single-Threaded by Default
 
-### Property Access Control
-
-You can specify different access levels for getters and setters using attributes:
-
-```cake
-entity Account:
-    @[public get, private set]
-    var balance: Decimal = 0.0  # Public read, private write
-    
-    @[public(family) get, private set]  
-    var credit_limit: Decimal = 1000.0  # Protected read, private write
-    
-    @[public get, public(module) set]
-    var account_number: Text  # Public read, internal write
-    
-    @[private get, private set]
-    var pin: Text  # Fully private (equivalent to just 'private var')
-```
-
-This allows fine-grained control over field access without writing explicit getter/setter methods.
-
-### `private` (Private)
-
-- Accessible only within the same instance
-- Cannot be accessed from outside the entity or other instances
-
-```cake
-entity BankAccount:
-    private var balance: s32 = 0
-    private var pin: Text = "0000"
-    
-    public recipe get_balance() -> s32:
-        return me.balance  # Can access own private members
-```
-
-### `public(family)` (Protected)
-
-- Accessible within the entity and its subclasses
-- Supports inheritance hierarchies
-
-```cake
-entity Vehicle:
-    public(family) var engine: Text = "V6"
-    public(family) recipe start_engine():
-        # Protected method for subclasses
-        pass
-
-entity Car from Vehicle:
-    public recipe drive():
-        me.start_engine()  # Can access parent's protected members
-```
-
-### `public(module)` (Internal)
-
-- Accessible within the same module/package
-- Encapsulates implementation details at module level
-
-```cake
-entity DatabaseConnection:
-    public(module) var connection_string: Text
-    public(module) recipe connect():
-        # Internal implementation details
-        pass
-```
-
-### `public` (Public)
-
-- Accessible from anywhere
-- The default visibility for entity members intended for external use
-
-```cake
-entity Calculator:
-    public recipe add(a: s32, b: s32) -> s32:
-        return a + b
-    
-    public var result: s32 = 0
-```
-
-## Common (Static) Members
-
-Use `common` for entity-level members shared across all instances:
+Entities are **not thread-safe by default** for performance:
 
 ```cake
 entity Counter:
-    common private var total_created: s32 = 0
-    private var instance_id: s32
-    
-    public recipe new() -> Counter:
-        common total_created += 1
-        return Counter(instance_id: common total_created)
-    
-    public recipe get_total_count() -> s32:
-        return total_created
+    value: Integer = 0
+
+    public recipe increment():
+        me.value += 1  # Fast, but not thread-safe
 ```
 
-## Self and Parent References
+### Opt-In Thread Safety
 
-### `me` (Self Reference)
-
-- Refers to the current instance (possessive form)
-- Use to access instance members, especially when names might be ambiguous
+Use the `shared` keyword to make entities thread-safe:
 
 ```cake
-entity Person:
-    public var name: Text
-    
-    public recipe set_name(name: Text):
-        me.name = name  # Disambiguates parameter from field
+shared entity ThreadSafeCounter:
+    value: Integer = 0
+
+    public recipe increment():
+        me.value += 1  # Automatically thread-safe with Arc + Mutex
 ```
 
-### `parent` (Super Reference)
+## Key Rules
 
-- Refers to the parent entity
-- Use to call parent methods or access parent members
+1. **Reference semantics** - Always shared on assignment
+2. **Dynamic size** - Can contain collections and other entities
+3. **Heap-allocated** - Lives in dynamic memory space
+4. **Automatic memory management** - RC + GC handles lifecycle
+5. **Single-threaded by default** - Use `shared` for thread safety
+
+## Example: Complete Entity
 
 ```cake
-entity Animal:
-    public recipe speak():
-        # Base implementation
-        pass
+entity ShoppingCart:
+    private var items: List<Item> = []
+    private var total: Decimal = 0.0
+    public var customer: Text
 
-entity Dog from Animal:
-    public recipe speak():
-        parent.speak()  # Call parent method
-        # Additional dog-specific behavior
-        pass
+    public recipe add_item(item: Item):
+        me.items.append(item)
+        me.total += item.price
+
+    public recipe get_total() -> Decimal:
+        return me.total
+
+    public recipe checkout():
+        # Process checkout
+        me.items.clear()
+        me.total = 0.0
+
+# Usage
+let cart = ShoppingCart(customer: "Alice")
+cart.add_item(Item("Book", 29.99))
+
+# Sharing the cart
+let shared_cart = cart  # Automatic shared reference
+shared_cart.add_item(Item("Pen", 2.99))
+
+show(cart.get_total())  # Output: 32.98 (both references see the same cart)
 ```
 
-## Complete Example
+## Contrast with Records
+
+| Aspect        | `entity`                      | `record`                |
+|---------------|-------------------------------|-------------------------|
+| **Semantics** | Reference (Shared)            | Value (Copied)          |
+| **Size**      | Dynamic                       | Fixed                   |
+| **Memory**    | Heap (dynamic space)          | Stack (temporary space) |
+| **Use case**  | Complex objects with identity | Simple values           |
+| **Analogy**   | Steel Beam                    | Brick                   |
 
 ```cake
-entity Employee:
-    # Private data
-    private var salary: Decimal
-    private var employee_id: Text
-    
-    # Protected for subclasses
-    public(family) var department: Text
-    
-    # Internal to module
-    public(module) var start_date: Date
-    
-    # Public interface
-    public var name: Text
-    public var email: Text
-    
-    # Shared across all employees
-    common var company_name: Text = "TechCorp"
-    common var total_employees: Integer = 0
-    
-    public recipe __create__(name: Text, email: Text, department: Text) -> Employee:
-        common total_employees += 1
-        me.name = name
-        me.email = email
-        me.department = department
-        me.employee_id = generate_id()
-        me.start_date = Date.today()
-        return me
-    
-    public recipe get_public_info() -> Text:
-        return f"Name: {me.name}, Email: {me.email}"
-    
-    public(family) recipe get_department_info() -> Text:
-        return f"Department: {me.department}"
-    
-    private recipe get_salary_info() -> Text:
-        return f"Salary: ${me.salary}"
+entity UserEntity:
+    name: Text
 
-entity Manager(Employee):
-    public var team_size: s32 = 0
-    
-    public recipe get_team_info() -> Text:
-        # Can access protected parent members
-        return f"{me.get_department_info()}, Team Size: {me.team_size}"
+record UserRecord:
+    name: Text
+
+let e1 = UserEntity("Alice")
+let e2 = e1  # Shared reference
+e2.name = "Bob"
+show(e1.name)  # Output: "Bob"
+
+let r1 = UserRecord("Alice")
+let r2 = r1  # Copy
+r2.name = "Bob"
+show(r1.name)  # Output: "Alice"
 ```
+
+## See Also
+
+- [Entity Access Modifiers](Entity-Access-Modifiers.md) - Detailed guide on access control
+- [Cake Data Types](Cake-Data-Types.md) - Overview of the three-type system
+- [Cake Memory Model](Cake-Memory-Model.md) - Details on ARC and garbage collection
+- [Cake Concurrency Model](Cake-Concurrency-Model.md) - Thread safety with `shared` keyword

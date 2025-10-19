@@ -1,104 +1,64 @@
-# Cake Data Types: A Guide for Application Developers
+# Cake Data Types
 
-Welcome to the world of Cake's data types. In Cake, everything is designed to be "sweet"—simple, safe, and productive.
-The type system is built on three core concepts that allow you to model any part of your application with clarity and
-confidence.
-
----
-
-## The Three Data Types of Cake
-
-| Keyword      | The "Why" (Intent)                                     | The "What" (Semantics)       | Analogy          |
-|:-------------|:-------------------------------------------------------|:-----------------------------|:-----------------|
-| **`record`** | For simple, disposable **values**.                     | Value Semantics (Copied)     | A **Brick**      |
-| **`entity`** | For complex **objects** with a unique identity.        | Reference Semantics (Shared) | A **Steel Beam** |
-| **`choice`** | For a value that represents one of several **states**. | Enumeration                  | A **Switch**     |
+Welcome to Cake's type system—simple, safe, and productive. Three core types let you model any application with clarity
+and confidence.
 
 ---
 
-## 1. `record`: The Brick (For Values)
+## Overview
 
-* **The "Why":** You use a `record` when you need to represent a simple **value**. It's a temporary piece of data whose
-  identity *is* its content. Think of coordinates, colors, or configuration settings.
-* **The Analogy:** A `record` is like a **brick**. It's a simple, self-contained unit. When you need another one, you
-  make a copy. Changing one brick doesn't affect any other brick.
+| Type         | Purpose                       | Semantics         | Memory     | Analogy        |
+|:-------------|:------------------------------|:------------------|:-----------|:---------------|
+| **`record`** | Simple, disposable values     | Copy (value)      | Stack      | **Brick**      |
+| **`entity`** | Complex objects with identity | Share (reference) | Heap (ARC) | **Steel Beam** |
+| **`choice`** | One of several named states   | Enumeration       | Stack      | **Switch**     |
 
-### Behavior in Cake
+---
 
-In Cake, `record`s are automatically copied on assignment. This makes your code predictable and prevents "spooky action
-at a distance."
+## The Three Types
+
+### 1. `record` — The Brick
+
+**For simple values.** Coordinates, colors, settings.
 
 ```cake
 record Point:
     x: f32
     y: f32
 
-let p1 = Point(10f32, 20f32)
-let p2 = p1 # p2 is a complete, new COPY of p1.
+let p1 = Point(10.0, 20.0)
+let p2 = p1  # Copied
+p2.x = 99.0
+show(p1.x)  # 10.0 (unchanged)
+```
 
-# Mutating p2 does not affect p1.
-p2.x = 99f32
+**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Records)**
 
-show(p1.x) # Output: 10
-````
+---
 
-### Key Rules
+### 2. `entity` — The Steel Beam
 
-* Has **value semantics** (always copied).
-* Its size is fixed.
-* Can only contain other `record`s or primitive types.
-
------
-
-## 2\. `entity`: The Steel Beam (For Objects)
-
-* **The "Why":** You use an `entity` when you need to represent a **complex object with a unique identity** that
-  persists over time and can be shared across your application. Think of a `User`, a `Document`, or a
-  `NetworkConnection`.
-* **The Analogy:** An `entity` is like a **steel beam** in a building. It's a unique, structural component. Different
-  parts of the building can connect to the same beam, and if the beam is painted, everyone sees the change.
-
-### Behavior in Cake
-
-Cake makes sharing `entity`s effortless and safe. When you assign an `entity`, you are automatically creating a new *
-*shared reference** to the original object. The memory is managed for you by Cake's automatic reference counting (ARC)
-and garbage collector (GC).
+**For complex objects with identity.** Users, documents, connections.
 
 ```cake
 entity User:
     name: Text
 
 let u1 = User("Alice")
-
-# This automatically creates a new shared reference. u1 and u2 now
-# both point to the exact same User object.
-let u2 = u1
-
-# Mutating the object through one reference is visible to all others.
+let u2 = u1  # Shared reference
 u2.name = "Alice Smith"
-
-show(u1.name) # Output: "Alice Smith"
+show(u1.name)  # "Alice Smith" (same object!)
 ```
 
-### Key Rules
+**Automatic memory management:** Reference counting + garbage collection.
 
-* Has **reference semantics** (always shared).
-* Its size can be dynamic.
-* Can contain any other type, including `List`s, `Dict`s, and other `entity`s.
+**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)**
 
------
+---
 
-## 3\. `choice`: The Switch (For States)
+### 3. `choice` — The Switch
 
-* **The "Why":** You use a `choice` when a value can be one of a small, fixed set of **states** or options. Think of
-  application status, user roles, or event types.
-* **The Analogy:** A `choice` is like a **light switch**. It can only be in one of a few defined positions (`On`, `Off`,
-  `Dimmed`).
-
-### Behavior in Cake
-
-A `choice` is a simple value type used for clarity and type safety. It prevents you from accidentally using an invalid
-state.
+**For one of several states.** Status values, roles, modes.
 
 ```cake
 choice AppStatus:
@@ -107,22 +67,81 @@ choice AppStatus:
     PAUSED,
     ERROR
 
-var current_status = AppStatus.LOADING
-
-# ... later ...
-current_status = AppStatus.RUNNING
-
-# 'when' expressions are perfect for handling choices.
-when current_status:
+when status:
     is AppStatus.LOADING => show("Please wait..."),
     is AppStatus.RUNNING => show("Welcome!"),
-    else => alert("An error occurred.")
+    else => alert("Error occurred")
 ```
 
-### Key Rules
+**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices)**
 
-* Represents a selection from a finite set of named states.
-* Makes your code self-documenting and safe.
+---
 
-This simple, three-part system provides all the tools you need to build any Cake application, from a simple script to a
-complex web service, with a focus on clarity, safety, and developer happiness.
+## Type System Principles
+
+### Universal Root: `CakeObject`
+
+All types inherit from `CakeObject`:
+
+```
+CakeObject
+├── Integer, Decimal, Fraction
+├── Boolean, Text
+├── List<T>, Dict<K,V>, Set<T>
+└── User-defined entities
+```
+
+### Automatic Numeric Conversions
+
+Numeric types interoperate automatically:
+
+**Hierarchy:** `Decimal` > `Fraction` > `Integer`
+
+```cake
+let a: Integer = 42
+let b: Decimal = 3.14
+let c = a + b  # Decimal (auto-promoted)
+```
+
+### Nullable Types
+
+Use `?` for optional values:
+
+```cake
+let maybe: Integer? = try_get_value()
+unless maybe:
+    return
+# Auto-unwrapped here
+```
+
+---
+
+## Quick Decision Guide
+
+| I need...                        | Use         | Because                         |
+|:---------------------------------|:------------|:--------------------------------|
+| Coordinates, colors              | `record`    | Cheap to copy, value semantics  |
+| User, Document, Connection       | `entity`    | Shared state, unique identity   |
+| Status, role, enum               | `choice`    | Type-safe states                |
+| Dynamic collections (List, Dict) | in `entity` | Only entities hold dynamic data |
+
+---
+
+## Documentation
+
+### Core Types
+
+- **[Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Records)** — Value types
+- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)** — Reference types
+- **[Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices)** — Enumerations
+
+### Related
+
+- **[Entity Access Modifiers](https://github.com/dj-lumiere/razorforge-lang/wiki/Entity-Access-Modifiers)** — Access
+  control
+- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)** — ARC and GC
+- **[Concurrency](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)** — Thread safety
+
+---
+
+*Three simple types. Infinite possibilities.*
