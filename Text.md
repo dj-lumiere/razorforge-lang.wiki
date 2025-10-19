@@ -146,7 +146,7 @@ let copy8 = ascii # Full copy, 32 characters * 8 bits
 **Characteristics:**
 
 - **Value semantics**: Copied by value on assignment
-- **Fixed capacity**: N characters maximum
+- **Fixed capacity**: `N` characters maximum
 - **Immutable**: Cannot be modified after creation
 - **Stack-allocated**: Lives in temporary space by default
 - **Generic**: Works with any letter type
@@ -159,7 +159,7 @@ use `FixedTextBuffer<T, N>`.
 ```razorforge
 # Generic syntax - explicit type parameters required
 let message: FixedText<letter, 64> = FixedText("Hello, World!")
-# message.push_str("!")  # ERROR: FixedText is immutable
+# message.extend("!")  # ERROR: FixedText is immutable
 # Maximum 64 characters (32 bits per character, UTF-32 default)
 
 let log: FixedText<letter8, 256> = FixedText("System started")
@@ -191,17 +191,17 @@ let buffer: FixedText<letter16, 128> = FixedText("Text here")
 ```razorforge
 # Generic syntax - explicit type parameters required
 let message: FixedTextBuffer<letter, 64> = FixedTextBuffer()
-message.push_str("Hello")
-message.push_str(", World!")
+message.extend("Hello")
+message.extend(", World!")
 # Maximum 64 characters (32 bits per character, UTF-32 default)
 
 let log: FixedTextBuffer<letter8, 256> = FixedTextBuffer()
-log.push_str("System started")
-log.push_str(" - OK")
+log.extend("System started")
+log.extend(" - OK")
 # Maximum 256 characters (8 bits per character, UTF-8 default)
 
 let buffer: FixedTextBuffer<letter16, 128> = FixedTextBuffer()
-buffer.push_str("Text here")
+buffer.extend("Text here")
 # Maximum 128 characters (16 bits per character, UTF-16 default)
 
 # Mutable counterpart to FixedText<T, N>
@@ -212,12 +212,12 @@ buffer.push_str("Text here")
 
 ```razorforge
 let text1: FixedTextBuffer<letter, 32> = FixedTextBuffer()
-text1.push_str("Hello")
+text1.extend("Hello")
 
 let text2 = text1  # Both reference the same buffer!
-text2.push_str(" World")
+text2.extend(" World")
 
-write!(text1)  # Prints: "Hello World" (shared mutation)
+show(text1)  # Prints: "Hello World" (shared mutation)
 ```
 
 **Use Cases:**
@@ -363,9 +363,9 @@ let new_letter = letter(code + 1)   # Explicit
 ```razorforge
 # Building mutable text with TextBuffer
 var buffer: TextBuffer<letter8> = TextBuffer()
-buffer.extend("Hello")    # Append all letters from "Hello"
+buffer.extend(t8"Hello")    # Append all letters from "Hello"
 buffer.append(l8' ')
-buffer.extend("World")
+buffer.extend(t8"World")
 
 # In-place modification (only with TextBuffer)
 buffer[6] = l8'U'  # Changes "World" to "Uorld"
