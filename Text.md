@@ -73,7 +73,7 @@ text" # It supports multiline by default!
 
 **Characteristics:**
 
-- **Entity semantics**: Shared references (use `share!()`, `clone!()`)
+- **Entity semantics**: Shared references (use `share!()`, `copy!()`)
 - **Dynamic capacity**: Size determined at creation
 - **Immutable**: Cannot be modified after creation
 - **Generic**: Works with any letter type (`letter`, `letter8`, `letter16`)
@@ -110,7 +110,7 @@ buffer8[0] = l8'h'  # Modify in place
 
 **Characteristics:**
 
-- **Entity semantics**: Shared references (use `share!()`, `clone!()`)
+- **Entity semantics**: Shared references (use `share!()`, `copy!()`)
 - **Dynamic capacity**: Grows as needed
 - **Mutable**: Can be modified
 - **Generic**: Works with any letter type

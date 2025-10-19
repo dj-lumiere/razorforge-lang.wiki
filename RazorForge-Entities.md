@@ -115,16 +115,42 @@ hijacking doc as h {
 
 ## Available Methods and Operators
 
-| Method / Operator | Type            | Description                                                                                                                                              |
-|-------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for showing objects.                          |
-| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                                        |
-| `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                                  |
-| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                                     |
-| `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content.              |
-| `==`              | Operator        | Value equality - compares entities by their content. `Document("Title") == Document("Title")` returns `true`. More intuitive default.                    |
-| `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                                           |
-| `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.                            |
+| Method / Operator | Type            | Description                                                                                                                                 |
+|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for displaying objects.          |
+| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                           |
+| `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                     |
+| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                        |
+| `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
+| `==`              | Operator        | Value equality - compares entities by their content. `Document("Title") == Document("Title")` returns `true`. More intuitive default.       |
+| `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                              |
+| `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.               |
+
+## Hashing and Collections
+
+**Entities are not hashable** and cannot be used as `Dict` keys or in `Set` collections, with **one exception**:
+`Text<T>`.
+
+**Exception: `Text<T>` is hashable** since it is immutable and using text as dictionary keys is an extremely common
+pattern for configuration maps, caches, and lookups.
+
+```razorforge
+# ✓ Text can be used as Dict key (the only hashable entity)
+let config: Dict<Text<letter>, s32> = {}
+config.insert("max_connections", 100)
+config.insert("timeout", 5000)
+
+# ✗ Other entities cannot be used as keys or in sets
+entity Document { title: Text<letter> }
+# let docs: Set<Document> = {}  # COMPILE ERROR: Document is not hashable
+# let map: Dict<Document, s32> = {}  # COMPILE ERROR: Document is not hashable
+
+# ✓ Use records for hashable keys instead
+record DocumentId { id: u64 }
+let map: Dict<DocumentId, Document> = {}
+```
+
+If you need to use entities as keys, extract an immutable record key based on `id()` or other stable fields.
 
 ## Example Usage
 
@@ -137,14 +163,13 @@ let doc1 = Document(title: "My Doc")
 # let doc2 = doc1  # COMPILE ERROR! Must be explicit in RazorForge
 let doc2 = doc1.share!()  # OK: Creates an explicit shared reference
 let doc3 = Document(title: "My Doc")
-let doc4 = doc1.clone!()  # Deep copy
+let doc4 = doc1.copy!()  # Deep copy
 
 # Using instance methods
-show(doc1.to_text())       # Output: "Document(id: 98765, title: My Doc)"
+show(doc1.to_text())       # Output: "Document(title: My Doc)"
 show(doc1.to_debug())      # Output: (detailed debug representation)
 show(doc1.memory_size())   # Output: (size in bytes, varies with Text length)
 show(doc1.id())            # Output: 98765 (unique identifier)
-show(doc1.hash())          # Output: (hash based on id)
 
 # Value equality - compares by content
 show(doc1 == doc3)  # Output: true (same content, different objects)
@@ -153,22 +178,16 @@ show(doc1 == doc2)  # Output: true (same object, same content)
 # Reference equality - checks if same instance
 show(doc1 === doc2)  # Output: true (same object instance)
 show(doc1 === doc3)  # Output: false (different objects, same content)
-show(doc1 === doc4)  # Output: false (clone is a different object)
+show(doc1 === doc4)  # Output: false (copy is a different object)
 
 # Type checking
 show(doc1 is Document)  # Output: true
 
-# Entities can be used in collections by identity
-let documents: Set<Document> = {}
-documents.add(doc1)
-documents.add(doc2)  # Won't add duplicate (same identity as doc1)
-documents.add(doc3)  # Will add (different identity)
-show(documents.size())  # Output: 2
-
-# Deep copying with clone()
-doc4.title = "New Title"
-show(doc1.title)  # Output: "My Doc" (clone is independent)
-show(doc4.title)  # Output: "New Title"
+# Deep copying with copy()
+let doc5 = doc1.copy!()
+doc5.title = "New Title"
+show(doc1.title)  # Output: "My Doc" (copy is independent)
+show(doc5.title)  # Output: "New Title"
 ```
 
 ## Complete Example: Task Manager
@@ -265,7 +284,7 @@ This explicitness provides:
 | **Memory**    | Heap (dynamic)          | Persistent or Dynamic        | Stack          |
 | **Global?**   | No ✗                    | Yes ✓                        | No ✗           |
 | **Contains**  | Anything                | Records, Residents           | Records only   |
-| **Explicit**  | Yes (share!/clone!)     | Yes (hijack)                 | N/A            |
+| **Explicit**  | Yes (share!/copy!)      | Yes (hijack)                 | N/A            |
 | **Use case**  | Complex runtime objects | Global state                 | Simple values  |
 | **Analogy**   | Steel Beam              | Foundational Pillar          | Brick          |
 

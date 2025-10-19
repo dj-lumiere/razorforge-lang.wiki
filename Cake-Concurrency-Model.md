@@ -2,174 +2,283 @@
 
 ## Overview
 
-Cake is an application language designed for developer happiness and ergonomics. Its concurrency model prioritizes
-safety and clarity while handling complexity automatically.
+Cake uses the **actor model** for concurrency—a proven approach from languages like Erlang, Elixir, and Swift. Each
+`shared` entity runs in its own thread, processing messages one at a time. This eliminates race conditions while keeping
+the syntax simple.
 
 ## Core Principles
 
-- **Message passing by default**: Communicate by sending messages, not sharing memory
-- **Explicit sharing when needed**: Thread-safe sharing requires one keyword
-- **Automatic lock management**: No manual mutex operations
-- **Compiler guidance**: Clear errors with helpful suggestions
+- **Actors, not locks**: Each `shared` entity is an independent actor
+- **Message passing**: Method calls become messages sent to actors
+- **Serial processing**: Each actor processes one message at a time (no races!)
+- **True parallelism**: Multiple actors run in parallel
+- **Simple syntax**: No explicit locking ceremony
 
-## Thread Safety in Cake
+## The Actor Model
 
-### Default: Not Thread-Safe
+### What is an Actor?
 
-Entities in Cake are **not thread-safe by default**. They use reference counting (RC) for memory management in
-single-threaded contexts.
+An **actor** is an isolated unit of computation with:
+
+- **Private state**: No shared memory with other actors
+- **Mailbox**: Receives messages from other actors
+- **Serial processing**: Handles one message at a time
+- **Message-based communication**: Sends messages to other actors
+
+### Creating an Actor
+
+Use the `shared` keyword to create an actor:
+
+```cake
+entity Counter:
+    value: s32
+
+    recipe increment():
+        me.value += 1
+
+    recipe get() -> s32:
+        return me.value
+
+# Create an actor (spawns a thread)
+shared let counter = Counter(value: 0)
+```
+
+**What happens under the hood:**
+
+1. A new thread is spawned for the `counter` actor
+2. The `Counter` entity runs in this thread
+3. A message channel is created for communication
+4. Method calls become messages sent to the actor's mailbox
+
+### Sending Messages (Method Calls)
+
+```cake
+shared let counter = Counter(value: 0)
+
+# These method calls become messages
+counter.increment()  # Sends "increment" message
+counter.increment()  # Sends another message
+let value = counter.get()  # Sends "get" message, waits for response
+```
+
+**Message processing:**
+
+- Each message is processed serially (one at a time)
+- No race conditions—the actor's state is never accessed concurrently
+- Void methods return immediately (fire-and-forget)
+- Methods with return values block until the actor responds
+
+### Example: Safe Counter
+
+```cake
+entity Counter:
+    value: s32
+
+    recipe increment():
+        me.value += 1
+
+    recipe decrement():
+        me.value -= 1
+
+    recipe get() -> s32:
+        return me.value
+
+shared let counter = Counter(value: 0)
+
+# Spawn 10 tasks that all increment
+for i in 0 to 10:
+    spawn_task:
+        for j in 0 to 100:
+            counter.increment()
+
+# Wait for all tasks to finish
+# counter.get() will return 1000 (always correct, no races!)
+show(counter.get())  # Output: 1000
+```
+
+**Why this works:**
+
+- Each `increment()` is a message sent to the actor
+- The actor processes messages one at a time
+- No two threads access `value` simultaneously
+- Result is always correct, no locks needed!
+
+## Regular Entities vs Shared Actors
+
+### Regular Entity (Single-threaded)
 
 ```cake
 entity Document:
     title: Text
     pages: List<Page>
 
-let doc = Document("Report", [])
-doc.title = "Updated"  # Fast: just RC, no locks
+let doc = Document(title: "Report", pages: [])
+doc.title = "Updated"  # Direct field access, fast
 ```
 
-### Making Entities Thread-Safe
+**Characteristics:**
 
-Use the `shared` keyword to make an entity thread-safe (Arc + Mutex):
+- ✅ Fast (no message passing overhead)
+- ✅ Direct access to fields and methods
+- ❌ Cannot be sent to other tasks
+- ❌ Single-threaded only
+
+### Shared Actor (Multi-threaded)
 
 ```cake
-# Option 1: Modifier on let
-shared let doc = Document("Report", [])
+shared let doc = Document(title: "Report", pages: [])
 
-# Option 2: Method call
-let doc = Document("Report", []).shared()
+# Method calls only (field access forbidden)
+doc.set_title("Updated")  # Sends message to actor
+let title = doc.get_title()  # Sends message, waits for response
 ```
 
-Once marked as `shared`, the entity:
+**Characteristics:**
 
-- Uses Arc (atomic reference counting) instead of RC
-- Automatically locks/unlocks on every field access
-- Can be safely sent to other tasks
+- ✅ Thread-safe by design
+- ✅ Can be accessed from multiple tasks
+- ✅ No race conditions
+- ❌ Message passing overhead
+- ❌ Cannot access fields directly (must use methods)
+
+## Field Access Rules
+
+**Regular entities:** Direct field access allowed
 
 ```cake
-shared let doc = Document("Report", [])
-doc.title = "Updated"  # Acquires lock, updates, releases lock
+let doc = Document(title: "Report", pages: [])
+doc.title = "Updated"  # OK
+let t = doc.title  # OK
 ```
 
-## Concurrent Programming
+**Shared actors:** Field access forbidden
 
-### Spawning Tasks
+```cake
+shared let doc = Document(title: "Report", pages: [])
+# doc.title = "Updated"  # ERROR: Cannot access fields on shared entity
+# let t = doc.title  # ERROR: Cannot access fields on shared entity
+
+# Must use methods:
+doc.set_title("Updated")  # OK
+let t = doc.get_title()  # OK
+```
+
+**Why?** Field access would require implicit locking with race conditions between operations. Methods make the
+message-passing explicit and atomic.
+
+## Atomic Operations
+
+**The problem with field access:**
+
+```cake
+# This would be broken with field access:
+if shared_account.balance >= 100:  # Read message 1
+    shared_account.balance -= 100  # Write message 2
+    # Another task could have modified balance between messages!
+```
+
+**The solution: Atomic methods**
+
+```cake
+entity BankAccount:
+    balance: s32
+
+    recipe withdraw_if_available(amount: s32) -> bool:
+        # This entire method runs atomically in the actor
+        if me.balance >= amount:
+            me.balance -= amount
+            return true
+        return false
+
+shared let account = BankAccount(balance: 1000)
+
+# One message, atomic operation
+if account.withdraw_if_available(100):
+    show("Withdrawal successful")
+```
+
+**Design guideline:** For multi-step operations, create a method that encapsulates the entire operation.
+
+## Spawning Tasks
 
 Use `spawn_task` to run code concurrently:
 
 ```cake
-suspended recipe worker(msg: Text):
-    show("Worker: {msg}")
+suspended recipe worker(name: Text):
+    show("Worker {name} started")
+    # Do work...
 
-# Spawn a task
-spawn_task(worker, "Hello")
+# Spawn tasks
+spawn_task(worker, "Alice")
+spawn_task(worker, "Bob")
 ```
 
-### Sharing Data Across Tasks
+### Sharing Actors Across Tasks
 
-The compiler enforces thread-safety at `spawn_task`:
+Actors can be safely shared across tasks:
 
 ```cake
-let doc = Document("Report", [])
-spawn_task(process, doc)
-# Error: Cannot send Document to another task
-# Help: Make it thread-safe with:
-#   shared let doc = Document("Report", [])
+shared let counter = Counter(value: 0)
+
+# Multiple tasks can access the same actor
+for i in 0 to 10:
+    let worker_id = i
+    spawn_task:
+        for j in 0 to 100:
+            counter.increment()
+        show("Worker {worker_id} done")
 ```
 
-Correct version:
+All tasks send messages to the same actor, which processes them serially.
 
-```cake
-shared let doc = Document("Report", [])
-spawn_task(worker1, doc)  # OK
-spawn_task(worker2, doc)  # OK - both can access safely
+## No Exposed Channels
+
+**Channels are NOT exposed in Cake.** They're used internally to implement the actor model, but you don't use them
+directly.
+
+**Why:**
+
+- Actors cover all use cases for application development
+- Simpler mental model (everything is an actor)
+- No choice paralysis (one way to do concurrency)
+
+**If you need channels, use RazorForge:**
+
+```razorforge
+# RazorForge has channels
+let (tx, rx) = channel<Message>()
+tx.send(msg)
+rx.receive()
 ```
 
-### Message Passing (Recommended)
-
-For most concurrent programming, use channels instead of shared state:
+**In Cake, just use actors:**
 
 ```cake
-# Create a channel
-let (sender, receiver) = Channel<Message>()
+# Want to send messages? Use an actor
+entity MessageHandler:
+    messages: List<Message>
 
-# Spawn worker that receives messages
-suspended recipe worker(rx: Receiver<Message>):
-    for msg in rx:
-        process(msg)
+    recipe handle(msg: Message):
+        me.messages.push(msg)
 
-spawn_task(worker, receiver)
+    recipe get_all() -> List<Message>:
+        return me.messages
 
-# Send messages from main task
-sender.send(Message("Hello"))
-sender.send(Message("World"))
-```
-
-Message passing advantages:
-
-- No locks needed
-- Clear data flow
-- Easier to reason about
-- Prevents data races by design
-
-## Async/Await
-
-Cake uses stackless async (like Rust, JavaScript, Python):
-
-```cake
-suspended recipe fetch_user(id: Integer) -> Result<User>:
-    let response = waitfor http_client.get(f"/users/{id}")
-    unless response:
-        return Error("Network error")
-    
-    return parse_user(response)
-```
-
-### Locks and Await
-
-**Important**: Locks are automatically released at `waitfor` points to prevent deadlocks:
-
-```cake
-shared let doc = Document("Report", [])
-
-suspended recipe update():
-    doc.title = "Starting"     # Acquires + releases lock
-    waitfor network_call()     # Lock MUST be released here
-    doc.title = "Done"         # Acquires + releases lock again
-```
-
-You cannot hold a lock across `waitfor`. This is enforced to prevent deadlocks.
-
-### Multi-Step Atomic Updates
-
-If you need multiple field updates to be atomic:
-
-```cake
-suspended recipe atomic_update(doc: Document):
-    # Option 1: Do all updates between await points
-    doc.title = "New Title"
-    doc.updated_at = DateTime.now()
-    doc.version += 1
-    # All three happen atomically (one lock acquisition)
-    
-    waitfor save_to_disk(doc)
-    
-    # Option 2: Use a transaction entity
-    let changes = Changes(...)
-    waitfor doc.apply_transaction(changes)
+shared let handler = MessageHandler(messages: [])
+handler.handle(Message("Hello"))
 ```
 
 ## Performance Characteristics
 
-| Operation       | Single-threaded | Shared (thread-safe) |
-|-----------------|-----------------|----------------------|
-| Field read      | O(1)            | O(1) + mutex lock    |
-| Field write     | O(1)            | O(1) + mutex lock    |
-| Method call     | O(1)            | O(1) + mutex lock    |
-| Memory overhead | RC only         | Arc + Mutex          |
+| Operation            | Regular Entity | Shared Actor    |
+|----------------------|----------------|-----------------|
+| Method call          | Direct (fast)  | Message passing |
+| Field access         | O(1)           | Not allowed     |
+| Memory overhead      | RC only        | Arc + Channel   |
+| Concurrency overhead | None           | Thread + Queue  |
 
-**Rule of thumb**: Use `shared` only when you actually need to access data from multiple tasks. For single-task async
-code, regular entities are enough.
+**Rule of thumb**: Use regular entities for single-task code. Use `shared` only when you need to access data from
+multiple tasks.
 
 ## Common Patterns
 
@@ -177,125 +286,250 @@ code, regular entities are enough.
 
 ```cake
 record Task:
-    id: Integer
+    id: s32
     data: Text
 
-let (tx, rx) = Channel<Task>()
+# Use an actor as the task queue
+entity TaskQueue:
+    tasks: List<Task>
+
+    recipe push(task: Task):
+        me.tasks.push(task)
+
+    recipe pop() -> Option<Task>:
+        if me.tasks.is_empty():
+            return None
+        return Some(me.tasks.pop())
+
+shared let queue = TaskQueue(tasks: [])
 
 # Spawn worker pool
 for i in 0 to 4:
-    suspended recipe worker(id: Integer, receiver: Receiver<Task>):
-        for task in receiver:
-            show("Worker {id} processing task {task.id}")
-            process(task)
-    
-    spawn_task(worker, i, rx)
+    suspended recipe worker(id: s32):
+        loop:
+            when queue.pop():
+                is Some(task) =>
+                    show("Worker {id} processing task {task.id}")
+                    process(task),
+                is None => {}  # Queue empty, try again
+
+    spawn_task(worker, i)
 
 # Send work
 for task in tasks:
-    tx.send(task)
+    queue.push(task)
 ```
 
-### Shared Cache
+### Shared Cache Actor
 
 ```cake
-shared let cache = Dict<Text, Data>()
+entity Cache:
+    data: Dict<Text, Text>
 
-suspended recipe fetch_with_cache(key: Text) -> Data:
+    recipe get(key: Text) -> Option<Text>:
+        return me.data.get(key)
+
+    recipe set(key: Text, value: Text):
+        me.data[key] = value
+
+shared let cache = Cache(data: {})
+
+suspended recipe fetch_with_cache(key: Text) -> Text:
     # Check cache
-    unless cache.contains(key):
-        let data = waitfor fetch_from_network(key)
-        cache[key] = data
-        return data
-    
-    return cache[key]
+    when cache.get(key):
+        is Some(value) => return value,
+        is None => {}
+
+    # Fetch from network
+    let data = waitfor fetch_from_network(key)
+    cache.set(key, data)
+    return data
 ```
 
-### Fan-out/Fan-in
+### Counter Service
 
 ```cake
-suspended recipe parallel_process(items: List<Item>) -> List<Result>:
-    let (tx, rx) = channel<Result>()
-    
-    # Fan-out: spawn task for each item
-    for item in items:
-        suspended recipe process_one(item: Item, sender: Sender<Result>):
-            let result = waitfor expensive_operation(item)
-            sender.send(result)
-        
-        spawn_task(process_one, item, tx)
-    
-    # Fan-in: collect results
-    var results = List<Result>()
-    for i in 0 to items.length:
-        results.push(waitfor rx.receive())
-    
-    return results
+entity Counter:
+    counts: Dict<Text, s32>
+
+    recipe increment(name: Text) -> s32:
+        let current = me.counts.get(name).unwrap_or(0)
+        let new_value = current + 1
+        me.counts[name] = new_value
+        return new_value
+
+    recipe get(name: Text) -> s32:
+        return me.counts.get(name).unwrap_or(0)
+
+shared let counter = Counter(counts: {})
+
+# Multiple tasks can safely update different counters
+for i in 0 to 100:
+    spawn_task:
+        counter.increment("requests")
+        counter.increment("user_{i}")
 ```
 
 ## Comparison with RazorForge
 
-In RazorForge, memory tokens are explicit and manual:
+| Aspect           | Cake (Actor Model)     | RazorForge (Primitives)                  |
+|------------------|------------------------|------------------------------------------|
+| **Philosophy**   | "Just use actors"      | "Choose your primitive"                  |
+| **Primitives**   | Actors only            | Atomics, Mutex, Channels, Weak refs      |
+| **Syntax**       | `counter.increment()`  | `locking counter as c { c.increment() }` |
+| **Field Access** | Forbidden on actors    | Allowed in lock scope                    |
+| **Channels**     | Not exposed (internal) | Exposed for direct use                   |
+| **Atomics**      | Not exposed            | Exposed for lock-free ops                |
+| **Control**      | Automatic/implicit     | Explicit/manual                          |
+| **Overhead**     | Message passing always | Only when you choose mutex               |
+| **Use Case**     | Applications, scripts  | Systems programming                      |
+
+### RazorForge: Explicit Primitives
 
 ```razorforge
-# RazorForge: Explicit everything
-let doc = Document(...)
-let shared = doc.share!()           # Single-threaded RC
-let thread = doc.thread_share!()    # Multi-threaded Arc + Mutex
+let counter = Counter(value: 0).thread_share!()
 
-let guard = thread.lock!()          # Manual lock
-guard.title = "New"
-drop(guard)                         # Manual unlock
+# Explicit locking required
+locking counter as c {
+    c.value += 1
+}
+
+# Or use atomics
+let atomic_counter = atomic(0)
+atomic_counter.fetch_add(1)
+
+# Or use channels
+let (tx, rx) = channel<Message>()
+tx.send(msg)
 ```
 
-Cake handles this automatically:
+**Characteristics:**
+
+- 4 primitives to choose from
+- Explicit control over lock scope
+- Can batch operations, use atomics, or message pass
+- More verbose but more control
+- For systems programming
+
+### Cake: Actor Model Only
 
 ```cake
-# Cake: Automatic management
-shared let doc = Document(...)
-doc.title = "New"  # Locks automatically
+shared let counter = Counter(value: 0)
+
+# Method calls are messages (no explicit locking)
+counter.increment()
+counter.increment()
 ```
+
+**Characteristics:**
+
+- One way to do concurrency (actors)
+- Simple, no locking ceremony
+- Safe by default
+- Message passing overhead
+- For application development
 
 ## Best Practices
 
-1. **Prefer message passing over shared state**
-    - Use channels for communication
-    - Share data only when necessary
+1. **Design actor interfaces carefully**
+    - Create methods for atomic operations
+    - Avoid exposing internal state
+    - Think in terms of messages/requests
 
-2. **Mark shared entities explicitly**
-    - Use `shared` keyword at creation
-    - Makes thread-safety visible
+2. **Keep actors focused**
+    - One responsibility per actor
+    - Avoid "god objects"
+    - Easy to reason about message flow
 
-3. **Keep critical sections small**
-    - Minimize field accesses between `waitfor` points
-    - Each `waitfor` releases all locks
+3. **Minimize message passing**
+    - Batch operations when possible
+    - Don't create actors for simple data
+    - Regular entities are faster for single-task code
 
-4. **Use immutable data when possible**
-    - Pass copies of data through channels
-    - Reduces need for locking
+4. **Prefer immutable messages**
+    - Pass records (value types) in messages
+    - Reduces coupling between actors
+    - Easier to reason about
 
-5. **Avoid shared collections**
-    - Shared Dict/List have high lock contention
-    - Consider message-based alternatives
+5. **Avoid blocking operations in actors**
+    - Don't call `waitfor` inside entity methods
+    - Actors should process messages quickly
+    - Use separate actors for I/O
 
 ## Error Messages
 
-The compiler provides helpful guidance:
+The compiler enforces actor rules:
 
 ```cake
-let doc = Document(...)
-spawn_task(worker, doc)
+shared let counter = Counter(value: 0)
+counter.value = 100
 ```
 
 ```
-Error: Cannot send Document to another task
-  --> main.cake:15:16
+Error: Cannot access field 'value' on shared entity
+  --> main.cake:15:9
    |
-15 |     spawn_task(worker, doc)
-   |                        ^^^ Document is not thread-safe
+15 |     counter.value = 100
+   |     ^^^^^^^^^^^^^ shared entities must use methods, not field access
    |
-Help: Make the entity thread-safe:
-   shared let doc = Document(...)
-Or use:
-   let doc = Document(...).shared()
+Help: Define a method in the Counter entity:
+   recipe set_value(new_value: s32):
+       me.value = new_value
+Then call:
+   counter.set_value(100)
 ```
+
+## Actor Model Benefits
+
+✅ **No race conditions** - Serial message processing guarantees safety
+✅ **Simple syntax** - No explicit locking ceremony
+✅ **True parallelism** - Multiple actors run simultaneously
+✅ **Fault isolation** - Actors are independent (future: supervision trees)
+✅ **Scales well** - Proven model (Erlang systems run millions of actors)
+
+## When to Use Actors
+
+**Use `shared` actors when:**
+
+- Multiple tasks need access to the same stateful resource
+- You need thread-safe counters, caches, or registries
+- You want simple concurrency without locks
+
+**Use regular entities when:**
+
+- Single-task code (even with `waitfor`)
+- Performance-critical paths
+- Simple data structures passed between tasks
+
+**Need channels?**
+
+- Channels are not exposed in Cake
+- Use RazorForge if you need low-level channel primitives
+
+## Summary
+
+Cake provides **one concurrency model: actors.**
+
+```cake
+# Define an entity
+entity MyService:
+    state: s32
+
+    recipe do_thing():
+        me.state += 1
+
+# Make it an actor
+shared let service = MyService(state: 0)
+
+# Send messages (method calls)
+service.do_thing()  # Safe, no locks needed!
+```
+
+**What you write:** Simple method calls
+**What happens:** Messages sent to actor, processed serially
+**What you get:** Thread-safety without thinking about it
+
+**No channels, no locks, no atomics—just actors.**
+
+For complex concurrency needs, use RazorForge's low-level primitives. For application development, Cake's actors are all
+you need.
