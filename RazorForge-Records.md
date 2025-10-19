@@ -27,7 +27,8 @@ Think of a `record` as a **brick**:
 
 ### Value Semantics (Always Copied)
 
-In RazorForge, `record`s have **value semantics**. Assignment copies the entire value. Records are **immutable through** - use the `with` statement to create modified copies.
+In RazorForge, `record`s have **value semantics**. Assignment copies the entire value. Records are **immutable through
+** - use the `with` statement to create modified copies.
 
 ```razorforge
 record Point { x: f32, y: f32 }

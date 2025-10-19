@@ -58,6 +58,34 @@ persistent = { region = "sram", size = "48kib", start = "0x20004000" }
 
 Without a persistent space defined, attempting to use `resident` will result in a compile error.
 
+**[See Memory Model documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)** for
+detailed information on memory spaces and configuration.
+
+### The Theatrical Memory Model Requirement
+
+Residents require **scoped access patterns** (`viewing`/`hijacking`) for safe access to global state. This is part of
+RazorForge's Theatrical Memory Model, which enforces explicit, scope-bound access to shared resources.
+
+```razorforge
+global var logger = SystemLogger()
+
+recipe example() {
+    # Must use scoped access patterns
+    hijacking logger as h {
+        h.log("Event occurred")
+    }
+
+    viewing logger as v {
+        show(v.log_count)
+    }
+}
+```
+
+Direct access to global residents without scoped access patterns is a compile error.
+
+**[See Memory Model documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)** for
+complete details on the Theatrical Memory Model, scoped access patterns, and token-based access methods.
+
 ---
 
 ## When to Use Residents
@@ -442,21 +470,23 @@ All fixed collections are `resident` types designed for:
 RazorForge's `resident` type provides a powerful hybrid between stack-allocated `record`s and heap-allocated `entity`s.
 It is essential for:
 
-- **Freestanding/embedded programming** - Global state without heap allocation
-- **Real-time systems** - Predictable performance and fixed memory usage
-- **High-performance code** - Reference semantics with compile-time size guarantees
-- **Global shared state** - Persistent memory space for system resources
+- **Freestanding/embedded programming**—Global state without heap allocation
+- **Real-time systems**—Predictable performance and fixed memory usage
+- **High-performance code**—Reference semantics with compile-time size guarantees
+- **Global shared state**—Persistent memory space for system resources
 
 ---
 
 ## See Also
 
-- [RazorForge Memory Access Rules](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules) -
+- [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Theatrical
+  Memory
+  Model, memory spaces, and scoped access patterns
+- [RazorForge Memory Access Rules](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)—
   Complete `viewing`/`hijacking` documentation
-- [RazorForge Records](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records) - Value types
-- [RazorForge Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities) - Dynamic reference
-  types
-- [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types) - Overview of the
-  type system
-- [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) - Fixed collections and performance
+- [RazorForge Records](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records)—Value types
+- [RazorForge Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities)—Dynamic reference types
+- [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)—Overview of the type
+  system
+- [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Fixed collections and performance
   characteristics

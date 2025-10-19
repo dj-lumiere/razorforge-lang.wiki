@@ -14,6 +14,28 @@ Use an `entity` when you need:
 - Runtime-managed stateful objects
 - Objects that can be shared across the application
 
+### The Dynamic Space and Allocation Strategy Requirement
+
+The `entity` keyword is **only available when the dynamic memory space is configured** in your freestanding mode
+configuration (`target/declare.toml`), along with an allocation strategy. If you're using OS-symbiotic mode, the dynamic
+space is always available.
+
+```toml
+# target/declare.toml (freestanding mode)
+[memory.spaces]
+dynamic = { region = "heap", size = "256kib", start = "0x20010000" }
+
+[memory.allocation]
+strategy = "bump"  # or "buddy", "slab", etc.
+```
+
+Without a dynamic space and allocation strategy defined, attempting to use `entity` will result in a compile error.
+
+**[See Memory Model documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)** for
+detailed information on memory spaces and allocation strategies.
+
+---
+
 ## The Steel Beam Analogy
 
 Think of an `entity` as a **steel beam** in a building:
@@ -32,13 +54,16 @@ Simple assignment is a compile error.
 
 ```razorforge
 entity Document {
-    title: Text
+    title: Text<letter>
 }
 
 let doc1 = Document(title: "My Doc")
 # let doc2 = doc1  # COMPILE ERROR! Must be explicit.
 let doc2 = doc1.share!()  # OK: Creates an explicit shared reference
 ```
+
+**[See Memory Model documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)** for
+complete details on the Theatrical Memory Model and access patterns.
 
 ### Dynamic Size
 
@@ -247,7 +272,10 @@ This explicitness provides:
 
 ## See Also
 
-- [RazorForge Records](RazorForge-Records.md) - Value types
-- [RazorForge Residents](RazorForge-Residents.md) - Fixed-size reference types
-- [Entity Access Modifiers](Entity-Access-Modifiers.md) - Access control for entities
-- [RazorForge Data Types](RazorForge-Data-Types.md) - Overview of the type system
+- [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Theatrical
+  Memory
+  Model, memory spaces, and allocation strategies
+- [RazorForge Records](RazorForge-Records.md)—Value types
+- [RazorForge Residents](RazorForge-Residents.md)—Fixed-size reference types for permanent objects
+- [Entity Access Modifiers](Entity-Access-Modifiers.md)—Access control for entities and residents
+- [RazorForge Data Types](RazorForge-Data-Types.md)—Overview of the type system

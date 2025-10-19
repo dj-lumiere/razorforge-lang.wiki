@@ -29,7 +29,7 @@ Collections are organized by memory model:
 
 Value types use record semantics—they're copied by value and are immutable after creation.
 
-###    * ValueList<T, N>
+###     * ValueList<T, N>
 
 **RazorForge-only**. Fixed-size list with value semantics. Elements are copied when the list is copied.
 
@@ -38,7 +38,7 @@ let coords: ValueList<f64, 3> = [1.0, 2.0, 3.0]
 let copy = coords  # Copies all elements
 ```
 
-###    * ValueBitList<N>
+###     * ValueBitList<N>
 
 **RazorForge-only**. Fixed-size bit array with value semantics.
 
@@ -57,7 +57,7 @@ let point: ValueTuple<s32, s32, f64> = (10, 20, 5.5)
 let x = point[0]  # 10
 ```
 
-###    * Slice<T>
+###     * Slice<T>
 
 **RazorForge-only**. A view into a contiguous sequence of elements. Does not own the data.
 
@@ -98,7 +98,7 @@ semantics, internal mutability).
 - **Memory location**—Prefers `persistent` space for globals, `dynamic` space for locals
 - **Requires persistent space** enabled in freestanding mode
 
-###    * FixedList<T, N>
+###     * FixedList<T, N>
 
 **RazorForge-only**. Fixed-capacity list that can grow up to N elements. Optimized for small sizes (typically ≤64
 elements).
@@ -111,7 +111,7 @@ let first = buffer[0]
 # buffer.push(...)  # Panics if capacity exceeded
 ```
 
-###    * FixedBitList<N>
+###     * FixedBitList<N>
 
 **RazorForge-only**. Fixed-size bit array with N bits. Optimized for small sizes (≤512 bits).
 
@@ -123,7 +123,7 @@ flags.clear(10)   # Set bit 10 to false
 if flags[0] { }   # Check bit value
 ```
 
-###    * FixedDict<K, V, N>
+###     * FixedDict<K, V, N>
 
 **RazorForge-only**. Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin Hood hashing.
 
@@ -135,7 +135,7 @@ let value = cache[ValueText("key")]  # 42
 if cache.is_full() { }    # Check capacity
 ```
 
-###    * FixedSet<T, N>
+###     * FixedSet<T, N>
 
 **RazorForge-only**. Fixed-capacity hash set with maximum N unique elements. Uses open addressing with Robin Hood
 hashing.
@@ -147,7 +147,7 @@ active.insert(5)  # No effect - already present
 if active.contains(5) { }
 ```
 
-###    * FixedDeque<T, N>
+###     * FixedDeque<T, N>
 
 **RazorForge-only**. Fixed-capacity double-ended queue implemented as circular buffer. O(1) operations at both ends.
 
@@ -159,7 +159,7 @@ let front = queue.pop_front()  # O(1)
 let back = queue.pop_back()    # O(1)
 ```
 
-###    * FixedText<N>, * FixedText8<N>, * FixedText16<N>
+###     * FixedText<N>, * FixedText8<N>, * FixedText16<N>
 
 **RazorForge-only**. Fixed-capacity text buffers with different character encodings. Can grow up to N characters.
 
