@@ -496,9 +496,9 @@ locking counter as c {
 
 RazorForge's core provides only the 4 essential primitives. More advanced concurrency tools can be built as libraries:
 
-### ThreadReadShared<T> (Reader-Writer Lock)
+### ThreadReadShared<T> and ThreadReadWatched<T> (Reader-Writer Lock)
 
-For read-heavy workloads, libraries can provide ThreadReadShared (multiple concurrent readers, single writer):
+For read-heavy workloads, libraries can provide ThreadReadShared (multiple concurrent readers, single writer) with weak reference support:
 
 ```razorforge
 # Example library usage (not in core)
@@ -512,14 +512,31 @@ viewing cache as r { show(r.value) }  # Both can run at the same time!
 
 # Single writer (exclusive)
 locking cache as w { w.value = 100 }  # Exclusive write lock
+
+# Weak references for cycle breaking
+let weak = config.thread_read_watch!()  # ThreadReadWatched<Config>
+
+drop(cache)  # Last strong reference gone
+
+when weak.upgrade() {
+    is Some(strong) => {
+        viewing strong as r { show(r.value) }
+    },
+    is None => {
+        show("Cache was deallocated")
+    }
+}
 ```
 
-**Implementation:** Arc + RwLock (thread-safe and read-optimized)
+**Implementation:**
+- ThreadReadShared<T> = Arc + RwLock (strong reference, thread-safe and read-optimized)
+- ThreadReadWatched<T> = Weak<RwLock<T>> (weak reference, doesn't prevent deallocation)
 
 **When to use:**
 - Read-heavy workloads (90% reads, 10% writes)
 - Caches, configuration, lookup tables
 - Multiple threads frequently reading the same data
+- Need weak references to break cycles in read-heavy structures
 
 **Why not in core:** Most cases are better served by Channel or ThreadShared. RwLock adds complexity and overhead that's only worth it for specific read-heavy scenarios.
 
