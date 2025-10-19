@@ -134,10 +134,10 @@ recipe main() {
     show(file.can_write())  # Output: true
 
     # Choices as dictionary keys
-    let access_descriptions: Dict<FileAccess, Text> = {}
-    access_descriptions[FileAccess.READ] = "Read only"
-    access_descriptions[FileAccess.WRITE] = "Write only"
-    access_descriptions[FileAccess.READ_WRITE] = "Read and write"
+    let access_descriptions: Dict<FileAccess, ValueText<letter, 64>> = {}
+    access_descriptions[FileAccess.READ] = ValueText("Read only")
+    access_descriptions[FileAccess.WRITE] = ValueText("Write only")
+    access_descriptions[FileAccess.READ_WRITE] = ValueText("Read and write")
 
     show(access_descriptions[file.access])  # Output: "Read and write"
 }

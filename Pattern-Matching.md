@@ -67,13 +67,13 @@ whem check_parse("42") {
 
 ```razorforge
 variant Message {
-    CHUNK(Chunk),
+    TEXT(ValueText<letter, 256>),
     Number(s32),
     Quit
 }
 
 when msg {
-    Message.CHUNK(c) => process_chunk(c),
+    Message.TEXT(t) => process_text(t),
     Message.Number(n) => process_number(n),
     Message.Quit => exit!(0)
 }

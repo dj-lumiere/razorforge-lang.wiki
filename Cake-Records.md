@@ -58,6 +58,50 @@ show(p1.x)  # Output: 10
 | `hash()`          | Instance Method | Returns a content-based hash value. Essential for using records as dictionary keys since they are immutable values. |
 | `==`              | Operator        | Value equality - compares records by their content. Returns `true` if all fields are equal.                         |
 
+## The `with` Statement
+
+The `with` statement creates a modified copy of a record, similar to C#'s record `with` expressions. This is the
+idiomatic way to create variations of records:
+
+```cake
+record Point:
+    x: f32
+    y: f32
+
+let p1 = Point(x: 1.0, y: 2.0)
+
+# Create a new record with modified fields
+let p2 = p1 with { x: 5.0 }  # Creates Point(x: 5.0, y: 2.0)
+let p3 = p1 with { x: 10.0, y: 20.0 }  # Creates Point(x: 10.0, y: 20.0)
+
+show(p1.to_text())  # Output: "Point(x: 1.0, y: 2.0)" (unchanged)
+show(p2.to_text())  # Output: "Point(x: 5.0, y: 2.0)"
+show(p3.to_text())  # Output: "Point(x: 10.0, y: 20.0)"
+```
+
+This is particularly useful for creating variations while maintaining immutability:
+
+```cake
+record PlayerState:
+    health: f32
+    position: Point
+    inventory_size: u32
+
+let player = PlayerState(
+    health: 100.0,
+    position: Point(x: 0.0, y: 0.0),
+    inventory_size: 10
+)
+
+# Create modified states
+let damaged_player = player with { health: 75.0 }
+let moved_player = player with { position: Point(x: 5.0, y: 3.0) }
+let upgraded_player = player with {
+    health: 150.0,
+    inventory_size: 20
+}
+```
+
 ## Example Usage
 
 ```cake

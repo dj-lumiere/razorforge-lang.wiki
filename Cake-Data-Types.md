@@ -30,6 +30,12 @@ let p1 = Point(10.0, 20.0)
 let p2 = p1  # Copied
 p2.x = 99.0
 show(p1.x)  # 10.0 (unchanged)
+
+# Use 'with' to create modified copies
+let p3 = p1 with { y: 5.0 }  # Point(x: 10.0, y: 5.0)
+
+# Value equality
+show(Point(10.0, 20.0) == Point(10.0, 20.0))  # true
 ```
 
 **[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Records)**
@@ -48,6 +54,12 @@ let u1 = User("Alice")
 let u2 = u1  # Shared reference
 u2.name = "Alice Smith"
 show(u1.name)  # "Alice Smith" (same object!)
+
+# Equality operators
+let u3 = User("Alice Smith")
+show(u1 == u3)   # Value equality (compares content) - true
+show(u1 === u3)  # Reference equality (checks if same instance) - false
+show(u1 === u2)  # true (same instance)
 ```
 
 **Automatic memory management:** Reference counting + garbage collection.

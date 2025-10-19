@@ -59,6 +59,49 @@ let p2 = Point(0.0, 0.0)
 | `==`              | Operator        | Value equality - compares records by their content. Returns `true` if all fields are equal.                         |
 | `is`              | Operator        | Type check - verifies if a value is of a specific record type.                                                      |
 
+## The `with` Statement
+
+The `with` statement creates a modified copy of a record, similar to C#'s record `with` expressions. This is the
+idiomatic way to create variations of records:
+
+```razorforge
+record Point { x: f32, y: f32 }
+
+let p1 = Point(x: 1.0, y: 2.0)
+
+# Create a new record with modified fields
+let p2 = p1 with { x: 5.0 }  # Creates Point(x: 5.0, y: 2.0)
+let p3 = p1 with { x: 10.0, y: 20.0 }  # Creates Point(x: 10.0, y: 20.0)
+
+show(p1.to_text())  # Output: "Point { x: 1.0, y: 2.0 }" (unchanged)
+show(p2.to_text())  # Output: "Point { x: 5.0, y: 2.0 }"
+show(p3.to_text())  # Output: "Point { x: 10.0, y: 20.0 }"
+```
+
+This is particularly useful for creating variations while maintaining immutability:
+
+```razorforge
+record PlayerState {
+    health: f32,
+    position: Point,
+    inventory_size: u32
+}
+
+let player = PlayerState(
+    health: 100.0,
+    position: Point(x: 0.0, y: 0.0),
+    inventory_size: 10
+)
+
+# Create modified states
+let damaged_player = player with { health: 75.0 }
+let moved_player = player with { position: Point(x: 5.0, y: 3.0) }
+let upgraded_player = player with {
+    health: 150.0,
+    inventory_size: 20
+}
+```
+
 ## Example Usage
 
 ```razorforge
@@ -87,9 +130,9 @@ show(p2 == p3)  # Output: false (different content)
 show(p1 is Point)  # Output: true
 
 # Records are perfect as dictionary keys
-let positions: Dict<Point, Text> = {}
-positions[p1] = "Player 1"
-positions[Point(5.0, 15.0)] = "Player 2"
+let positions: Dict<Point, ValueText<letter, 64>> = {}
+positions[p1] = ValueText("Player 1")
+positions[Point(5.0, 15.0)] = ValueText("Player 2")
 ```
 
 ## Complete Example: 3D Vector Math

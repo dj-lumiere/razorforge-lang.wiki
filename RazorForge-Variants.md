@@ -34,7 +34,7 @@ contain `record`s only** - entities are not allowed.
 variant NetworkEvent {
     CONNECT(None),
     DISCONNECT(None),
-    DATA_RECEIVED(payload: Chunk<u8, 1024>)
+    DATA_RECEIVED(payload: ValueText<letter8, 1024>)
 }
 
 let event = NetworkEvent.DATA_RECEIVED(...)
@@ -63,7 +63,7 @@ let event = NetworkEvent.DATA_RECEIVED(...)
 variant NetworkEvent {
     CONNECT(None),
     DISCONNECT(None),
-    DATA_RECEIVED(payload: Chunk<u8, 1024>)
+    DATA_RECEIVED(payload: ValueText<letter8, 1024>)
 }
 
 let event = NetworkEvent.DATA_RECEIVED(some_payload)
@@ -249,7 +249,7 @@ record Small {
 }
 
 record Large {
-    data: Chunk<u8, 1024>
+    data: ValueList<u8, 1024>
 }
 
 variant Data {

@@ -145,7 +145,7 @@ Features planned after the initial release:
 - `Array<T, N>` - Stack-allocated array
 - `BitArray<N>` - Stack-allocated bit array
 - `BitList` - Heap-allocated bit vector
-- `Chunk<N>` - Immutable fixed-size text
+- `ValueText<T, N>` - Immutable fixed-size text
 
 ### Text Processing
 
@@ -153,12 +153,12 @@ Features planned after the initial release:
 
 **Types:**
 
-- `Text` - UTF-32 (default, mutable)
-- `Text8` - UTF-8 (I/O boundaries)
-- `Text16` - UTF-16 (Windows interop)
-- `Letter` - 32-bit Unicode codepoint
+- `Text<letter>` - UTF-32 (default, mutable)
+- `Text<letter8>` - UTF-8 (I/O boundaries)
+- `Text<letter16>` - UTF-16 (Windows interop)
+- `letter` - 32-bit Unicode codepoint
 - `letter8`, `letter16` - 8/16-bit characters
-- `Chunk<N>` - Immutable fixed-size text (record, hashable)
+- `ValueText<T, N>` - Immutable fixed-size text (record, hashable)
 
 **Text8/Text16 Operations (minimal API):**
 

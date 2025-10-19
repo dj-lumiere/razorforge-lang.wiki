@@ -78,8 +78,8 @@ Rich standard library:
 
 ```cake
 let items = List<Integer>()
-let lookup = Dict<Chunk, User>()
-let unique = Set<Chunk>()
+let lookup = Dict<Text, User>()
+let unique = Set<Text>()
 
 let message = "Hello, world!"
 message[0] = 'h'  # Text is mutable

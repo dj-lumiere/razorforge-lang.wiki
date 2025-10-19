@@ -29,7 +29,7 @@ Collections are organized by memory model:
 
 Value types use record semantics - they're copied by value and are immutable after creation.
 
-###  * ValueList<T, N>
+###    * ValueList<T, N>
 
 **RazorForge-only**. Fixed-size list with value semantics. Elements are copied when the list is copied.
 
@@ -38,7 +38,7 @@ let coords: ValueList<f64, 3> = [1.0, 2.0, 3.0]
 let copy = coords  # Copies all elements
 ```
 
-###  * ValueBitList<N>
+###    * ValueBitList<N>
 
 **RazorForge-only**. Fixed-size bit array with value semantics.
 
@@ -57,7 +57,7 @@ let point: ValueTuple<s32, s32, f64> = (10, 20, 5.5)
 let x = point[0]  # 10
 ```
 
-###  * Slice<T>
+###    * Slice<T>
 
 **RazorForge-only**. A view into a contiguous sequence of elements. Does not own the data.
 
@@ -98,7 +98,7 @@ semantics, internal mutability).
 - **Memory location** - Prefers `persistent` space for globals, `dynamic` space for locals
 - **Requires persistent space** enabled in freestanding mode
 
-###  * FixedList<T, N>
+###    * FixedList<T, N>
 
 **RazorForge-only**. Fixed-capacity list that can grow up to N elements. Optimized for small sizes (typically ≤64
 elements).
@@ -111,7 +111,7 @@ let first = buffer[0]
 # buffer.push(...)  # Panics if capacity exceeded
 ```
 
-###  * FixedBitList<N>
+###    * FixedBitList<N>
 
 **RazorForge-only**. Fixed-size bit array with N bits. Optimized for small sizes (≤512 bits).
 
@@ -123,19 +123,19 @@ flags.clear(10)   # Set bit 10 to false
 if flags[0] { }   # Check bit value
 ```
 
-###  * FixedDict<K, V, N>
+###    * FixedDict<K, V, N>
 
 **RazorForge-only**. Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin Hood hashing.
 
 ```razorforge
-let cache: FixedDict<Text, s32, 16> = FixedDict()
-cache.insert("key", 42)
-cache["another"] = 13
-let value = cache["key"]  # 42
+let cache: FixedDict<ValueText<letter, 32>, s32, 16> = FixedDict()
+cache.insert(ValueText("key"), 42)
+cache[ValueText("another")] = 13
+let value = cache[ValueText("key")]  # 42
 if cache.is_full() { }    # Check capacity
 ```
 
-###  * FixedSet<T, N>
+###    * FixedSet<T, N>
 
 **RazorForge-only**. Fixed-capacity hash set with maximum N unique elements. Uses open addressing with Robin Hood
 hashing.
@@ -147,7 +147,7 @@ active.insert(5)  # No effect - already present
 if active.contains(5) { }
 ```
 
-###  * FixedDeque<T, N>
+###    * FixedDeque<T, N>
 
 **RazorForge-only**. Fixed-capacity double-ended queue implemented as circular buffer. O(1) operations at both ends.
 
@@ -159,7 +159,7 @@ let front = queue.pop_front()  # O(1)
 let back = queue.pop_back()    # O(1)
 ```
 
-###  * FixedText<N>, * FixedText8<N>, * FixedText16<N>
+###    * FixedText<N>, * FixedText8<N>, * FixedText16<N>
 
 **RazorForge-only**. Fixed-capacity text buffers with different character encodings. Can grow up to N characters.
 
@@ -191,8 +191,11 @@ write!(list1.len())  # Prints: 3 (not 2!)
 ```
 
 *
-*See [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections)
-** for detailed documentation on resident types, memory spaces, and the `Chunk<T, N>` type.
+
+*
+
+See [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections)
+** for detailed documentation on resident types, memory spaces, and the `ValueList<T, N>` type.
 
 ### Fixed Collections Overview
 
@@ -261,19 +264,19 @@ let xor_result = bits1.xor(bits2)
 distances.
 
 ```razorforge
-let dict: FixedDict<Text, s32, 32> = FixedDict()
+let dict: FixedDict<ValueText<letter, 32>, s32, 32> = FixedDict()
 
 # Inserting
-dict.insert("apple", 42)
-dict["banana"] = 13
+dict.insert(ValueText("apple"), 42)
+dict[ValueText("banana")] = 13
 
 # Accessing
-if dict.contains_key("apple") { }
-let value = dict.get("apple")      # Returns Option<s32>
-let value = dict["apple"]          # Panics if not found
+if dict.contains_key(ValueText("apple")) { }
+let value = dict.get(ValueText("apple"))      # Returns Option<s32>
+let value = dict[ValueText("apple")]          # Panics if not found
 
 # Removing
-dict.remove("apple")
+dict.remove(ValueText("apple"))
 
 # Queries
 if dict.is_empty() { }
@@ -425,8 +428,10 @@ B-tree map. Keys always sorted, O(log n) operations, efficient iteration in sort
 RazorForge.
 
 ```razorforge
-let sorted_users = SortedDict<Text, User>()
-sorted_users["Alice"] = user1
+# Note: In RazorForge, Dict keys must be records
+# For text keys, use ValueText<T, N> or a custom record type
+let sorted_users = SortedDict<ValueText<letter, 64>, User>()
+sorted_users[ValueText("Alice")] = user1
 for (name, user) in sorted_users.iter() {
     # Iterates alphabetically by name
 }
@@ -563,12 +568,13 @@ Collections require explicit type parameters:
 ```razorforge
 # Entity collections
 let list = List<s32>()
-let dict = Dict<Text, User>()
+# Note: Dict keys must be records in RazorForge
+let dict = Dict<ValueText<letter, 64>, User>()
 let sorted = SortedSet<f64>()
 
 # Resident collections
 let fixed: FixedList<s32, 16> = FixedList()
-let cache: FixedDict<Text, s32, 32> = FixedDict()
+let cache: FixedDict<ValueText<letter, 32>, s32, 32> = FixedDict()
 
 # Value collections
 let buffer: ValueList<u8, 256> = [1, 2, 3]

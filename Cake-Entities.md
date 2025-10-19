@@ -54,9 +54,9 @@ Entities are managed by Cake's **Reference Counting (RC)** and **incremental gar
 - Circular references are detected and cleaned up by the GC
 - You never need to manually free memory
 
-### Identity-Based Equality
+### Equality in Entities
 
-Two entities with identical data are still different objects:
+Entities support both value equality and reference equality:
 
 ```cake
 entity Document:
@@ -64,9 +64,15 @@ entity Document:
 
 let doc1 = Document("Title")
 let doc2 = Document("Title")
+let doc3 = doc1  # Shared reference
 
-# Even though they have the same content, they are different objects
-show(doc1 === doc2)  # Output: false (different identity)
+# Value equality - compares by content
+show(doc1 == doc2)  # Output: true (same content)
+show(doc1 == doc3)  # Output: true (same content)
+
+# Reference equality - checks if same instance
+show(doc1 === doc2)  # Output: false (different objects)
+show(doc1 === doc3)  # Output: true (same object)
 ```
 
 ## Basic Entity Declaration
@@ -102,6 +108,19 @@ shared entity ThreadSafeCounter:
     public recipe increment():
         me.value += 1  # Automatically thread-safe with Arc + Mutex
 ```
+
+## Available Methods and Operators
+
+| Method / Operator | Type            | Description                                                                                                                                 |
+|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `to_text()`       | Instance Method | Returns a string representation of the entity's state. Essential for displaying objects.                                                    |
+| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                           |
+| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities have unique identities.                                                      |
+| `hash()`          | Instance Method | Returns a hash value based on the entity's stable `id()`. Allows entities to be used in `Set` or as `Dict` keys by identity.                |
+| `clone()`         | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
+| `==`              | Operator        | Value equality - compares entities by their content. More intuitive default for equality checks.                                            |
+| `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.               |
+| `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                              |
 
 ## Key Rules
 

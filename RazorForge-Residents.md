@@ -228,12 +228,12 @@ system allows it to be embedded in other contexts where it follows the container
 
 ### Memory Space Summary
 
-| Context            | Memory Space      | Allocation Time       | Lifetime          |
-|:-------------------|:------------------|:----------------------|:------------------|
-| Global resident    | Persistent        | Compile-time          | Program lifetime  |
-| Local resident     | Dynamic           | Runtime               | Scope lifetime    |
-| Resident in entity | Dynamic           | Runtime (with entity) | Entity lifetime   |
-| Record with Chunk  | Temporary (stack) | Stack frame           | Function lifetime |
+| Context               | Memory Space      | Allocation Time       | Lifetime          |
+|:----------------------|:------------------|:----------------------|:------------------|
+| Global resident       | Persistent        | Compile-time          | Program lifetime  |
+| Local resident        | Dynamic           | Runtime               | Scope lifetime    |
+| Resident in entity    | Dynamic           | Runtime (with entity) | Entity lifetime   |
+| Record with ValueList | Temporary (stack) | Stack frame           | Function lifetime |
 
 ---
 
@@ -254,15 +254,15 @@ system allows it to be embedded in other contexts where it follows the container
 
 ## Available Methods and Operators
 
-| Method / Operator | Type            | Description                                                                                                                            |
-|-------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the resident's state. Essential for displaying the object.                                          |
-| `to_debug()`      | Instance Method | Returns a detailed debug string showing the resident's internal state and identity.                                                    |
-| `memory_size()`   | Instance Method | Returns the size of the resident in bytes. Must be fixed at compile time.                                                              |
-| `id()`            | Instance Method | Returns the resident's unique identity. Essential since residents have stable addresses and identities.                                |
-| `==`              | Operator        | Identity equality - compares residents by their identity, not content. Two residents are equal only if they're the same object.        |
-| `is`              | Operator        | Type check - verifies if a value is of a specific resident type.                                                                       |
-| `===`             | Operator        | Reference equality - checks if two variables point to the exact same resident instance. Functionally equivalent to `==` for residents. |
+| Method / Operator | Type            | Description                                                                                                                     |
+|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------|
+| `to_text()`       | Instance Method | Returns a string representation of the resident's state. Essential for displaying the object.                                   |
+| `to_debug()`      | Instance Method | Returns a detailed debug string showing the resident's internal state and identity.                                             |
+| `memory_size()`   | Instance Method | Returns the size of the resident in bytes. Must be fixed at compile time.                                                       |
+| `id()`            | Instance Method | Returns the resident's unique identity. Essential since residents have stable addresses and identities.                         |
+| `==`              | Operator        | Value equality - compares residents by their content. Two residents are equal if all their fields are equal.                    |
+| `is`              | Operator        | Type check - verifies if a value is of a specific resident type.                                                                |
+| `===`             | Operator        | Reference equality - checks if two variables point to the exact same resident instance. Essential for explicit identity checks. |
 
 ---
 
@@ -297,11 +297,21 @@ recipe do_work() {
 }
 
 recipe compare_residents() {
+    let logger1 = SystemLogger(log_count: 0)
+    let logger2 = SystemLogger(log_count: 0)
+
+    # Value equality - compares by content
+    show(logger1 == logger2)   # Output: true (same field values)
+
+    # Reference equality - checks if same instance
+    show(logger1 === logger2)  # Output: false (different instances)
+    show(logger1 === logger1)  # Output: true (same instance)
+
     hijacking logger as h1 {
         hijacking logger as h2 {
             # Both handles point to the same resident
-            show(h1 == h2)   # Output: true (same identity)
             show(h1 === h2)  # Output: true (same instance)
+            show(h1 == h2)   # Output: true (same content)
 
             # Type checking
             show(h1 is SystemLogger)  # Output: true
@@ -369,14 +379,14 @@ Residents provide **stable memory addresses**:
 
 ```razorforge
 resident HardwareBuffer {
-    data: Chunk<u8, 1024>  # Fixed-size array of 1024 bytes
+    data: ValueList<u8, 1024>  # Fixed-size array of 1024 bytes
 
     recipe get_ptr() -> *u8 {
         return &me.data[0]
     }
 }
 
-global var buffer = HardwareBuffer(data: Chunk<u8, 1024>())
+global var buffer = HardwareBuffer(data: ValueList<u8, 1024>())
 
 recipe hardware_operation() {
     hijacking buffer as buf {
@@ -407,6 +417,7 @@ All fixed collections are `resident` types designed for:
 - Cache-friendly code with known memory layout
 
 *
+
 *[See Collections documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview)
 **
 

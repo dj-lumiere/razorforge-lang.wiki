@@ -35,6 +35,12 @@ var p1 = Point(1.0, 2.0)
 let p2 = p1  # p2 is a copy
 p2.x = 99.0
 show(p1.x)  # Output: 1.0 (unchanged)
+
+# Use 'with' to create modified copies
+let p3 = p1 with { y: 5.0 }  # Point(x: 1.0, y: 5.0)
+
+# Value equality
+show(Point(1.0, 2.0) == Point(1.0, 2.0))  # Output: true
 ```
 
 **[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records)**
@@ -52,10 +58,16 @@ resident SystemLogger { ... }
 global var logger = SystemLogger()
 
 recipe do_work() {
-    hijack logger as handle {
+    hijacking logger as handle {
         handle.log("Event occurred")
     }
 }
+
+# Equality operators
+let r1 = SomeResident()
+let r2 = SomeResident()
+show(r1 == r2)   # Value equality (compares content)
+show(r1 === r2)  # Reference equality (checks if same instance)
 ```
 
 **[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Residents)**
@@ -69,11 +81,17 @@ recipe do_work() {
 **Key behavior:** Reference semantics with dynamic size. Explicit sharing required (Theatrical Memory Model).
 
 ```razorforge
-entity Document { title: Text }
+entity Document { title: Text<letter> }
 
 let doc1 = Document(title: "My Doc")
 # let doc2 = doc1  # ERROR! Must be explicit
 let doc2 = doc1.share!()  # OK: Explicit sharing
+
+# Equality operators
+let doc3 = Document(title: "My Doc")
+show(doc1 == doc3)   # Value equality (compares content) - true
+show(doc1 === doc3)  # Reference equality (checks if same instance) - false
+show(doc1 === doc2)  # true (same instance)
 ```
 
 **[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities)**
@@ -110,7 +128,7 @@ let mode = FileAccess.READ
 variant NetworkEvent {
     CONNECT(None),
     DISCONNECT(None),
-    DATA_RECEIVED(payload: Chunk<u8, 1024>)
+    DATA_RECEIVED(payload: ValueText<letter8, 1024>)
 }
 
 when event {
@@ -142,7 +160,7 @@ RazorForge has a **strong, static type system** with the following characteristi
     - IEEE754 decimal floating point: `d32`, `d64`, `d128`
     - System specific integers: `syssint`, `sysuint`
 - **Text Types**: `Text`, `Text8`, `Text16`
-- **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`, 
+- **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`,
   `Snatched<T>`
 - **Variants**: `Maybe<T>`, `Result<T>`
 - **Collections**: `List<T>`, `Dict<K,V>`, etc.
