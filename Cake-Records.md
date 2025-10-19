@@ -119,6 +119,6 @@ palette.append(Color(0.0, 0.0, 1.0, 1.0))  # blue
 
 ## See Also
 
-- [Cake Entities](Cake-Entities.md) - Reference types with shared semantics
-- [Cake Choices](Cake-Choices.md) - Enumeration types
-- [Cake Data Types](Cake-Data-Types.md) - Overview of the type system
+- [Cake Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities) - Reference types with shared semantics
+- [Cake Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices) - Enumeration types
+- [Cake Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types) - Overview of the type system

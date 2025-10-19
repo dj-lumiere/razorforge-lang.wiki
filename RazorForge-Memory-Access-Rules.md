@@ -1,0 +1,341 @@
+# RazorForge Memory Access Rules: `viewed` and `hijacked`
+
+## Overview
+
+RazorForge provides two scoped memory access patterns for safe interaction with **both `resident` and `entity` types**:
+**`viewed`** (read-only) and **`hijacked`** (exclusive write access).
+
+These are **compile-time enforced** access controls that prevent data races and ensure memory safety for:
+
+- **`resident`** - Permanent global objects
+- **`entity`** - Dynamic runtime objects
+
+---
+
+## The Two Access Patterns
+
+| Pattern        | Purpose          | Exclusivity | Can Copy | Use Case                    |
+|:---------------|:-----------------|:------------|:---------|:----------------------------|
+| **`viewed`**   | Read-only access | Shared      | Yes      | Multiple concurrent readers |
+| **`hijacked`** | Exclusive access | Unique      | No       | Single writer, no readers   |
+
+---
+
+## Rule 1: Scoped Statement Syntax
+
+**`viewed` and `hijacked` are scoped statements, NOT method calls.**
+
+### ✅ Correct:
+
+```razorforge
+viewing logger as v {
+    show(v.to_text())
+}
+
+hijacking logger as h {
+    h.log("Event")
+}
+```
+
+### ❌ Incorrect:
+
+```razorforge
+let v = logger.view()    # ERROR: Not a method
+let h = logger.hijack!() # ERROR: Not a method
+```
+
+---
+
+## Rule 2: `hijacked` is Uniquely Exclusive
+
+**You cannot pass the same `hijacked` token more than once.**
+
+The `hijacked` handle represents unique, exclusive access. Passing it multiple times would violate exclusivity.
+
+### ✅ Allowed:
+
+```razorforge
+hijacking logger as h {
+    write_log(h)           # Single use
+    process_entry(h)       # Single use (sequential)
+}
+```
+
+### ❌ Not Allowed:
+
+```razorforge
+hijacking logger as h {
+    some_recipe(h, h)      # ERROR: Cannot use same token twice
+    merge_logs(h, h)       # ERROR: Violates uniqueness
+}
+```
+
+**Why?** Two parameters with the same `hijacked` token would imply two exclusive owners, which is impossible.
+
+---
+
+## Rule 3: `viewed` Can Be Copied
+
+**You CAN pass the same `viewed` token multiple times.**
+
+Since `viewed` is read-only, multiple copies are safe.
+
+### ✅ Allowed:
+
+```razorforge
+viewing config as v {
+    some_recipe(v, v)       # OK: Both are read-only
+    compare_settings(v, v)  # OK: Safe concurrent reads
+}
+```
+
+**Why?** Read-only access can be safely shared.
+
+---
+
+## Rule 4: Access the Entire Object
+
+**`viewed` and `hijacked` apply to the entire object, not individual fields.**
+
+You cannot selectively view or hijack parts of an object.
+
+### ✅ Correct:
+
+```razorforge
+resident Config {
+    setting1: s32,
+    setting2: Text
+}
+
+global var config = Config(...)
+
+viewing config as v {
+    show(v.setting1)  # Access fields through the handle
+    show(v.setting2)
+}
+```
+
+### ❌ Incorrect:
+
+```razorforge
+# Cannot do this:
+viewing config.setting1 as v {  # ERROR: Must view entire object
+    ...
+}
+```
+
+---
+
+## Rule 5: Scoped `view` from `hijack` Allowed
+
+**You CAN create a `viewed` scope from within a `hijacked` scope.**
+
+This allows temporarily "downgrading" exclusive access to shared read-only access.
+
+### ✅ Allowed:
+
+```razorforge
+hijacking logger as h {
+    h.log("Start processing")
+
+    # Downgrade to read-only for inspection
+    viewing h as v {
+        inspect_log_state(v)
+        validate_entries(v)
+    }
+
+    # Back to exclusive access
+    h.log("End processing")
+}
+```
+
+### ❌ Not Allowed (Opposite Direction):
+
+```razorforge
+viewing logger as v {
+    hijacking v as h {  # ERROR: Cannot upgrade read to write
+        h.log("Fail")
+    }
+}
+```
+
+**Why?** You can safely "downgrade" from exclusive to shared, but not "upgrade" from shared to exclusive (would violate
+other readers).
+
+---
+
+## Rule 6: Cannot Promote to `Shared` or `ThreadShared`
+
+**`viewed` and `hijacked` handles cannot be promoted to long-lived references.**
+
+They are scope-bound and cannot escape their scope.
+
+### ❌ Not Allowed:
+
+```razorforge
+global var stored_handle: SomeType = ???
+
+hijacking logger as h {
+    stored_handle = h.share!()        # ERROR: Cannot escape scope
+    stored_handle = h.thread_share!() # ERROR: Cannot escape scope
+}
+
+viewing config as v {
+    stored_handle = v.share!()  # ERROR: Cannot escape scope
+}
+```
+
+**Why?** `viewed` and `hijacked` are compile-time scope-bound. Promoting them would allow them to escape their
+guaranteed lifetime.
+
+---
+
+## Rule 7: `hijacked` is Not Hijackable
+
+**You cannot hijack a hijacked handle.**
+
+Once you have exclusive access, you already have maximum control.
+
+### ❌ Not Allowed:
+
+```razorforge
+hijacking logger as h1 {
+    hijacking h1 as h2 {  # ERROR: Already exclusive
+        ...
+    }
+}
+```
+
+**Why?** `hijacked` already provides exclusive access. Re-hijacking is redundant and semantically meaningless.
+
+---
+
+## Complete Example: Safe Concurrent Access with Residents
+
+```razorforge
+resident Database {
+    var connection_count: s32,
+    var query_cache: List<Text>
+}
+
+global var db = Database(connection_count: 0, query_cache: List<Text>())
+
+# Multiple readers (safe)
+recipe reader_task_1() {
+    viewing db as v {
+        show(f"Connections: {v.connection_count}")
+        show(f"Cache size: {v.query_cache.length()}")
+    }
+}
+
+recipe reader_task_2() {
+    viewing db as v {
+        show(f"Connections: {v.connection_count}")  # Safe: concurrent read
+    }
+}
+
+# Single writer (exclusive)
+recipe writer_task() {
+    hijacking db as h {
+        h.connection_count += 1
+        h.query_cache.append("SELECT * FROM users")
+
+        # Can temporarily view for inspection
+        viewing h as v {
+            validate_cache_integrity(v)
+        }
+
+        # Back to writing
+        h.connection_count -= 1
+    }
+}
+
+# Validation function (read-only)
+recipe validate_cache_integrity(db: viewed<Database>) {
+    # Multiple read access is safe
+    show(f"Cache has {db.query_cache.length()} entries")
+}
+```
+
+---
+
+## Complete Example: Scoped Access with Entities
+
+```razorforge
+entity Document {
+    title: Text,
+    content: Text,
+    version: s32
+}
+
+recipe process_document() {
+    let doc = Document(
+        title: "Report",
+        content: "...",
+        version: 1
+    )
+
+    # Multiple readers can view simultaneously
+    viewing doc as v1 {
+        viewing doc as v2 {
+            # Both can read - safe concurrent access
+            show(v1.title)
+            show(v2.version)
+
+            # Can pass same viewed token multiple times
+            compare_versions(v1, v2)  # OK: both read-only
+        }
+    }
+
+    # Exclusive write access
+    hijacking doc as h {
+        h.title = "Final Report"
+        h.version += 1
+
+        # Cannot pass same hijacked token twice
+        # merge_docs(h, h)  # ERROR: violates uniqueness
+
+        # But can downgrade to viewing within hijacking
+        viewing h as v {
+            validate_document(v)  # Read-only validation
+        }
+
+        # Back to exclusive writing
+        h.content = "Updated content"
+    }
+}
+
+recipe compare_versions(d1: viewed<Document>, d2: viewed<Document>) {
+    show(f"Comparing: {d1.version} vs {d2.version}")
+}
+
+recipe validate_document(d: viewed<Document>) {
+    show(f"Validating: {d.title}")
+}
+```
+
+---
+
+## Summary
+
+1. **Scoped statements** - Use `viewing`/`hijacking` syntax, not methods
+2. **`hijacked` uniqueness** - Cannot pass same token twice (e.g., `f(h, h)` fails)
+3. **`viewed` copyable** - CAN pass same token multiple times (e.g., `f(v, v)` works)
+4. **Whole object access** - Must view/hijack entire object, not fields
+5. **Downgrade allowed** - Can `view` from within `hijack`, but not reverse
+6. **No promotion** - Cannot convert to `Shared`/`ThreadShared`
+7. **No double hijack** - `hijacked` handles cannot be re-hijacked
+
+These rules ensure **compile-time memory safety** while providing flexible access patterns for concurrent systems
+programming.
+
+---
+
+## See Also
+
+- [RazorForge Residents](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Residents) - Resident type
+  documentation
+- [RazorForge Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities) - Dynamic reference
+  types
+- [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types) - Type system
+  overview

@@ -50,6 +50,32 @@ entity Database {
 }
 ```
 
+### Scoped Access with `viewing` and `hijacking`
+
+Entities support **scoped access patterns** for safe, temporary access:
+
+**`viewing`** - Read-only scoped access (copyable)
+
+```razorforge
+viewing doc as v {
+    show(v.title)
+    show(v.id())
+    compare(v, v)  # OK: Can pass same viewed token multiple times
+}
+```
+
+**`hijacking`** - Exclusive scoped access (unique)
+
+```razorforge
+hijacking doc as h {
+    h.title = "Updated"
+    h.version += 1
+    # process(h, h)  # ERROR: Cannot pass same hijacked token twice
+}
+```
+
+**[Complete scoped access rules →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)**
+
 ## Key Rules
 
 * Has **reference semantics**.

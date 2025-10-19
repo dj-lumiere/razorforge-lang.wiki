@@ -1,5 +1,30 @@
 # RazorForge Memory Model
 
+## Table of Contents
+
+- [The Story of Memory](#the-story-of-memory)
+- [Core Concept: Links, Not Ownership](#core-concept-links-not-ownership)
+- [Scoped Access: viewing and hijacking](#scoped-access-viewing-and-hijacking)
+- [The 6 Access Tokens](#the-6-access-tokens)
+- [The Invalidation Principle](#the-invalidation-principle)
+- [Container Semantics](#container-semantics)
+- [Core Operations](#core-operations)
+- [Wrapper Types](#wrapper-types)
+- [The Floating Entity Rule](#the-floating-entity-rule)
+- [The Exception: Usurping Recipes](#the-exception-usurping-recipes)
+- [Automatic Operations](#automatic-operations)
+- [Detailed Token Behaviors](#detailed-token-behaviors)
+- [danger! Zone—Breaking All Rules](#danger-zonebreaking-all-rules)
+- [Memory Operation Matrix](#memory-operation-matrix)
+- [Common Patterns](#common-patterns)
+- [No Partial Access](#no-partial-access)
+- [Philosophy: Why This Works](#philosophy-why-this-works)
+- [Comparison with Other Languages](#comparison-with-other-languages)
+- [Innovation Summary](#innovation-summary)
+- [Cake Simplifications](#cake-simplifications)
+
+---
+
 ## The Story of Memory
 
 RazorForge memory management follows a simple narrative:
@@ -24,14 +49,85 @@ let mine = Node()  # 'mine' establishes first link to the floating entity
                      # NOT moving/copying, just creating a pointer
 ```
 
-## The 5 Access Tokens
+## Scoped Access: `viewing` and `hijacking`
 
-Once you link to an entity, you can transform it into different access patterns. **Each transformation invalidates the
-source link:**
+**NEW:** RazorForge provides **scoped statement syntax** for safe, temporary access to both `resident` and `entity` types:
 
-### Group 1—Exclusive Borrowing (Single-threaded, requires usurping)
+### `viewing` — Scoped Read-Only Access
 
-- 🔴 **`hijack!`**—Exclusive write access
+**Syntax:** `viewing <object> as <handle> { ... }`
+
+```razorforge
+viewing logger as v {
+    show(v.to_text())
+    show(v.log_count)
+} # Access released automatically
+```
+
+**Properties:**
+- ✅ Read-only access
+- ✅ Can be copied (e.g., `f(v, v)` is allowed)
+- ✅ Multiple viewers can coexist
+- ✅ Works on both `resident` and `entity`
+
+### `hijacking` — Scoped Exclusive Access
+
+**Syntax:** `hijacking <object> as <handle> { ... }`
+
+```razorforge
+hijacking logger as h {
+    h.log("Event")
+    h.log_count += 1
+} # Exclusive access released automatically
+```
+
+**Properties:**
+- ✅ Exclusive write access
+- ❌ Cannot be copied (e.g., `f(h, h)` is an error - violates uniqueness)
+- ❌ No other access allowed while hijacked
+- ✅ Works on both `resident` and `entity`
+
+### Seven Scoped Access Rules
+
+1. **Scoped statements** — Use `viewing`/`hijacking` syntax, NOT method calls
+2. **`hijacked` uniqueness** — Cannot pass same token twice (uniqueness violation)
+3. **`viewed` copyable** — CAN pass same token multiple times (read-only is safe)
+4. **Whole object access** — Must access entire object, not individual fields
+5. **Downgrade allowed** — Can create `viewing` from within `hijacking`
+6. **No promotion** — Cannot convert to `Shared`/`ThreadShared`
+7. **No double hijack** — `hijacked` handles cannot be re-hijacked
+
+**[Complete scoped access rules →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)**
+
+### Scoped vs Token-Based Access
+
+RazorForge provides **two distinct access mechanisms**:
+
+**Scoped Access** (`viewing`/`hijacking`) - Temporary, scope-bound:
+- ✅ Works with `resident` and `entity`
+- ✅ Automatic lifetime management (scope-bound)
+- ✅ No promotion to long-lived references
+- ✅ Compile-time enforced access rules
+
+**Token-Based Access** (`share!`, `watch!`, `thread_share!`, `thread_watch!`) - Long-lived wrappers:
+- ✅ Works with both `resident` and `entity`
+- ✅ Creates wrapped tokens (`Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`)
+- ✅ Can be stored, passed around, returned
+- ✅ Invalidates source on creation
+
+**Important:** `Viewed<T>` and `Hijacked<T>` are **scoped-only** tokens created by `viewing`/`hijacking` statements. They cannot be created via functions and cannot escape their scope.
+
+**When to use which:**
+- Use **scoped** (`viewing`/`hijacking`) for temporary access that doesn't need to escape the scope
+- Use **tokens** (`share!`, `watch!`, etc.) for long-lived references that need to be stored/returned
+
+---
+
+## The 6 Access Tokens
+
+Once you link to an entity or resident, you can transform it into different access patterns. **Each transformation invalidates the source link:**
+
+**Note:** `Viewed<T>` and `Hijacked<T>` exist as scope-bound tokens from `viewing`/`hijacking` statements, but are NOT available as token functions.
 
 ### Group 2—Reference Counting (Single-threaded)
 
@@ -43,7 +139,12 @@ source link:**
 - 🔵 **`thread_share!`**—Thread-safe shared ownership (Arc+Mutex)
 - 🟣 **`thread_watch!`**—Thread-safe weak observer
 
-**Critical Rule**: Once you choose a group, you cannot mix with other groups. Pick your color scheme and commit!
+**Critical Rule**: Once you choose a group (2 or 3), you cannot mix with other groups. Pick your color scheme and commit!
+
+**Scoped vs Token Groups:**
+- **Scoped** (`Viewed<T>`, `Hijacked<T>`) - Scope-bound only, cannot be stored or returned
+- **Group 2** (`Shared<T>`, `Watched<T>`) - Single-threaded RC, can be stored/returned
+- **Group 3** (`ThreadShared<T>`, `ThreadWatched<T>`) - Multi-threaded Arc, can be stored/returned
 
 ## The Invalidation Principle
 
@@ -53,7 +154,6 @@ source link:**
 let obj = get_node()        # obj links to node
 
 # ANY of these invalidates obj:
-let h = obj.hijack!()       # obj becomes deadref
 let s = obj.share!()        # obj becomes deadref
 let ss = obj.thread_share!()  # obj becomes deadref
 
@@ -108,8 +208,8 @@ let dict: Dict<s32, Node> = Dict()
 dict.insert(42, node)  # Key copied, value moved
 
 # Option 2: Shared keys for entities
-let dict: Dict<Shared<Text>, Node> = Dict()
-let key = "hello"
+let dict: Dict<Shared<Text<letter>>, Node> = Dict()
+let key: Text<letter> = "hello"
 dict.insert(key.share!(), node)  # Key shared, value moved
 ```
 
@@ -159,19 +259,22 @@ let out = list.pop()            # moved back out
 # Owned (no wrapper needed)
 Node  # Direct ownership when caught or in containers
 
+# Group 0 - Read-Only Access (Copyable)
+Viewed<T>       # Read-only copyable access token
+
 # Group 1 - Exclusive Borrowing
-Hijacked<T>    # Exclusive rewritable access via hijacked link
+Hijacked<T>     # Exclusive write access (unique, non-copyable)
 
 # Group 2 - Single-threaded Reference Counting
-Shared<T>      # RC+RefCell wrapped link
-Watched<T>     # Weak reference link
+Shared<T>       # RC+RefCell wrapped link
+Watched<T>      # Weak reference link
 
-# Group 3 - Multi-threaded Reference Counting  
+# Group 3 - Multi-threaded Reference Counting
 ThreadShared<T>  # Arc+Mutex wrapped link
 ThreadWatched<T> # Thread-safe weak link
 
 # Unsafe token (danger! only)
-Snatched<T>     # Forcibly taken, ignoring all rules
+Snatched<T>      # Forcibly taken, ignoring all rules
 ```
 
 ## The Floating entity Rule
@@ -265,16 +368,7 @@ thread.field = 100             # Compiler handles mutex lock/unlock
 
 ## Detailed Token Behaviors
 
-### 🔴 hijack!—Exclusive Rewritable Access
-
-```razorforge
-let data = List<s32>()
-let exclusive = data.hijack!()  # data invalidated, exclusive has wrapped link
-exclusive.push(42)              # Can modify through exclusive access
-
-# data.push(1)                  # ERROR: data is dead
-# let s = exclusive.share!()    # ERROR: Can't share while hijacked
-```
+**Note:** `Viewed<T>` and `Hijacked<T>` are created through scoped statements only (see [Scoped Access](#scoped-access-viewing-and-hijacking)). Below are the behaviors of the 4 long-lived token types.
 
 ### 🟢 share!—Single-Thread Shared Ownership
 
@@ -479,19 +573,20 @@ If you're snatching regularly, reconsider your architecture.
 
 ## Memory Operation Matrix
 
-| From ↓ To →          | move        | steal! | hijack! 🔴    | share! 🟢     | watch! 🟤     | thread_share! 🔵 | thread_watch! 🟣 | snatch! 💀 |
-|----------------------|-------------|--------|---------------|---------------|---------------|------------------|------------------|------------|
-| **Owned**            | ✅ Container | ✅      | ✅             | ✅             | ❌             | ✅                | ❌                | ✅ danger!  |
-| **Hijacked 🔴**      | ❌           | ✅      | ❌             | ❌ Wrong group | ❌             | ❌ Wrong group    | ❌                | ✅ danger!  |
-| **Shared 🟢**        | ❌           | ✅*     | ❌ Wrong group | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group    | ❌                | ✅ danger!  |
-| **Watched 🟤**       | ❌           | ❌      | ❌ Wrong group | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group    | ❌                | ✅ danger!  |
-| **ThreadShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌ Wrong group | ❌             | ✅ Inc Arc        | ✅ Create weak    | ✅ danger!  |
-| **ThreadWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌ Wrong group | ❌             | ✅ Via try_       | ✅ Multiple       | ✅ danger!  |
-| **Snatched 💀**      | ❌           | ❌      | ❌             | ❌             | ❌             | ❌                | ❌                | ❌ Already  |
+| From ↓ To →          | move        | steal! | share! 🟢     | watch! 🟤     | thread_share! 🔵 | thread_watch! 🟣 | snatch! 💀 |
+|----------------------|-------------|--------|---------------|---------------|------------------|------------------|------------|
+| **Owned**            | ✅ Container | ✅      | ✅             | ❌             | ✅                | ❌                | ✅ danger!  |
+| **Shared 🟢**        | ❌           | ✅*     | ✅ Inc RC      | ✅ Create weak | ❌ Wrong group    | ❌                | ✅ danger!  |
+| **Watched 🟤**       | ❌           | ❌      | ✅ Via try_    | ✅ Multiple    | ❌ Wrong group    | ❌                | ✅ danger!  |
+| **ThreadShared 🔵**  | ❌           | ✅*     | ❌ Wrong group | ❌             | ✅ Inc Arc        | ✅ Create weak    | ✅ danger!  |
+| **ThreadWatched 🟣** | ❌           | ❌      | ❌ Wrong group | ❌             | ✅ Via try_       | ✅ Multiple       | ✅ danger!  |
+| **Snatched 💀**      | ❌           | ❌      | ❌             | ❌             | ❌                | ❌                | ❌ Already  |
 
 *Only when RC/Arc = 1
 
-**Note**: All transitions (except creating multiple refers or watches) invalidate the source.
+**Note on Scoped Tokens:** `Viewed<T>` and `Hijacked<T>` are scope-bound only (created via `viewing`/`hijacking` statements). They cannot be created via functions and thus don't appear in this matrix. They exist only within their scoped block and cannot be converted to other token types.
+
+**Note**: All transitions (except creating multiple Shared/Watched references) invalidate the source.
 
 ## Common Patterns
 
@@ -516,26 +611,26 @@ recipe link_two_nodes(n1: Shared<Node>, n2: Shared<Node>) {
 # Owned container - moves values
 recipe process_list() -> List<Node> {
     let list: List<Node> = List()
-    
+
     let n1 = Node(1)
     list.push(n1)  # n1 moved in, becomes deadref
-    
+
     let n2 = Node(2)
     list.push(n2)  # n2 moved in, becomes deadref
-    
+
     return list  # Return whole list
 }
 
 # Shared container - for multiple access
-recipe shared_cache() -> Dict<Shared<Text>, Shared<Document>> {
+recipe shared_cache() -> Dict<Shared<Text<letter>>, Shared<Document>> {
     let cache = Dict()
-    
-    let key = Text("report")
+
+    let key: Text<letter> = "report"
     let doc = Document()
-    
+
     cache.insert(key.share!(), doc.share!())  # Both shared
     # key and doc are now deadref, access through cache
-    
+
     return cache
 }
 ```
@@ -563,36 +658,55 @@ Only usurping recipes transfer ownership.
 
 ## Container Element Access
 
-Elements in containers cannot be individually hijacked:
+Elements in containers cannot be individually accessed with scoped statements:
 
 ```razorforge
 let list: List<Node> = [Node(1), Node(2), Node(3)]
-# let h = list[0].hijack!()  # ERROR: Can't hijack element in place
 
-# Must remove from container first:
+# ERROR: Can't view/hijack element in place
+# viewing list[0] as v { ... }
+# hijacking list[0] as h { ... }
+
+# Option 1: Remove from container first
 let elem = list.pop()
-let h = elem.hijack!()  # OK: Now owned
+hijacking elem as h {
+    h.value = 42
+}
 
-# Or hijack the entire container:
-let h_list = list.hijack!()
-h_list[0].value = 42  # Modify through container
+# Option 2: Access the entire container
+hijacking list as h {
+    h[0].value = 42  # Modify through container
+}
+
+viewing list as v {
+    show(v[0].value)  # Read through container
+}
 ```
 
-## No Partial Hijacking
+## No Partial Access
 
-entities maintain validity as a whole—you cannot hijack individual fields:
+Entities and residents maintain validity as a whole—you cannot view/hijack individual fields:
 
 ```razorforge
 entity Person {
-    first_name: Text
-    last_name: Text
+    var first_name: Text
+    var last_name: Text
 }
 
-let p = Person!("John", "Doe")
-# let h_first = p.first_name.hijack!()  # ERROR: Would break entity validity
+let p = Person("John", "Doe")
 
-let h = p.hijack!()  # Hijack whole person
-h.first_name = "Jane"  # Modify through whole entity
+# ERROR: Cannot access individual fields
+# viewing p.first_name as v { ... }
+# hijacking p.first_name as h { ... }
+
+# Correct: Access whole entity
+viewing p as v {
+    show(v.first_name)  # Read through whole entity
+}
+
+hijacking p as h {
+    h.first_name = "Jane"  # Modify through whole entity
+}
 ```
 
 This maintains entity invariants established by constructors.
@@ -688,7 +802,7 @@ Every memory operation (except creating multiple readers/watchers) invalidates i
 | **Container Types**      | Owned or Shared<T>     | Any type           | Any type              | Any type              | Any type           |
 | **Dict vs Map**          | Dict                   | HashMap            | map/unordered_map     | Dictionary            | map                |
 | **Mutable Borrow**       | `hijack!()` 🔴         | `&mut T`           | `T&` or `T*`          | `inout`               | Everything mutable |
-| **Immutable Borrow**     | `hijack!()` 🔴         | `&T`               | `const T&`            | `let` binding         | N/A                |
+| **Immutable Borrow**     | `view!()` 🟡           | `&T`               | `const T&`            | `let` binding         | N/A                |
 | **Reference Counting**   | `share!()` 🟢          | `Rc<RefCell<T>>`   | `shared_ptr`          | `entity` (ARC)        | GC                 |
 | **Thread-Safe RC**       | `thread_share!()` 🔵   | `Arc<Mutex<T>>`    | `shared_ptr` + mutex  | Actors                | Channels           |
 | **Weak References**      | `watch!()` 🟤          | `Weak<T>`          | `weak_ptr`            | `weak`                | N/A                |
@@ -701,13 +815,18 @@ Every memory operation (except creating multiple readers/watchers) invalidates i
 RazorForge introduces several novel concepts:
 
 1. **Floating entities**—Functions return unlinked entities that must be caught
-2. **Invalidation Principle**—Every token creation invalidates the source
+2. **Invalidation Principle**—Every token creation invalidates the source (except copyable Viewed)
 3. **Container Ownership**—Containers own by default, move semantics
 4. **No Mixed Types**—Containers can't mix owned and shared
-5. **Colored Token System**—Six explicit access types in three exclusive groups
-6. **Theatrical Operations**—Memory operations as dramatic actions (steal!, hijack!, snatch!)
-7. **No Lifetime Annotations**—Prevented by design, not checked
-8. **Explicit Crashability**—`!` suffix warns of panic potential
+5. **Colored Token System**—Seven explicit access types in four exclusive groups:
+   - 🟡 Group 0: `Viewed<T>` (read-only, copyable)
+   - 🔴 Group 1: `Hijacked<T>` (exclusive, unique)
+   - 🟢🟤 Group 2: `Shared<T>`, `Watched<T>` (RC)
+   - 🔵🟣 Group 3: `ThreadShared<T>`, `ThreadWatched<T>` (Arc)
+6. **Scoped Access Statements**—`viewing` and `hijacking` for temporary access
+7. **Theatrical Operations**—Memory operations as dramatic actions (steal!, hijack!, snatch!)
+8. **No Lifetime Annotations**—Prevented by design, not checked
+9. **Explicit Crashability**—`!` suffix warns of panic potential
 
 This creates a memory model that is:
 
