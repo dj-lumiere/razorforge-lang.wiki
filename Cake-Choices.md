@@ -135,7 +135,7 @@ role_colors[UserRole.GUEST] = "gray"
 
 # Logging all roles
 for role in UserRole.all_cases:
-    show(f"{role.to_text()}: {role_colors[role]}")
+    show(f"{role}: {role_colors[role]}")
 ```
 
 ## Pattern Matching with Choices

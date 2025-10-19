@@ -186,7 +186,7 @@ Returns information about all private fields in an object, including their names
 danger! {
     let private_fields = objecthacker.get_private_fields(user)
     for field in private_fields {
-        display("Private field: {field.name} of type {field.type}")
+        show("Private field: {field.name} of type {field.type}")
     }
 }
 ```
@@ -198,7 +198,7 @@ Returns information about ALL fields (public and private) in an object.
 ```razorforge
 danger! {
     let all_fields = objecthacker.get_all_fields(user)
-    display("Total fields: {all_fields.count()}")
+    show("Total fields: {all_fields.count()}")
 }
 ```
 
@@ -216,7 +216,7 @@ danger! {
     let account = BankAccount("12345", 1000)
     # Illegally access private balance
     let secret_balance = objecthacker.get_private_field_value(account, "balance")
-    display("Secret balance: {secret_balance}")
+    show("Secret balance: {secret_balance}")
 }
 ```
 
@@ -266,7 +266,7 @@ Returns information about all private methods in an object.
 danger! {
     let private_methods = objecthacker.get_private_methods(user)
     for method in private_methods {
-        display("Private method: {method.name}")
+        show("Private method: {method.name}")
     }
 }
 ```
@@ -292,7 +292,7 @@ Returns the virtual method table for an object. Modifying this can cause crashes
 ```razorforge
 danger! {
     let vtable = objecthacker.get_vtable(entity_obj)
-    display("VTable address: {vtable.address}")
+    show("VTable address: {vtable.address}")
 }
 ```
 
@@ -371,7 +371,7 @@ Calls a public method by name with dynamic arguments.
 ```razorforge
 danger! {
     let result = metamorph.invoke_method(user, "get_name", [])
-    display("Name: {result}")
+    show("Name: {result}")
 }
 ```
 
@@ -390,7 +390,7 @@ danger! {
     let service = SecretService()
     # Illegally call private method
     let secret = metamorph.invoke_private_method(service, "classified_operation", [])
-    display("Stolen secret: {secret}")
+    show("Stolen secret: {secret}")
 }
 ```
 
@@ -413,7 +413,7 @@ Dynamically adds a new method to an object at runtime.
 
 ```razorforge
 danger! {
-    let new_method = recipe(args) { display("Injected method called!") }
+    let new_method = recipe(args) { show("Injected method called!") }
     metamorph.add_method(user, "injected_method", new_method)
 }
 ```
@@ -442,7 +442,7 @@ Executes arbitrary RazorForge/Cake code at runtime. **ULTIMATE DANGER**—never 
 danger! {
     let code = "let x = 42; x * 2"
     let result = metamorph.eval(code)
-    display("Result: {result}")  # Prints: Result: 84
+    show("Result: {result}")  # Prints: Result: 84
 }
 ```
 
@@ -626,7 +626,7 @@ Returns information about all members in a mutant type.
 danger! {
     let members = mutant.get_members<NumberUnion>()
     for member in members {
-        display("Member: {member.name}, Type: {member.type}, Size: {member.size}")
+        show("Member: {member.name}, Type: {member.type}, Size: {member.size}")
     }
     # Output:
     # Member: as_int, Type: s32, Size: 4
@@ -642,7 +642,7 @@ Returns information about the largest member (determines union size).
 ```razorforge
 danger! {
     let largest = mutant.get_largest_member<NumberUnion>()
-    display("Largest member: {largest.name} ({largest.size} bytes)")
+    show("Largest member: {largest.name} ({largest.size} bytes)")
 }
 ```
 
@@ -738,8 +738,8 @@ danger! {
         let int_view = mutant.get_member<s32>(bits, "as_int")
         let bytes = mutant.get_member<Array<u8, 4>>(bits, "as_bytes")
 
-        display("Float {f} as int: {int_view}")
-        display("As bytes: {bytes}")
+        show("Float {f} as int: {int_view}")
+        show("As bytes: {bytes}")
     }
 }
 ```

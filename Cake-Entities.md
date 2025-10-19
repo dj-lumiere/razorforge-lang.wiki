@@ -21,7 +21,7 @@ Think of an `entity` as a **steel beam** in a building:
 - It's a unique, structural component with a specific identity
 - Different parts of the building can connect to the same beam
 - If the beam is painted (mutated), everyone sees the change
-- The beam persists as long as it's structurally needed
+- The beam persists as long as it's structurally necessary
 
 ## Core Semantics
 
@@ -127,7 +127,7 @@ shared entity ThreadSafeCounter:
 1. **Reference semantics**—Always shared on assignment
 2. **Dynamic size**—Can contain collections and other entities
 3. **Heap-allocated**—Lives in dynamic memory space
-4. **Automatic memory management**—RC + GC handles lifecycle
+4. **Automatic memory management**—RC and GC handles lifecycle
 5. **Single-threaded by default**—Use `shared` for thread safety
 
 ## Example: Complete Entity

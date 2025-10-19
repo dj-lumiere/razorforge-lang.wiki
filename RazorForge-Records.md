@@ -55,7 +55,7 @@ show(p3.x)  # Output: 99.0 (new copy)
 
 | Method / Operator | Type            | Description                                                                                                         |
 |-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the record's content. Essential for displaying the record.                       |
+| `to_text()`       | Instance Method | Returns a string representation of the record's content. Essential for showing the record.                          |
 | `to_debug()`      | Instance Method | Returns a detailed debug string showing the record's internal structure and values.                                 |
 | `memory_size()`   | Instance Method | Returns the size of the record in bytes. Useful for memory-conscious systems programming.                           |
 | `hash()`          | Instance Method | Returns a content-based hash value. Essential for using records as dictionary keys since they are immutable values. |

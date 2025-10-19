@@ -71,7 +71,7 @@ let earlier = start - 30m
 let start = DateTime.now()
 do_work()
 let elapsed = DateTime.now() - start
-display("Took {elapsed.total_seconds()}s")
+show("Took {elapsed.total_seconds()}s")
 
 # Scheduling
 let meeting = DateTime(2024, 1, 15, 14, 0, 0)
@@ -93,8 +93,8 @@ recipe schedule_task():
     let run_at = now + delay
     
     unless run_at > now:
-        display("Invalid schedule time")
+        show("Invalid schedule time")
         return
     
-    display("Task scheduled for {run_at}")
+    show("Task scheduled for {run_at}")
 ```

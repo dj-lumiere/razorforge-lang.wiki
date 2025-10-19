@@ -4,7 +4,7 @@
 
 ```cake
 # hello.cake
-display("Hello from Cake! 🍰")
+show("Hello from Cake! 🍰")
 ```
 
 ### Running:
@@ -17,10 +17,10 @@ cake hello.cake
 
 ```razorforge
 # hello.rf
-import Console/{display}
+import Console/{show}
 
 recipe main() {
-    display("Hello from RazorForge! ⚔️")
+    show("Hello from RazorForge! ⚔️")
 }
 ```
 
@@ -36,31 +36,31 @@ razorforge build hello.rf
 ### Cake—With User Input
 
 ```cake
-import Console/{display, input_line}
+import Console/{show, input_line}
 
 recipe main():
-    display("What's your name?")
+    show("What's your name?")
     let name = input_line()
     
     unless name:
-        display("No name provided!")
+        show("No name provided!")
         return
     
-    display(f"Hello, {name}! Welcome to Cake!")
+    show(f"Hello, {name}! Welcome to Cake!")
 ```
 
 ### RazorForge—With Error Handling
 
 ```razorforge
-import Console/{display, input_line}
+import Console/{show, input_line}
 
 recipe main() {
-    display("What's your name?")
+    show("What's your name?")
     
     # Unhappy path first
     whem check_input_line() {
-        is Error e => display(f"Error reading input: {e}"),
-        name => display(f"Hello, {name}! Welcome to RazorForge!")
+        is Error e => show(f"Error reading input: {e}"),
+        name => show(f"Hello, {name}! Welcome to RazorForge!")
     }
 }
 ```

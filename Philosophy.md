@@ -256,8 +256,8 @@ recipe divide(a: s32, b: s32) -> Result<s32, Text> {
 # Error handling is visible
 let result = divide(10, 0)
 when result:
-    is Ok value => display(value)
-    is Error msg => display(msg)
+    is Ok value => show(value)
+    is Error msg => show(msg)
 ```
 
 ## Language Design Philosophy

@@ -194,15 +194,15 @@ RazorForge uses the `?` suffix for nullable types, integrated with control flow:
 ```razorforge
 let maybe_value: s32? = try_get_value()
 unless maybe_value:
-    display("No value!")
+    show("No value!")
     return
 # maybe_value is auto-unwrapped here
 
 # Maybe<T> also available for compatibility
 let opt: Maybe<s32> = try_something()
 when opt {
-    None => display("Nothing"),
-    value => display(value)
+    None => show("Nothing"),
+    value => show(value)
 }
 ```
 

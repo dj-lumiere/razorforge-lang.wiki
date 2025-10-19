@@ -10,11 +10,11 @@
 
 ```cake
 when value:
-    is None => display("Nothing"),
-    is Integer i and i > 0 => display(f"Positive: {i}"),
-    is Integer i and i < 0 => display(f"Negative: {i}"),
-    is Text t => display(f"Text: {t}"),
-    else => display("Unknown")
+    is None => show("Nothing"),
+    is Integer i and i > 0 => show(f"Positive: {i}"),
+    is Integer i and i < 0 => show(f"Negative: {i}"),
+    is Text t => show(f"Text: {t}"),
+    else => show("Unknown")
 ```
 
 ### unless Pattern (Negative-First)
@@ -22,15 +22,15 @@ when value:
 ```cake
 recipe process(data: Data?):
     unless data:
-        display("No data")
+        show("No data")
         return
     
     # data is auto-unwrapped to Data here
-    display(f"Processing {data.name}")
+    show(f"Processing {data.name}")
 
 recipe divide(a: Integer, b: Integer) -> Fraction?:
     unless b != 0:
-        display("Cannot divide by zero")
+        show("Cannot divide by zero")
         return None
     
     return a / b
@@ -44,22 +44,22 @@ recipe divide(a: Integer, b: Integer) -> Fraction?:
 # Nullable with ? suffix
 let maybe_value: s32? = try_get_value()
 unless maybe_value:
-    display("No value!")
+    show("No value!")
     return
 # maybe_value is auto-unwrapped here
 
 # Kind matching for compatibility
 whem try_something() {
-    None => display("Nothing"),
-    x if x > 0 => display(f"Positive: {x}"),
-    x if x < 0 => display(f"Negative: {x}"),
-    0 => display("Zero")
+    None => show("Nothing"),
+    x if x > 0 => show(f"Positive: {x}"),
+    x if x < 0 => show(f"Negative: {x}"),
+    0 => show("Zero")
 }
 
 # Result matching - check Error first
 whem check_parse("42") {
-    is Error e => display(f"Error: {e}"),
-    value => display(f"Parsed: {value}")
+    is Error e => show(f"Error: {e}"),
+    value => show(f"Parsed: {value}")
 }
 ```
 
@@ -86,7 +86,7 @@ let result = check_s32("42")
 unless result is Error e {
     # result is auto-unwrapped to direct value
     let value = result * 2  # Works directly on unwrapped value
-    display(value)
+    show(value)
 }
 ```
 

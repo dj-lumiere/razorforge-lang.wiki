@@ -14,14 +14,14 @@ Comparison chains must follow these three patterns:
 ```razorforge
 # RazorForge
 if a == b == c == d {
-    display("All values are equal")
+    show("All values are equal")
 }
 ```
 
 ```cake
 # Cake
 if a == b == c == d:
-    display("All values are equal")
+    show("All values are equal")
 ```
 
 ### 2. Ascending Direction (<, <=, ==)
@@ -29,35 +29,35 @@ if a == b == c == d:
 ```razorforge
 # RazorForge - valid ascending chains
 if a < b < c {                    # Strict ascending
-    display("Strictly increasing")
+    show("Strictly increasing")
 }
 
 if a <= b <= c {                  # Non-strict ascending
-    display("Non-decreasing")
+    show("Non-decreasing")
 }
 
 if a < b == c < d {               # Mixed with equality
-    display("b and c are equal, in ascending context")
+    show("b and c are equal, in ascending context")
 }
 
 if 0 <= index == target < length {  # Practical example
-    display("Found target at valid index")
+    show("Found target at valid index")
 }
 ```
 
 ```cake
 # Cake - same patterns
 if a < b < c:                     # Strict ascending
-    display("Strictly increasing")
+    show("Strictly increasing")
 
 if a <= b <= c:                   # Non-strict ascending
-    display("Non-decreasing")
+    show("Non-decreasing")
 
 if a < b == c < d:                # Mixed with equality
-    display("b and c are equal, in ascending context")
+    show("b and c are equal, in ascending context")
 
 if 0 <= score == high_score <= 100:  # Range with equality
-    display("New high score in valid range!")
+    show("New high score in valid range!")
 ```
 
 ### 3. Descending Direction (>, >=, ==)
@@ -65,28 +65,28 @@ if 0 <= score == high_score <= 100:  # Range with equality
 ```razorforge
 # RazorForge
 if a > b > c {                    # Strict descending
-    display("Strictly decreasing")
+    show("Strictly decreasing")
 }
 
 if a >= b >= c {                  # Non-strict descending
-    display("Non-increasing")
+    show("Non-increasing")
 }
 
 if a > b == c > d {               # Mixed with equality
-    display("b and c are equal, in descending context")
+    show("b and c are equal, in descending context")
 }
 ```
 
 ```cake
 # Cake
 if a > b > c:                     # Strict descending
-    display("Strictly decreasing")
+    show("Strictly decreasing")
 
 if a >= b >= c:                   # Non-strict descending
-    display("Non-increasing")
+    show("Non-increasing")
 
 if max >= value == expected >= min:  # Practical example
-    display("Expected value within bounds")
+    show("Expected value within bounds")
 ```
 
 ## Invalid Chains
@@ -108,14 +108,14 @@ Chains are desugared into AND operations of adjacent pairs:
 ```razorforge
 # Source
 if a < b == c <= d {
-    display("Chain matched")
+    show("Chain matched")
 }
 
 # Desugars to
 let _tmp_b = b      # Evaluated once
 let _tmp_c = c      # Evaluated once
 if a < _tmp_b and _tmp_b == _tmp_c and _tmp_c <= d {
-    display("Chain matched")
+    show("Chain matched")
 }
 ```
 

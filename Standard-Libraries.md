@@ -198,8 +198,8 @@ import json
 # Parsing
 let data = json.parse("""{"name": "Alice", "age": 30}""")
 when data:
-    is Error e => display("Parse error: {e}")
-    obj => display(obj["name"])
+    is Error e => show("Parse error: {e}")
+    obj => show(obj["name"])
 
 # Serialization
 let text = json.stringify({"name": "Alice", "age": 30})
@@ -258,12 +258,12 @@ let email_regex = regex.compile(r"[a-z]+@[a-z]+\.[a-z]+")
 
 # Matching
 if email_regex.matches("alice@example.com"):
-    display("Valid email")
+    show("Valid email")
 
 # Finding
 when email_regex.find("Contact: alice@example.com"):
-    is None => display("No match")
-    match => display("Found at {match.start}: {match.text}")
+    is None => show("No match")
+    match => show("Found at {match.start}: {match.text}")
 
 # Replacing
 let censored = email_regex.replace_all(text, "[EMAIL]")
@@ -330,9 +330,9 @@ fs.remove("unwanted.txt")
 # Queries
 if fs.exists("file.txt"):
     if fs.is_file("file.txt"):
-        display("It's a file")
+        show("It's a file")
     elif fs.is_dir("file.txt"):
-        display("It's a directory")
+        show("It's a directory")
 
 # Path manipulation
 let path = fs.join(["folder", "subfolder", "file.txt"])
@@ -352,8 +352,8 @@ import console
 let name = input_line("What's your name? ")
 
 # Output (stdout)
-display("Hello, world!")
-display_line("With newline")
+show("Hello, world!")
+show_line("With newline")
 
 # Error output (stderr)
 alert("Warning: Something happened")
@@ -375,8 +375,8 @@ import http/client
 # Simple API
 let response = waitfor http.get("https://api.example.com/users")
 when response:
-    is Error e => display("Request failed: {e}")
-    resp => display("Status: {resp.status}, Body: {resp.body}")
+    is Error e => show("Request failed: {e}")
+    resp => show("Status: {resp.status}, Body: {resp.body}")
 
 # POST with body
 let result = waitfor http.post("https://api.example.com/users", 
@@ -525,7 +525,7 @@ let iso = now.iso8601()
 let custom = now.format("YYYY-MM-DD HH:mm:ss")
 
 # Components
-display(f"Year: {now.year}, Month: {now.month}, Day: {now.day}")
+show(f"Year: {now.year}, Month: {now.month}, Day: {now.day}")
 ```
 
 **Duration literals** (already documented):
@@ -661,7 +661,7 @@ db.execute("INSERT INTO users VALUES (?, ?)", [1, "Alice"])
 # Query
 let rows = db.query("SELECT * FROM users WHERE id = ?", [1])
 for row in rows:
-    display(f"Name: {row.get_text('name')}")
+    show(f"Name: {row.get_text('name')}")
 
 # Transactions
 db.begin_transaction()
@@ -717,7 +717,7 @@ task.cancel()
 
 # Check status
 if task.is_done():
-    display("Task completed")
+    show("Task completed")
 ```
 
 **Types:**
@@ -752,12 +752,12 @@ let msg = waitfor receiver.receive()
 
 # Non-blocking
 when sender.try_send(message):
-    is Error => display("Channel full")
-    _ => display("Sent")
+    is Error => show("Channel full")
+    _ => show("Sent")
 
 when receiver.try_receive():
-    is None => display("Channel empty")
-    msg => display("Got: {msg}")
+    is None => show("Channel empty")
+    msg => show("Got: {msg}")
 
 # Close channel
 sender.close()
@@ -861,7 +861,7 @@ let count = compilerservice.field_count<Person>()
 
 # Method checking
 if compilerservice.has_method<List<s32>>("push"):
-    display("List has push method")
+    show("List has push method")
 
 # Source location (debugging)
 let line = compilerservice.get_line_number()

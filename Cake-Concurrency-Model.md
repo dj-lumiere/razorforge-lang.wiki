@@ -59,7 +59,7 @@ Use `spawn_task` to run code concurrently:
 
 ```cake
 suspended recipe worker(msg: Text):
-    display("Worker: {msg}")
+    show("Worker: {msg}")
 
 # Spawn a task
 spawn_task(worker, "Hello")
@@ -91,7 +91,7 @@ For most concurrent programming, use channels instead of shared state:
 
 ```cake
 # Create a channel
-let (sender, receiver) = channel<Message>()
+let (sender, receiver) = Channel<Message>()
 
 # Spawn worker that receives messages
 suspended recipe worker(rx: Receiver<Message>):
@@ -169,7 +169,7 @@ suspended recipe atomic_update(doc: Document):
 | Memory overhead | RC only         | Arc + Mutex          |
 
 **Rule of thumb**: Use `shared` only when you actually need to access data from multiple tasks. For single-task async
-code, regular entities are sufficient.
+code, regular entities are enough.
 
 ## Common Patterns
 
@@ -180,13 +180,13 @@ record Task:
     id: Integer
     data: Text
 
-let (tx, rx) = channel<Task>()
+let (tx, rx) = Channel<Task>()
 
 # Spawn worker pool
 for i in 0 to 4:
     suspended recipe worker(id: Integer, receiver: Receiver<Task>):
         for task in receiver:
-            display("Worker {id} processing task {task.id}")
+            show("Worker {id} processing task {task.id}")
             process(task)
     
     spawn_task(worker, i, rx)
@@ -238,14 +238,14 @@ suspended recipe parallel_process(items: List<Item>) -> List<Result>:
 In RazorForge, memory tokens are explicit and manual:
 
 ```razorforge
-// RazorForge: Explicit everything
+# RazorForge: Explicit everything
 let doc = Document(...)
-let shared = doc.share!()           // Single-threaded RC
-let thread = doc.thread_share!()    // Multi-threaded Arc + Mutex
+let shared = doc.share!()           # Single-threaded RC
+let thread = doc.thread_share!()    # Multi-threaded Arc + Mutex
 
-let guard = thread.lock!()          // Manual lock
+let guard = thread.lock!()          # Manual lock
 guard.title = "New"
-drop(guard)                         // Manual unlock
+drop(guard)                         # Manual unlock
 ```
 
 Cake handles this automatically:

@@ -7,11 +7,11 @@ and confidence.
 
 ## Overview
 
-| Type         | Purpose                       | Semantics         | Memory     | Analogy        |
-|:-------------|:------------------------------|:------------------|:-----------|:---------------|
-| **`record`** | Simple, disposable values     | Copy (value)      | Stack      | **Brick**      |
-| **`entity`** | Complex objects with identity | Share (reference) | Heap (ARC) | **Steel Beam** |
-| **`choice`** | One of several named states   | Enumeration       | Stack      | **Switch**     |
+| Type         | Purpose                       | Semantics         | Memory    | Analogy        |
+|:-------------|:------------------------------|:------------------|:----------|:---------------|
+| **`record`** | Simple, disposable values     | Copy (value)      | Stack     | **Brick**      |
+| **`entity`** | Complex objects with identity | Share (reference) | Heap (RC) | **Steel Beam** |
+| **`choice`** | One of several named states   | Enumeration       | Stack     | **Switch**     |
 
 ---
 
@@ -62,7 +62,7 @@ show(u1 === u3)  # Reference equality (checks if same instance) - false
 show(u1 === u2)  # true (same instance)
 ```
 
-**Automatic memory management:** Reference counting + garbage collection.
+**Automatic memory management:** Reference counting and garbage collection.
 
 **[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)**
 

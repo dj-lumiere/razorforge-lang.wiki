@@ -3,7 +3,7 @@
 Console I/O operations use three distinct recipes for the three standard streams:
 
 - `input()`—Get from console input, stdin equivalent
-- `show()`—Display into the console window, stdout equivalent
+- `show()`—show into the console window, stdout equivalent
 - `alert()`—Alert into the console window, stderr equivalent
 
 This separation provides clear distinction between user input, program output, and debug/error information.
@@ -36,7 +36,7 @@ let age = loop {
 
 ## Standard Output (stdout)
 
-### Displaying Output
+### showing Output
 
 ```razorforge
 import Console/show
@@ -55,17 +55,17 @@ recipe main() {
 }
 ```
 
-### Formatted Display
+### Formatted show
 
 ```razorforge
-# Display formatted data
+# show formatted data
 show.print_table([
     ["Name", "Age", "City"],
     ["Alice", "30", "New York"],
     ["Bob", "25", "London"]
 ])
 
-# Display with colors (if terminal supports it)
+# show with colors (if terminal supports it)
 show_colored("Success!", color: Green)
 show_colored("Error!", color: Red)
 ```

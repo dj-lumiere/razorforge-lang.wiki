@@ -117,7 +117,7 @@ hijacking doc as h {
 
 | Method / Operator | Type            | Description                                                                                                                                 |
 |-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for displaying objects.          |
+| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for showing objects.             |
 | `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                           |
 | `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                     |
 | `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                        |

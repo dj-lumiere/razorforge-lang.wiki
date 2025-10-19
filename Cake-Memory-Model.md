@@ -94,7 +94,7 @@ Interactive development with JIT-like experience:
 ```bash
 $ cake repl
 >>> let x = 42
->>> display(x * 2)
+>>> show(x * 2)
 84
 >>> # Instant feedback
 ```

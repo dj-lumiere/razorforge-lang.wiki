@@ -110,7 +110,7 @@ let y: sysuint = x  # Implicit conversion
 let z = x +% y  # Result is sysuint
 
 # Display
-write!(addr)  # Prints: "0xFFFF_FFFF_FFFF_FFFF"
+show(addr)  # Prints: "0xFFFF_FFFF_FFFF_FFFF"
 ```
 
 Note: These types are intended for low-level system programming. Use regular integer types (`s32`, `u64`, etc.) for
