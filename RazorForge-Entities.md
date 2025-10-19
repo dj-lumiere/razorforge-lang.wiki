@@ -115,17 +115,17 @@ hijacking doc as h {
 
 ## Available Methods and Operators
 
-| Method / Operator | Type            | Description                                                                                                                                 |
-|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for showing objects.             |
-| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                           |
-| `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                     |
-| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                        |
-| `hash()`          | Instance Method | Returns a hash value based on the entity's stable `id()`. Allows entities to be safely used in `Set` or as `Dict` keys by identity.         |
-| `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
-| `==`              | Operator        | Value equality - compares entities by their content. `Document("Title") == Document("Title")` returns `true`. More intuitive default.       |
-| `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                              |
-| `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.               |
+| Method / Operator | Type            | Description                                                                                                                                              |
+|-------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for showing objects.                          |
+| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                                        |
+| `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                                  |
+| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                                     |
+| `hash()`          | Instance Method | (Optional) Returns a hash value based on the entity's stable `id()`. <br>Allows entities to be safely used in `Set` or as `Dict` keys by identity. <br/> |
+| `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content.              |
+| `==`              | Operator        | Value equality - compares entities by their content. `Document("Title") == Document("Title")` returns `true`. More intuitive default.                    |
+| `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                                           |
+| `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.                            |
 
 ## Example Usage
 
