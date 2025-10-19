@@ -118,17 +118,17 @@ shared entity ThreadSafeCounter:
 | `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities have unique identities.                                                      |
 | `hash()`          | Instance Method | Returns a hash value based on the entity's stable `id()`. Allows entities to be used in `Set` or as `Dict` keys by identity.                |
 | `clone()`         | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
-| `==`              | Operator        | Value equality - compares entities by their content. More intuitive default for equality checks.                                            |
-| `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.               |
-| `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                              |
+| `==`              | Operator        | Value equality: compares entities by their content. More intuitive default for equality checks.                                             |
+| `===`             | Operator        | Reference equality: checks if two variables point to the exact same object instance. Essential for explicit identity checks.                |
+| `is`              | Operator        | Type check: verifies if a value is of a specific entity type.                                                                               |
 
 ## Key Rules
 
-1. **Reference semantics** - Always shared on assignment
-2. **Dynamic size** - Can contain collections and other entities
-3. **Heap-allocated** - Lives in dynamic memory space
-4. **Automatic memory management** - RC + GC handles lifecycle
-5. **Single-threaded by default** - Use `shared` for thread safety
+1. **Reference semantics**—Always shared on assignment
+2. **Dynamic size**—Can contain collections and other entities
+3. **Heap-allocated**—Lives in dynamic memory space
+4. **Automatic memory management**—RC + GC handles lifecycle
+5. **Single-threaded by default**—Use `shared` for thread safety
 
 ## Example: Complete Entity
 
@@ -191,7 +191,7 @@ show(r1.name)  # Output: "Alice"
 
 ## See Also
 
-- [Entity Access Modifiers](Entity-Access-Modifiers.md) - Detailed guide on access control
-- [Cake Data Types](Cake-Data-Types.md) - Overview of the three-type system
-- [Cake Memory Model](Cake-Memory-Model.md) - Details on ARC and garbage collection
-- [Cake Concurrency Model](Cake-Concurrency-Model.md) - Thread safety with `shared` keyword
+- [Entity Access Modifiers](Entity-Access-Modifiers.md)—Detailed guide on access control
+- [Cake Data Types](Cake-Data-Types.md)—Overview of the three-type system
+- [Cake Memory Model](Cake-Memory-Model.md)—Details on ARC and garbage collection
+- [Cake Concurrency Model](Cake-Concurrency-Model.md)—Thread safety with `shared` keyword

@@ -47,9 +47,9 @@ We're honest: **every abstraction has costs.**
 
 Even the language itself costs:
 
-- Compile time (vs raw assembly)
-- Binary size (vs hand-coded)
-- Learning curve (vs knowing nothing)
+- Compile time (vs. raw assembly)
+- Binary size (vs. hand-coded)
+- Learning curve (vs. knowing nothing)
 
 **We claim: "Pay Only For What You Use"**
 
@@ -63,7 +63,7 @@ Even the language itself costs:
 
 - RC: ~5 cycles per operation (can't be cheaper)
 - Bounds check: ~2 cycles (often optimized away)
-- Thread-safe RC: ~10-20 cycles (atomics are expensive)
+- Thread-safe RC: ~10–20 cycles (atomics are expensive)
 
 **Tradeoffs are explicit:**
 
@@ -78,7 +78,7 @@ You choose. You control. You know the cost.
 
 Unlike other languages:
 
-- ❌ No GC running in background (RazorForge)
+- ❌ No GC running in the background (RazorForge)
 - ❌ No mandatory dynamic dispatch (only if you use protocols)
 - ❌ No global scheduler overhead (only if you spawn threads)
 
@@ -111,7 +111,7 @@ We believe memory management requires **different tools for different jobs**.
 - Ownership transfers are explicit operations
 - When a variable becomes invalid, you see it happen
 - No hidden moves, no lifetime annotations
-- Complexity is necessary, but honest
+- Complexity is necessary but honest
 
 ### Cake: Automatic Simplicity
 
@@ -142,7 +142,7 @@ We believe memory management requires **different tools for different jobs**.
 
 - Runtime cost: Minimal (manual control)
 - Developer cost: Higher (explicit everything)
-- Best for: Systems, drivers, real-time, high-performance
+- Best for: Systems, drivers, real-time, high performance
 
 **Cake:**
 
@@ -158,47 +158,47 @@ We believe memory management requires **different tools for different jobs**.
 
 **Priority order:**
 
-1. **WHY** - What's the purpose/intent?
-2. **WHAT** - What is it semantically?
-3. **HOW** - How is it implemented? (last resort)
+1. **WHY**—What's the purpose/intent?
+2. **WHAT**—What is it semantically?
+3. **HOW**—How is it implemented? (last resort)
 
 **Examples:**
 
 **Good (WHY-focused):**
 
-- `SortedDict` - Use when you need sorted keys
-- `PriorityQueue` - Use when you need priority ordering
-- `share!()` - Use when you want to share ownership
+- `SortedDict`—Use when you need sorted keys
+- `PriorityQueue`—Use when you need prioritized ordering
+- `share!()`—Use when you want to share ownership
 
 **Acceptable (WHAT-focused):**
 
-- `choice` - It's a choice between options
-- `record` - It's a record of data
-- `entity` - It's an entity with identity
+- `choice`—It's a choice between options
+- `record`—It's a record of data
+- `entity`—It's an entity with identity
 
 **Last resort (HOW-focused, only when necessary):**
 
-- `SHA256Hash` - Algorithm matters, not substitutable (LSP fails)
-- `Text8`, `Text16` - Encoding matters for FFI
-- `f32`, `f64` - Precision matters, not substitutable
+- `SHA256Hash`—Algorithm matters, not substitutable (LSP fails)
+- `Text8`, `Text16`—Encoding matters for FFI
+- `f32`, `f64`—Precision matters, not substitutable
 
 **Bad (HOW-focused without justification):**
 
-- `BTreeMap` - Should be `SortedDict` (implementation detail leaking)
-- `BinaryHeap` - Should be `PriorityQueue` (user doesn't care about binary)
+- `BTreeMap`—Should be `SortedDict` (implementation detail leaking)
+- `BinaryHeap`—Should be `PriorityQueue` (user doesn't care about binary)
 
 ### Why This Matters
 
 **Code should read like intent:**
 
 ```cake
-// Clear intent
+# Clear intent
 let sorted = SortedDict<Text, User>()
 let queue = PriorityQueue<Task>()
 
-// Obscure implementation
-let btree = BTreeMap<Text, User>()  // Why B-tree? User must know
-let heap = BinaryHeap<Task>()       // Why binary? User must know
+# Obscure implementation
+let btree = BTreeMap<Text, User>()  # Why B-tree? User must know
+let heap = BinaryHeap<Task>()       # Why binary? User must know
 ```
 
 ## Safety Philosophy
@@ -208,23 +208,23 @@ let heap = BinaryHeap<Task>()       // Why binary? User must know
 **RazorForge:**
 
 ```razorforge
-// Safe by default
-let x = list[i]  // Bounds checked (debug)
+# Safe by default
+let x = list[i]  # Bounds checked (debug)
 
-// Opt out when proven safe
+# Opt out when proven safe
 danger! {
-    let x = list.get_unchecked(i)  // Zero checks
+    let x = list.get_unchecked(i)  # Zero checks
 }
 ```
 
 **Cake:**
 
 ```cake
-// Always safe (GC prevents use-after-free)
-let item = list[i]  // Bounds checked
+# Always safe (GC prevents use-after-free)
+let item = list[i]  # Bounds checked
 
-// No unsafe escape hatch in Cake
-// Use RazorForge if you need it
+# No unsafe escape hatch in Cake
+# Use RazorForge if you need it
 ```
 
 ### Make Invalid States Unrepresentable
@@ -232,13 +232,13 @@ let item = list[i]  // Bounds checked
 **Use types to prevent bugs:**
 
 ```razorforge
-// Can't use entity after invalidation
+# Can't use entity after invalidation
 let owned = doc.hijack!()
-// 'doc' is now deadref - compiler prevents use
+# 'doc' is now deadref - compiler prevents use
 
-// Optional vs nullable
-let maybe: Document? = ...  // Explicit: might be None
-let doc: Document = ...      // Guaranteed: never None
+# Optional vs nullable
+let maybe: Document? = ...  # Explicit: might be None
+let doc: Document = ...      # Guaranteed: never None
 ```
 
 ### Errors Are Values, Not Exceptions
@@ -246,14 +246,14 @@ let doc: Document = ...      // Guaranteed: never None
 **No hidden control flow:**
 
 ```razorforge
-// In 0.2+ with Result<T>
+# In 0.2+ with Result<T>
 recipe divide(a: s32, b: s32) -> Result<s32, Text> {
     if b == 0:
         return error("division by zero")
     return ok(a / b)
 }
 
-// Error handling is visible
+# Error handling is visible
 let result = divide(10, 0)
 when result:
     is Ok value => display(value)
@@ -311,17 +311,17 @@ No invisible moves, no implicit conversions, no hidden allocations.
 
 **We avoid language designs that fight users:**
 
-- Complex lifetime systems (Rust - powerful but painful)
-- Null pointers everywhere (C - footgun by default)
-- Undefined behavior (C/C++ - landmines everywhere)
-- Verbose boilerplate (Java - ceremony over substance)
+- Complex lifetime systems (Rust—powerful but painful)
+- Null pointers everywhere (C—footgun by default)
+- Undefined behavior (C/C++—landmines everywhere)
+- Verbose boilerplate (Java—ceremony over substance)
 - Silent failures (Go's `if err != nil` on every line)
 
 **If a feature makes developers sad, we don't add it.**
 
 ### ❌ One-Size-Fits-All
 
-No compromise language trying to do everything poorly.
+No compromise in language trying to do everything poorly.
 
 ### ❌ Backward Compatibility At All Costs
 

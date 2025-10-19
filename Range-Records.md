@@ -145,7 +145,7 @@ Bidirectional iteration support (extends Iterable).
 
 **Additional Methods:**
 
-- `prev()`: Move to previous element
+- `prev()`: Move to the previous element
 - `rewind(n)`: Move backward n elements
 
 ```razorforge

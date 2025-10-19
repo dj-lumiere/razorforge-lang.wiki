@@ -227,10 +227,10 @@ drop(guard)  # Release lock
 
 This explicitness provides:
 
-- **Clear ownership** - Always know who owns what
-- **No surprises** - Memory behavior is predictable
-- **Performance control** - Choose the right sharing strategy
-- **Thread safety** - Opt-in when needed
+- **Clear ownership**—Always know who owns what
+- **No surprises**—Memory behavior is predictable
+- **Performance control**—Choose the right sharing strategy
+- **Thread safety**—Opt-in when needed
 
 ## When to Use Entity vs Resident vs Record
 

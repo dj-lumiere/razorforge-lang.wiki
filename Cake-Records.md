@@ -11,7 +11,7 @@ Use a `record` when you need to represent:
 - Simple values like coordinates, colors, or configuration settings
 - Data that should be copied rather than shared
 - Immutable data structures
-- Small data packets that are cheap to copy
+- Small data packets that are inexpensive to copy
 
 ## The Brick Analogy
 
@@ -56,7 +56,7 @@ show(p1.x)  # Output: 10
 | `to_text()`       | Instance Method | Returns a string representation of the record's content. Essential for displaying the record.                       |
 | `to_debug()`      | Instance Method | Returns a detailed debug string showing the record's internal structure and values.                                 |
 | `hash()`          | Instance Method | Returns a content-based hash value. Essential for using records as dictionary keys since they are immutable values. |
-| `==`              | Operator        | Value equality - compares records by their content. Returns `true` if all fields are equal.                         |
+| `==`              | Operator        | Value equality: compares records by their content. Returns `true` if all fields are equal.                          |
 
 ## The `with` Statement
 
@@ -166,7 +166,7 @@ palette.append(Color(0.0, 0.0, 1.0, 1.0))  # blue
 
 ## See Also
 
-- [Cake Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities) - Reference types with shared
+- [Cake Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)—Reference types with shared
   semantics
-- [Cake Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices) - Enumeration types
-- [Cake Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types) - Overview of the type system
+- [Cake Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices)—Enumeration types
+- [Cake Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types)—Overview of the type system

@@ -17,15 +17,15 @@ building world-class, performance-critical software, all within one cohesive, en
 
 New to our languages? Start here:
 
-- **[Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)** - Our design principles and values
-- **[Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)** - The smooth gradient vision
-- **[Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)** - Cake vs
+- **[Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)**—Our design principles and values
+- **[Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)**—The smooth gradient vision
+- **[Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)**—Cake vs
   RazorForge: Which is right for you?
-- **[Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)** - Your first program in both
+- **[Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)**—Your first program in both
   languages
-- **[Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)** - Quick syntax
+- **[Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)**—Quick syntax
   reference
-- **[IDE Support](https://github.com/dj-lumiere/razorforge-lang/wiki/IDE-Support)** - Editor and tooling setup
+- **[IDE Support](https://github.com/dj-lumiere/razorforge-lang/wiki/IDE-Support)**—Editor and tooling setup
 
 ---
 
@@ -35,60 +35,60 @@ Features shared by both Cake and RazorForge:
 
 ### Type System & Data Structures
 
-- **[Type System](https://github.com/dj-lumiere/razorforge-lang/wiki/Type-System)** - Overview of the type system
-- **[Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types)** - Integer and floating-point
+- **[Type System](https://github.com/dj-lumiere/razorforge-lang/wiki/Type-System)**—Overview of the type system
+- **[Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types)**—Integer and floating-point
   types
-- **[Numeric Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Operators)** - Arithmetic operations
-- **[Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators)** - Equality and
+- **[Numeric Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Operators)**—Arithmetic operations
+- **[Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators)**—Equality and
   ordering
-- **[Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)** - Lists, Sets, Dicts, and Fixed
+- **[Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)**—Lists, Sets, Dicts, and Fixed
   Collections
-- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text)** - String handling and text processing
-- **[DateTime & Duration](https://github.com/dj-lumiere/razorforge-lang/wiki/DateTime-Duration)** - Date and time types
-- **[Range Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Range-Records)** - Range types and operations
-- **[Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)** - Size units (KiB,
+- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text)**—String handling and text processing
+- **[DateTime & Duration](https://github.com/dj-lumiere/razorforge-lang/wiki/DateTime-Duration)**—Date and time types
+- **[Range Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Range-Records)**—Range types and operations
+- **[Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)**—Size units (KiB,
   MiB, etc.)
 
 ### Control Flow & Patterns
 
-- **[Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)** - Powerful pattern
+- **[Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)**—Powerful pattern
   matching with `when`
-- **[Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Error-Handling)** - Result types and error
+- **[Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Error-Handling)**—Result types and error
   propagation
-- **[Generics](https://github.com/dj-lumiere/razorforge-lang/wiki/Generics)** - Generic programming and type parameters
-- **[Itertools](https://github.com/dj-lumiere/razorforge-lang/wiki/Itertools)** - Functional iteration utilities
+- **[Generics](https://github.com/dj-lumiere/razorforge-lang/wiki/Generics)**—Generic programming and type parameters
+- **[Itertools](https://github.com/dj-lumiere/razorforge-lang/wiki/Itertools)**—Functional iteration utilities
 
 ### Input/Output
 
-- **[Console I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/Console-IO)** - Reading from and writing to the
+- **[Console I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/Console-IO)**—Reading from and writing to the
   console
-- **[File I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/File-IO)** - File system operations
+- **[File I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/File-IO)**—File system operations
 
 ---
 
 ## ⚙️ RazorForge: Systems Programming Language
 
-**"Make Programming Sharp Again"** - A precision systems language for absolute control and deterministic performance.
+**"Make Programming Sharp Again"**—A precision systems language for absolute control and deterministic performance.
 
 ### Core Concepts
 
-- **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)** - record, resident, entity,
+- **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)**—record, resident, entity,
   choice, variant
-- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)** - The theatrical memory
+- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)**—The theatrical memory
   system (hijack!, share!, steal!)
-- **[Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)** - Fixed-size reference
+- **[Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)**—Fixed-size reference
   types for embedded systems
-- **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)** - RazorForge coding
+- **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)**—RazorForge coding
   conventions
 
 ### Advanced Systems Features
 
-- **[Danger Blocks](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Danger-Blocks)** - Unsafe operations
+- **[Danger Blocks](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Danger-Blocks)**—Unsafe operations
   and raw memory access
-- **[Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)** - Bare metal and
+- **[Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)**—Bare metal and
   embedded programming
-- **[C Subsystem](https://github.com/dj-lumiere/razorforge-lang/wiki/C-Subsystem)** - C FFI and interoperability
-- **[Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender)** - Low-level memory
+- **[C Subsystem](https://github.com/dj-lumiere/razorforge-lang/wiki/C-Subsystem)**—C FFI and interoperability
+- **[Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender)**—Low-level memory
   manipulation
 - **[Memory Slice Implementation](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Slice-Implementation)** -
   Slice internals
@@ -97,20 +97,20 @@ Features shared by both Cake and RazorForge:
 
 ## 🍰 Cake: Application Development Language
 
-**"Make Programming Sweet Again"** - A productivity-first language for building modern applications quickly and safely.
+**"Make Programming Sweet Again"**—A productivity-first language for building modern applications quickly and safely.
 
 ### Core Concepts
 
-- **[Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)** - Introduction to Cake
-- **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types)** - Cake's simplified type system
-- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)** - Automatic memory management
-- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)** - Reference types and object
+- **[Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)**—Introduction to Cake
+- **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types)**—Cake's simplified type system
+- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)**—Automatic memory management
+- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)**—Reference types and object
   lifecycle
-- **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Code-Style)** - Cake coding conventions
+- **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Code-Style)**—Cake coding conventions
 
 ### Concurrency
 
-- **[Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)** - Easy parallelism
+- **[Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)**—Easy parallelism
   with `shared` keyword
 
 ---
@@ -119,29 +119,29 @@ Features shared by both Cake and RazorForge:
 
 ### Build & Runtime
 
-- **[Build System](https://github.com/dj-lumiere/razorforge-lang/wiki/Build-System)** - Project structure and
+- **[Build System](https://github.com/dj-lumiere/razorforge-lang/wiki/Build-System)**—Project structure and
   compilation
-- **[Runtime System](https://github.com/dj-lumiere/razorforge-lang/wiki/Runtime)** - Runtime information and
+- **[Runtime System](https://github.com/dj-lumiere/razorforge-lang/wiki/Runtime)**—Runtime information and
   Compiler service
-- **[Standard Libraries](https://github.com/dj-lumiere/razorforge-lang/wiki/Standard-Libraries)** - Built-in library
+- **[Standard Libraries](https://github.com/dj-lumiere/razorforge-lang/wiki/Standard-Libraries)**—Built-in library
   overview
 
 ### Development Environment
 
-- **[IDE Support](https://github.com/dj-lumiere/razorforge-lang/wiki/IDE-Support)** - Editor plugins and language
+- **[IDE Support](https://github.com/dj-lumiere/razorforge-lang/wiki/IDE-Support)**—Editor plugins and language
   servers
 
 ---
 
 ## 📖 Quick Reference
 
-- **[Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)** - Side-by-side syntax
+- **[Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)**—Side-by-side syntax
   comparison
-- **[Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators)** - Operator
+- **[Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators)**—Operator
   reference
-- **[Numeric Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Operators)** - Math operators
+- **[Numeric Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Operators)**—Math operators
   reference
-- **[Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)** - Size unit
+- **[Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)**—Size unit
   reference
 
 ---
@@ -179,22 +179,22 @@ Features shared by both Cake and RazorForge:
 
 ### Path 1: Application Developer (Cake)
 
-1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World) - First program
-2. [Cake Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview) - Language introduction
-3. [Cake Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types) - Understanding types
-4. [Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching) - Control flow
-5. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) - Data structures
-6. [Cake Concurrency](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model) - Parallel programming
+1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)—First program
+2. [Cake Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)—Language introduction
+3. [Cake Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types)—Understanding types
+4. [Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)—Control flow
+5. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Data structures
+6. [Cake Concurrency](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)—Parallel programming
 
 ### Path 2: Systems Programmer (RazorForge)
 
-1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World) - First program
-2. [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types) - Type system
-3. [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model) - Memory
+1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)—First program
+2. [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)—Type system
+3. [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Memory
    management
-4. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) - Including fixed collections
-5. [Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident) - Embedded programming
-6. [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode) - Bare metal
+4. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Including fixed collections
+5. [Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)—Embedded programming
+6. [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)—Bare metal
 
 ### Path 3: From Cake to RazorForge (The Smooth Gradient)
 

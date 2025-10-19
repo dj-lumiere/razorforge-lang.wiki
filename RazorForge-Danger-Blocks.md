@@ -57,7 +57,7 @@ danger! {
 
 ## Memory Management Operations
 
-### Force Ownership with seize!
+### Force Ownership with snatch!
 
 ```razorforge
 danger! {
@@ -65,16 +65,16 @@ danger! {
     let shared = node.share!()      # RC = 1
     let shared2 = shared            # RC = 2
     
-    let owned = shared.seize!()     # Forces ownership, ignores RC
+    let owned = shared.snatch!()     # Forces ownership, ignores RC
     # WARNING: shared and shared2 are now dangling!
     
     # Also works with sync references
     let sync = data.sync_share!()   # Arc = 2 (across threads)
-    let forced = sync.seize!()      # Forces ownership, ignores Arc
+    let forced = sync.snatch!()      # Forces ownership, ignores Arc
 }
 ```
 
-Unlike `steal!()` which safely checks reference counts, `seize!()` forcibly takes ownership regardless of other
+Unlike `steal!()` which safely checks reference counts, `snatch!()` forcibly takes ownership regardless of other
 references. This will leave all other references dangling and cause undefined behavior if they're accessed.
 
 ## Object Hacking in danger!

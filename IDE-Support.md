@@ -25,7 +25,7 @@ This is achieved through several key principles:
 
 ## Feature Showcase
 
-Imagine an IDE that doesn't just check your syntax, but visualizes your language's core principles.
+Imagine an IDE that doesn't just check your syntax but visualizes your language's core principles.
 
 ### 1. Live Memory Token Tracking (RazorForge)
 

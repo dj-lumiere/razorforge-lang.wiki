@@ -159,6 +159,6 @@ recipe handle_response(status: HttpStatus):
 
 ## See Also
 
-- [Cake Records](Cake-Records.md) - Value types with custom data
-- [Cake Entities](Cake-Entities.md) - Reference types with identity
-- [Cake Data Types](Cake-Data-Types.md) - Overview of the type system
+- [Cake Records](Cake-Records.md)—Value types with custom data
+- [Cake Entities](Cake-Entities.md)—Reference types with identity
+- [Cake Data Types](Cake-Data-Types.md)—Overview of the type system

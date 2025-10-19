@@ -3,7 +3,7 @@
 ## Overview
 
 A `record` in RazorForge is a **value type** for simple values where the content *is* the identity. Used for
-coordinates, math vectors, or small data packets that are cheap to copy.
+coordinates, math vectors, or small data packets that are inexpensive to copy.
 
 ## The "Why" of Records
 
@@ -27,22 +27,24 @@ Think of a `record` as a **brick**:
 
 ### Value Semantics (Always Copied)
 
-In RazorForge, `record`s have **value semantics**. Assignment copies the entire value.
+In RazorForge, `record`s have **value semantics**. Assignment copies the entire value. Records are **immutable through** - use the `with` statement to create modified copies.
 
 ```razorforge
 record Point { x: f32, y: f32 }
 
-# Mutability is controlled by the binding
-var p1 = Point(1.0, 2.0)
-p1.x = 99.0  # Allowed because p1 is a 'var'
+let p1 = Point(1.0, 2.0)
+let p2 = p1  # p2 is a complete copy
 
-let p2 = Point(0.0, 0.0)
-# p2.x = 5.0  # COMPILE ERROR! Cannot mutate a 'let'-bound record
+# Use 'with' to create modified copies
+let p3 = p1 with { x: 99.0 }  # Creates Point(x: 99.0, y: 2.0)
+show(p1.x)  # Output: 1.0 (original unchanged)
+show(p3.x)  # Output: 99.0 (new copy)
 ```
 
 ## Key Rules
 
 * Has **value semantics**. Assignment copies the entire value.
+* **Immutable through** - Use the `with` statement to create modified copies.
 * Mostly lives in the **`temporary`** memory space (the stack), but `record` inside `entity` lives in `dynamic` and
   `record` inside `resident` lives in `persistent`.
 * Must have a **fixed size** known at compile time.
@@ -107,24 +109,23 @@ let upgraded_player = player with {
 ```razorforge
 record Point { x: f32, y: f32 }
 
-# Mutability is controlled by the binding
-var p1 = Point(1.0, 2.0)
-p1.x = 99.0  # Allowed because p1 is a 'var'
-
-let p2 = Point(1.0, 2.0)
-let p3 = Point(5.0, 15.0)
-# p2.x = 5.0  # COMPILE ERROR! Cannot mutate a 'let'-bound record
+let p1 = Point(1.0, 2.0)
+let p2 = Point(5.0, 15.0)
 
 # Using instance methods
-show(p1.to_text())       # Output: "Point { x: 99.0, y: 2.0 }"
+show(p1.to_text())       # Output: "Point { x: 1.0, y: 2.0 }"
 show(p1.to_debug())      # Output: (detailed debug representation)
 show(p1.memory_size())   # Output: 8 (two f32s = 8 bytes)
 show(p1.hash())          # Output: (hash value based on content)
 
+# Creating modified copies with 'with'
+let p3 = p1 with { x: 99.0 }  # Point { x: 99.0, y: 2.0 }
+show(p1.to_text())  # Output: "Point { x: 1.0, y: 2.0 }" (original unchanged)
+
 # Value equality - compares by content
 let p4 = Point(1.0, 2.0)
-show(p2 == p4)  # Output: true (same content)
-show(p2 == p3)  # Output: false (different content)
+show(p1 == p4)  # Output: true (same content)
+show(p1 == p2)  # Output: false (different content)
 
 # Type checking
 show(p1 is Point)  # Output: true
@@ -182,19 +183,18 @@ record Color {
 }
 
 let c = Color(255, 128, 64, 255)
-show(c.memory_size())  # Output: 4 (four u8s = 4 bytes)
+show(c.memory_size())  # Output: 4B (four u8s = 4 bytes)
 
 # Padding example
 record Padded {
     a: u8,   # 1 byte
-    # 3 bytes padding
     b: u32,  # 4 bytes
     c: u8    # 1 byte
-    # 3 bytes padding
+    # 2 bytes padding
 }
 
 let p = Padded(1, 100, 2)
-show(p.memory_size())  # Output: 12 (with padding for alignment)
+show(p.memory_size())  # Output: 8B (with padding for alignment)
 ```
 
 ## When to Use Record vs Entity vs Resident

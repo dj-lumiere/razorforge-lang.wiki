@@ -115,7 +115,7 @@ buffer8[0] = l8'h'  # Modify in place
 
 ## Fixed-Size Text Types (RazorForge)
 
-### ValueText<T, N> (Record Type - Immutable)
+### ValueText<T, N> (Record Type—Immutable)
 
 **ValueText<T, N>** is a generic fixed-size immutable text with **value semantics**. These are record types that get
 copied when assigned.
@@ -147,7 +147,7 @@ let copy8 = ascii # Full copy, 32 characters * 8 bits
 - **Stack-allocated**: Lives in temporary space by default
 - **Generic**: Works with any letter type
 
-### FixedText<T, N> (Resident Type - Immutable)
+### FixedText<T, N> (Resident Type—Immutable)
 
 **RazorForge-only**. Generic fixed-capacity immutable text with **resident semantics**. For mutable fixed-capacity text,
 use `FixedTextBuffer<T, N>`.
@@ -180,7 +180,7 @@ let buffer: FixedText<letter16, 128> = FixedText("Text here")
 - **Persistent space**: For globals; dynamic space for locals
 - **No heap allocation**: Predictable memory usage
 
-### FixedTextBuffer<T, N> (Resident Type - Mutable)
+### FixedTextBuffer<T, N> (Resident Type—Mutable)
 
 **RazorForge-only**. Generic fixed-capacity mutable text buffer with **resident semantics**.
 

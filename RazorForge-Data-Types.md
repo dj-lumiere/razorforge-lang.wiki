@@ -4,7 +4,7 @@ The RazorForge type system is designed for **precision, control, and explicitnes
 specialized tools for modeling data, each with a clear purpose ("why"), a specific set of rules, and a designated home
 in your program's memory.
 
-Mastering these types is the key to writing sharp, performant, and safe systems-level code.
+Mastering these types is the key to writing sharp, performant, and safe system-level code.
 
 ---
 
@@ -26,18 +26,18 @@ Mastering these types is the key to writing sharp, performant, and safe systems-
 
 **Use when:** You need simple values like coordinates, math vectors, or small data packets.
 
-**Key behavior:** Value semantics - copied on assignment. Fixed size, mostly stack-allocated.
+**Key behavior:** Value semantics—copied on assignment. Fixed size, mostly stack-allocated.
 
 ```razorforge
 record Point { x: f32, y: f32 }
 
-var p1 = Point(1.0, 2.0)
+let p1 = Point(1.0, 2.0)
 let p2 = p1  # p2 is a copy
-p2.x = 99.0
-show(p1.x)  # Output: 1.0 (unchanged)
 
 # Use 'with' to create modified copies
-let p3 = p1 with { y: 5.0 }  # Point(x: 1.0, y: 5.0)
+let p3 = p2 with { x: 99.0 }  # Point(x: 99.0, y: 2.0)
+show(p1.x)  # Output: 1.0 (p1 unchanged)
+show(p3.x)  # Output: 99.0 (new copy with modification)
 
 # Value equality
 show(Point(1.0, 2.0) == Point(1.0, 2.0))  # Output: true
@@ -158,7 +158,7 @@ RazorForge has a **strong, static type system** with the following characteristi
     - Unsigned fixed-size integers: `u8`, `u16`, `u32`, `u64`, `u128`
     - IEEE754 binary floating point: `f16`, `f32`, `f64`, `f128`
     - IEEE754 decimal floating point: `d32`, `d64`, `d128`
-    - System specific integers: `syssint`, `sysuint`
+    - System-specific integers: `syssint`, `sysuint`
 - **Text Types**: `Text`, `Text8`, `Text16`
 - **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`,
   `Snatched<T>`
@@ -238,19 +238,19 @@ RazorForge has three distinct memory spaces:
 
 ### Core Types
 
-- **[Records](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records)** - Value types with fixed size
-- **[Residents](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Residents)** - Fixed-size reference types
+- **[Records](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records)**—Value types with fixed size
+- **[Residents](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Residents)**—Fixed-size reference types
   for permanent objects
-- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities)** - Dynamic reference types
-- **[Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Choices)** - Enumeration types
-- **[Variants](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Variants)** - Tagged unions with data
+- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities)**—Dynamic reference types
+- **[Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Choices)**—Enumeration types
+- **[Variants](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Variants)**—Tagged unions with data
 
 ### Related Topics
 
-- **[Entity Access Modifiers](https://github.com/dj-lumiere/razorforge-lang/wiki/Entity-Access-Modifiers)** - Access
+- **[Entity Access Modifiers](https://github.com/dj-lumiere/razorforge-lang/wiki/Entity-Access-Modifiers)**—Access
   control for entities and residents
 - **[RazorForge Resident (Full Documentation)](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)
-  ** - Complete guide to residents
+  **—Complete guide to residents
 
 ---
 

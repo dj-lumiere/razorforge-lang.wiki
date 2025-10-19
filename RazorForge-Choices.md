@@ -221,6 +221,6 @@ recipe print_all_priorities() {
 
 ## See Also
 
-- [RazorForge Variants](RazorForge-Variants.md) - Tagged unions with data payloads
-- [RazorForge Records](RazorForge-Records.md) - Value types with custom data
-- [RazorForge Data Types](RazorForge-Data-Types.md) - Overview of the type system
+- [RazorForge Variants](RazorForge-Variants.md)—Tagged unions with data payloads
+- [RazorForge Records](RazorForge-Records.md)—Value types with custom data
+- [RazorForge Data Types](RazorForge-Data-Types.md)—Overview of the type system

@@ -149,7 +149,7 @@ let bits = 100b * 8                       # 800 bits
 
 ## Important Distinctions
 
-### Binary vs Decimal
+### Binary vs. Decimal
 
 - **Binary (KiB, MiB, GiB)**: Used for RAM, cache, file systems
 - **Decimal (KB, MB, GB)**: Used for network speeds, disk manufacturers

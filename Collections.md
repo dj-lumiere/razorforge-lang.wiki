@@ -27,7 +27,7 @@ Collections are organized by memory model:
 
 ## Value Types (Record)
 
-Value types use record semantics - they're copied by value and are immutable after creation.
+Value types use record semantics—they're copied by value and are immutable after creation.
 
 ###    * ValueList<T, N>
 
@@ -70,9 +70,9 @@ let view: Slice<s32> = list.as_slice()
 
 Fixed-size text types with value semantics. Available encodings:
 
-- `ValueText<N>` - 32-bit per character (both Cake and RazorForge)
-- `ValueText8<N>` - 8-bit per character (RazorForge-only)
-- `ValueText16<N>` - 16-bit per character (RazorForge-only)
+- `ValueText<N>`—32-bit per character (both Cake and RazorForge)
+- `ValueText8<N>`—8-bit per character (RazorForge-only)
+- `ValueText16<N>`—16-bit per character (RazorForge-only)
 
 ```razorforge
 let name: ValueText<32> = "Alice"
@@ -93,9 +93,9 @@ semantics, internal mutability).
 **Key Characteristics**:
 
 - **Fixed capacity** at compile time
-- **Reference semantics** - assignment creates references, not copies
-- **Internal mutability** - can modify even with `let` binding
-- **Memory location** - Prefers `persistent` space for globals, `dynamic` space for locals
+- **Reference semantics**—assignment creates references, not copies
+- **Internal mutability**—can modify even with `let` binding
+- **Memory location**—Prefers `persistent` space for globals, `dynamic` space for locals
 - **Requires persistent space** enabled in freestanding mode
 
 ###    * FixedList<T, N>
@@ -163,9 +163,9 @@ let back = queue.pop_back()    # O(1)
 
 **RazorForge-only**. Fixed-capacity text buffers with different character encodings. Can grow up to N characters.
 
-- `FixedText<N>` - 32-bit per character
-- `FixedText8<N>` - 8-bit per character
-- `FixedText16<N>` - 16-bit per character
+- `FixedText<N>`—32-bit per character
+- `FixedText8<N>`—8-bit per character
+- `FixedText16<N>`—16-bit per character
 
 ```razorforge
 let name: FixedText<64> = FixedText()
@@ -489,9 +489,9 @@ let second = mixed[1]  # "hello"
 
 Dynamic text types implemented as `List<letter>`. Heap-allocated, growable.
 
-- `Text` - 32-bit per character (both Cake and RazorForge)
-- `Text8` - 8-bit per character (RazorForge-only)
-- `Text16` - 16-bit per character (RazorForge-only)
+- `Text`—32-bit per character (both Cake and RazorForge)
+- `Text8`—8-bit per character (RazorForge-only)
+- `Text16`—16-bit per character (RazorForge-only)
 
 ```razorforge
 let message = Text("Hello, World!")
@@ -613,5 +613,5 @@ let tag: ValueText<16> = "HEADER"
 
 - [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections) -
   Detailed documentation on resident types
-- [Memory Models](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Models) - Understanding record, resident,
+- [Memory Models](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Models)—Understanding record, resident,
   and entity semantics

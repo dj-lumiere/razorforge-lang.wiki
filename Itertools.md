@@ -42,7 +42,7 @@ In Cake, the capture behavior is automatic and safe:
 
 In RazorForge, captures must be explicit and align with the memory token system:
 
-- A lambda cannot capture a raw, owned `entity`. This would violate the ownership model.
+- A lambda cannot capture raw, owned `entity`. This would violate the ownership model.
 
 - A lambda can only capture `Shared<T>`, `ThreadShared<T>`, `Watched<T>`, `ThreadWatched<T>`. The token itself dictates
   how
@@ -310,7 +310,7 @@ recipe batch_process(items: Hijacked<List<Item>>) {
 2. **Use `force()` carefully** — Forces full evaluation
 3. **Prefer single pass** — Chain operations to avoid multiple iterations
 4. **Watch for materialization** — `to_list()`, `to_array()` trigger execution
-5. **Consider memory** — Some operations like `group_by` hold entire result in memory
+5. **Consider memory** — Some operations like `group_by` hold the entire result in memory
 
 ## Comparison with Other Languages
 

@@ -289,7 +289,7 @@ Returns the actual runtime size of an object in memory.
 
 ```razorforge
 let size = reflection.get_object_size(person)
-# Returns: Size(24) - actual memory footprint
+# Returns: 24B - actual memory footprint
 ```
 
 ## Serialization Support

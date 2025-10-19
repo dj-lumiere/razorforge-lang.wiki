@@ -97,8 +97,7 @@ Unlike regular integer types, `syssint` and `sysuint` have unique behaviors:
 - **Always wrapping arithmetic**—No overflow checking
 - **Implicit conversions**—Can implicitly convert from/to other numeric types
 - **Hexadecimal display**—Always print as hex (e.g., `0xDEADBEEF`)
-- **Type coercion dominance**—In mixed arithmetic, result is always sys type (sysuint and syssint cannot be mixed
-  )
+- **Type coercion dominance**—In mixed arithmetic, the result is always sys type (sysuint and syssint cannot be mixed)
 
 ```razorforge
 # Example behaviors
