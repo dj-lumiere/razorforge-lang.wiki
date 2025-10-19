@@ -162,6 +162,7 @@ recipe inspect_state() {
 ```
 
 **Key difference:**
+
 - `hijacked` handles are **unique** - cannot pass the same token twice (e.g., `f(h, h)` is an error)
 - `viewed` handles are **copyable** - can pass multiple times (e.g., `f(v, v)` is allowed)
 
@@ -185,10 +186,12 @@ recipe example() {
 ```
 
 **Scoped vs Token-Based:**
+
 - **Scoped (`viewing`/`hijacking`)**: Temporary, scope-bound, automatic lifetime management
 - **Token-Based (`share!`, `watch!`, etc.)**: Long-lived, can be stored/passed/returned, reference counted
 
-**[Full access rules documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)**
+**[Full access rules documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)
+**
 
 ---
 
@@ -398,11 +401,14 @@ Residents are commonly used with **fixed collections** - bounded-capacity collec
 - `FixedText<T, N>` / `FixedTextBuffer<T, N>` - Fixed-capacity text
 
 All fixed collections are `resident` types designed for:
+
 - Embedded systems and real-time applications
 - Predictable memory usage (no heap allocation for globals)
 - Cache-friendly code with known memory layout
 
-**[See Collections documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview)**
+*
+*[See Collections documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview)
+**
 
 ---
 
@@ -422,7 +428,8 @@ All fixed collections are `resident` types designed for:
 
 ## Conclusion
 
-RazorForge's `resident` type provides a powerful hybrid between stack-allocated `record`s and heap-allocated `entity`s. It is essential for:
+RazorForge's `resident` type provides a powerful hybrid between stack-allocated `record`s and heap-allocated `entity`s.
+It is essential for:
 
 - **Freestanding/embedded programming** - Global state without heap allocation
 - **Real-time systems** - Predictable performance and fixed memory usage
@@ -433,8 +440,12 @@ RazorForge's `resident` type provides a powerful hybrid between stack-allocated 
 
 ## See Also
 
-- [RazorForge Memory Access Rules](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules) - Complete `viewing`/`hijacking` documentation
+- [RazorForge Memory Access Rules](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules) -
+  Complete `viewing`/`hijacking` documentation
 - [RazorForge Records](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records) - Value types
-- [RazorForge Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities) - Dynamic reference types
-- [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types) - Overview of the type system
-- [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) - Fixed collections and performance characteristics
+- [RazorForge Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities) - Dynamic reference
+  types
+- [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types) - Overview of the
+  type system
+- [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) - Fixed collections and performance
+  characteristics

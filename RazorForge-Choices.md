@@ -7,6 +7,7 @@ A `choice` in RazorForge represents a value that can be one of a small, fixed se
 ## The "Why" of Choices
 
 Use a `choice` when you need:
+
 - A value that can be one of a few discrete states
 - Type-safe enumeration of options
 - Compile-time validation of valid states
@@ -15,6 +16,7 @@ Use a `choice` when you need:
 ## The Switch Analogy
 
 Think of a `choice` as a **light switch**:
+
 - It can only be in one of a few defined positions
 - The position is always clear and unambiguous
 - You can't have invalid states

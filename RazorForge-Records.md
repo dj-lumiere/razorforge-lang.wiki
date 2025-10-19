@@ -2,11 +2,13 @@
 
 ## Overview
 
-A `record` in RazorForge is a **value type** for simple values where the content *is* the identity. Used for coordinates, math vectors, or small data packets that are cheap to copy.
+A `record` in RazorForge is a **value type** for simple values where the content *is* the identity. Used for
+coordinates, math vectors, or small data packets that are cheap to copy.
 
 ## The "Why" of Records
 
 Use a `record` when you need:
+
 - Simple values like coordinates, colors, or configuration data
 - Data that should be copied rather than shared
 - Fixed-size data structures
@@ -15,6 +17,7 @@ Use a `record` when you need:
 ## The Brick Analogy
 
 Think of a `record` as a **brick**:
+
 - It's a simple, self-contained unit
 - When you need another one, you make a copy
 - Changing one brick doesn't affect any other brick
@@ -40,7 +43,8 @@ let p2 = Point(0.0, 0.0)
 ## Key Rules
 
 * Has **value semantics**. Assignment copies the entire value.
-* Mostly lives in the **`temporary`** memory space (the stack), but `record` inside `entity` lives in `dynamic` and `record` inside `resident` lives in `persistent`.
+* Mostly lives in the **`temporary`** memory space (the stack), but `record` inside `entity` lives in `dynamic` and
+  `record` inside `resident` lives in `persistent`.
 * Must have a **fixed size** known at compile time.
 * Can only contain other `record`s or primitives.
 
@@ -152,13 +156,13 @@ show(p.memory_size())  # Output: 12 (with padding for alignment)
 
 ## When to Use Record vs Entity vs Resident
 
-| Aspect       | `record`                | `resident`                   | `entity`                 |
-|--------------|-------------------------|------------------------------|--------------------------|
-| **Semantics**| Value (Copied)          | Reference (Fixed, Permanent) | Reference (Dynamic)      |
-| **Size**     | Fixed                   | Fixed                        | Dynamic                  |
-| **Memory**   | Stack (temporary)       | Persistent or Dynamic        | Heap (dynamic)           |
-| **Use case** | Simple values           | Global state                 | Complex runtime objects  |
-| **Analogy**  | Brick                   | Foundational Pillar          | Steel Beam               |
+| Aspect        | `record`          | `resident`                   | `entity`                |
+|---------------|-------------------|------------------------------|-------------------------|
+| **Semantics** | Value (Copied)    | Reference (Fixed, Permanent) | Reference (Dynamic)     |
+| **Size**      | Fixed             | Fixed                        | Dynamic                 |
+| **Memory**    | Stack (temporary) | Persistent or Dynamic        | Heap (dynamic)          |
+| **Use case**  | Simple values     | Global state                 | Complex runtime objects |
+| **Analogy**   | Brick             | Foundational Pillar          | Steel Beam              |
 
 ## See Also
 

@@ -343,6 +343,9 @@ recipe compound_interest(principal: Decimal, rate: Decimal, years: Integer) -> D
 
 ## See Also
 
-- [Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types) - Detailed information about numeric type system
-- [Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators) - Comparison and chaining operations
-- [Type System](https://github.com/dj-lumiere/razorforge-lang/wiki/Type-System) - General type system and conversion rules
+- [Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types) - Detailed information about numeric
+  type system
+- [Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators) - Comparison and
+  chaining operations
+- [Type System](https://github.com/dj-lumiere/razorforge-lang/wiki/Type-System) - General type system and conversion
+  rules

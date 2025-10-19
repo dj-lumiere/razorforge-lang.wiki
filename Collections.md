@@ -1,10 +1,13 @@
 # Collections
 
-RazorForge provides a comprehensive set of collection types organized by memory model and use case. This guide covers all available collection types and their performance characteristics.
+RazorForge provides a comprehensive set of collection types organized by memory model and use case. This guide covers
+all available collection types and their performance characteristics.
 
-**Note**: Collections marked with `*` are RazorForge-only. Unmarked collections are available in both Cake and RazorForge.
+**Note**: Collections marked with `*` are RazorForge-only. Unmarked collections are available in both Cake and
+RazorForge.
 
 ## Table of Contents
+
 - [Collection Categories](#collection-categories)
 - [Value Types (Record)](#value-types-record)
 - [Resident Types](#resident-types)
@@ -26,7 +29,8 @@ Collections are organized by memory model:
 
 Value types use record semantics - they're copied by value and are immutable after creation.
 
-### * ValueList<T, N>
+###  * ValueList<T, N>
+
 **RazorForge-only**. Fixed-size list with value semantics. Elements are copied when the list is copied.
 
 ```razorforge
@@ -34,7 +38,8 @@ let coords: ValueList<f64, 3> = [1.0, 2.0, 3.0]
 let copy = coords  # Copies all elements
 ```
 
-### * ValueBitList<N>
+###  * ValueBitList<N>
+
 **RazorForge-only**. Fixed-size bit array with value semantics.
 
 ```razorforge
@@ -43,14 +48,17 @@ let flags: ValueBitList<8> = ValueBitList()
 ```
 
 ### ValueTuple<T...>
-Heterogeneous fixed-size collection with value semantics. Automatically used when all tuple elements are records. Available in both Cake and RazorForge.
+
+Heterogeneous fixed-size collection with value semantics. Automatically used when all tuple elements are records.
+Available in both Cake and RazorForge.
 
 ```razorforge
 let point: ValueTuple<s32, s32, f64> = (10, 20, 5.5)
 let x = point[0]  # 10
 ```
 
-### * Slice<T>
+###  * Slice<T>
+
 **RazorForge-only**. A view into a contiguous sequence of elements. Does not own the data.
 
 ```razorforge
@@ -59,7 +67,9 @@ let view: Slice<s32> = list.as_slice()
 ```
 
 ### ValueText<N>, * ValueText8<N>, * ValueText16<N>
+
 Fixed-size text types with value semantics. Available encodings:
+
 - `ValueText<N>` - 32-bit per character (both Cake and RazorForge)
 - `ValueText8<N>` - 8-bit per character (RazorForge-only)
 - `ValueText16<N>` - 16-bit per character (RazorForge-only)
@@ -76,17 +86,22 @@ let utf16: ValueText16<32> = "World"
 
 ## Resident Types
 
-**All resident types are RazorForge-only**. Resident types are fixed-capacity collections with reference semantics but fixed size at compile time. They combine characteristics of both `record` (fixed size) and `entity` (reference semantics, internal mutability).
+**All resident types are RazorForge-only**. Resident types are fixed-capacity collections with reference semantics but
+fixed size at compile time. They combine characteristics of both `record` (fixed size) and `entity` (reference
+semantics, internal mutability).
 
 **Key Characteristics**:
+
 - **Fixed capacity** at compile time
 - **Reference semantics** - assignment creates references, not copies
 - **Internal mutability** - can modify even with `let` binding
 - **Memory location** - Prefers `persistent` space for globals, `dynamic` space for locals
 - **Requires persistent space** enabled in freestanding mode
 
-### * FixedList<T, N>
-**RazorForge-only**. Fixed-capacity list that can grow up to N elements. Optimized for small sizes (typically ≤64 elements).
+###  * FixedList<T, N>
+
+**RazorForge-only**. Fixed-capacity list that can grow up to N elements. Optimized for small sizes (typically ≤64
+elements).
 
 ```razorforge
 let buffer: FixedList<u8, 16> = FixedList()
@@ -96,7 +111,8 @@ let first = buffer[0]
 # buffer.push(...)  # Panics if capacity exceeded
 ```
 
-### * FixedBitList<N>
+###  * FixedBitList<N>
+
 **RazorForge-only**. Fixed-size bit array with N bits. Optimized for small sizes (≤512 bits).
 
 ```razorforge
@@ -107,7 +123,8 @@ flags.clear(10)   # Set bit 10 to false
 if flags[0] { }   # Check bit value
 ```
 
-### * FixedDict<K, V, N>
+###  * FixedDict<K, V, N>
+
 **RazorForge-only**. Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin Hood hashing.
 
 ```razorforge
@@ -118,8 +135,10 @@ let value = cache["key"]  # 42
 if cache.is_full() { }    # Check capacity
 ```
 
-### * FixedSet<T, N>
-**RazorForge-only**. Fixed-capacity hash set with maximum N unique elements. Uses open addressing with Robin Hood hashing.
+###  * FixedSet<T, N>
+
+**RazorForge-only**. Fixed-capacity hash set with maximum N unique elements. Uses open addressing with Robin Hood
+hashing.
 
 ```razorforge
 let active: FixedSet<s32, 32> = FixedSet()
@@ -128,7 +147,8 @@ active.insert(5)  # No effect - already present
 if active.contains(5) { }
 ```
 
-### * FixedDeque<T, N>
+###  * FixedDeque<T, N>
+
 **RazorForge-only**. Fixed-capacity double-ended queue implemented as circular buffer. O(1) operations at both ends.
 
 ```razorforge
@@ -139,8 +159,10 @@ let front = queue.pop_front()  # O(1)
 let back = queue.pop_back()    # O(1)
 ```
 
-### * FixedText<N>, * FixedText8<N>, * FixedText16<N>
+###  * FixedText<N>, * FixedText8<N>, * FixedText16<N>
+
 **RazorForge-only**. Fixed-capacity text buffers with different character encodings. Can grow up to N characters.
+
 - `FixedText<N>` - 32-bit per character
 - `FixedText8<N>` - 8-bit per character
 - `FixedText16<N>` - 16-bit per character
@@ -168,19 +190,22 @@ list2.push(3)      # Modifies the shared list
 write!(list1.len())  # Prints: 3 (not 2!)
 ```
 
-**See [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections)** for detailed documentation on resident types, memory spaces, and the `Chunk<T, N>` type.
+*
+*See [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections)
+** for detailed documentation on resident types, memory spaces, and the `Chunk<T, N>` type.
 
 ### Fixed Collections Overview
 
-All fixed collections are `resident` types with bounded capacity at compile time. They are cache-optimized and designed for predictable performance.
+All fixed collections are `resident` types with bounded capacity at compile time. They are cache-optimized and designed
+for predictable performance.
 
-| Type                 | Description                       | Max Recommended Size     |
-|:---------------------|:----------------------------------|:-------------------------|
-| `FixedList<T, N>`    | Fixed-capacity list               | ≤64 elements             |
-| `FixedBitList<N>`    | Fixed-size bit array              | ≤512 bits (64 bytes)     |
-| `FixedDict<K, V, N>` | Fixed-capacity hash map           | ≤64 entries              |
-| `FixedSet<T, N>`     | Fixed-capacity hash set           | ≤64 elements             |
-| `FixedDeque<T, N>`   | Fixed-capacity double-ended queue | ≤64 elements             |
+| Type                 | Description                       | Max Recommended Size |
+|:---------------------|:----------------------------------|:---------------------|
+| `FixedList<T, N>`    | Fixed-capacity list               | ≤64 elements         |
+| `FixedBitList<N>`    | Fixed-size bit array              | ≤512 bits (64 bytes) |
+| `FixedDict<K, V, N>` | Fixed-capacity hash map           | ≤64 entries          |
+| `FixedSet<T, N>`     | Fixed-capacity hash set           | ≤64 elements         |
+| `FixedDeque<T, N>`   | Fixed-capacity double-ended queue | ≤64 elements         |
 
 #### FixedList Operations
 
@@ -232,7 +257,8 @@ let xor_result = bits1.xor(bits2)
 
 #### FixedDict Operations
 
-**Implementation**: Uses open addressing with Robin Hood hashing for optimal cache performance and bounded probe distances.
+**Implementation**: Uses open addressing with Robin Hood hashing for optimal cache performance and bounded probe
+distances.
 
 ```razorforge
 let dict: FixedDict<Text, s32, 32> = FixedDict()
@@ -256,6 +282,7 @@ let count = dict.len()
 ```
 
 **Internal Structure** (conceptual):
+
 ```razorforge
 resident FixedDict<K, V, N> {
     entries: FixedList<Entry<K, V>, ceil(N/0.85)>  # 85% load factor
@@ -325,10 +352,13 @@ deque.rotate_right(3)
 
 ## Entity Types (Heap-Allocated)
 
-Entity types are dynamic, growable collections allocated on the heap. Available in both Cake and RazorForge unless marked otherwise.
+Entity types are dynamic, growable collections allocated on the heap. Available in both Cake and RazorForge unless
+marked otherwise.
 
 ### List<T>
-Dynamic array (like std::vector or Vec). Grows by doubling capacity. O(1) amortized push/pop at end. Available in both Cake and RazorForge.
+
+Dynamic array (like std::vector or Vec). Grows by doubling capacity. O(1) amortized push/pop at end. Available in both
+Cake and RazorForge.
 
 ```razorforge
 let items = List<s32>()
@@ -338,6 +368,7 @@ let first = items[0]
 ```
 
 ### BitList
+
 Growable bit vector, heap-allocated. Automatically resizes as needed. Available in both Cake and RazorForge.
 
 ```razorforge
@@ -347,6 +378,7 @@ bits.push(false)
 ```
 
 ### Deque<T>
+
 Double-ended queue. O(1) operations at both ends. Implemented as circular buffer. Available in both Cake and RazorForge.
 
 ```razorforge
@@ -356,7 +388,9 @@ queue.push_back(task2)   # O(1)
 ```
 
 ### Dict<K, V>
-Hash map. O(1) average insert/lookup/delete. Uses separate chaining with SortedDict for collision chains. Available in both Cake and RazorForge.
+
+Hash map. O(1) average insert/lookup/delete. Uses separate chaining with SortedDict for collision chains. Available in
+both Cake and RazorForge.
 
 ```razorforge
 let users = Dict<s32, User>()
@@ -366,10 +400,13 @@ if users.contains_key(123) {
 }
 ```
 
-**Implementation**: Uses separate chaining for collision resolution, where each bucket contains a `SortedDict` to handle collisions efficiently with ordered traversal.
+**Implementation**: Uses separate chaining for collision resolution, where each bucket contains a `SortedDict` to handle
+collisions efficiently with ordered traversal.
 
 ### Set<T>
-Hash set for unique values. O(1) average insert/lookup/delete. Uses separate chaining with SortedSet for collision chains. Available in both Cake and RazorForge.
+
+Hash set for unique values. O(1) average insert/lookup/delete. Uses separate chaining with SortedSet for collision
+chains. Available in both Cake and RazorForge.
 
 ```razorforge
 let unique = Set<Text>()
@@ -379,10 +416,13 @@ if unique.contains("apple") {
 }
 ```
 
-**Implementation**: Uses separate chaining for collision resolution, where each bucket contains a `SortedSet` to handle collisions efficiently with ordered traversal.
+**Implementation**: Uses separate chaining for collision resolution, where each bucket contains a `SortedSet` to handle
+collisions efficiently with ordered traversal.
 
 ### SortedDict<K, V>
-B-tree map. Keys always sorted, O(log n) operations, efficient iteration in sorted order. Available in both Cake and RazorForge.
+
+B-tree map. Keys always sorted, O(log n) operations, efficient iteration in sorted order. Available in both Cake and
+RazorForge.
 
 ```razorforge
 let sorted_users = SortedDict<Text, User>()
@@ -393,7 +433,9 @@ for (name, user) in sorted_users.iter() {
 ```
 
 ### SortedSet<T>
-B-tree set. Always sorted, O(log n) operations. Range queries efficient. Supports indexing. Available in both Cake and RazorForge.
+
+B-tree set. Always sorted, O(log n) operations. Range queries efficient. Supports indexing. Available in both Cake and
+RazorForge.
 
 ```razorforge
 let sorted = SortedSet<s32>()
@@ -405,6 +447,7 @@ let range = sorted.range(1, 10)  # Get all values 1-10
 ```
 
 ### SortedList<T>
+
 B-tree that allows duplicates. Maintains sort order, supports O(log n) indexing. Available in both Cake and RazorForge.
 
 ```razorforge
@@ -415,7 +458,9 @@ let median = grades[grades.len() / 2]  # O(log n) access
 ```
 
 ### PriorityQueue<TElement, TPriority>
-Binary min-heap by default. O(log n) insert/extract-min. For task scheduling, pathfinding. Available in both Cake and RazorForge.
+
+Binary min-heap by default. O(log n) insert/extract-min. For task scheduling, pathfinding. Available in both Cake and
+RazorForge.
 
 ```razorforge
 let tasks = PriorityQueue<Task, s32>()
@@ -425,7 +470,9 @@ let next = tasks.pop!()  # Gets highest priority (lowest number)
 ```
 
 ### Tuple<T...>
-Heterogeneous fixed-size collection, entity under the hood. Used when tuple contains non-record types. Available in both Cake and RazorForge.
+
+Heterogeneous fixed-size collection, entity under the hood. Used when tuple contains non-record types. Available in both
+Cake and RazorForge.
 
 ```razorforge
 let mixed: Tuple<s32, Text, List<s32>> = (42, "hello", List())
@@ -434,7 +481,9 @@ let second = mixed[1]  # "hello"
 ```
 
 ### Text, * Text8, * Text16
+
 Dynamic text types implemented as `List<letter>`. Heap-allocated, growable.
+
 - `Text` - 32-bit per character (both Cake and RazorForge)
 - `Text8` - 8-bit per character (RazorForge-only)
 - `Text16` - 16-bit per character (RazorForge-only)
@@ -444,20 +493,24 @@ let message = Text("Hello, World!")
 message.push_str(" More text")
 ```
 
-**See [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text) for comprehensive text handling documentation, including encoding details, operations, and internationalization.**
+**See [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text) for comprehensive text handling documentation,
+including encoding details, operations, and internationalization.**
 
 ---
 
 ## Performance Characteristics
 
 ### Hash-Based Collections (Dict, Set)
+
 - **Insert**: O(1) average, O(n) worst case
 - **Lookup**: O(1) average, O(n) worst case
 - **Delete**: O(1) average, O(n) worst case
 - **Iteration**: O(n)
 
 ### Sorted Collections (SortedDict, SortedSet, SortedList)
+
 All sorted collections use B-tree structures:
+
 - **Insert**: O(log n)
 - **Delete**: O(log n)
 - **Search**: O(log n)
@@ -466,17 +519,20 @@ All sorted collections use B-tree structures:
 - **Iteration**: O(n) in sorted order
 
 ### Dynamic Arrays (List, Deque)
+
 - **Push/Pop (end)**: O(1) amortized
 - **Push/Pop (front, Deque only)**: O(1)
 - **Index access**: O(1)
 - **Insert/Delete middle**: O(n)
 
 ### Priority Queue
+
 - **Push**: O(log n)
 - **Pop (min)**: O(log n)
 - **Peek**: O(1)
 
 ### Fixed-Size Collections (FixedList, FixedDict, etc.)
+
 - Similar complexity to dynamic versions
 - No reallocation overhead
 - Better cache locality
@@ -549,5 +605,7 @@ let tag: ValueText<16> = "HEADER"
 
 ## See Also
 
-- [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections) - Detailed documentation on resident types
-- [Memory Models](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Models) - Understanding record, resident, and entity semantics
+- [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections) -
+  Detailed documentation on resident types
+- [Memory Models](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Models) - Understanding record, resident,
+  and entity semantics

@@ -7,6 +7,7 @@ A `choice` in Cake represents a value that can be one of a small, fixed set of *
 ## The "Why" of Choices
 
 Use a `choice` when a value can be one of a small, fixed set of:
+
 - Application status values (loading, running, paused, error)
 - User roles (admin, editor, viewer)
 - Event types (connect, disconnect, message)
@@ -15,6 +16,7 @@ Use a `choice` when a value can be one of a small, fixed set of:
 ## The Switch Analogy
 
 Think of a `choice` as a **light switch**:
+
 - It can only be in one of a few defined positions (`On`, `Off`, `Dimmed`)
 - The position is always clear and unambiguous
 - You can't have invalid states
@@ -23,7 +25,8 @@ Think of a `choice` as a **light switch**:
 
 ### Simple Value Type for States
 
-A `choice` is a simple value type used for clarity and type safety. It prevents you from accidentally using an invalid state.
+A `choice` is a simple value type used for clarity and type safety. It prevents you from accidentally using an invalid
+state.
 
 ```cake
 choice AppStatus:

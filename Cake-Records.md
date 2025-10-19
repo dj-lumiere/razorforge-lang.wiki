@@ -7,6 +7,7 @@ A `record` in Cake is a **value type** designed for simple, disposable values wh
 ## The "Why" of Records
 
 Use a `record` when you need to represent:
+
 - Simple values like coordinates, colors, or configuration settings
 - Data that should be copied rather than shared
 - Immutable data structures
@@ -15,6 +16,7 @@ Use a `record` when you need to represent:
 ## The Brick Analogy
 
 Think of a `record` as a **brick**:
+
 - It's a simple, self-contained unit
 - When you need another one, you make a copy
 - Changing one brick doesn't affect any other brick
@@ -24,7 +26,8 @@ Think of a `record` as a **brick**:
 
 ### Value Semantics (Copied by Default)
 
-In Cake, `record`s are automatically copied on assignment. This makes your code predictable and prevents "spooky action at a distance."
+In Cake, `record`s are automatically copied on assignment. This makes your code predictable and prevents "spooky action
+at a distance."
 
 ```cake
 record Point:
@@ -119,6 +122,7 @@ palette.append(Color(0.0, 0.0, 1.0, 1.0))  # blue
 
 ## See Also
 
-- [Cake Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities) - Reference types with shared semantics
+- [Cake Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities) - Reference types with shared
+  semantics
 - [Cake Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices) - Enumeration types
 - [Cake Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types) - Overview of the type system

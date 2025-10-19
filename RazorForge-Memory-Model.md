@@ -51,7 +51,8 @@ let mine = Node()  # 'mine' establishes first link to the floating entity
 
 ## Scoped Access: `viewing` and `hijacking`
 
-**NEW:** RazorForge provides **scoped statement syntax** for safe, temporary access to both `resident` and `entity` types:
+**NEW:** RazorForge provides **scoped statement syntax** for safe, temporary access to both `resident` and `entity`
+types:
 
 ### `viewing` — Scoped Read-Only Access
 
@@ -65,6 +66,7 @@ viewing logger as v {
 ```
 
 **Properties:**
+
 - ✅ Read-only access
 - ✅ Can be copied (e.g., `f(v, v)` is allowed)
 - ✅ Multiple viewers can coexist
@@ -82,6 +84,7 @@ hijacking logger as h {
 ```
 
 **Properties:**
+
 - ✅ Exclusive write access
 - ❌ Cannot be copied (e.g., `f(h, h)` is an error - violates uniqueness)
 - ❌ No other access allowed while hijacked
@@ -104,20 +107,24 @@ hijacking logger as h {
 RazorForge provides **two distinct access mechanisms**:
 
 **Scoped Access** (`viewing`/`hijacking`) - Temporary, scope-bound:
+
 - ✅ Works with `resident` and `entity`
 - ✅ Automatic lifetime management (scope-bound)
 - ✅ No promotion to long-lived references
 - ✅ Compile-time enforced access rules
 
 **Token-Based Access** (`share!`, `watch!`, `thread_share!`, `thread_watch!`) - Long-lived wrappers:
+
 - ✅ Works with both `resident` and `entity`
 - ✅ Creates wrapped tokens (`Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`)
 - ✅ Can be stored, passed around, returned
 - ✅ Invalidates source on creation
 
-**Important:** `Viewed<T>` and `Hijacked<T>` are **scoped-only** tokens created by `viewing`/`hijacking` statements. They cannot be created via functions and cannot escape their scope.
+**Important:** `Viewed<T>` and `Hijacked<T>` are **scoped-only** tokens created by `viewing`/`hijacking` statements.
+They cannot be created via functions and cannot escape their scope.
 
 **When to use which:**
+
 - Use **scoped** (`viewing`/`hijacking`) for temporary access that doesn't need to escape the scope
 - Use **tokens** (`share!`, `watch!`, etc.) for long-lived references that need to be stored/returned
 
@@ -125,9 +132,11 @@ RazorForge provides **two distinct access mechanisms**:
 
 ## The 6 Access Tokens
 
-Once you link to an entity or resident, you can transform it into different access patterns. **Each transformation invalidates the source link:**
+Once you link to an entity or resident, you can transform it into different access patterns. **Each transformation
+invalidates the source link:**
 
-**Note:** `Viewed<T>` and `Hijacked<T>` exist as scope-bound tokens from `viewing`/`hijacking` statements, but are NOT available as token functions.
+**Note:** `Viewed<T>` and `Hijacked<T>` exist as scope-bound tokens from `viewing`/`hijacking` statements, but are NOT
+available as token functions.
 
 ### Group 2—Reference Counting (Single-threaded)
 
@@ -139,9 +148,11 @@ Once you link to an entity or resident, you can transform it into different acce
 - 🔵 **`thread_share!`**—Thread-safe shared ownership (Arc+Mutex)
 - 🟣 **`thread_watch!`**—Thread-safe weak observer
 
-**Critical Rule**: Once you choose a group (2 or 3), you cannot mix with other groups. Pick your color scheme and commit!
+**Critical Rule**: Once you choose a group (2 or 3), you cannot mix with other groups. Pick your color scheme and
+commit!
 
 **Scoped vs Token Groups:**
+
 - **Scoped** (`Viewed<T>`, `Hijacked<T>`) - Scope-bound only, cannot be stored or returned
 - **Group 2** (`Shared<T>`, `Watched<T>`) - Single-threaded RC, can be stored/returned
 - **Group 3** (`ThreadShared<T>`, `ThreadWatched<T>`) - Multi-threaded Arc, can be stored/returned
@@ -368,7 +379,8 @@ thread.field = 100             # Compiler handles mutex lock/unlock
 
 ## Detailed Token Behaviors
 
-**Note:** `Viewed<T>` and `Hijacked<T>` are created through scoped statements only (see [Scoped Access](#scoped-access-viewing-and-hijacking)). Below are the behaviors of the 4 long-lived token types.
+**Note:** `Viewed<T>` and `Hijacked<T>` are created through scoped statements only (
+see [Scoped Access](#scoped-access-viewing-and-hijacking)). Below are the behaviors of the 4 long-lived token types.
 
 ### 🟢 share!—Single-Thread Shared Ownership
 
@@ -584,7 +596,9 @@ If you're snatching regularly, reconsider your architecture.
 
 *Only when RC/Arc = 1
 
-**Note on Scoped Tokens:** `Viewed<T>` and `Hijacked<T>` are scope-bound only (created via `viewing`/`hijacking` statements). They cannot be created via functions and thus don't appear in this matrix. They exist only within their scoped block and cannot be converted to other token types.
+**Note on Scoped Tokens:** `Viewed<T>` and `Hijacked<T>` are scope-bound only (created via `viewing`/`hijacking`
+statements). They cannot be created via functions and thus don't appear in this matrix. They exist only within their
+scoped block and cannot be converted to other token types.
 
 **Note**: All transitions (except creating multiple Shared/Watched references) invalidate the source.
 
@@ -819,10 +833,10 @@ RazorForge introduces several novel concepts:
 3. **Container Ownership**—Containers own by default, move semantics
 4. **No Mixed Types**—Containers can't mix owned and shared
 5. **Colored Token System**—Seven explicit access types in four exclusive groups:
-   - 🟡 Group 0: `Viewed<T>` (read-only, copyable)
-   - 🔴 Group 1: `Hijacked<T>` (exclusive, unique)
-   - 🟢🟤 Group 2: `Shared<T>`, `Watched<T>` (RC)
-   - 🔵🟣 Group 3: `ThreadShared<T>`, `ThreadWatched<T>` (Arc)
+    - 🟡 Group 0: `Viewed<T>` (read-only, copyable)
+    - 🔴 Group 1: `Hijacked<T>` (exclusive, unique)
+    - 🟢🟤 Group 2: `Shared<T>`, `Watched<T>` (RC)
+    - 🔵🟣 Group 3: `ThreadShared<T>`, `ThreadWatched<T>` (Arc)
 6. **Scoped Access Statements**—`viewing` and `hijacking` for temporary access
 7. **Theatrical Operations**—Memory operations as dramatic actions (steal!, hijack!, snatch!)
 8. **No Lifetime Annotations**—Prevented by design, not checked

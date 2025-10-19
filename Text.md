@@ -4,15 +4,16 @@
 
 RazorForge provides several generic text types organized by memory model:
 
-| Type                          | Memory Model       | Capacity      | Mutability | Availability   |
-|:------------------------------|:-------------------|:--------------|:-----------|:---------------|
-| `Text<T>`                     | Entity (dynamic)   | Growable      | Immutable  | Both           |
-| `TextBuffer<T>`               | Entity (dynamic)   | Growable      | Mutable    | Both           |
-| `ValueText<T, N>`             | Record (value)     | Fixed N chars | Immutable  | Both           |
-| `FixedText<T, N>`             | Resident (bounded) | Up to N chars | Immutable  | RazorForge     |
-| `FixedTextBuffer<T, N>`       | Resident (bounded) | Up to N chars | Mutable    | RazorForge     |
+| Type                    | Memory Model       | Capacity      | Mutability | Availability |
+|:------------------------|:-------------------|:--------------|:-----------|:-------------|
+| `Text<T>`               | Entity (dynamic)   | Growable      | Immutable  | Both         |
+| `TextBuffer<T>`         | Entity (dynamic)   | Growable      | Mutable    | Both         |
+| `ValueText<T, N>`       | Record (value)     | Fixed N chars | Immutable  | Both         |
+| `FixedText<T, N>`       | Resident (bounded) | Up to N chars | Immutable  | RazorForge   |
+| `FixedTextBuffer<T, N>` | Resident (bounded) | Up to N chars | Mutable    | RazorForge   |
 
-**Type Parameter `T`**: Can be `letter` (32-bit, UTF-32 default), `letter8` (8-bit, UTF-8 default), or `letter16` (16-bit, UTF-16 default)
+**Type Parameter `T`**: Can be `letter` (32-bit, UTF-32 default), `letter8` (8-bit, UTF-8 default), or `letter16` (
+16-bit, UTF-16 default)
 
 ## Type Hierarchy
 
@@ -75,7 +76,8 @@ text" # It supports multiline by default!
 
 #### Entity TextBuffer<T> (Mutable)
 
-**TextBuffer<T>** is a generic mutable text buffer where `T` can be any letter type (`letter`, `letter8`, or `letter16`).
+**TextBuffer<T>** is a generic mutable text buffer where `T` can be any letter type (`letter`, `letter8`, or
+`letter16`).
 
 ```razorforge
 # Generic syntax - explicit type parameter required
@@ -115,7 +117,8 @@ buffer8[0] = l8'h'  # Modify in place
 
 ### ValueText<T, N> (Record Type - Immutable)
 
-**ValueText<T, N>** is a generic fixed-size immutable text with **value semantics**. These are record types that get copied when assigned.
+**ValueText<T, N>** is a generic fixed-size immutable text with **value semantics**. These are record types that get
+copied when assigned.
 
 ```razorforge
 # Generic syntax - explicit type parameters required
@@ -146,7 +149,8 @@ let copy8 = ascii # Full copy, 32 characters * 8 bits
 
 ### FixedText<T, N> (Resident Type - Immutable)
 
-**RazorForge-only**. Generic fixed-capacity immutable text with **resident semantics**. For mutable fixed-capacity text, use `FixedTextBuffer<T, N>`.
+**RazorForge-only**. Generic fixed-capacity immutable text with **resident semantics**. For mutable fixed-capacity text,
+use `FixedTextBuffer<T, N>`.
 
 ```razorforge
 # Generic syntax - explicit type parameters required
@@ -230,7 +234,8 @@ write!(text1)  # Prints: "Hello World" (shared mutation)
 - **Generic**: Works with any letter type
 
 **See [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)** for more details on resident types
-and [RazorForge Resident](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident) for the resident memory model.
+and [RazorForge Resident](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident) for the resident
+memory model.
 
 ---
 
@@ -448,12 +453,12 @@ let num_str = locale.format_number(1234.56)
 
 Cake provides convenient aliases for the most common text types:
 
-| Cake Alias     | Equivalent To              | Description                           |
-|:---------------|:---------------------------|:--------------------------------------|
-| `Bytes`        | `Text<letter8>`            | Immutable 8-bit text (UTF-8 default)  |
-| `ByteBuffer`   | `TextBuffer<letter8>`      | Mutable 8-bit text buffer             |
-| `Text`         | `Text<letter>`             | Immutable 32-bit text (UTF-32 default)|
-| `TextBuffer`   | `TextBuffer<letter>`       | Mutable 32-bit text buffer            |
+| Cake Alias   | Equivalent To         | Description                            |
+|:-------------|:----------------------|:---------------------------------------|
+| `Bytes`      | `Text<letter8>`       | Immutable 8-bit text (UTF-8 default)   |
+| `ByteBuffer` | `TextBuffer<letter8>` | Mutable 8-bit text buffer              |
+| `Text`       | `Text<letter>`        | Immutable 32-bit text (UTF-32 default) |
+| `TextBuffer` | `TextBuffer<letter>`  | Mutable 32-bit text buffer             |
 
 ```cake
 # Using Cake's convenient aliases
@@ -478,6 +483,7 @@ let explicit: Text<letter16> = "Text"      # 16-bit (UTF-16 default, less common
 ```
 
 **Cake simplifies text handling by:**
+
 - Providing aliases for common cases (32-bit and 8-bit)
 - Making 32-bit (UTF-32 default) the default with `Text`/`TextBuffer`
 - Using `Bytes`/`ByteBuffer` for 8-bit (UTF-8 default) when needed
@@ -522,9 +528,11 @@ RazorForge provides two complementary text types:
 - **TextBuffer<T>**: Mutable, efficient for building and modifying
 
 This separation provides:
+
 - **Clear intent**: Immutable by default, explicit when you need mutation
 - **Performance**: Choose the right tool for the job
 - **Safety**: Immutable text can be safely shared without cloning
 - **Simplicity**: No hidden copying or mutation
 
-All text types are generic over letter types (`letter`, `letter8`, `letter16`), providing flexibility without aliasing complexity.
+All text types are generic over letter types (`letter`, `letter8`, `letter16`), providing flexibility without aliasing
+complexity.

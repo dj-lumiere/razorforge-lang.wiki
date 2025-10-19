@@ -2,11 +2,13 @@
 
 ## Overview
 
-An `entity` in RazorForge represents **complex objects with a dynamic lifetime and size**. This is your primary tool for building the stateful, runtime-managed parts of your program.
+An `entity` in RazorForge represents **complex objects with a dynamic lifetime and size**. This is your primary tool for
+building the stateful, runtime-managed parts of your program.
 
 ## The "Why" of Entities
 
 Use an `entity` when you need:
+
 - Complex objects with unique identity
 - Objects with **dynamic size** (containing `List`, `Dict`, etc.)
 - Runtime-managed stateful objects
@@ -15,6 +17,7 @@ Use an `entity` when you need:
 ## The Steel Beam Analogy
 
 Think of an `entity` as a **steel beam** in a building:
+
 - It's a unique, structural component with a specific identity
 - Different parts of the building can connect to the same beam
 - If the beam is modified, everyone sees the change
@@ -24,7 +27,8 @@ Think of an `entity` as a **steel beam** in a building:
 
 ### Reference Semantics with Explicit Sharing
 
-In RazorForge, entities follow the **Theatrical Memory Model**: all sharing and ownership transfers must be explicit. Simple assignment is a compile error.
+In RazorForge, entities follow the **Theatrical Memory Model**: all sharing and ownership transfers must be explicit.
+Simple assignment is a compile error.
 
 ```razorforge
 entity Document {
@@ -81,21 +85,22 @@ hijacking doc as h {
 * Has **reference semantics**.
 * Its size can be **dynamic** (it can contain a `List`, `Dict`, etc.).
 * Lives in the **`dynamic`** memory space (the heap).
-* Follows the **Theatrical Memory Model**: all sharing and ownership transfers must be explicit. Simple assignment is a compile error.
+* Follows the **Theatrical Memory Model**: all sharing and ownership transfers must be explicit. Simple assignment is a
+  compile error.
 
 ## Available Methods and Operators
 
-| Method / Operator | Type            | Description                                                                                                                                  |
-|-------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for displaying objects.           |
-| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                            |
-| `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                      |
-| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                         |
+| Method / Operator | Type            | Description                                                                                                                                 |
+|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for displaying objects.          |
+| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                           |
+| `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                     |
+| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                        |
 | `hash()`          | Instance Method | Returns a hash value based on the entity's stable `id()`. Allows entities to be safely used in `Set` or as `Dict` keys by identity.         |
-| `clone()`         | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content.  |
-| `==`              | Operator        | Value equality - compares entities by their content. `Document("Title") == Document("Title")` returns `true`. More intuitive default.        |
-| `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                               |
-| `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.                |
+| `clone()`         | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
+| `==`              | Operator        | Value equality - compares entities by their content. `Document("Title") == Document("Title")` returns `true`. More intuitive default.       |
+| `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                              |
+| `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.               |
 
 ## Example Usage
 
@@ -221,6 +226,7 @@ drop(guard)  # Release lock
 ```
 
 This explicitness provides:
+
 - **Clear ownership** - Always know who owns what
 - **No surprises** - Memory behavior is predictable
 - **Performance control** - Choose the right sharing strategy
@@ -228,16 +234,16 @@ This explicitness provides:
 
 ## When to Use Entity vs Resident vs Record
 
-| Aspect       | `entity`                 | `resident`                   | `record`        |
-|--------------|--------------------------|------------------------------|-----------------|
-| **Semantics**| Reference (Dynamic)      | Reference (Fixed, Permanent) | Value (Copied)  |
-| **Size**     | Dynamic ✓                | Fixed                        | Fixed           |
-| **Memory**   | Heap (dynamic)           | Persistent or Dynamic        | Stack           |
-| **Global?**  | No ✗                     | Yes ✓                        | No ✗            |
-| **Contains** | Anything                 | Records, Residents           | Records only    |
-| **Explicit** | Yes (share!/clone!)      | Yes (hijack)                 | N/A             |
-| **Use case** | Complex runtime objects  | Global state                 | Simple values   |
-| **Analogy**  | Steel Beam               | Foundational Pillar          | Brick           |
+| Aspect        | `entity`                | `resident`                   | `record`       |
+|---------------|-------------------------|------------------------------|----------------|
+| **Semantics** | Reference (Dynamic)     | Reference (Fixed, Permanent) | Value (Copied) |
+| **Size**      | Dynamic ✓               | Fixed                        | Fixed          |
+| **Memory**    | Heap (dynamic)          | Persistent or Dynamic        | Stack          |
+| **Global?**   | No ✗                    | Yes ✓                        | No ✗           |
+| **Contains**  | Anything                | Records, Residents           | Records only   |
+| **Explicit**  | Yes (share!/clone!)     | Yes (hijack)                 | N/A            |
+| **Use case**  | Complex runtime objects | Global state                 | Simple values  |
+| **Analogy**   | Steel Beam              | Foundational Pillar          | Brick          |
 
 ## See Also
 

@@ -2,11 +2,13 @@
 
 ## Overview
 
-A `variant` in RazorForge represents a value that can take one of several different **structures** or **forms**, where each form can carry a different data payload.
+A `variant` in RazorForge represents a value that can take one of several different **structures** or **forms**, where
+each form can carry a different data payload.
 
 ## The "Why" of Variants
 
 Use a `variant` when you need:
+
 - A type that can be one of several different forms
 - Each form carries different data
 - Type-safe tagged unions
@@ -15,6 +17,7 @@ Use a `variant` when you need:
 ## The Shape-Shifter Analogy
 
 Think of a `variant` as a **shape-shifter**:
+
 - It can take different forms
 - Each form has its own structure and data
 - The compiler ensures you handle all possible forms
@@ -24,7 +27,8 @@ Think of a `variant` as a **shape-shifter**:
 
 ### Tagged Union of Records
 
-A `variant` is a tagged union where the compiler enforces that you handle all possible forms. **All branches must contain `record`s only** - entities are not allowed.
+A `variant` is a tagged union where the compiler enforces that you handle all possible forms. **All branches must
+contain `record`s only** - entities are not allowed.
 
 ```razorforge
 variant NetworkEvent {

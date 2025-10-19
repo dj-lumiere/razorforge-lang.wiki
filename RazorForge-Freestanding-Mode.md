@@ -64,8 +64,8 @@ RazorForge's declarative runtime organizes memory into three distinct spaces:
    Memory is allocated and freed automatically as routines are called and return.
 
 2. **Persistent** - Storage for global variables that persist for the program's lifetime. Contains `.bss` (
-   zero-initialized) and `.data` (initialized from ROM). Optional—if not defined, the `global` keyword and 
-   `resident` keyword are 
+   zero-initialized) and `.data` (initialized from ROM). Optional—if not defined, the `global` keyword and
+   `resident` keyword are
    disabled.
 
 3. **Dynamic** - The heap for `entity` allocations. Managed by your custom allocator. Optional—if not defined (or if
