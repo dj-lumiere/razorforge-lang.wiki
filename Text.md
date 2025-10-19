@@ -4,13 +4,13 @@
 
 RazorForge provides several generic text types organized by memory model:
 
-| Type                    | Memory Model       | Capacity      | Mutability | Availability |
-|:------------------------|:-------------------|:--------------|:-----------|:-------------|
-| `Text<T>`               | Entity (dynamic)   | Growable      | Immutable  | Both         |
-| `TextBuffer<T>`         | Entity (dynamic)   | Growable      | Mutable    | Both         |
-| `ValueText<T, N>`       | Record (value)     | Fixed N chars | Immutable  | Both         |
-| `FixedText<T, N>`       | Resident (bounded) | Up to N chars | Immutable  | RazorForge   |
-| `FixedTextBuffer<T, N>` | Resident (bounded) | Up to N chars | Mutable    | RazorForge   |
+| Type                    | Memory Model       | Capacity        | Mutability | Availability |
+|:------------------------|:-------------------|:----------------|:-----------|:-------------|
+| `Text<T>`               | Entity (dynamic)   | Growable        | Immutable  | Both         |
+| `TextBuffer<T>`         | Entity (dynamic)   | Growable        | Mutable    | Both         |
+| `ValueText<T, N>`       | Record (value)     | Fixed `N` chars | Immutable  | Both         |
+| `FixedText<T, N>`       | Resident (bounded) | Up to `N` chars | Immutable  | RazorForge   |
+| `FixedTextBuffer<T, N>` | Resident (bounded) | Up to `N` chars | Mutable    | RazorForge   |
 
 **Type Parameter `T`**: Can be `letter` (32-bit, UTF-32 default), `letter8` (8-bit, UTF-8 default), or `letter16` (
 16-bit, UTF-16 default)
@@ -24,6 +24,10 @@ A single character value. All text types are generic over these letter types:
 - `letter`—32-bit character (default encoding: UTF-32)
 - `letter8`—8-bit character (default encoding: UTF-8, but supports other 8-bit encodings)
 - `letter16`—16-bit character (default encoding: UTF-16, but supports other 16-bit encodings)
+
+**Important**: A `letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single visible
+character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed of
+multiple `letter` values. Neither RazorForge nor Cake support grapheme cluster separation.
 
 Most code should use `letter` for simplicity and O(1) indexing.
 
@@ -396,9 +400,8 @@ write_file("output.txt", buffer.to_text())
 
 ### What's Supported
 
-- ✅ **Full Unicode Support**: All text types handle Unicode correctly
+- ✅ **Full Unicode Support**: All text types handle Unicode codepoints correctly
 - ✅ **Encoding Flexibility**: Can work with legacy encodings when needed
-- ✅ **Proper Character Boundaries**: No breaking in middle of grapheme clusters
 - ✅ **Memory Efficient**: UTF-8 by default (same as web standards)
 - ✅ **Explicit Operations**: No hidden encoding conversions
 - ✅ **Mutable by Default**: Text can be modified in-place like any list
@@ -409,7 +412,9 @@ write_file("output.txt", buffer.to_text())
 - ❌ **Collation**: Culture-aware sorting
 - ❌ **Text Shaping**: Complex script rendering (Arabic, Devanagari)
 - ❌ **Normalization**: Unicode normalization forms (NFC, NFD)
-- ❌ **Grapheme Clustering**: Single Letter may not be single visible character
+- ❌ **Grapheme Cluster Separation**: Text indexing works at the codepoint level, not grapheme cluster level. A single
+  `letter` represents a Unicode codepoint, which may not correspond to a user-perceived character (e.g., emoji with skin
+  tone modifiers, combined diacritics)
 
 ### I18n Best Practices
 
@@ -492,14 +497,14 @@ let explicit: Text<letter16> = "Text"      # 16-bit (UTF-16 default, less common
 
 ## Performance Considerations
 
-| Operation         | Text<letter8> | Text<letter16> | Text<letter> |
-|-------------------|---------------|----------------|--------------|
-| Memory per ASCII  | 1 byte        | 2 bytes        | 4 bytes      |
-| Memory per CJK    | 3 bytes       | 2 bytes        | 4 bytes      |
-| Indexing          | O(1)          | O(1)           | O(1)         |
-| Modification      | N/A (immut.)  | N/A (immut.)   | N/A (immut.) |
-| Iteration         | O(n)          | O(n)           | O(n)         |
-| Web compatibility | Native        | Convert        | Convert      |
+| Operation         | `Text<letter8>` | `Text<letter16>` | `Text<letter>` |
+|-------------------|-----------------|------------------|----------------|
+| Memory per ASCII  | 1 byte          | 2 bytes          | 4 bytes        |
+| Memory per CJK    | 3 bytes         | 2 bytes          | 4 bytes        |
+| Indexing          | O(1)            | O(1)             | O(1)           |
+| Modification      | N/A (immut.)    | N/A (immut.)     | N/A (immut.)   |
+| Iteration         | O(n)            | O(n)             | O(n)           |
+| Web compatibility | Native          | Convert          | Convert        |
 
 **TextBuffer<T>** has the same performance characteristics but supports O(1) modification operations.
 
@@ -520,7 +525,7 @@ Use `letter8` (8-bit, UTF-8 default) or `letter16` (16-bit, UTF-16 default) when
 - Working with web standards (UTF-8 is standard for web)
 - Need compatibility with other encodings beyond UTF-8/UTF-16
 
-## Key Design: Immutable Text vs Mutable TextBuffer
+## Key Design: Immutable Text vs. Mutable TextBuffer
 
 RazorForge provides two complementary text types:
 
