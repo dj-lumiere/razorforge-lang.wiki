@@ -12,8 +12,8 @@ RazorForge's concurrency model consists of exactly **four primitives**, organize
 | Paradigm            | Primitive              | Primary Use Case                                                          |
 |---------------------|------------------------|---------------------------------------------------------------------------|
 | **Shared State**    | ThreadShared + locking | Safe, mutable access to the same data from multiple threads               |
-| **Message Passing** | Channels               | Communicating and transferring ownership between threads                  |
-| **Lock-Free**       | Atomics                | Building the highest-performance, expert-level concurrent data structures |
+| **Message Passing** | Channel                | Communicating and transferring ownership between threads                  |
+| **Lock-Free**       | Atomic                 | Building the highest-performance, expert-level concurrent data structures |
 | *(Support)*         | ThreadWatched          | Weak references for breaking cycles (depends on ThreadShared)             |
 
 **That's it.** Everything else (RwLock, CondVar, async/await, thread pools) can be built in libraries if needed.
@@ -31,7 +31,7 @@ tx.send(msg)
 rx.receive()
 
 # 3. Lock-Free (Atomics)
-let counter = atomic(0)
+let counter = Atomic(0)
 counter.fetch_add(1)
 
 # 4. Weak References
@@ -47,13 +47,13 @@ when weak.upgrade() { ... }
 - You need mutual exclusion to prevent races
 - Data has complex state that's hard to split into messages
 
-**Use Channels (Message Passing) when:**
+**Use Channel (Message Passing) when:**
 
 - Threads communicate but don't share state
 - You can pass ownership of data between threads
 - You want clearer data flow and easier reasoning
 
-**Use Atomics (Lock-Free) when:**
+**Use Atomic (Lock-Free) when:**
 
 - Simple counters, flags, or reference counts
 - Performance-critical code with high contention
@@ -231,7 +231,7 @@ For simple counters and flags, use lock-free atomics:
 
 ```razorforge
 entity AtomicCounter {
-    count: atomic<s32>
+    count: Atomic<s32>
 
     recipe increment() {
         me.count.fetch_add(1)  # Lock-free!
@@ -242,7 +242,7 @@ entity AtomicCounter {
     }
 }
 
-let counter = AtomicCounter(count: atomic(0))
+let counter = AtomicCounter(count: Atomic(0))
 
 # Multiple threads can increment without locks
 counter.increment()
@@ -496,56 +496,67 @@ locking counter as c {
 
 RazorForge's core provides only the 4 essential primitives. More advanced concurrency tools can be built as libraries:
 
-### RwLock (Reader-Writer Lock)
+### ThreadReadShared<T> (Reader-Writer Lock)
 
-For read-heavy workloads, libraries can provide RwLock (multiple readers, single writer):
+For read-heavy workloads, libraries can provide ThreadReadShared (multiple concurrent readers, single writer):
 
 ```razorforge
 # Example library usage (not in core)
-import concurrency/rwlock
+import concurrency/thread_read_shared
 
-let rw = data.to_rwlock()
+let cache = config.thread_read_share!()  # ThreadReadShared<Config>
 
-# Multiple readers
-viewing rw as r { show(r.value) }  # Shared read lock
-viewing rw as r { show(r.value) }  # Concurrent!
+# Multiple readers (concurrent!)
+viewing cache as r { show(r.value) }  # Shared read lock
+viewing cache as r { show(r.value) }  # Both can run at the same time!
 
-# Single writer
-locking rw as w { w.value = 100 }  # Exclusive write lock
+# Single writer (exclusive)
+locking cache as w { w.value = 100 }  # Exclusive write lock
 ```
 
-### CondVar (Condition Variables)
+**Implementation:** Arc + RwLock (thread-safe and read-optimized)
 
-For producer-consumer with efficient waiting:
+**When to use:**
+- Read-heavy workloads (90% reads, 10% writes)
+- Caches, configuration, lookup tables
+- Multiple threads frequently reading the same data
+
+**Why not in core:** Most cases are better served by Channel or ThreadShared. RwLock adds complexity and overhead that's only worth it for specific read-heavy scenarios.
+
+### ThreadSignalCaster (Condition Variables)
+
+For producer-consumer patterns with efficient waiting:
 
 ```razorforge
 # Example library usage (not in core)
-import concurrency/condvar
+import concurrency/thread_signal_caster
 
-let cv = CondVar()
+let caster = ThreadSignalCaster()
 let queue = Queue().thread_share!()
 
-# Consumer waits efficiently
+# Consumer waits efficiently for signal
 locking queue as q {
     while q.is_empty() {
-        cv.wait(q)  # Release lock, sleep, re-acquire
+        caster.wait(q)  # Release lock, sleep, re-acquire when signaled
     }
     let item = q.pop()
 }
 
-# Producer notifies
+# Producer casts signal to waiting threads
 locking queue as q {
     q.push(item)
-    cv.notify_one()
+    caster.notify_one()  # Wake one waiting thread
 }
 ```
 
-**Why not in core:**
+**Implementation:** CondVar (condition variable primitive)
 
-- Channels solve most use cases
-- More complex to use correctly
-- Can be built on atomics + ThreadShared
-- Keeps core language focused
+**When to use:**
+- Producer-consumer patterns with blocking
+- Waiting for state changes (e.g., "wait until count >= 10")
+- Event notification between threads
+
+**Why not in core:** Channel solves most message-passing needs more safely. ThreadSignalCaster is for performance-critical scenarios where you need fine-grained control over waiting and signaling.
 
 ## Best Practices
 
@@ -609,10 +620,10 @@ when shared.lock() {
 
 RazorForge's concurrency model provides **exactly 4 primitives**:
 
-1. **Atomics** — Lock-free operations
+1. **Atomic<T>** — Lock-free operations
 2. **ThreadShared<T>** — Shared mutable state (strong reference)
 3. **ThreadWatched<T>** — Weak references (depends on ThreadShared)
-4. **Channels** — Message passing
+4. **Channel<T>** — Message passing
 
 **Benefits:**
 
