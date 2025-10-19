@@ -51,7 +51,7 @@ let utf16: Text<letter16> = "World"          # 16-bit immutable text (UTF-16 def
 
 # Text is immutable - these operations create NEW text values
 let updated = message + "!"         # Concatenation creates new Text<letter>
-let substring = message[0..5]       # Slicing creates new Text<letter>
+let substring = message[0 to 5]     # Slicing creates new Text<letter>
 # message[0] = 'h'  # ERROR: Text is immutable
 
 # Multiline support
@@ -279,7 +279,7 @@ let first = text[0]  # Get first letter
 let len = text.length()
 
 # Slicing (creates new Text)
-let sub = text[1..4]  # "ell" (creates new Text<letter>)
+let sub = text[1 to 4]  # "ell" (creates new Text<letter>)
 
 # Concatenation (creates new Text)
 let result = text + ", World!"  # Creates new Text<letter>
@@ -310,7 +310,7 @@ buffer.insert(5, ',')    # Insert at position
 let len = buffer.length()
 
 # Slicing (creates new TextBuffer)
-let sub = buffer[1..4]   # "ell" (creates new TextBuffer<letter>)
+let sub = buffer[1 to 4]   # "ell" (creates new TextBuffer<letter>)
 
 # Iteration
 for letter in buffer {

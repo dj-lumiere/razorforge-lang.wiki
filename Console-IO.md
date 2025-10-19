@@ -152,7 +152,7 @@ recipe show_progress(current: int, total: int) {
 }
 
 # Usage
-for i in 0..100 {
+for i in 0 to 100 {
     process_item(i)
     show_progress(i + 1, 100)
 }
