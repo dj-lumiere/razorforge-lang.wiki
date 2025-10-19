@@ -47,7 +47,8 @@ show(u1.name)  # Output: "Alice Smith"
 
 ### Automatic Memory Management
 
-Entities are managed by Cake's **Reference Counting (RC)** and **incremental garbage collector**:
+Entities are managed by Cake's **Reference Counting (RC) / Atomic Reference Counting (ARC)** and **incremental garbage
+collector**:
 
 - Memory is automatically allocated when you create an entity
 - Memory is automatically freed when no references remain
@@ -102,25 +103,28 @@ entity Counter:
 Use the `shared` keyword to make entities thread-safe:
 
 ```cake
-shared entity ThreadSafeCounter:
+entity ThreadSafeCounter:
     value: Integer = 0
 
     public recipe increment():
         me.value += 1  # Automatically thread-safe with Arc + Mutex
+
+shared let thread_safe_counter = ThreadSafeCounter()
+thread_safe_counter.increment()
 ```
 
 ## Available Methods and Operators
 
-| Method / Operator | Type            | Description                                                                                                                                 |
-|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the entity's state. Essential for displaying objects.                                                    |
-| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                           |
-| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities have unique identities.                                                      |
-| `hash()`          | Instance Method | Returns a hash value based on the entity's stable `id()`. Allows entities to be used in `Set` or as `Dict` keys by identity.                |
-| `clone()`         | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
-| `==`              | Operator        | Value equality: compares entities by their content. More intuitive default for equality checks.                                             |
-| `===`             | Operator        | Reference equality: checks if two variables point to the exact same object instance. Essential for explicit identity checks.                |
-| `is`              | Operator        | Type check: verifies if a value is of a specific entity type.                                                                               |
+| Method / Operator | Type            | Description                                                                                                                                        |
+|-------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `to_text()`       | Instance Method | Returns a string representation of the entity's state. Essential for showing objects.                                                              |
+| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                                  |
+| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities have unique identities.                                                             |
+| `hash()`          | Instance Method | (Optional) Returns a hash value based on the entity's stable `id()`. <br/>Allows entities to be used in `Set` or as `Dict` keys by identity. <br/> |
+| `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content.        |
+| `==`              | Operator        | Value equality: compares entities by their content. More intuitive default for equality checks.                                                    |
+| `===`             | Operator        | Reference equality: checks if two variables point to the exact same object instance. Essential for explicit identity checks.                       |
+| `is`              | Operator        | Type check: verifies if a value is of a specific entity type.                                                                                      |
 
 ## Key Rules
 

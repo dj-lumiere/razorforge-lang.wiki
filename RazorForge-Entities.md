@@ -122,7 +122,7 @@ hijacking doc as h {
 | `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                     |
 | `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                        |
 | `hash()`          | Instance Method | Returns a hash value based on the entity's stable `id()`. Allows entities to be safely used in `Set` or as `Dict` keys by identity.         |
-| `clone()`         | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
+| `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
 | `==`              | Operator        | Value equality - compares entities by their content. `Document("Title") == Document("Title")` returns `true`. More intuitive default.       |
 | `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                              |
 | `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.               |
