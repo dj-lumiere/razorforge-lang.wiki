@@ -353,12 +353,14 @@ locking shared as c {
 **Symmetry:**
 
 - Single-threaded: `Shared<T>` (Rc) and `Watched<T>` (Weak)
-- Multi-threaded: `ThreadShared<T>` (`Arc<Mutex>`) and `ThreadWatched<T>` (`Weak<Mutex>`)
+- Multi-threaded: `ThreadShared<T, P>` (Arc+Lock) and `ThreadWatched<T>` (Weak+Lock)
+  - `ThreadShared<T, EntireLock>` → Arc\<Mutex\<T\>\>
+  - `ThreadShared<T, ReadWriteLock>` → Arc\<RwLock\<T\>\>
 
 ```razorforge
 let counter = Counter(value: 0)
-let strong = counter.thread_share!()    # ThreadShared (strong reference)
-let weak = counter.thread_watch!()      # ThreadWatched (weak reference)
+let strong = counter.thread_share!(policy: EntireLock)  # ThreadShared<T, EntireLock>
+let weak = counter.thread_watch!()                      # ThreadWatched<T>
 
 drop(strong)  # Last strong reference gone
 # Data is deallocated

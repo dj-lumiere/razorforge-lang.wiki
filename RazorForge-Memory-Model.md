@@ -11,7 +11,7 @@ This document covers **single-threaded memory management** in RazorForge. For mu
 - **`Watched<T>`** - Weak references
 - **Parser syntax:** `viewing`, `hijacking`
 
-For multi-threaded concurrency (`ThreadShared<T>`, `Locked<T>`, `ReadLocked<T>`, `Atomic<T>`, etc.), see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
+For multi-threaded concurrency (`ThreadShared<T, Policy>`, `Locked<T>`, `ReadLocked<T>`, `Atomic<T>`, etc.), see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 ---
 
