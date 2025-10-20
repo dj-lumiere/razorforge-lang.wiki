@@ -2,11 +2,271 @@
 
 ## Pattern Order Rule
 
-**Important**: Always check for `None` or `Error` patterns FIRST in pattern matching (unhappy-first pattern).
+**Important**: Always check for `None` or `Error` patterns FIRST in pattern matching (unhappy-first pattern). The `else` pattern must come after all error/none checks.
+
+## Core Philosophy
+
+RazorForge forbids `if let` style constructs for clarity. Pattern matching is **always explicit** using the `when` statement.
+
+```razorforge
+# ❌ BANNED - if let is not allowed
+if let Some(value) = maybe_value {
+    use(value)
+}
+
+# ✅ CORRECT - Use when with explicit patterns
+when maybe_value {
+    is None => handle_empty(),
+    else value => use(value)
+}
+```
+
+## RazorForge Pattern Matching
+
+### `when` Expression with `is` and `else`
+
+RazorForge uses `Maybe<T>` as a unified nullable/optional type (implemented as a record with a boolean flag and value). The `is`/`else` syntax provides type-safe pattern matching with automatic type narrowing.
+
+#### `Maybe<T>` Pattern Matching
+
+```razorforge
+# Maybe<T> is a record: { is_valid: bool, value: T }
+when maybe_value {
+    is None => {
+        show("No value available")
+    },
+    else value => {
+        # value is automatically unwrapped to type T
+        show(f"Got value: {value}")
+        use(value)
+    }
+}
+
+# With early return
+when try_get_data() {
+    is None => return,
+    else data => process(data)
+}
+
+# Multiple error checks before else
+when get_optional_config() {
+    is None => use_defaults(),
+    else config => apply_config(config)
+}
+```
+
+**Key Points:**
+- `is None` checks if `is_valid == false`
+- `else varname` binds to the unwrapped value (type `T`)
+- Type narrowing is automatic - the compiler knows `else` means "valid value"
+- `else` must come **after** all `is None` checks
+
+#### `Result<T, E>` Pattern Matching
+
+```razorforge
+# Result<T, E> pattern matching
+when parse_number("42") {
+    is Error err => {
+        show(f"Parse failed: {err}")
+        return None
+    },
+    else value => {
+        # value is type T (the success value)
+        return Some(value * 2)
+    }
+}
+
+# Multiple error cases with guards
+when risky_operation() {
+    is Error err if err.is_critical() => {
+        panic(f"Critical error: {err}")
+    },
+    is Error err => {
+        log_warning(err)
+        return fallback_value()
+    },
+    else result => {
+        # result is type T
+        return result
+    }
+}
+
+# Binding error for inspection
+when check_file(path) {
+    is Error err => show(f"Error: {err.message}"),
+    else file => file.read()
+}
+```
+
+**Key Points:**
+- `is Error varname` checks for error case and binds the error
+- `else varname` binds to the success value (type `T`)
+- Multiple `is Error` patterns can exist with guards
+- `else` must come **last**
+
+### Pattern Matching with Scoped Access
+
+RazorForge's scoped access constructs (`viewing`, `hijacking`, `locking`) integrate seamlessly with pattern matching:
+
+```razorforge
+# Pattern matching with weak reference upgrade
+let weak: Watched<Counter> = ...
+
+when weak.try_upgrade() {
+    is None => {
+        show("Counter was deallocated")
+    },
+    else strong => {
+        # strong is type Shared<Counter>
+        locking strong as locked {
+            locked.increment()
+        }
+    }
+}
+
+# Pattern matching with thread-safe operations
+when thread_safe_get() {
+    is Error err => log_error(err),
+    else data => {
+        hijacking data as mut_data {
+            mut_data.process()
+        }
+    }
+}
+```
+
+### Variant Matching
+
+For variant/choice types, use explicit variant patterns:
+
+```razorforge
+variant Message {
+    Text(ValueText<letter, 256>),
+    Number(s32),
+    Quit
+}
+
+when msg {
+    Message.Text(t) => process_text(t),
+    Message.Number(n) => process_number(n),
+    Message.Quit => exit!(0)
+}
+
+# With destructuring
+variant Shape {
+    Circle(center: Point, radius: f64),
+    Rectangle(top_left: Point, width: f64, height: f64)
+}
+
+when shape {
+    Shape.Circle(center, radius) => {
+        show(f"Circle at ({center.x}, {center.y}), r={radius}")
+    },
+    Shape.Rectangle(corner, w, h) => {
+        show(f"Rectangle {w}x{h}")
+    }
+}
+```
+
+### Literal and Guard Patterns
+
+```razorforge
+# Literal matching
+when value {
+    0 => show("Zero"),
+    1 => show("One"),
+    2 => show("Two"),
+    _ => show("Other")
+}
+
+# Range patterns (using guards)
+when number {
+    n if n < 0 => show("Negative"),
+    0 => show("Zero"),
+    n if n > 0 and n <= 10 => show("Small positive"),
+    _ => show("Large positive")
+}
+
+# Type patterns with guards
+when data {
+    is Error e if e.code == 404 => show("Not found"),
+    is Error e if e.code == 500 => show("Server error"),
+    is Error e => show(f"Error: {e}"),
+    else value => process(value)
+}
+```
+
+### Wildcard Pattern
+
+The underscore `_` matches anything and discards the value:
+
+```razorforge
+when operation() {
+    is Error _ => return None,  # Don't care about error details
+    else value => Some(value)
+}
+
+# Underscore in variant destructuring
+when shape {
+    Shape.Circle(_, radius) => {
+        # Don't care about center, only radius
+        show(radius)
+    },
+    _ => show("Not a circle")
+}
+```
+
+## Pattern Types
+
+RazorForge supports:
+
+- **`is None` pattern**: Checks for `Maybe<T>` empty case
+- **`is Error varname` pattern**: Checks for `Result<T, E>` error case and binds error
+- **`else varname` pattern**: Catch-all that binds the success/valid value (must come last)
+- **Variant patterns**: `Variant.Constructor(bindings)`
+- **Literal patterns**: Exact value matching (`0`, `"hello"`, `true`)
+- **Guard patterns**: Pattern with `if` condition
+- **Wildcard pattern**: `_` matches and discards
+- **Tuple destructuring**: `(x, y, z)`
+- **Binding patterns**: Capture values with variable names
+
+## Compile-Time Guarantees
+
+The compiler enforces:
+
+1. **`else` must come after `is None`/`is Error`** - Unreachable patterns are compile errors:
+   ```razorforge
+   # ❌ COMPILE ERROR - else comes first, is None is unreachable
+   when maybe {
+       else value => use(value),
+       is None => handle_empty()  # ERROR: Unreachable pattern
+   }
+   ```
+
+2. **Type narrowing is enforced** - The type of `else varname` is guaranteed correct:
+   ```razorforge
+   when maybe_number {  # maybe_number: Maybe<s32>
+       is None => return,
+       else num => {
+           # num is type s32, not Maybe<s32>
+           let doubled = num * 2  # ✅ Works directly
+       }
+   }
+   ```
+
+3. **Exhaustiveness checking** - All cases must be handled:
+   ```razorforge
+   # ❌ COMPILE ERROR - Missing is None case
+   when maybe {
+       else value => use(value)  # ERROR: What if it's None?
+   }
+   ```
 
 ## Cake Pattern Matching
 
-### when Expression with `=>`
+Cake uses Python-style syntax with automatic reference counting:
+
+### `when` Expression with `=>`
 
 ```cake
 when value:
@@ -17,14 +277,14 @@ when value:
     else => show("Unknown")
 ```
 
-### unless Pattern (Negative-First)
+### `unless` Pattern (Negative-First)
 
 ```cake
 recipe process(data: Data?):
     unless data:
         show("No data")
         return
-    
+
     # data is auto-unwrapped to Data here
     show(f"Processing {data.name}")
 
@@ -32,70 +292,151 @@ recipe divide(a: Integer, b: Integer) -> Fraction?:
     unless b != 0:
         show("Cannot divide by zero")
         return None
-    
+
     return a / b
 ```
 
-## RazorForge Pattern Matching
+## Memory Model Integration
 
-### match Expression (Unhappy First, Nullable with ?)
+Pattern matching integrates with RazorForge's strict memory model:
+
+### Borrowing in Pattern Matching
+
+Since RazorForge forbids direct aliasing, borrowing must be explicit using scoped constructs:
 
 ```razorforge
-# Nullable with ? suffix
-let maybe_value: s32? = try_get_value()
-unless maybe_value:
-    show("No value!")
-    return
-# maybe_value is auto-unwrapped here
-
-# Kind matching for compatibility
-whem try_something() {
-    None => show("Nothing"),
-    x if x > 0 => show(f"Positive: {x}"),
-    x if x < 0 => show(f"Negative: {x}"),
-    0 => show("Zero")
+# Function that takes a borrow
+recipe print_data(d: Hijacked<Data>) {
+    show(d.value)
 }
 
-# Result matching - check Error first
-whem check_parse("42") {
-    is Error e => show(f"Error: {e}"),
-    value => show(f"Parsed: {value}")
+let data = Data(value: 42)
+
+# ❌ FORBIDDEN - No auto-borrow or & operator
+print_data(&data)       # ERROR: No such syntax
+print_data(borrow(data)) # ERROR: No such function
+
+# ✅ CORRECT - Use hijacking scope
+hijacking data as borrowed {
+    print_data(borrowed)  # borrowed is Hijacked<Data>
 }
 ```
 
-### Variant Matching
+### Pattern Matching with Borrowed Data
 
 ```razorforge
-variant Message {
-    TEXT(ValueText<letter, 256>),
-    Number(s32),
-    Quit
-}
+when try_process() {
+    is Error err => log(err),
+    else data => {
+        # data is owned, can create scoped borrow
+        viewing data as view {
+            inspect(view)  # view is Viewed<Data>
+        }
 
-when msg {
-    Message.TEXT(t) => process_text(t),
-    Message.Number(n) => process_number(n),
-    Message.Quit => exit!(0)
+        hijacking data as mut_data {
+            modify(mut_data)  # mut_data is Hijacked<Data>
+        }
+    }
 }
 ```
 
-### unless with Auto-Unwrap
+### Thread-Safe Pattern Matching
 
 ```razorforge
-let result = check_s32("42")
-unless result is Error e {
-    # result is auto-unwrapped to direct value
-    let value = result * 2  # Works directly on unwrapped value
-    show(value)
+# ThreadShared requires locking for mutation
+let shared: ThreadShared<Counter> = ...
+
+when shared.try_increment() {
+    is Error err => log(err),
+    else new_value => show(new_value)
+}
+
+# Access ThreadShared through locking
+locking shared as locked {
+    when locked.try_process() {
+        is Error err => locked.reset(),
+        else result => locked.set(result)
+    }
 }
 ```
 
-## Pattern Types
+## Common Patterns
 
-Both languages support:
+### Early Return on Error
 
-- **Type patterns**: `is TypeName`
-- **Binding patterns**: `is TypeName variable_name`
-- **Guard patterns**: `is TypeName x and condition`
-- **Tuple destructuring**: `(x, y, z)`
-- **Variant patterns**: Matching on choice/variant values
+```razorforge
+recipe process_file(path: Text) -> Maybe<Data> {
+    when read_file(path) {
+        is Error err => {
+            log_error(err)
+            return None
+        },
+        else contents => {
+            return Some(parse(contents))
+        }
+    }
+}
+```
+
+### Chaining Operations
+
+```razorforge
+when step1() {
+    is Error err => return Err(err),
+    else result1 => {
+        when step2(result1) {
+            is Error err => return Err(err),
+            else result2 => Ok(result2)
+        }
+    }
+}
+```
+
+### Option Unwrapping with Default
+
+```razorforge
+when get_config() {
+    is None => use_default_config(),
+    else config => apply(config)
+}
+```
+
+### Multiple Error Handling
+
+```razorforge
+when risky_call() {
+    is Error err if err.is_recoverable() => {
+        log_warning(err)
+        retry()
+    },
+    is Error err => {
+        log_error(err)
+        panic(err)
+    },
+    else value => process(value)
+}
+```
+
+## Comparison with Other Languages
+
+| Feature | RazorForge | Rust | Swift | Kotlin |
+|---------|-----------|------|-------|--------|
+| **Pattern matching keyword** | `when` | `match` | `switch` | `when` |
+| **Optional/nullable** | `is None` / `else value` | `Some(v)` / `None` | `case let v?` | `is Type` |
+| **Result type** | `is Error e` / `else v` | `Ok(v)` / `Err(e)` | `Result<T, E>` | `Result<T>` |
+| **if let style** | ❌ Forbidden | ✅ Allowed | ✅ Allowed | ✅ Allowed |
+| **Exhaustiveness** | ✅ Enforced | ✅ Enforced | ⚠️ Optional | ✅ Enforced |
+| **Type narrowing** | ✅ Automatic | ✅ Automatic | ✅ Automatic | ✅ Automatic |
+
+## Why `is`/`else` Syntax?
+
+The `is`/`else` pattern matching syntax aligns with RazorForge's philosophy:
+
+1. **Explicit over implicit** - `is None` is clearer than just `None`
+2. **Type narrowing is visible** - `else` clearly indicates "all other valid cases"
+3. **Enforces best practices** - Errors/None must be checked before using values
+4. **Simpler than destructuring** - No need for `Some(value)` or `Ok(value)` wrapping
+5. **Matches record structure** - `Maybe<T>` is a record with `is_valid: bool`, so `is None` checks that flag
+6. **Natural reading** - "When result is Error, handle it, else use the value"
+
+This design makes error handling and nullable checks explicit, readable, and type-safe.

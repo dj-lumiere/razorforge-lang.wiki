@@ -69,7 +69,7 @@ viewing logger as v {
 - ✅ Read-only access
 - ✅ Can be copied (e.g., `f(v, v)` is allowed)
 - ✅ Multiple viewers can coexist
-- ✅ Works on `resident`, `entity`, `Shared<T>`, `ThreadReadShared<T>`, and downgrade from `hijacking`/`locking`
+- ✅ Works on `resident`, `entity`, `Shared<T>`, `ThreadSharedRead<T>`, and downgrade from `hijacking`/`locking`
 
 **Returns:** `Viewed<T>` token
 
@@ -111,7 +111,7 @@ locking shared as l {
 - ✅ Exclusive write access (multi-threaded with lock)
 - ❌ Cannot be copied (e.g., `f(l, l)` is an error - violates uniqueness)
 - ❌ No other access allowed while locked
-- ✅ **Only works on `ThreadShared<T>` and `ThreadReadShared<T>`** (not regular entities/residents)
+- ✅ **Only works on `ThreadShared<T>` and `ThreadSharedRead<T>`** (not regular entities/residents)
 - ✅ Automatically acquires lock (mutex or write lock) on entry, releases on scope exit
 
 **Returns:** `Locked<T>` token (holds mutex guard or write lock guard)
@@ -140,10 +140,10 @@ RazorForge provides **two distinct access mechanisms**:
 - ✅ Compile-time enforced access rules
 - ✅ Returns: `Viewed<T>`, `Hijacked<T>`, or `Locked<T>` tokens
 
-**Token-Based Access** (`share!`, `watch!`, `thread_share!`, `thread_watch!`, `thread_read_share!`, `thread_read_watch!`) - Long-lived wrappers:
+**Token-Based Access** (`share!`, `watch!`, `thread_share!`, `thread_watch!`, `thread_shared_read!`, `thread_watched_read!`) - Long-lived wrappers:
 
 - ✅ Works with both `resident` and `entity`
-- ✅ Creates wrapped tokens (`Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`, `ThreadReadShared<T>`, `ThreadReadWatched<T>`)
+- ✅ Creates wrapped tokens (`Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`, `ThreadSharedRead<T>`, `ThreadWatchedRead<T>`)
 - ✅ Can be stored, passed around, returned
 - ✅ Invalidates source on creation
 
@@ -197,7 +197,7 @@ locking shared as l {
 }  # Mutex automatically released
 
 # Multi-threaded access (read-optimized) - Library
-let read_shared = counter.thread_read_share!()
+let read_shared = counter.thread_shared_read!()
 
 viewing read_shared as v {
     show(v.value)  # Concurrent reads (holds read lock)
@@ -210,9 +210,9 @@ locking read_shared as l {
 
 **The pattern:**
 
-- `Viewed<T>` — Read (single-threaded, or read lock for ThreadReadShared, or no lock for ThreadShared viewing from locking downgrade)
+- `Viewed<T>` — Read (single-threaded, or read lock for ThreadSharedRead, or no lock for ThreadShared viewing from locking downgrade)
 - `Hijacked<T>` — Write (single-threaded)
-- `Locked<T>` — Write (multi-threaded, holds mutex for ThreadShared or write lock for ThreadReadShared)
+- `Locked<T>` — Write (multi-threaded, holds mutex for ThreadShared or write lock for ThreadSharedRead)
 
 ---
 
@@ -251,8 +251,8 @@ These are created by token methods and invalidate the source:
 
 **Group 4—Thread-Safe Reference Counting (Read-Optimized)** *(Library)*
 
-- 🟦 **`ThreadReadShared<T>`** (from `thread_read_share!`) — Thread-safe read-optimized (Arc+RwLock)
-- 🟪 **`ThreadReadWatched<T>`** (from `thread_read_watch!`) — Thread-safe weak observer (read-optimized)
+- 🟦 **`ThreadSharedRead<T>`** (from `thread_shared_read!`) — Thread-safe read-optimized (Arc+RwLock)
+- 🟪 **`ThreadWatchedRead<T>`** (from `thread_watched_read!`) — Thread-safe weak observer (read-optimized)
 
 **Critical Rule**: Once you choose a group (2, 3, or 4), you cannot mix with other groups. Pick your color scheme and
 commit!
@@ -261,7 +261,7 @@ commit!
 
 | Aspect           | Scoped Tokens                              | Long-Lived Tokens                                         |
 |------------------|--------------------------------------------|-----------------------------------------------------------|
-| **Creation**     | `viewing`/`hijacking`/`locking` statements | `share!`/`watch!`/`thread_share!`/`thread_watch!`/`thread_read_share!`/`thread_read_watch!` methods |
+| **Creation**     | `viewing`/`hijacking`/`locking` statements | `share!`/`watch!`/`thread_share!`/`thread_watch!`/`thread_shared_read!`/`thread_watched_read!` methods |
 | **Lifetime**     | Scope-bound only                           | Can be stored/returned                                    |
 | **Invalidation** | No (temporary borrow)                      | Yes (source becomes deadref)                              |
 | **Use Case**     | Temporary access                           | Persistent references                                     |
@@ -274,11 +274,11 @@ commit!
 let obj = get_node()        # obj links to node
 
 # ANY of these invalidates obj:
-let s = obj.share!()              # obj becomes deadref
-let ts = obj.thread_share!()      # obj becomes deadref
-let trs = obj.thread_read_share!() # obj becomes deadref
+let s = obj.share!()               # obj becomes deadref
+let ts = obj.thread_share!()       # obj becomes deadref
+let trs = obj.thread_shared_read!() # obj becomes deadref
 
-# obj.value = 42                  # ERROR: obj is invalidated!
+# obj.value = 42                   # ERROR: obj is invalidated!
 ```
 
 This prevents bypassing the memory safety system—you can't have both direct access and wrapped access simultaneously.

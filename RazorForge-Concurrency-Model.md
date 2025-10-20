@@ -36,7 +36,7 @@ counter.fetch_add(1)
 
 # 4. Weak References
 let weak = data.thread_watch!()
-when weak.upgrade() { ... }
+when weak.try_upgrade() { ... }
 ```
 
 ## Choosing the Right Primitive
@@ -76,7 +76,7 @@ when weak.upgrade() { ... }
 
 ## Thread Safety Primitives
 
-### ThreadShared<T> (Arc<Mutex<T>>)
+### `ThreadShared<T>` (`Arc<Mutex<T>>`)
 
 **ThreadShared** provides thread-safe mutable shared state using atomic reference counting (Arc) and a mutex for
 synchronization.
@@ -173,7 +173,7 @@ locking shared as c {
 **Symmetry:**
 
 - Single-threaded: `Shared<T>` (Rc) and `Watched<T>` (Weak)
-- Multi-threaded: `ThreadShared<T>` (Arc<Mutex>) and `ThreadWatched<T>` (Weak<Mutex>)
+- Multi-threaded: `ThreadShared<T>` (`Arc<Mutex>`) and `ThreadWatched<T>` (`Weak<Mutex>`)
 
 ```razorforge
 let counter = Counter(value: 0)
@@ -184,15 +184,15 @@ drop(strong)  # Last strong reference gone
 # Data is deallocated
 
 # Weak reference can't access data anymore
-when weak.upgrade() {
-    is Some(shared) => {
-        locking shared as c {
-            c.increment()
-        }
-    },
+when weak.try_upgrade() {
     is None => {
         show("Data was deallocated")
-    }
+    },
+    else ts => {
+        locking ts as l {
+            l.increment()
+        }
+    },
 }
 ```
 
@@ -279,8 +279,8 @@ let (tx, rx) = channel<Message>()
 spawn({
     loop {
         when rx.receive() {
-            is Some(msg) => process(msg),
-            is None => break  # Channel closed
+            is None => break,  # Channel closed
+            else msg => process(msg)
         }
     }
 })
@@ -358,11 +358,11 @@ for i in 0 to 4 {
     let handle = spawn({
         loop {
             when receiver.receive() {
-                is Some(task) => {
+                is None => break,
+                else task => {
                     show("Processing task {task.id}")
                     process(task)
-                },
-                is None => break
+                }
             }
         }
     })
@@ -397,8 +397,8 @@ locking cache as c {
 
 locking cache as c {
     when c.data.get("key") {
-        is Some(value) => show(value),
-        is None => show("Not found")
+        is None => show("Not found"),
+        else value => show(value)
     }
 }
 ```
@@ -496,15 +496,15 @@ locking counter as c {
 
 RazorForge's core provides only the 4 essential primitives. More advanced concurrency tools can be built as libraries:
 
-### ThreadReadShared<T> and ThreadReadWatched<T> (Reader-Writer Lock)
+### ThreadSharedRead<T> and ThreadWatchedRead<T> (Reader-Writer Lock)
 
-For read-heavy workloads, libraries can provide ThreadReadShared (multiple concurrent readers, single writer) with weak reference support:
+For read-heavy workloads, libraries can provide ThreadSharedRead (multiple concurrent readers, single writer) with weak reference support:
 
 ```razorforge
 # Example library usage (not in core)
-import concurrency/thread_read_shared
+import concurrency/thread_shared_read
 
-let cache = config.thread_read_share!()  # ThreadReadShared<Config>
+let cache = config.thread_shared_read!()  # ThreadSharedRead<Config>
 
 # Multiple readers (concurrent!)
 viewing cache as r { show(r.value) }  # Shared read lock
@@ -514,23 +514,25 @@ viewing cache as r { show(r.value) }  # Both can run at the same time!
 locking cache as w { w.value = 100 }  # Exclusive write lock
 
 # Weak references for cycle breaking
-let weak = config.thread_read_watch!()  # ThreadReadWatched<Config>
+let weak = config.thread_watched_read!()  # ThreadWatchedRead<Config>
 
 drop(cache)  # Last strong reference gone
 
-when weak.upgrade() {
-    is Some(strong) => {
-        viewing strong as r { show(r.value) }
-    },
+when weak.try_upgrade() {
     is None => {
         show("Cache was deallocated")
-    }
+    },
+    else trs => {
+        viewing trs as r {
+            show(r.value)
+        }
+    },
 }
 ```
 
 **Implementation:**
-- ThreadReadShared<T> = Arc + RwLock (strong reference, thread-safe and read-optimized)
-- ThreadReadWatched<T> = Weak<RwLock<T>> (weak reference, doesn't prevent deallocation)
+- ThreadSharedRead<T> = Arc + RwLock (strong reference, thread-safe, and read-optimized)
+- ThreadWatchedRead<T> = Weak<RwLock<T>> (weak reference, doesn't prevent deallocation)
 
 **When to use:**
 - Read-heavy workloads (90% reads, 10% writes)
@@ -619,17 +621,17 @@ locking queue as q {
 
 ```razorforge
 locking shared as c {
-    panic("Something went wrong!")
+    crash!("Something went wrong!")
 }  # Lock is poisoned
 
 # Other threads detect poisoning
-when shared.lock() {
-    is Ok(guard) => { /* Normal access */ },
-    is Err(poison) => {
+when shared.check_lock() {
+    is Error err => {
         # Lock was poisoned, but can still access data
-        let guard = poison.into_inner()
+        let guard = err.into_inner()
         # Recover or propagate error
     }
+    else guard => { /* Normal access */ },
 }
 ```
 
