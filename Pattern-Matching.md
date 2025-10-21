@@ -32,8 +32,9 @@ The `is`/`else` syntax provides type-safe pattern matching with automatic type n
 
 #### `Maybe<T>` Pattern Matching
 
+**Note:** `Maybe<T>` is a special compiler-recognized type that performs some compiler magic™ for type narrowing and pattern matching.
+
 ```razorforge
-# Maybe<T> is a record: { is_valid: bool, value: T }
 when maybe_value {
     is None => {
         show("No value available")
@@ -66,6 +67,8 @@ when try_get_config() {
 - `else` must come **after** all `is None` checks
 
 #### `Result<T>` Pattern Matching
+
+**Note:** `Result<T>` is a special compiler-recognized type that performs some compiler magic™ for type narrowing and error handling.
 
 ```razorforge
 # Result<T> pattern matching
