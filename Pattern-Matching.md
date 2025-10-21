@@ -32,7 +32,7 @@ The `is`/`else` syntax provides type-safe pattern matching with automatic type n
 
 #### `Maybe<T>` Pattern Matching
 
-**Note:** `Maybe<T>` is a special compiler-recognized type that performs some compiler magic™ for type narrowing and pattern matching.
+**Note:** `Maybe<T>` is a special compiler-recognized type that performs some compiler magic for type narrowing and pattern matching.
 
 ```razorforge
 when maybe_value {
@@ -68,7 +68,7 @@ when try_get_config() {
 
 #### `Result<T>` Pattern Matching
 
-**Note:** `Result<T>` is a special compiler-recognized type that performs some compiler magic™ for type narrowing and error handling.
+**Note:** `Result<T>` is a special compiler-recognized type that performs some compiler magic for type narrowing and error handling.
 
 ```razorforge
 # Result<T> pattern matching
