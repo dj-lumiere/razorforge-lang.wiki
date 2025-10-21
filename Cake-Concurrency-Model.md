@@ -246,7 +246,7 @@ directly.
 
 ```razorforge
 # RazorForge has channels
-let (tx, rx) = channel<Message>()
+let (tx, rx) = Channel<Message>()
 tx.send(msg)
 rx.receive()
 ```
