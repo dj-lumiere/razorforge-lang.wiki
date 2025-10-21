@@ -129,8 +129,8 @@ let rwlock_data = data.thread_share!(policy: ReadWriteLock)
 ```
 
 **Policy determines internal implementation:**
-- `EntireLock` → `Arc\<Mutex\<T\>\>` (~15-30ns for locks)
-- `ReadWriteLock` → `Arc\<RwLock\<T\>\>` (~10-20ns for read, ~20-35ns for write)
+- `EntireLock` → `Arc<Mutex<T>` (~15-30ns for locks)
+- `ReadWriteLock` → `Arc<RwLock<T>>` (~10-20ns for read, ~20-35ns for write)
 
 ### `locking` — Exclusive Lock
 
