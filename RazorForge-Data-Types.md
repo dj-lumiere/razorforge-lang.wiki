@@ -249,8 +249,6 @@ RazorForge has three distinct memory spaces:
 
 - **[Entity Access Modifiers](https://github.com/dj-lumiere/razorforge-lang/wiki/Entity-Access-Modifiers)**—Access
   control for entities and residents
-- **[RazorForge Resident (Full Documentation)](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)
-  **—Complete guide to residents
 
 ---
 
