@@ -58,7 +58,7 @@ public recipe __create__() -> Node {
 }
 
 let mine = Node()  # 'mine' establishes first link to the floating entity
-                     # NOT moving/copying, just creating a pointer
+                   # NOT moving/copying, just creating a pointer
 ```
 
 ## Scoped Access: `viewing` and `hijacking`

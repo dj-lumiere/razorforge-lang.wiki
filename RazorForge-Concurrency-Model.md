@@ -2,23 +2,23 @@
 
 ## Overview
 
-This document covers **multi-threaded concurrency** in RazorForge. For single-threaded memory management, see [RazorForge Memory Model](RazorForge-Memory-Model).
+This document covers **multithreaded concurrency** in RazorForge. For single-threaded memory management, see [RazorForge Memory Model](RazorForge-Memory-Model).
 
 **Core Multi-threaded Types (5 types + syntax):**
-- **`ThreadShared<T, Policy>`** - Thread-safe reference counting with configurable locking policy
-- **`ThreadWatched<T>`** - Thread-safe weak references
-- **`Locked<T>`** - Thread-safe exclusive access
-- **`ReadLocked<T>`** - Thread-safe shared access (only with `ReadWriteLock` policy)
-- **`Atomic<T>`** - Lock-free atomic operations
-- **Parser syntax:** `locking`, `readlocking`, `writelocking`
+- **`ThreadShared<T, Policy>`**: Thread-safe reference counting with configurable locking policy
+- **`ThreadWatched<T, Policy>`**: Thread-safe weak references
+- **`Locked<T>`**: Thread-safe exclusive access
+- **`ReadLocked<T>`**: Thread-safe shared read access (only with `MultiReadLock` policy)
+- **`Atomic<T>`**: Lock-free atomic operations
+- **Parser syntax**: `locking`, `readlocking`
 
 **Locking Policies:**
-- **`EntireLock`** - Uses Mutex (Arc+Mutex) - only exclusive locking
-- **`ReadWriteLock`** - Uses RwLock (Arc+RwLock) - supports both exclusive and shared locking
+- **`Mutex`**: Uses Mutex (Arc+Mutex)—only exclusive locking
+- **`MultiReadLock`**: Uses RwLock (Arc+RwLock)—supports both exclusive and shared locking
 
 **Standard Library (2 types):**
-- **`Channel<T>`** - Message passing between threads
-- **`ThreadSignalCaster`** - Condition variables
+- **`Channel<T>`**: Message passing between threads
+- **`ThreadSignalCaster`**: Condition variables
 
 ---
 
@@ -29,7 +29,7 @@ This document covers **multi-threaded concurrency** in RazorForge. For single-th
 - [Choosing the Right Primitive](#choosing-the-right-primitive)
 - [Lock Syntax for ThreadShared](#lock-syntax-for-threadshared)
 - [Thread Safety Primitives](#thread-safety-primitives)
-- [Weak References: ThreadWatched](#weak-references-threadwatchedt)
+- [Weak References: ThreadWatched](#weak-references-threadwatchedt-policy)
 - [Downgrading Locked to Viewed](#downgrading-locked-to-viewed)
 - [Atomic Operations](#atomic-operations)
 - [Channels (Message Passing)](#channels-message-passing)
@@ -55,18 +55,17 @@ This document covers **multi-threaded concurrency** in RazorForge. For single-th
 ## Quick Reference
 
 ```razorforge
-# Core - Multi-threaded with EntireLock (Mutex)
-let ts = data.thread_share!(policy: EntireLock)     # ThreadShared<T, EntireLock>
+# Core - Multi-threaded with Mutex (Mutex)
+let ts = data.thread_share!(policy: Mutex)     # ThreadShared<T, Mutex>
 locking ts as l { l.value = 100 }                   # Locked<T> - exclusive only
 
-# Core - Multi-threaded with ReadWriteLock (RwLock)
-let tsr = data.thread_share!(policy: ReadWriteLock) # ThreadShared<T, ReadWriteLock>
+# Core - Multi-threaded with MultiReadLock (RwLock)
+let tsr = data.thread_share!(policy: MultiReadLock) # ThreadShared<T, MultiReadLock>
 locking tsr as l { l.value = 100 }                  # Locked<T> - exclusive (write)
 readlocking tsr as r { show(r.value) }              # ReadLocked<T> - shared (read)
-writelocking tsr as w { w.value = 200 }             # Locked<T> - explicit write
 
 # Weak references
-let tw = ts.thread_watch!()                         # ThreadWatched<T>
+let tw = ts.thread_watch!()                         # ThreadWatched<T, Mutex>
 
 # Core - Lock-free
 let counter = Atomic(0)                             # Atomic<T>
@@ -80,14 +79,14 @@ rx.receive()
 
 ## Choosing the Right Primitive
 
-**Use ThreadShared with EntireLock when:**
+**Use ThreadShared with Mutex when:**
 
 - Multiple threads need to access and modify the same data
 - Write-heavy workload (mostly mutations)
 - Simplest and fastest for exclusive access
 - You don't need concurrent reads
 
-**Use ThreadShared with ReadWriteLock when:**
+**Use ThreadShared with MultiReadLock when:**
 
 - Multiple threads need to access and modify the same data
 - Read-heavy workload (90%+ reads)
@@ -121,16 +120,16 @@ rx.receive()
 ### Locking Policy Choice
 
 ```razorforge
-# EntireLock policy (Mutex) - exclusive only
-let mutex_data = data.thread_share!(policy: EntireLock)
+# Mutex policy (Mutex) - exclusive only
+let mutex_data = data.thread_share!(policy: Mutex)
 
-# ReadWriteLock policy (RwLock) - supports concurrent reads
-let rwlock_data = data.thread_share!(policy: ReadWriteLock)
+# MultiReadLock policy (RwLock) - supports concurrent reads
+let rwlock_data = data.thread_share!(policy: MultiReadLock)
 ```
 
 **Policy determines internal implementation:**
-- `EntireLock` → `Arc<Mutex<T>` (~15-30ns for locks)
-- `ReadWriteLock` → `Arc<RwLock<T>>` (~10-20ns for read, ~20-35ns for write)
+- `Mutex` → `Arc<Mutex<T>>` (~15-30ns for locks)
+- `MultiReadLock` → `Arc<RwLock<T>>` (~10-20ns for read, ~20-35ns for write)
 
 ### `locking` — Exclusive Lock
 
@@ -139,15 +138,15 @@ let rwlock_data = data.thread_share!(policy: ReadWriteLock)
 **Works with both policies:**
 
 ```razorforge
-# With EntireLock (Mutex)
-let ts = counter.thread_share!(policy: EntireLock)
+# With Mutex (Mutex)
+let ts = counter.thread_share!(policy: Mutex)
 locking ts as c {
     c.value = 100
     c.increment()
 }  # Mutex lock released
 
-# With ReadWriteLock (RwLock)
-let tsr = counter.thread_share!(policy: ReadWriteLock)
+# With MultiReadLock (RwLock)
+let tsr = counter.thread_share!(policy: MultiReadLock)
 locking tsr as c {
     c.value = 100
     c.increment()
@@ -155,34 +154,34 @@ locking tsr as c {
 ```
 
 **What happens:**
-1. Acquires **exclusive lock** (Mutex for EntireLock, Write lock for ReadWriteLock)
+1. Acquires **exclusive lock** (Mutex for Mutex, Write lock for MultiReadLock)
 2. `c` is a `Locked<Counter>` token with mutable access
 3. Lock is held for the entire block
 4. Lock is **automatically released** at scope end
 
 **Type:** `Locked<T>` - exclusive mutable access
 
-### `readlocking` — Shared Read Lock (ReadWriteLock only)
+### `readlocking` — Shared Read Lock (MultiReadLock only)
 
 **Syntax:** `readlocking <thread_shared> as <handle> { ... }`
 
-**Only works with ReadWriteLock policy:**
+**Only works with MultiReadLock policy:**
 
 ```razorforge
-# ✅ WORKS - ReadWriteLock policy
-let tsr = counter.thread_share!(policy: ReadWriteLock)
+# ✅ WORKS - MultiReadLock policy
+let tsr = counter.thread_share!(policy: MultiReadLock)
 readlocking tsr as r {
     show(r.value)
     let copy = r.value
 }  # Read lock released
 
-# ❌ ERROR - EntireLock policy doesn't support readlocking
-let ts = counter.thread_share!(policy: EntireLock)
+# ❌ ERROR - Mutex policy doesn't support readlocking
+let ts = counter.thread_share!(policy: Mutex)
 readlocking ts as r { ... }  # COMPILE ERROR
 ```
 
 **What happens:**
-1. Acquires **read lock** (shared - multiple concurrent readers allowed)
+1. Acquires **read lock** (shared — multiple concurrent readers allowed)
 2. `r` is a `ReadLocked<Counter>` token with read-only access
 3. Lock is held for the entire block
 4. Lock is **automatically released** at scope end
@@ -192,7 +191,7 @@ readlocking ts as r { ... }  # COMPILE ERROR
 **Key benefit:** Multiple threads can hold read locks simultaneously!
 
 ```razorforge
-let shared = data.thread_share!(policy: ReadWriteLock)
+let shared = data.thread_share!(policy: MultiReadLock)
 
 # Thread 1
 readlocking shared as r1 {
@@ -205,45 +204,20 @@ readlocking shared as r2 {
 }
 ```
 
-### `writelocking` — Explicit Write Lock (ReadWriteLock only)
-
-**Syntax:** `writelocking <thread_shared> as <handle> { ... }`
-
-**Only works with ReadWriteLock policy:**
-
-```razorforge
-# ✅ WORKS - ReadWriteLock policy
-let tsr = counter.thread_share!(policy: ReadWriteLock)
-writelocking tsr as w {
-    w.value = 200
-}  # Write lock released
-
-# ❌ ERROR - EntireLock doesn't have writelocking (use locking)
-let ts = counter.thread_share!(policy: EntireLock)
-writelocking ts as w { ... }  # COMPILE ERROR
-```
-
-**What happens:** Same as `locking` on ReadWriteLock - acquires exclusive write lock
-
-**Type:** `Locked<T>` - exclusive mutable access
-
-**Note:** `writelocking` and `locking` are equivalent on `ReadWriteLock` policy. Use `writelocking` when you want to be explicit about write access in read-heavy code.
-
 ### When to Use Each
 
-**With EntireLock policy:**
-- **`locking`** only - exclusive access (mutex)
+**With Mutex policy:**
+- **`locking`**: exclusive access (mutex)
 
-**With ReadWriteLock policy:**
-- **`locking`** - Default for exclusive write access (most common)
-- **`readlocking`** - When multiple threads need to read concurrently
-- **`writelocking`** - Explicit write lock (same as `locking`, emphasizes intent)
+**With MultiReadLock policy:**
+- **`locking`**: Exclusive write access
+- **`readlocking`**: Shared read access (multiple threads can read concurrently)
 
 **Works on:**
-- `ThreadShared<T, Policy>` only
+- `ThreadShared<T, Policy>`
 
 **Does NOT work on:**
-- `Shared<T>` - Single-threaded only (use `hijacking` instead)
+- `Shared<T>`: Single-threaded only
 
 ---
 
@@ -265,23 +239,23 @@ entity Counter {
 let counter = Counter(value: 0)
 
 # Choose policy at creation
-let ts_mutex = counter.thread_share!(policy: EntireLock)      # Arc<Mutex<T>>
-let ts_rwlock = counter.thread_share!(policy: ReadWriteLock)  # Arc<RwLock<T>>
+let ts_mutex = counter.thread_share!(policy: Mutex)      # Arc<Mutex<T>>
+let ts_rwlock = counter.thread_share!(policy: MultiReadLock)  # Arc<RwLock<T>>
 ```
 
 **Properties:**
 
 - **Arc** (atomic reference counting) keeps data alive
 - **Policy** determines locking mechanism:
-  - `EntireLock` - Mutex (exclusive only, ~15-30ns)
-  - `ReadWriteLock` - RwLock (supports concurrent reads, ~10-35ns)
+  - `Mutex`: Mutex (exclusive only, ~15-30ns)
+  - `MultiReadLock`: RwLock (supports concurrent reads, ~10-35ns)
 - **Explicit locking** required to access contents
-- **Choice at creation** - decide based on workload
+- **Choice at creation**: Decide based on workload
 
 ### Multiple Locking Blocks
 
 ```razorforge
-let shared = counter.thread_share!(policy: EntireLock)
+let shared = counter.thread_share!(policy: Mutex)
 
 locking shared as c {
     c.increment()
@@ -297,15 +271,15 @@ Each `locking` block acquires and releases the lock independently.
 ### Policy in Action
 
 ```razorforge
-# EntireLock - write-heavy workload
-let cache = Cache().thread_share!(policy: EntireLock)
+# Mutex - write-heavy workload
+let cache = Cache().thread_share!(policy: Mutex)
 locking cache as c {
     c.update("key", "value")
     c.update("key2", "value2")
 }
 
-# ReadWriteLock - read-heavy workload
-let config = Config().thread_share!(policy: ReadWriteLock)
+# MultiReadLock - read-heavy workload
+let config = Config().thread_share!(policy: MultiReadLock)
 
 # Many concurrent readers
 readlocking config as r {
@@ -346,23 +320,26 @@ locking shared as c {
 
 ---
 
-## Weak References: `ThreadWatched<T>`
+## Weak References: `ThreadWatched<T, Policy>`
 
 **ThreadWatched** is a thread-safe weak reference that doesn't keep the data alive. It provides symmetry with single-threaded `Watched<T>`.
 
 **Symmetry:**
 
 - Single-threaded: `Shared<T>` (Rc) and `Watched<T>` (Weak)
-- Multi-threaded: `ThreadShared<T, P>` (Arc+Lock) and `ThreadWatched<T>` (Weak+Lock)
-  - `ThreadShared<T, EntireLock>` → Arc\<Mutex\<T\>\>
-  - `ThreadShared<T, ReadWriteLock>` → Arc\<RwLock\<T\>\>
+- Multi-threaded: `ThreadShared<T, Policy>` (Arc+Lock) and `ThreadWatched<T, Policy>` (Weak+Lock)
+  - `ThreadShared<T, Mutex>` → `Arc<Mutex<T>>`
+  - `ThreadShared<T, MultiReadLock>` → `Arc<RwLock<T>>`
+  - `ThreadWatched<T, Mutex>` → `Weak<Mutex<T>>`
+  - `ThreadWatched<T, MultiReadLock>` → `Weak<RwLock<T>>`
 
 ```razorforge
 let counter = Counter(value: 0)
-let strong = counter.thread_share!(policy: EntireLock)  # ThreadShared<T, EntireLock>
-let weak = counter.thread_watch!()                      # ThreadWatched<T>
+let strong = counter.thread_share!(policy: Mutex)  # ThreadShared<T, Mutex>
+let weak = counter.thread_watch!()                 # ThreadWatched<T, Mutex>
 
-drop(strong)  # Last strong reference gone
+strong.invalidate!()
+# Last strong reference gone
 # Data is deallocated
 
 # Weak reference can't access data anymore
@@ -378,13 +355,13 @@ when weak.try_upgrade() {
 }
 ```
 
-**Use cases:**
+**Use cases**:
 
 - Breaking reference cycles
 - Caches that don't prevent cleanup
 - Observer patterns without memory leaks
 
-**Note:** ThreadWatched depends on ThreadShared - you can't have weak references without strong references to upgrade from.
+**Note**: ThreadWatched depends on ThreadShared—you can't have weak references without strong references to upgrade from.
 
 ## Downgrading Locked to Viewed
 
@@ -404,7 +381,7 @@ locking shared as l {
 }
 ```
 
-**Why this is useful:** Pass read-only access to functions that shouldn't mutate, while maintaining type safety.
+**Why this is useful**: Pass read-only access to functions that shouldn't mutate, while maintaining type safety.
 
 ---
 
@@ -435,11 +412,11 @@ let value = counter.get()
 
 **Atomic operations:**
 
-- `load()` - Read current value
-- `store(value)` - Write new value
-- `fetch_add(n)` - Add and return old value
-- `fetch_sub(n)` - Subtract and return old value
-- `compare_exchange(expected, new)` - CAS operation
+- `load()`: Read current value
+- `store(value)`: Write new value
+- `fetch_add(n)`: Add and return old value
+- `fetch_sub(n)`: Subtract and return old value
+- `compare_exchange(expected, new)`: CAS operation
 
 **When to use:**
 
@@ -448,7 +425,7 @@ let value = counter.get()
 - High-contention scenarios
 - Reference counting (Arc uses atomics internally)
 
-**Performance:** ~5-10 cycles (vs ~15-30ns for uncontended mutex)
+**Performance:** ~5–10 cycles (vs ~15–30 ns for uncontended mutex)
 
 ---
 
@@ -713,7 +690,6 @@ locking queue as q {
 | Clone Arc                    | Atomic increment     | ~5ns          |
 | `readlocking` (uncontended)  | Read lock            | ~10-20ns      |
 | `locking` (uncontended)      | Write lock           | ~20-35ns      |
-| `writelocking` (uncontended) | Write lock           | ~20-35ns      |
 | `locking` (contended)        | Block + context swap | Microseconds+ |
 | `atomic.fetch_add()`         | Lock-free            | ~5-10 cycles  |
 | Channel send (unbuffered)    | Synchronization      | ~100ns        |
@@ -795,15 +771,17 @@ locking counter as c {
 
 RazorForge's concurrency model is split between core and stdlib:
 
-**Core language (6 types + syntax):**
+**Core language (5 types + syntax):**
 - **ThreadShared<T, Policy>** - Multi-threaded reference counting with configurable locking
-  - `EntireLock` policy → Arc\<Mutex\<T\>\>
-  - `ReadWriteLock` policy → Arc\<RwLock\<T\>\>
-- **ThreadWatched<T>** - Multi-threaded weak references
-- **Locked<T>** - Thread-safe exclusive access (from `locking`/`writelocking`)
-- **ReadLocked<T>** - Thread-safe shared access (from `readlocking`, ReadWriteLock only)
+  - `Mutex` policy → `Arc<Mutex<T>>`
+  - `MultiReadLock` policy → `Arc<RwLock<T>>`
+- **ThreadWatched<T, Policy>** - Multi-threaded weak references
+  - `Mutex` policy → `Weak<Mutex<T>>`
+  - `MultiReadLock` policy → `Weak<RwLock<T>>`
+- **Locked<T>** - Thread-safe exclusive access (from `locking`)
+- **ReadLocked<T>** - Thread-safe shared access (from `readlocking`, MultiReadLock only)
 - **Atomic<T>** - Lock-free operations
-- **Parser syntax:** `locking`, `readlocking`, `writelocking`
+- **Parser syntax:** `locking`, `readlocking`
 
 **Standard library (2 types):**
 - **Channel<T>** - Message passing
@@ -811,13 +789,13 @@ RazorForge's concurrency model is split between core and stdlib:
 
 **Benefits:**
 
-✅ **Focused** - 6 core types + 2 stdlib tools (simple!)
+✅ **Focused** - 5 core types + 2 stdlib tools (simple!)
 ✅ **Flexible** - One `ThreadShared<T, Policy>` type with configurable locking
-✅ **Choice at creation** - Pick `EntireLock` (Mutex) or `ReadWriteLock` (RwLock) based on workload
-✅ **Explicit control** - Lock scope is always visible (`locking`, `readlocking`, `writelocking`)
+✅ **Choice at creation** - Pick `Mutex` (Mutex) or `MultiReadLock` (RwLock) based on workload
+✅ **Explicit control** - Lock scope is always visible (`locking`, `readlocking`)
 ✅ **Scoped safety** - Automatic unlock prevents leaks (via core syntax)
-✅ **Concurrent reads** - Multiple threads can read simultaneously with `ReadWriteLock` policy
-✅ **Type safety** - `readlocking`/`writelocking` only compile with `ReadWriteLock` policy
+✅ **Concurrent reads** - Multiple threads can read simultaneously with `MultiReadLock` policy
+✅ **Type safety** - `readlocking` only compiles with `MultiReadLock` policy
 ✅ **Predictable** - No hidden overhead or surprises
 ✅ **Thread-safety explicit** - Single-threaded vs multi-threaded types are clearly distinguished
 
@@ -825,8 +803,8 @@ RazorForge's concurrency model is split between core and stdlib:
 
 ```razorforge
 # 1. Create thread-safe reference with policy
-let shared = data.thread_share!(policy: EntireLock)     # Mutex
-let rwshared = data.thread_share!(policy: ReadWriteLock) # RwLock
+let shared = data.thread_share!(policy: Mutex)     # Mutex
+let rwshared = data.thread_share!(policy: MultiReadLock) # RwLock
 
 # 2. Lock to access
 locking shared as s {
@@ -843,9 +821,9 @@ readlocking rwshared as r {  # Concurrent reads
 **The philosophy:**
 - **Core language:** All memory management (single & multi-threaded) + atomics
   - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`
-  - Multi-threaded: `ThreadShared<T, Policy>`, `ThreadWatched<T>`, `Locked<T>`, `ReadLocked<T>`
+  - Multi-threaded: `ThreadShared<T, Policy>`, `ThreadWatched<T, Policy>`, `Locked<T>`, `ReadLocked<T>`
   - Lock-free: `Atomic<T>`
-  - Parser syntax: `viewing`, `hijacking`, `locking`, `readlocking`, `writelocking`
+  - Parser syntax: `viewing`, `hijacking`, `locking`, `readlocking`
 - **Standard library:** Communication and synchronization
   - Message passing: `Channel<T>`
   - Synchronization: `ThreadSignalCaster`
@@ -854,9 +832,9 @@ readlocking rwshared as r {  # Concurrent reads
 For systems programming where performance and control matter, RazorForge's focused model provides what you need without overwhelming you with choices. The language core handles all memory management (including atomics), while the standard library provides specialized communication and synchronization tools.
 
 **Key insight:** `ThreadShared<T, Policy>` uses a configurable locking policy, giving you the flexibility to choose between:
-- **`EntireLock`** - Pure mutex (Arc\<Mutex\<T\>\>) for write-heavy workloads
-- **`ReadWriteLock`** - Reader-writer lock (Arc\<RwLock\<T\>\>) for read-heavy workloads with concurrent reads
+- **`Mutex`** - Pure mutex (`Arc<Mutex<T>>`) for write-heavy workloads
+- **`MultiReadLock`** - Reader-writer lock (`Arc<RwLock<T>>`) for read-heavy workloads with concurrent reads
 
-Choose the policy at creation based on your access pattern. The type system enforces correct usage - `readlocking` and `writelocking` only compile with `ReadWriteLock` policy!
+Choose the policy at creation based on your access pattern. The type system enforces correct usage — `readlocking` only compiles with `MultiReadLock` policy!
 
 **For single-threaded programming**, see [RazorForge Memory Model](RazorForge-Memory-Model).
