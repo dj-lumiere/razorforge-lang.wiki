@@ -2,21 +2,25 @@
 
 ## Overview
 
-This document covers **multithreaded concurrency** in RazorForge. For single-threaded memory management, see [RazorForge Memory Model](RazorForge-Memory-Model).
+This document covers **multithreaded concurrency** in RazorForge. For single-threaded memory management,
+see [RazorForge Memory Model](RazorForge-Memory-Model).
 
 **Core Multi-threaded Types (5 types + syntax):**
+
 - **`ThreadShared<T, Policy>`**: Thread-safe reference counting with configurable locking policy
 - **`ThreadWatched<T, Policy>`**: Thread-safe weak references
-- **`Locked<T>`**: Thread-safe exclusive access
-- **`ReadLocked<T>`**: Thread-safe shared read access (only with `MultiReadLock` policy)
+- **`ThreadHijacked<T>`**: Thread-safe exclusive access
+- **`ThreadViewed<T>`**: Thread-safe shared read access (only with `MultiReadLock` policy)
 - **`Atomic<T>`**: Lock-free atomic operations
-- **Parser syntax**: `locking`, `readlocking`
+- **Parser syntax**: `threadhijacking`, `threadviewing`
 
 **Locking Policies:**
+
 - **`Mutex`**: Uses Mutex (Arc+Mutex)—only exclusive locking
 - **`MultiReadLock`**: Uses RwLock (Arc+RwLock)—supports both exclusive and shared locking
 
 **Standard Library (2 types):**
+
 - **`Channel<T>`**: Message passing between threads
 - **`ThreadSignalCaster`**: Condition variables
 
@@ -25,12 +29,13 @@ This document covers **multithreaded concurrency** in RazorForge. For single-thr
 ## Table of Contents
 
 - [Core Principles](#core-principles)
+- [Data Race Prevention Strategies](#data-race-prevention-strategies)
 - [Quick Reference](#quick-reference)
 - [Choosing the Right Primitive](#choosing-the-right-primitive)
 - [Lock Syntax for ThreadShared](#lock-syntax-for-threadshared)
 - [Thread Safety Primitives](#thread-safety-primitives)
 - [Weak References: ThreadWatched](#weak-references-threadwatchedt-policy)
-- [Downgrading Locked to Viewed](#downgrading-locked-to-viewed)
+- [Downgrading ThreadHijacked to ThreadViewed](#downgrading-threadhijacked-to-threadviewed)
 - [Atomic Operations](#atomic-operations)
 - [Channels (Message Passing)](#channels-message-passing)
 - [Spawning Threads](#spawning-threads)
@@ -51,18 +56,246 @@ This document covers **multithreaded concurrency** in RazorForge. For single-thr
 - **No hidden costs**: Performance implications are clear
 - **Full control**: Choose exactly when and how to synchronize
 - **Zero-cost abstractions**: Compiles to efficient machine code
+- **Data race prevention**: Four complementary strategies ensure thread safety
+
+---
+
+## Data Race Prevention Strategies
+
+Data races are among the most dangerous bugs in concurrent programming, leading to undefined behavior, corruption, and
+security vulnerabilities. RazorForge prevents data races through **four complementary strategies**, ensuring that **no
+more than one writer OR multiple coordinated readers** can access data simultaneously.
+
+### The Four Strategies
+
+#### 1. **Mutual Exclusion** (Mutex/RwLock-based)
+
+**Approach:** Explicit locks control access to shared data.
+
+**Primitives:**
+
+- `ThreadShared<T, Mutex>` with `threadhijacking` (exclusive access)
+- `ThreadShared<T, MultiReadLock>` with `threadhijacking` (write) and `threadviewing` (read)
+
+**How it prevents data races:**
+
+- **Mutex policy:** Only one thread can hold the lock at a time (exclusive access)
+- **MultiReadLock policy:** Either one writer OR multiple readers (never both simultaneously)
+- Compiler enforces lock acquisition before access
+- Automatic lock release at scope end prevents accidental holding
+
+**Example:**
+
+```razorforge
+let shared = counter.thread_share!(policy: MultiReadLock)
+
+# Multiple readers can access concurrently
+threadviewing shared as r1 {
+    show(r1.value)  # Safe: read-only
+}
+
+threadviewing shared as r2 {
+    show(r2.value)  # Safe: concurrent reads allowed
+}
+
+# Writer has exclusive access
+threadhijacking shared as w {
+    w.value = 100  # Safe: no other readers or writers
+}
+```
+
+**When to use:** Shared mutable state that multiple threads need to access.
+
+---
+
+#### 2. **Atomic Operations** (Lock-free)
+
+**Approach:** Hardware-level atomic operations guarantee atomicity without locks.
+
+**Primitives:**
+
+- `Atomic<T>` with operations like `fetch_add`, `compare_exchange`, `store`, `load`
+
+**How it prevents data races:**
+
+- CPU guarantees atomic read-modify-write operations
+- Memory ordering ensures visibility across threads
+- No intermediate states visible to other threads
+- Compare-and-swap enables lock-free algorithms
+
+**Example:**
+
+```razorforge
+let counter = Atomic(0)
+
+# Multiple threads can safely increment
+counter.fetch_add(1)  # Atomic: indivisible operation
+counter.fetch_add(1)  # No data race possible
+
+let value = counter.load()  # Atomic read
+```
+
+**When to use:** Simple counters, flags, or reference counts where lock-free performance matters.
+
+---
+
+#### 3. **Message Passing** (Ownership transfer)
+
+**Approach:** Data is never shared; ownership is transferred between threads via channels.
+
+**Primitives:**
+
+- `Channel<T>` with `Sender<T>` and `Receiver<T>`
+
+**How it prevents data races:**
+
+- **Ownership semantics:** Only one thread owns data at a time
+- Sending transfers ownership from sender to receiver
+- No shared mutable state—data is moved, not shared
+- Type system enforces "no aliasing" across thread boundaries
+
+**Example:**
+
+```razorforge
+let (tx, rx) = Channel<Data>()
+
+# Thread 1: Send data (transfers ownership)
+let data = Data(value: 42)
+tx.send(data)  # Ownership moved to channel
+# data is no longer accessible here
+
+# Thread 2: Receive data (receives ownership)
+when rx.receive() {
+    else data => {
+        # Now we own data exclusively
+        data.value = 100  # Safe: no other thread has access
+    }
+}
+```
+
+**When to use:** Communication between threads where data flow is unidirectional.
+
+---
+
+#### 4. **Condition Synchronization** (Wait/notify)
+
+**Approach:** Threads wait (halt) for specific conditions and are awakened when the condition is met.
+
+**Primitives:**
+
+- `ThreadSignalCaster` (condition variables) with `wait`, `notify_one`, `notify_all`
+
+**How it prevents data races:**
+
+- **Coordinated access:** Threads wait for safe access conditions
+- `wait()` atomically releases lock and puts thread to sleep
+- `notify_one()/notify_all()` wakes waiting threads
+- Woken threads re-acquire lock before accessing data
+- Prevents busy-waiting and ensures synchronized state transitions
+
+**Example:**
+
+```razorforge
+let caster = ThreadSignalCaster()
+let queue = Queue().thread_share!(policy: Mutex)
+
+# Consumer: Wait for data
+threadhijacking queue as q {
+    while q.is_empty() {
+        caster.wait(q)  # Atomically: release lock → sleep → re-acquire on wake
+    }
+    let item = q.pop()  # Safe: we hold lock and queue is non-empty
+}
+
+# Producer: Signal when data is ready
+threadhijacking queue as q {
+    q.push(item)
+    caster.notify_one()  # Wake one waiting consumer
+}
+```
+
+**When to use:** Producer-consumer patterns or waiting for complex state conditions.
+
+---
+
+### Strategy Comparison
+
+| Strategy                      | Mechanism           | Granularity    | Performance  | Complexity | Use Case                                   |
+|-------------------------------|---------------------|----------------|--------------|------------|--------------------------------------------|
+| **Mutual Exclusion**          | Mutex/RwLock        | Coarse to fine | ~15-35ns     | Low        | General shared mutable state               |
+| **Atomic Operations**         | Atomics             | Single value   | ~5-10 cycles | Medium     | Counters, flags, lock-free data structures |
+| **Message Passing**           | Ownership transfer  | Message-level  | ~20-100ns    | Low        | Communication, pipelines                   |
+| **Condition Synchronization** | Condition variables | Event-driven   | Microseconds | Medium     | Producer-consumer, state waiting           |
+
+---
+
+### Understanding Concurrent Readers
+
+**RazorForge allows unlimited concurrent readers** with `threadviewing` (via `MultiReadLock`):
+
+```razorforge
+let shared = data.thread_share!(policy: MultiReadLock)
+
+# All these can run concurrently - threadviewing allows aliasing
+threadviewing shared as r1 { show(r1.value) }
+threadviewing shared as r2 { show(r2.value) }
+threadviewing shared as r3 { show(r3.value) }
+# ... as many readers as needed
+```
+
+**Why this works:** `ThreadViewed<T>` allows aliases—multiple threads can hold read locks simultaneously without data races. The lock mechanism ensures no writer can access the data while readers exist.
+
+**When to prefer alternatives:**
+
+While unlimited readers are safe, consider these patterns for better performance in specific scenarios:
+
+1. **Message passing for snapshots:**
+```razorforge
+let (tx, rx) = Channel<Snapshot>()
+
+threadhijacking data as d {
+    # Periodically publish snapshots
+    tx.send(d.snapshot())
+}
+
+# Readers receive snapshots (no locking at all)
+when rx.receive() {
+    else snapshot => process(snapshot)
+}
+```
+
+Benefits:
+- ✅ Zero lock contention
+- ✅ Predictable performance
+- ✅ No writer starvation
+- ✅ Better cache behavior
+
+2. **Atomic loads for simple values:**
+```razorforge
+let counter = Atomic(0)
+let value = counter.load()  # No lock needed
+```
+
+**Trade-offs:**
+
+- **`threadviewing`**: True shared access, allows aliasing, but has lock overhead (~10-20ns per acquisition)
+- **Message passing**: No locks, but creates data copies
+- **Atomics**: Lock-free, but only for simple types
+
+Choose based on your access patterns and performance requirements.
 
 ## Quick Reference
 
 ```razorforge
-# Core - Multi-threaded with Mutex (Mutex)
-let ts = data.thread_share!(policy: Mutex)     # ThreadShared<T, Mutex>
-locking ts as l { l.value = 100 }                   # Locked<T> - exclusive only
+# Core - Multi-threaded with Mutex (default)
+let ts = data.thread_share!()                  # ThreadShared<T, Mutex> (Mutex is default)
+let ts = data.thread_share!(policy: Mutex)     # Explicit Mutex policy
+threadhijacking ts as h { h.value = 100 }      # ThreadHijacked<T> - exclusive only
 
 # Core - Multi-threaded with MultiReadLock (RwLock)
 let tsr = data.thread_share!(policy: MultiReadLock) # ThreadShared<T, MultiReadLock>
-locking tsr as l { l.value = 100 }                  # Locked<T> - exclusive (write)
-readlocking tsr as r { show(r.value) }              # ReadLocked<T> - shared (read)
+threadhijacking tsr as h { h.value = 100 }          # ThreadHijacked<T> - exclusive (write)
+threadviewing tsr as v { show(v.value) }            # ThreadViewed<T> - shared (read)
 
 # Weak references
 let tw = ts.thread_watch!()                         # ThreadWatched<T, Mutex>
@@ -72,7 +305,7 @@ let counter = Atomic(0)                             # Atomic<T>
 counter.fetch_add(1)
 
 # Stdlib - Message Passing
-let (tx, rx) = channel<Message>()                   # Channel<T>
+let (tx, rx) = Channel<Message>()                   # Channel<T>
 tx.send(msg)
 rx.receive()
 ```
@@ -120,7 +353,10 @@ rx.receive()
 ### Locking Policy Choice
 
 ```razorforge
-# Mutex policy (Mutex) - exclusive only
+# Default: Mutex policy (exclusive only)
+let default_data = data.thread_share!()  # Uses Mutex by default
+
+# Explicit Mutex policy
 let mutex_data = data.thread_share!(policy: Mutex)
 
 # MultiReadLock policy (RwLock) - supports concurrent reads
@@ -128,65 +364,68 @@ let rwlock_data = data.thread_share!(policy: MultiReadLock)
 ```
 
 **Policy determines internal implementation:**
-- `Mutex` → `Arc<Mutex<T>>` (~15-30ns for locks)
+
+- `Mutex` → `Arc<Mutex<T>>` (~15-30ns for locks) — **Default policy**
 - `MultiReadLock` → `Arc<RwLock<T>>` (~10-20ns for read, ~20-35ns for write)
 
-### `locking` — Exclusive Lock
+### `threadhijacking` — Exclusive Lock
 
-**Syntax:** `locking <thread_shared> as <handle> { ... }`
+**Syntax:** `threadhijacking <thread_shared> as <handle> { ... }`
 
 **Works with both policies:**
 
 ```razorforge
 # With Mutex (Mutex)
 let ts = counter.thread_share!(policy: Mutex)
-locking ts as c {
+threadhijacking ts as c {
     c.value = 100
     c.increment()
 }  # Mutex lock released
 
 # With MultiReadLock (RwLock)
 let tsr = counter.thread_share!(policy: MultiReadLock)
-locking tsr as c {
+threadhijacking tsr as c {
     c.value = 100
     c.increment()
 }  # Write lock released
 ```
 
 **What happens:**
+
 1. Acquires **exclusive lock** (Mutex for Mutex, Write lock for MultiReadLock)
-2. `c` is a `Locked<Counter>` token with mutable access
+2. `c` is a `ThreadHijacked<Counter>` token with mutable access
 3. Lock is held for the entire block
 4. Lock is **automatically released** at scope end
 
-**Type:** `Locked<T>` - exclusive mutable access
+**Type:** `ThreadHijacked<T>` - exclusive mutable access
 
-### `readlocking` — Shared Read Lock (MultiReadLock only)
+### `threadviewing` — Shared Read Lock (MultiReadLock only)
 
-**Syntax:** `readlocking <thread_shared> as <handle> { ... }`
+**Syntax:** `threadviewing <thread_shared> as <handle> { ... }`
 
 **Only works with MultiReadLock policy:**
 
 ```razorforge
 # ✅ WORKS - MultiReadLock policy
 let tsr = counter.thread_share!(policy: MultiReadLock)
-readlocking tsr as r {
+threadviewing tsr as r {
     show(r.value)
     let copy = r.value
 }  # Read lock released
 
-# ❌ ERROR - Mutex policy doesn't support readlocking
+# ❌ ERROR - Mutex policy doesn't support threadviewing
 let ts = counter.thread_share!(policy: Mutex)
-readlocking ts as r { ... }  # COMPILE ERROR
+threadviewing ts as r { ... }  # COMPILE ERROR
 ```
 
 **What happens:**
+
 1. Acquires **read lock** (shared — multiple concurrent readers allowed)
-2. `r` is a `ReadLocked<Counter>` token with read-only access
+2. `r` is a `ThreadViewed<Counter>` token with read-only access
 3. Lock is held for the entire block
 4. Lock is **automatically released** at scope end
 
-**Type:** `ReadLocked<T>` - shared read-only access
+**Type:** `ThreadViewed<T>` - shared read-only access
 
 **Key benefit:** Multiple threads can hold read locks simultaneously!
 
@@ -194,12 +433,12 @@ readlocking ts as r { ... }  # COMPILE ERROR
 let shared = data.thread_share!(policy: MultiReadLock)
 
 # Thread 1
-readlocking shared as r1 {
+threadviewing shared as r1 {
     show(r1.value)  # Can read
 }
 
 # Thread 2 (concurrent!)
-readlocking shared as r2 {
+threadviewing shared as r2 {
     show(r2.value)  # Can also read at the same time!
 }
 ```
@@ -207,16 +446,20 @@ readlocking shared as r2 {
 ### When to Use Each
 
 **With Mutex policy:**
-- **`locking`**: exclusive access (mutex)
+
+- **`threadhijacking`**: exclusive access (mutex)
 
 **With MultiReadLock policy:**
-- **`locking`**: Exclusive write access
-- **`readlocking`**: Shared read access (multiple threads can read concurrently)
+
+- **`threadhijacking`**: Exclusive write access
+- **`threadviewing`**: Shared read access (multiple threads can read concurrently)
 
 **Works on:**
+
 - `ThreadShared<T, Policy>`
 
 **Does NOT work on:**
+
 - `Shared<T>`: Single-threaded only
 
 ---
@@ -225,7 +468,8 @@ readlocking shared as r2 {
 
 ### `ThreadShared<T, Policy>`
 
-**ThreadShared** provides thread-safe shared state using atomic reference counting (Arc) and a configurable locking strategy.
+**ThreadShared** provides thread-safe shared state using atomic reference counting (Arc) and a configurable locking
+strategy.
 
 ```razorforge
 entity Counter {
@@ -247,8 +491,8 @@ let ts_rwlock = counter.thread_share!(policy: MultiReadLock)  # Arc<RwLock<T>>
 
 - **Arc** (atomic reference counting) keeps data alive
 - **Policy** determines locking mechanism:
-  - `Mutex`: Mutex (exclusive only, ~15-30ns)
-  - `MultiReadLock`: RwLock (supports concurrent reads, ~10-35ns)
+    - `Mutex`: Mutex (exclusive only, ~15-30ns)
+    - `MultiReadLock`: RwLock (supports concurrent reads, ~10-35ns)
 - **Explicit locking** required to access contents
 - **Choice at creation**: Decide based on workload
 
@@ -257,23 +501,23 @@ let ts_rwlock = counter.thread_share!(policy: MultiReadLock)  # Arc<RwLock<T>>
 ```razorforge
 let shared = counter.thread_share!(policy: Mutex)
 
-locking shared as c {
+threadhijacking shared as c {
     c.increment()
 }  # Lock released
 
-locking shared as c {
+threadhijacking shared as c {
     c.increment()
 }  # Lock acquired again
 ```
 
-Each `locking` block acquires and releases the lock independently.
+Each `threadhijacking` block acquires and releases the lock independently.
 
 ### Policy in Action
 
 ```razorforge
 # Mutex - write-heavy workload
 let cache = Cache().thread_share!(policy: Mutex)
-locking cache as c {
+threadhijacking cache as c {
     c.update("key", "value")
     c.update("key2", "value2")
 }
@@ -282,12 +526,12 @@ locking cache as c {
 let config = Config().thread_share!(policy: MultiReadLock)
 
 # Many concurrent readers
-readlocking config as r {
+threadviewing config as r {
     show(r.setting)
 }
 
 # Occasional exclusive writer
-locking config as w {
+threadhijacking config as w {
     w.setting = new_value
 }
 ```
@@ -298,18 +542,18 @@ For better performance, batch multiple operations in a single lock:
 
 ```razorforge
 # Bad: Multiple lock acquisitions
-locking shared as c {
+threadhijacking shared as c {
     c.increment()
 }
-locking shared as c {
+threadhijacking shared as c {
     c.increment()
 }
-locking shared as c {
+threadhijacking shared as c {
     c.increment()
 }
 
 # Good: Single lock acquisition
-locking shared as c {
+threadhijacking shared as c {
     c.increment()
     c.increment()
     c.increment()
@@ -322,16 +566,17 @@ locking shared as c {
 
 ## Weak References: `ThreadWatched<T, Policy>`
 
-**ThreadWatched** is a thread-safe weak reference that doesn't keep the data alive. It provides symmetry with single-threaded `Watched<T>`.
+**ThreadWatched** is a thread-safe weak reference that doesn't keep the data alive. It provides symmetry with
+single-threaded `Watched<T>`.
 
 **Symmetry:**
 
 - Single-threaded: `Shared<T>` (Rc) and `Watched<T>` (Weak)
 - Multi-threaded: `ThreadShared<T, Policy>` (Arc+Lock) and `ThreadWatched<T, Policy>` (Weak+Lock)
-  - `ThreadShared<T, Mutex>` → `Arc<Mutex<T>>`
-  - `ThreadShared<T, MultiReadLock>` → `Arc<RwLock<T>>`
-  - `ThreadWatched<T, Mutex>` → `Weak<Mutex<T>>`
-  - `ThreadWatched<T, MultiReadLock>` → `Weak<RwLock<T>>`
+    - `ThreadShared<T, Mutex>` → `Arc<Mutex<T>>`
+    - `ThreadShared<T, MultiReadLock>` → `Arc<RwLock<T>>`
+    - `ThreadWatched<T, Mutex>` → `Weak<Mutex<T>>`
+    - `ThreadWatched<T, MultiReadLock>` → `Weak<RwLock<T>>`
 
 ```razorforge
 let counter = Counter(value: 0)
@@ -348,8 +593,8 @@ when weak.try_upgrade() {
         show("Data was deallocated")
     },
     else ts => {
-        locking ts as l {
-            l.increment()
+        threadhijacking ts as h {
+            h.increment()
         }
     }
 }
@@ -361,23 +606,24 @@ when weak.try_upgrade() {
 - Caches that don't prevent cleanup
 - Observer patterns without memory leaks
 
-**Note**: ThreadWatched depends on ThreadShared—you can't have weak references without strong references to upgrade from.
+**Note**: ThreadWatched depends on ThreadShared—you can't have weak references without strong references to upgrade
+from.
 
-## Downgrading Locked to Viewed
+## Downgrading ThreadHijacked to ThreadViewed
 
-You can create a read-only view from a locked reference:
+You can create a read-only view from a hijacked reference:
 
 ```razorforge
-locking shared as l {
-    l.value = 100  # Mutable access
+threadhijacking shared as h {
+    h.value = 100  # Mutable access
 
-    viewing l as v {
+    viewing h as v {
         # Downgrade to read-only (still holding lock)
         show(v.value)
         read_only_function(v)
     }
 
-    l.value = 200  # Back to mutable
+    h.value = 200  # Back to mutable
 }
 ```
 
@@ -425,7 +671,7 @@ let value = counter.get()
 - High-contention scenarios
 - Reference counting (Arc uses atomics internally)
 
-**Performance:** ~5–10 cycles (vs ~15–30 ns for uncontended mutex)
+**Performance:** ~5–10 cycles (vs ~15–30 ns for uncontended mutex)
 
 ---
 
@@ -435,7 +681,7 @@ For communication between threads, use channels:
 
 ```razorforge
 # Create a channel
-let (tx, rx) = channel<Message>()
+let (tx, rx) = Channel<Message>()
 
 # Spawn thread with receiver
 spawn({
@@ -479,14 +725,14 @@ handle.join()
 **With shared state:**
 
 ```razorforge
-let counter = Counter(value: 0).thread_share!()
+let counter = Counter(value: 0).thread_share!()  # Uses default Mutex policy
 
 let handles = List<JoinHandle>()
 
 for i in 0 to 10 {
     let shared = counter  # ThreadShared can be copied (clones Arc)
     let handle = spawn({
-        locking shared as c {
+        threadhijacking shared as c {
             c.increment()
         }
     })
@@ -498,7 +744,7 @@ for handle in handles {
     handle.join()
 }
 
-locking counter as c {
+threadhijacking counter as c {
     show(c.value)  # Output: 10
 }
 ```
@@ -513,7 +759,7 @@ record Task {
     data: Text
 }
 
-let (tx, rx) = channel<Task>()
+let (tx, rx) = Channel<Task>()
 
 # Spawn worker threads
 let handles = List<JoinHandle>()
@@ -552,14 +798,14 @@ entity Cache {
     data: Dict<Text<letter>, Text<letter>>
 }
 
-let cache = Cache(data: Dict()).thread_share!()
+let cache = Cache(data: Dict()).thread_share!()  # Default Mutex policy
 
 # Multiple threads can access
-locking cache as c {
+threadhijacking cache as c {
     c.data.insert("key", "value")
 }
 
-locking cache as c {
+threadhijacking cache as c {
     when c.data.get("key") {
         is None => show("Not found"),
         else value => show(value)
@@ -578,20 +824,20 @@ entity Logger {
     }
 }
 
-let logger = Logger(file: File.open("log.txt")).thread_share!()
+let logger = Logger(file: File.open("log.txt")).thread_share!()  # Default Mutex
 
 # Clone the Arc for each thread
 let logger1 = logger
 let logger2 = logger
 
 spawn({
-    locking logger1 as l {
+    threadhijacking logger1 as l {
         l.log("Thread 1")
     }
 })
 
 spawn({
-    locking logger2 as l {
+    threadhijacking logger2 as l {
         l.log("Thread 2")
     }
 })
@@ -614,10 +860,10 @@ For producer-consumer patterns with efficient waiting:
 import concurrency/thread_signal_caster
 
 let caster = ThreadSignalCaster()
-let queue = Queue().thread_share!()
+let queue = Queue().thread_share!()  # Default Mutex policy
 
 # Consumer waits efficiently for signal
-locking queue as q {
+threadhijacking queue as q {
     while q.is_empty() {
         caster.wait(q)  # Release lock, sleep, re-acquire when signaled
     }
@@ -625,7 +871,7 @@ locking queue as q {
 }
 
 # Producer casts signal to waiting threads
-locking queue as q {
+threadhijacking queue as q {
     q.push(item)
     caster.notify_one()  # Wake one waiting thread
 }
@@ -634,11 +880,13 @@ locking queue as q {
 **Implementation:** CondVar (condition variable primitive)
 
 **When to use:**
+
 - Producer-consumer patterns with blocking
 - Waiting for state changes (e.g., "wait until count >= 10")
 - Event notification between threads
 
-**Why in stdlib:** Channel solves most message-passing needs more safely. ThreadSignalCaster is for performance-critical scenarios where you need fine-grained control over waiting and signaling.
+**Why in stdlib:** Channel solves most message-passing needs more safely. ThreadSignalCaster is for performance-critical
+scenarios where you need fine-grained control over waiting and signaling.
 
 ---
 
@@ -668,7 +916,7 @@ locking queue as q {
        inner: ThreadShared<Counter>
 
        recipe increment() {
-           locking me.inner as c {
+           threadhijacking me.inner as c {
                c.value += 1
            }
        }
@@ -684,25 +932,25 @@ locking queue as q {
 
 ## Performance Considerations
 
-| Operation                    | Cost                 | Notes         |
-|------------------------------|----------------------|---------------|
-| `thread_share!()`            | Arc allocation       | One-time cost |
-| Clone Arc                    | Atomic increment     | ~5ns          |
-| `readlocking` (uncontended)  | Read lock            | ~10-20ns      |
-| `locking` (uncontended)      | Write lock           | ~20-35ns      |
-| `locking` (contended)        | Block + context swap | Microseconds+ |
-| `atomic.fetch_add()`         | Lock-free            | ~5-10 cycles  |
-| Channel send (unbuffered)    | Synchronization      | ~100ns        |
-| Channel send (buffered)      | Queue operation      | ~20-50ns      |
+| Operation                       | Cost                 | Notes         |
+|---------------------------------|----------------------|---------------|
+| `thread_share!()`               | Arc allocation       | One-time cost |
+| Clone Arc                       | Atomic increment     | ~5ns          |
+| `threadviewing` (uncontended)   | Read lock            | ~10-20ns      |
+| `threadhijacking` (uncontended) | Write lock           | ~20-35ns      |
+| `threadhijacking` (contended)   | Block + context swap | Microseconds+ |
+| `atomic.fetch_add()`            | Lock-free            | ~5-10 cycles  |
+| Channel send (unbuffered)       | Synchronization      | ~100ns        |
+| Channel send (buffered)         | Queue operation      | ~20-50ns      |
 
 **Optimization tips:**
 
-1. **Use `readlocking` for read-heavy workloads** - Multiple readers can access concurrently
-2. **Batch operations** in single `locking` block
-3. **Keep critical sections short** - Release locks quickly
-4. **Use atomics for simple counters** - Lock-free is faster
+1. **Use `threadviewing` for read-heavy workloads**—Multiple readers can access concurrently
+2. **Batch operations** in single `threadhijacking` block
+3. **Keep critical sections short**—Release locks quickly
+4. **Use atomics for simple counters**—Lock-free is faster
 5. **Prefer message passing** for complex workflows
-6. **Avoid lock contention** - Partition data if possible
+6. **Avoid lock contention**—Partition data if possible
 
 ---
 
@@ -711,7 +959,7 @@ locking queue as q {
 **Poison on panic:** If a thread panics while holding a lock, the mutex becomes "poisoned":
 
 ```razorforge
-locking shared as c {
+threadhijacking shared as c {
     crash!("Something went wrong!")
 }  # Lock is poisoned
 
@@ -752,7 +1000,7 @@ counter.increment()
 ```razorforge
 let counter = Counter(value: 0).thread_share!()
 
-locking counter as c {
+threadhijacking counter as c {
     c.increment()
     c.increment()
 }
@@ -772,32 +1020,35 @@ locking counter as c {
 RazorForge's concurrency model is split between core and stdlib:
 
 **Core language (5 types + syntax):**
+
 - **ThreadShared<T, Policy>** - Multi-threaded reference counting with configurable locking
-  - `Mutex` policy → `Arc<Mutex<T>>`
-  - `MultiReadLock` policy → `Arc<RwLock<T>>`
+    - `Mutex` policy → `Arc<Mutex<T>>`
+    - `MultiReadLock` policy → `Arc<RwLock<T>>`
 - **ThreadWatched<T, Policy>** - Multi-threaded weak references
-  - `Mutex` policy → `Weak<Mutex<T>>`
-  - `MultiReadLock` policy → `Weak<RwLock<T>>`
-- **Locked<T>** - Thread-safe exclusive access (from `locking`)
-- **ReadLocked<T>** - Thread-safe shared access (from `readlocking`, MultiReadLock only)
+    - `Mutex` policy → `Weak<Mutex<T>>`
+    - `MultiReadLock` policy → `Weak<RwLock<T>>`
+- **ThreadHijacked<T>** - Thread-safe exclusive access (from `threadhijacking`)
+- **ThreadViewed<T>** - Thread-safe shared access (from `threadviewing`, MultiReadLock only)
 - **Atomic<T>** - Lock-free operations
-- **Parser syntax:** `locking`, `readlocking`
+- **Parser syntax:** `threadhijacking`, `threadviewing`
 
 **Standard library (2 types):**
-- **Channel<T>** - Message passing
-- **ThreadSignalCaster** - Condition variables
+
+- **Channel<T>**—Message passing
+- **ThreadSignalCaster**—Condition variables
 
 **Benefits:**
 
-✅ **Focused** - 5 core types + 2 stdlib tools (simple!)
-✅ **Flexible** - One `ThreadShared<T, Policy>` type with configurable locking
-✅ **Choice at creation** - Pick `Mutex` (Mutex) or `MultiReadLock` (RwLock) based on workload
-✅ **Explicit control** - Lock scope is always visible (`locking`, `readlocking`)
-✅ **Scoped safety** - Automatic unlock prevents leaks (via core syntax)
-✅ **Concurrent reads** - Multiple threads can read simultaneously with `MultiReadLock` policy
-✅ **Type safety** - `readlocking` only compiles with `MultiReadLock` policy
-✅ **Predictable** - No hidden overhead or surprises
-✅ **Thread-safety explicit** - Single-threaded vs multi-threaded types are clearly distinguished
+✅ **Focused**—5 core types + 2 stdlib tools (simple!)
+✅ **Flexible**—One `ThreadShared<T, Policy>` type with configurable locking
+✅ **Choice at creation**—Pick `Mutex` (Mutex) or `MultiReadLock` (RwLock) based on workload
+✅ **Explicit control**—Lock scope is always visible (`threadhijacking`, `threadviewing`)
+✅ **Scoped safety**—Automatic unlock prevents leaks (via core syntax)
+✅ **Concurrent reads**—Multiple threads can read simultaneously with `MultiReadLock` policy
+✅ **Type safety**—`threadviewing` only compiles with `MultiReadLock` policy
+✅ **Predictable**—No hidden overhead or surprises
+✅ **Thread-safety explicit**—Single-threaded vs multi-threaded types are clearly distinguished
+✅ **Data race prevention**—Four complementary strategies ensure thread safety
 
 **Core pattern:**
 
@@ -807,11 +1058,11 @@ let shared = data.thread_share!(policy: Mutex)     # Mutex
 let rwshared = data.thread_share!(policy: MultiReadLock) # RwLock
 
 # 2. Lock to access
-locking shared as s {
+threadhijacking shared as s {
     s.mutate()
 }
 
-readlocking rwshared as r {  # Concurrent reads
+threadviewing rwshared as r {  # Concurrent reads
     show(r.value)
 }
 
@@ -819,22 +1070,28 @@ readlocking rwshared as r {  # Concurrent reads
 ```
 
 **The philosophy:**
+
 - **Core language:** All memory management (single & multi-threaded) + atomics
-  - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`
-  - Multi-threaded: `ThreadShared<T, Policy>`, `ThreadWatched<T, Policy>`, `Locked<T>`, `ReadLocked<T>`
-  - Lock-free: `Atomic<T>`
-  - Parser syntax: `viewing`, `hijacking`, `locking`, `readlocking`
+    - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`
+    - Multi-threaded: `ThreadShared<T, Policy>`, `ThreadWatched<T, Policy>`, `ThreadHijacked<T>`, `ThreadViewed<T>`
+    - Lock-free: `Atomic<T>`
+    - Parser syntax: `viewing`, `hijacking`, `threadhijacking`, `threadviewing`
 - **Standard library:** Communication and synchronization
-  - Message passing: `Channel<T>`
-  - Synchronization: `ThreadSignalCaster`
+    - Message passing: `Channel<T>`
+    - Synchronization: `ThreadSignalCaster`
 - **External libraries:** Everything else (async/await, thread pools, custom patterns)
 
-For systems programming where performance and control matter, RazorForge's focused model provides what you need without overwhelming you with choices. The language core handles all memory management (including atomics), while the standard library provides specialized communication and synchronization tools.
+For systems programming where performance and control matter, RazorForge's focused model provides what you need without
+overwhelming you with choices. The language core handles all memory management (including atomics), while the standard
+library provides specialized communication and synchronization tools.
 
-**Key insight:** `ThreadShared<T, Policy>` uses a configurable locking policy, giving you the flexibility to choose between:
+**Key insight:** `ThreadShared<T, Policy>` uses a configurable locking policy, giving you the flexibility to choose
+between:
+
 - **`Mutex`** - Pure mutex (`Arc<Mutex<T>>`) for write-heavy workloads
 - **`MultiReadLock`** - Reader-writer lock (`Arc<RwLock<T>>`) for read-heavy workloads with concurrent reads
 
-Choose the policy at creation based on your access pattern. The type system enforces correct usage — `readlocking` only compiles with `MultiReadLock` policy!
+Choose the policy at creation based on your access pattern. The type system enforces correct usage — `threadviewing`
+only compiles with `MultiReadLock` policy!
 
 **For single-threaded programming**, see [RazorForge Memory Model](RazorForge-Memory-Model).
