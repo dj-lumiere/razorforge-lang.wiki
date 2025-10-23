@@ -229,27 +229,70 @@ threadhijacking queue as q {
 
 ---
 
-### Understanding Concurrent Readers
+### Understanding ThreadHijacked vs ThreadViewed
 
-**RazorForge allows unlimited concurrent readers** with `threadviewing` (via `MultiReadLock`):
+**The naming parallels single-threaded memory management:**
+
+| Single-threaded | Multi-threaded      | Aliasing            | Mutability  |
+|-----------------|---------------------|---------------------|-------------|
+| `Hijacked<T>`   | `ThreadHijacked<T>` | ❌ Unique (no alias) | ✅ Mutable   |
+| `Viewed<T>`     | `ThreadViewed<T>`   | ✅ Copyable (alias)  | ❌ Read-only |
+
+**`ThreadHijacked<T>` is unique and cannot be aliased:**
+
+```razorforge
+let shared = data.thread_share!(policy: Mutex)
+
+threadhijacking shared as th {
+    # The token 'th' is unique - you CANNOT copy or alias it
+    # let th2 = th  # ERROR: cannot copy ThreadHijacked
+    # compare(th, th)  # ERROR: cannot move ThreadHijacked twice
+
+    th.value = 100  # Exclusive mutable access
+}
+```
+
+**Why "ThreadHijacked"?** Just like single-threaded `Hijacked<T>`, it represents **exclusive ownership** of the data.
+You've "hijacked" exclusive access—no one else can read or write while you hold this token. The token is unique (
+non-copyable) because mutable access cannot be aliased.
+
+**`ThreadViewed<T>` is copyable and allows aliasing:**
 
 ```razorforge
 let shared = data.thread_share!(policy: MultiReadLock)
 
-# All these can run concurrently - threadviewing allows aliasing
-threadviewing shared as r1 { show(r1.value) }
-threadviewing shared as r2 { show(r2.value) }
-threadviewing shared as r3 { show(r3.value) }
-# ... as many readers as needed
+threadviewing shared as tv {
+    # The token 'tv' is copyable - you can pass it to functions or alias it
+    let tv2 = tv  # ✅ Alias the token
+    compare(tv, tv)  # ✅ Pass the same token multiple times
+    process_readonly(tv)
+}
 ```
 
-**Why this works:** `ThreadViewed<T>` allows aliases—multiple threads can hold read locks simultaneously without data races. The lock mechanism ensures no writer can access the data while readers exist.
+**Why this works:** The `ThreadViewed<T>` token is just a read-only view that can be copied. Since it only allows
+immutable access, aliasing is safe—you're just creating multiple read-only references to the same data.
+
+**Multiple threads can also acquire read locks concurrently:**
+
+```razorforge
+let shared = data.thread_share!(policy: MultiReadLock)
+
+# Multiple threads can hold read locks simultaneously
+# Thread 1
+threadviewing shared as r1 { show(r1.value) }
+
+# Thread 2 (concurrent!)
+threadviewing shared as r2 { show(r2.value) }
+```
+
+The RwLock allows multiple readers to hold locks at the same time, preventing writers from accessing the data.
 
 **When to prefer alternatives:**
 
-While unlimited readers are safe, consider these patterns for better performance in specific scenarios:
+While read locks are safe and efficient, consider these patterns for specific scenarios:
 
-1. **Message passing for snapshots:**
+- **Message passing for snapshots:**
+
 ```razorforge
 let (tx, rx) = Channel<Snapshot>()
 
@@ -265,12 +308,14 @@ when rx.receive() {
 ```
 
 Benefits:
+
 - ✅ Zero lock contention
 - ✅ Predictable performance
 - ✅ No writer starvation
 - ✅ Better cache behavior
 
-2. **Atomic loads for simple values:**
+- **Atomic loads for simple values:**
+
 ```razorforge
 let counter = Atomic(0)
 let value = counter.load()  # No lock needed
@@ -278,9 +323,14 @@ let value = counter.load()  # No lock needed
 
 **Trade-offs:**
 
-- **`threadviewing`**: True shared access, allows aliasing, but has lock overhead (~10-20ns per acquisition)
+- **`threadviewing`**: True shared access, token is copyable/aliasable within the lock scope, lock overhead (~10-20ns
+  per acquisition)
 - **Message passing**: No locks, but creates data copies
 - **Atomics**: Lock-free, but only for simple types
+
+**Key insight:** The `ThreadViewed<T>` token doesn't need special "reading tokens" because the token itself is already
+copyable. You can pass it around, alias it, and use it multiple times within the same lock scope—it's just a read-only
+reference, so aliasing is inherently safe.
 
 Choose based on your access patterns and performance requirements.
 
@@ -611,23 +661,30 @@ from.
 
 ## Downgrading ThreadHijacked to ThreadViewed
 
-You can create a read-only view from a hijacked reference:
+You can create a read-only view from a unique hijacked reference (same as single-threaded `Hijacked` → `Viewed`):
 
 ```razorforge
 threadhijacking shared as h {
-    h.value = 100  # Mutable access
+    h.value = 100  # Mutable access (h is unique, cannot be aliased)
 
     viewing h as v {
         # Downgrade to read-only (still holding lock)
+        # Now 'v' is copyable/aliasable within this scope
         show(v.value)
         read_only_function(v)
+        let v2 = v  # ✅ Can alias 'v' because it's read-only
     }
 
-    h.value = 200  # Back to mutable
+    h.value = 200  # Back to mutable unique access
 }
 ```
 
-**Why this is useful**: Pass read-only access to functions that shouldn't mutate, while maintaining type safety.
+**Why this is useful**:
+
+- Convert unique mutable access (`ThreadHijacked`) to copyable read-only access (`Viewed`)
+- Pass read-only views to functions that shouldn't mutate
+- Maintain type safety—the type system prevents mutation through `v`
+- Mirrors single-threaded `Hijacked<T>` → `Viewed<T>` downgrading
 
 ---
 
