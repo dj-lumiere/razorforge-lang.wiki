@@ -160,10 +160,10 @@ RazorForge has a **strong, static type system** with the following characteristi
     - IEEE754 decimal floating point: `d32`, `d64`, `d128`
     - System-specific integers: `syssint`, `sysuint`
 - **Text Types**: `Text`, `Text8`, `Text16`
-- **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `ThreadShared<T>`, `ThreadWatched<T>`,
+- **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `ThreadShared<T, P>`, `ThreadWatched<T, P>`,
   `Snatched<T>`
 - **Variants**: `Maybe<T>`, `Result<T>`
-- **Collections**: `List<T>`, `Dict<K,V>`, etc.
+- **Collections**: `List<T>`, `Dict<K, V>`, etc.
 
 ---
 
@@ -249,8 +249,6 @@ RazorForge has three distinct memory spaces:
 
 - **[Entity Access Modifiers](https://github.com/dj-lumiere/razorforge-lang/wiki/Entity-Access-Modifiers)**—Access
   control for entities and residents
-- **[RazorForge Resident (Full Documentation)](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)
-  **—Complete guide to residents
 
 ---
 
