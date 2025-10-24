@@ -2,16 +2,19 @@
 
 ## Overview
 
-This document covers **single-threaded memory management** in RazorForge. For multi-threaded concurrency, see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
+This document covers **single-threaded memory management** in RazorForge. For multi-threaded concurrency,
+see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 **Single-threaded Core Types (4 types + syntax):**
+
 - **`Viewed<T>`** - Read-only scoped access
 - **`Hijacked<T>`** - Mutable scoped access
 - **`Shared<T>`** - Reference counted ownership (Rc+RefCell)
 - **`Watched<T>`** - Weak references
 - **Parser syntax:** `viewing`, `hijacking`
 
-For multi-threaded concurrency (`ThreadShared<T, Policy>`, `Locked<T>`, `ReadLocked<T>`, `Atomic<T>`, etc.), see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
+For multi-threaded concurrency (`ThreadShared<T, Policy>`, `Locked<T>`, `ReadLocked<T>`, `Atomic<T>`, etc.),
+see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 ---
 
@@ -32,6 +35,7 @@ For multi-threaded concurrency (`ThreadShared<T, Policy>`, `Locked<T>`, `ReadLoc
 - [No Partial Access](#no-partial-access)
 - [Inline Equivalency](#inline-equivalency)
 - [Philosophy: Why This Works](#philosophy-why-this-works)
+- [Ownership Model: RazorForge vs Rust/C++](#ownership-model-razorforge-vs-rustc)
 - [Comparison with Other Languages](#comparison-with-other-languages)
 - [Summary](#summary)
 
@@ -169,12 +173,12 @@ These are created by token methods and invalidate the source:
 
 **Key Differences:**
 
-| Aspect           | Scoped Tokens            | Long-Lived Tokens                    |
-|------------------|--------------------------|--------------------------------------|
-| **Creation**     | `viewing`/`hijacking`    | `share!`/`watch!` methods            |
-| **Lifetime**     | Scope-bound only         | Can be stored/returned               |
-| **Invalidation** | No (temporary borrow)    | Yes (source becomes deadref)         |
-| **Use Case**     | Temporary access         | Persistent references                |
+| Aspect           | Scoped Tokens         | Long-Lived Tokens            |
+|------------------|-----------------------|------------------------------|
+| **Creation**     | `viewing`/`hijacking` | `share!`/`watch!` methods    |
+| **Lifetime**     | Scope-bound only      | Can be stored/returned       |
+| **Invalidation** | No (temporary borrow) | Yes (source becomes deadref) |
+| **Use Case**     | Temporary access      | Persistent references        |
 
 ## The Invalidation Principle
 
@@ -322,15 +326,17 @@ recipe get_exclusive() -> Hijacked<Node> {
 
 ## Memory Operation Matrix
 
-| From ↓ To →     | move        | steal! | share! 🟢     | watch! 🟤     |
-|-----------------|-------------|--------|---------------|---------------|
-| **Owned**       | ✅ Container | ✅      | ✅             | ❌             |
-| **Shared 🟢**   | ❌           | ✅*     | ✅ Inc RC      | ✅ Create weak |
-| **Watched 🟤**  | ❌           | ❌      | ✅ Via try_    | ✅ Multiple    |
+| From ↓ To →    | transferred | steal! | share! 🟢  | watch! 🟤     |
+|----------------|-------------|--------|------------|---------------|
+| **Owned**      | ✅ Container | ✅      | ✅          | ❌             |
+| **Shared 🟢**  | ❌           | ✅*     | ✅ Inc RC   | ✅ Create weak |
+| **Watched 🟤** | ❌           | ❌      | ✅ Via try_ | ✅ Multiple    |
 
 *Only when RC = 1
 
-**Note on Scoped Tokens:** `Viewed<T>` and `Hijacked<T>` are scope-bound only (created via `viewing`/`hijacking` statements). They cannot be created via functions and thus don't appear in this matrix. They exist only within their scoped block and cannot be converted to other token types.
+**Note on Scoped Tokens:** `Viewed<T>` and `Hijacked<T>` are scope-bound only (created via `viewing`/`hijacking`
+statements). They cannot be created via functions and thus don't appear in this matrix. They exist only within their
+scoped block and cannot be converted to other token types.
 
 **Note**: All transitions (except creating multiple Shared/Watched references) invalidate the source.
 
@@ -524,19 +530,210 @@ Every memory operation (except creating multiple readers/watchers) invalidates i
 - Clear ownership at all times
 - No accidental aliasing
 
+## Ownership Model: RazorForge vs Rust/C++
+
+### Understanding Ownership Transfer
+
+**Key insight:** Both RazorForge and Rust use **handle copying + source invalidation**, but RazorForge provides clearer
+semantics through explicit type separation.
+
+### The Three-Type System
+
+RazorForge distinguishes between three fundamental data organization patterns:
+
+| Type       | Semantics | Size    | Memory Space         | Access Method |
+|------------|-----------|---------|----------------------|---------------|
+| `record`   | Value     | Fixed   | Temporary preferred  | Direct        |
+| `resident` | Reference | Fixed   | Persistent preferred | Via handle    |
+| `entity`   | Reference | Dynamic | Dynamic              | Via handle    |
+
+**This memory model (and concurrency model) applies specifically to reference types: `resident` and `entity`.**
+
+### Rust's Conflated Approach
+
+Rust does not separate these concepts clearly:
+
+```rust
+// Same `struct` syntax, different semantics depending on usage
+struct Point { x: f32, y: f32 }
+
+let p1 = Point { x: 1.0, y: 2.0 };  // Stack-allocated, value semantics
+let p2 = p1;  // Bitwise copy
+
+let boxed = Box::new(Point { x: 1.0, y: 2.0 });  // Heap-allocated, reference semantics
+let moved = boxed;  // Moves the Box handle, invalidates source
+```
+
+**Result:** Same type (`struct`) can have either value or reference semantics depending on wrapper type.
+
+### RazorForge's Explicit Separation
+
+```razorforge
+# Value type - always copied
+record Point { x: f32, y: f32 }
+let p1 = Point(x: 1.0, y: 2.0)
+let p2 = p1  # Always copies
+
+# Reference type (fixed size) - handle-based
+resident Logger { var count: s32 }
+global var logger = Logger(count: 0)
+# Must use scoped access or tokens
+
+# Reference type (dynamic size) - handle-based
+entity Node { var value: s32 }
+let node = Node(value: 42)
+let shared = node.share!()  # Explicit token creation
+```
+
+**Result:** Type keyword determines semantics. No ambiguity.
+
+### How Ownership Transfer Works
+
+Both systems use **handle copying + source invalidation**, but with different terminology:
+
+#### Rust: "Move Semantics"
+
+```rust
+let vec = vec![1, 2, 3];
+let moved = vec;  // Copies Vec handle (ptr, len, cap), invalidates 'vec'
+// vec is now unusable
+```
+
+**What happens:**
+
+1. `Vec`'s control structure (3 words: pointer, length, capacity) is **copied** to `moved`
+2. Source `vec` is **invalidated** by compiler (marked as moved-from)
+3. Heap data doesn't move, but the ownership handle does
+
+#### RazorForge: "Handle Copying + Link Invalidation"
+
+```razorforge
+let node = Node(value: 42)
+let shared = node.share!()  # Copies handle into Shared<T> wrapper, invalidates node
+# node is now deadref
+```
+
+**What happens:**
+
+1. Entity handle (pointer to dynamic space) is **copied** into `Shared<T>` RC wrapper
+2. Source `node` link is **invalidated** (becomes deadref)
+3. Entity data doesn't move, stays at same location in dynamic space
+
+### Key Similarities
+
+| Aspect                  | Rust                       | RazorForge                           |
+|-------------------------|----------------------------|--------------------------------------|
+| **Ownership handle**    | Copied                     | Copied                               |
+| **Source state**        | Invalidated (moved-from)   | Invalidated (deadref)                |
+| **Data location**       | Stays in place (heap data) | Stays in place (dynamic space)       |
+| **Container insertion** | Copies into container      | Transfers handle, invalidates source |
+
+### Key Differences
+
+| Aspect              | Rust                                   | RazorForge                              |
+|---------------------|----------------------------------------|-----------------------------------------|
+| **Type separation** | Conflated (struct for all)             | Explicit (`record`/`resident`/`entity`) |
+| **Terminology**     | "Move" (misleading)                    | "Invalidation" (accurate)               |
+| **Value types**     | Any struct can be value type           | Only `record` has value semantics       |
+| **Reference types** | Requires wrappers (`Box`, `Rc`, `Arc`) | Built into `resident` and `entity`      |
+| **Scope of model**  | Applies to all types                   | Applies to reference types only         |
+
+### Container Semantics
+
+Both languages transfer ownership into containers:
+
+**Rust:**
+
+```rust
+let mut vec = Vec::new();
+let node = Node { value: 42 };
+vec.push(node);  // Copies Node into vec's buffer, invalidates 'node'
+```
+
+**RazorForge:**
+
+```razorforge
+let list: List<Node> = List()
+let node = Node(value: 42)
+list.push(node)  # Transfers handle to list, node becomes deadref
+```
+
+**Same mechanism:** Handle copied, source invalidated, container owns the data.
+
+### Why RazorForge's Approach Is Clearer
+
+**Problem with "move semantics" terminology:**
+
+- ❌ Implies data relocation (misleading)
+- ❌ Obscures the actual mechanism (handle copying)
+- ❌ Creates confusion about what "moves"
+
+**RazorForge's solution:**
+
+- ✅ Explicit type separation (`record` vs `resident` vs `entity`)
+- ✅ Accurate terminology ("invalidation," "link breaking")
+- ✅ Memory model applies only to reference types
+- ✅ Clear mental model: handles are copied, links are invalidated
+
+### Practical Example: Building a Linked List
+
+**Rust (conflated approach):**
+
+```rust
+struct Node {
+    value: i32,
+    next: Option<Box<Node>>,  // Need Box wrapper for heap allocation
+}
+
+let node1 = Node { value: 1, next: None };
+let node2 = Node { value: 2, next: Some(Box::new(node1)) };
+// node1 moved into Box, then into node2
+```
+
+**RazorForge (explicit approach):**
+
+```razorforge
+entity Node {
+    value: s32,
+    next: Shared<Node>?  # Shared wrapper for reference counting
+}
+
+let node1 = Node(value: 1, next: None)
+let node2 = Node(value: 2, next: node1.share!())
+# node1 invalidated, node2 has shared reference
+```
+
+### Memory Spaces: A Key Distinction
+
+RazorForge uses **named memory spaces** instead of generic "heap/stack":
+
+| Space        | Purpose                        | Allocation           |
+|--------------|--------------------------------|----------------------|
+| `temporary`  | Short-lived values (stack)     | Compile-time (stack) |
+| `dynamic`    | Runtime objects (heap-like)    | Runtime (allocator)  |
+| `persistent` | Global state (static/BSS-like) | Compile-time         |
+
+**Records:** Live in `temporary` (unless embedded in `entity`/`resident`)
+**Residents:** Live in `persistent` (global) or `dynamic` (local)
+**Entities:** Always live in `dynamic`
+
+This explicit space model makes allocation behavior predictable.
+
 ## Comparison with Other Languages
 
-| Feature                  | RazorForge (Single-threaded) | Rust               | C++                   | Swift                 |
-|--------------------------|------------------------------|--------------------|-----------------------|-----------------------|
-| **Ownership Transfer**   | `steal!()` explicit          | Move (implicit)    | Move (often implicit) | Value/Reference types |
-| **Source Invalidation**  | Always explicit              | Sometimes implicit | Never                 | Never                 |
-| **Container Semantics**  | Move by default              | Move by default    | Copy/Move varies      | Copy/Reference        |
-| **Mutable Borrow**       | `hijacking` → `Hijacked<T>`  | `&mut T`           | `T&` or `T*`          | `inout`               |
-| **Immutable Borrow**     | `viewing` → `Viewed<T>`      | `&T`               | `const T&`            | `let` binding         |
-| **Reference Counting**   | `share!()` → `Shared<T>`     | `Rc<RefCell<T>>`   | `shared_ptr`          | `class` (ARC)         |
-| **Weak References**      | `watch!()` → `Watched<T>`    | `Weak<T>`          | `weak_ptr`            | `weak`                |
-| **Lifetime Annotations** | ❌ Not needed!                | ✅ Required         | ❌ None                | ❌ None                |
-| **Memory Safety**        | Compile-time + runtime       | Compile-time       | Manual                | Runtime (ARC)         |
+| Feature                  | RazorForge (Reference Types)         | Rust                            | C++                   | Swift                 |
+|--------------------------|--------------------------------------|---------------------------------|-----------------------|-----------------------|
+| **Type Separation**      | Explicit (record/resident/entity)    | Conflated (struct + wrappers)   | Conflated             | Conflated             |
+| **Ownership Transfer**   | `steal!()` explicit                  | Move (implicit)                 | Move (often implicit) | Value/Reference types |
+| **Source Invalidation**  | Always explicit (deadref)            | Sometimes implicit (moved-from) | Never                 | Never                 |
+| **Container Semantics**  | Handle transfer + invalidation       | Move by default                 | Copy/Move varies      | Copy/Reference        |
+| **Mutable Borrow**       | `hijacking` → `Hijacked<T>`          | `&mut T`                        | `T&` or `T*`          | `inout`               |
+| **Immutable Borrow**     | `viewing` → `Viewed<T>`              | `&T`                            | `const T&`            | `let` binding         |
+| **Reference Counting**   | `share!()` → `Shared<T>`             | `Rc<RefCell<T>>`                | `shared_ptr`          | `class` (ARC)         |
+| **Weak References**      | `watch!()` → `Watched<T>`            | `Weak<T>`                       | `weak_ptr`            | `weak`                |
+| **Lifetime Annotations** | ❌ Not needed!                        | ✅ Required                      | ❌ None                | ❌ None                |
+| **Memory Safety**        | Compile-time + runtime               | Compile-time                    | Manual                | Runtime (ARC)         |
+| **Memory Spaces**        | Named (temporary/dynamic/persistent) | Generic (stack/heap)            | Generic (stack/heap)  | Generic (stack/heap)  |
 
 ## Summary
 

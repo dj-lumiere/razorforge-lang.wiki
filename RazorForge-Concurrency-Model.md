@@ -150,8 +150,8 @@ let value = counter.load()  # Atomic read
 **How it prevents data races:**
 
 - **Ownership semantics:** Only one thread owns data at a time
-- Sending transfers ownership from sender to receiver
-- No shared mutable state—data is moved, not shared
+- Sending transfers ownership from sender to receiver (invalidates source)
+- No shared mutable state—data ownership is transferred with source invalidation, not shared
 - Type system enforces "no aliasing" across thread boundaries
 
 **Example:**
@@ -161,8 +161,8 @@ let (tx, rx) = Channel<Data>()
 
 # Thread 1: Send data (transfers ownership)
 let data = Data(value: 42)
-tx.send(data)  # Ownership moved to channel
-# data is no longer accessible here
+tx.send(data)  # Ownership transferred to channel, data becomes deadref
+# data is no longer accessible here (invalidated)
 
 # Thread 2: Receive data (receives ownership)
 when rx.receive() {
@@ -246,7 +246,7 @@ let shared = data.thread_share!(policy: Mutex)
 threadhijacking shared as th {
     # The token 'th' is unique - you CANNOT copy or alias it
     # let th2 = th  # ERROR: cannot copy ThreadHijacked
-    # compare(th, th)  # ERROR: cannot move ThreadHijacked twice
+    # compare(th, th)  # ERROR: cannot pass ThreadHijacked twice (it's unique)
 
     th.value = 100  # Exclusive mutable access
 }
