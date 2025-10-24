@@ -630,13 +630,13 @@ let shared = node.share!()  # Copies handle into Shared<T> wrapper, invalidates 
 
 ### Key Differences
 
-| Aspect              | Rust                                   | RazorForge                              |
-|---------------------|----------------------------------------|-----------------------------------------|
-| **Type separation** | Conflated (struct for all)             | Explicit (`record`/`resident`/`entity`) |
-| **Terminology**     | "Move" (misleading)                    | "Invalidation" (accurate)               |
-| **Value types**     | Any struct can be value type           | Only `record` has value semantics       |
-| **Reference types** | Requires wrappers (`Box`, `Rc`, `Arc`) | Built into `resident` and `entity`      |
-| **Scope of model**  | Applies to all types                   | Applies to reference types only         |
+| Aspect              | Rust                                           | RazorForge                              |
+|---------------------|------------------------------------------------|-----------------------------------------|
+| **Type separation** | Conflated (struct for all)                     | Explicit (`record`/`resident`/`entity`) |
+| **Terminology**     | "Move" (misleading)                            | "Invalidation" (accurate)               |
+| **Value types**     | Any struct with `Copy` trait can be value type | Only `record` has value semantics       |
+| **Reference types** | Requires wrappers (`Box`, `Rc`, `Arc`)         | Built into `resident` and `entity`      |
+| **Scope of model**  | Applies to all types                           | Applies to reference types only         |
 
 ### Container Semantics
 
