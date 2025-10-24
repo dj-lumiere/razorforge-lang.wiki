@@ -32,7 +32,8 @@ The `is`/`else` syntax provides type-safe pattern matching with automatic type n
 
 #### `Maybe<T>` Pattern Matching
 
-**Note:** `Maybe<T>` is a special compiler-recognized type that performs some compiler magic for type narrowing and pattern matching.
+**Note:** `Maybe<T>` is a special compiler-recognized type that performs some compiler magic for type narrowing and
+pattern matching.
 
 ```razorforge
 when maybe_value {
@@ -68,7 +69,8 @@ when try_get_config() {
 
 #### `Result<T>` Pattern Matching
 
-**Note:** `Result<T>` is a special compiler-recognized type that performs some compiler magic for type narrowing and error handling.
+**Note:** `Result<T>` is a special compiler-recognized type that performs some compiler magic for type narrowing and
+error handling.
 
 ```razorforge
 # Result<T> pattern matching
@@ -227,7 +229,8 @@ when shape {
 RazorForge supports:
 
 - **`is None` pattern**: Checks if the value is of type `None` (empty case for `Maybe<T>`)
-- **`is Error varname` pattern**: Checks if the value is of type `Error` (error case for `Result<T>`) and binds the error
+- **`is Error varname` pattern**: Checks if the value is of type `Error` (error case for `Result<T>`) and binds the
+  error
 - **`else varname` pattern**: Catch-all that binds the success/valid value (must come last)
 - **Variant patterns**: `Variant.Constructor(bindings)`
 - **Literal patterns**: Exact value matching (`0`, `"hello"`, `true`)
