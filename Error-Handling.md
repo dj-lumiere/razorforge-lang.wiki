@@ -28,17 +28,17 @@ recipe risky_operation() -> s32 {
 ### Cake Custom Errors
 
 ```cake
-entity MyError follows Crashable:
+record MyError follows Crashable:
     message: Text
-    code: Integer
+    code: s32
     
     recipe crash_message() -> Text:
         return f"Error {code}: {message}"
 
 # Throwing errors  
-recipe risky_operation() -> Integer:
+recipe risky_operation() -> s32:
     if something_wrong:
-        crash!(MyError(message: "Operation failed", code: 500))
+        raise MyError(message: "Operation failed", code: 500)
     return 42
 ```
 
@@ -128,7 +128,7 @@ recipe check_parse_number(text: Text) -> Result<s32> {
 # Usage - check Error first (unhappy-first)
 whem check_parse_number("42") {
     is Error e => show(f"Error: {e}"),
-    n => show(f"Number: {n}")  # Direct value
+    else n => show(f"Number: {n}")  # Direct value
 }
 ```
 
