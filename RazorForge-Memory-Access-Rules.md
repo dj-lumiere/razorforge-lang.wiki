@@ -1,23 +1,42 @@
-# RazorForge Memory Access Rules: `viewed` and `hijacked`
+# RazorForge Memory Access Rules: `viewing` and `hijacking`
 
 ## Overview
 
-RazorForge provides two scoped memory access patterns for safe interaction with **both `resident` and `entity` types**:
-**`viewed`** (read-only) and **`hijacked`** (exclusive write access).
+RazorForge provides scoped memory access patterns for safe interaction with **both `resident` and `entity` types**:
+**`viewing`** (read-only) and **`hijacking`** (exclusive write access).
 
-These are **compile-time enforced** access controls that prevent data races and ensure memory safety for:
+These scoped statements produce different token types depending on the source:
+
+**Compile-time scoped access (on direct entity/resident):**
+
+- `viewing entity/resident as v { ... }` → `Viewed<T>` (compile-time checked, zero overhead)
+- `hijacking entity/resident as h { ... }` → `Hijacked<T>` (compile-time checked, zero overhead)
+
+**Runtime-checked scoped access (on `Shared<T>`):**
+
+- `viewing shared as w { ... }` → `Witnessed<T>` (RefCell::borrow, can panic)
+- `hijacking shared as s { ... }` → `Seized<T>` (RefCell::borrow_mut, can panic)
+
+**Thread-safe scoped access (on `ThreadShared<T, Policy>`):**
+
+- `threadwitnessing ts as w { ... }` → `ThreadWitnessed<T>` (RwLock::read, MultiReadLock only)
+- `threadseizing ts as s { ... }` → `ThreadSeized<T>` (Mutex/RwLock::write)
+
+These access controls prevent data races and ensure memory safety for:
 
 - **`resident`** - Permanent global objects
 - **`entity`** - Dynamic runtime objects
+- **`Shared<T>`** - Single-threaded shared ownership
+- **`ThreadShared<T, Policy>`** - Multi-threaded shared ownership
 
 ---
 
 ## The Two Access Patterns
 
-| Pattern        | Purpose          | Exclusivity | Can Copy | Use Case                    |
-|:---------------|:-----------------|:------------|:---------|:----------------------------|
-| **`viewed`**   | Read-only access | Shared      | Yes      | Multiple concurrent readers |
-| **`hijacked`** | Exclusive access | Unique      | No       | Single writer, no readers   |
+| Keyword         | Purpose          | Exclusivity | Can Copy | Token Produced                                       |
+|:----------------|:-----------------|:------------|:---------|:-----------------------------------------------------|
+| **`viewing`**   | Read-only access | Shared      | Yes      | `Viewed<T>`, `Witnessed<T>`, or `ThreadWitnessed<T>` |
+| **`hijacking`** | Exclusive access | Unique      | No       | `Hijacked<T>`, `Seized<T>`, or `ThreadSeized<T>`     |
 
 ---
 
@@ -319,15 +338,22 @@ recipe validate_document(d: viewed<Document>) {
 ## Summary
 
 1. **Scoped statements** - Use `viewing`/`hijacking` syntax, not methods
-2. **`hijacked` uniqueness** - Cannot pass same token twice (e.g., `f(h, h)` fails)
-3. **`viewed` copyable** - CAN pass same token multiple times (e.g., `f(v, v)` works)
+2. **Unique exclusive access** - `Hijacked<T>`, `Seized<T>`, `ThreadSeized<T>` cannot be passed twice (e.g., `f(h, h)`
+   fails)
+3. **Copyable read-only access** - `Viewed<T>`, `Witnessed<T>`, `ThreadWitnessed<T>` CAN be passed multiple times (e.g.,
+   `f(v, v)` works)
 4. **Whole object access** - Must view/hijack entire object, not fields
-5. **Downgrade allowed** - Can `view` from within `hijack`, but not reverse
-6. **No promotion** - Cannot convert to `Shared`/`ThreadShared`
-7. **No double hijack** - `hijacked` handles cannot be re-hijacked
+5. **Downgrade allowed** - Can `viewing` from within `hijacking`/`threadseizing`, but not reverse
+6. **No promotion** - Cannot convert scoped tokens to `Shared`/`ThreadShared`
+7. **No double hijack** - Exclusive access handles cannot be re-hijacked
 
-These rules ensure **compile-time memory safety** while providing flexible access patterns for concurrent systems
-programming.
+**Token type depends on source:**
+
+- Direct entity/resident → `Viewed<T>` / `Hijacked<T>` (compile-time)
+- `Shared<T>` → `Witnessed<T>` / `Seized<T>` (runtime RefCell)
+- `ThreadShared<T, Policy>` → `ThreadWitnessed<T>` / `ThreadSeized<T>` (runtime locks)
+
+These rules ensure **memory safety** while providing flexible access patterns for concurrent systems programming.
 
 ---
 
