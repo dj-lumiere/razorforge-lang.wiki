@@ -150,20 +150,17 @@ Features shared by both Cake and RazorForge:
 
 ### I'm Building...
 
-**Web Applications / Services** → Start with **[Cake](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)
-**
+**Web Applications / Services** → Start with **[Cake](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)**
 
 - High productivity, automatic memory management
 - Easy concurrency with `shared` keyword
 
-**Game Engines / Systems Software** → Start with *
-*[RazorForge](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)**
+**Game Engines / Systems Software** → Start with **[RazorForge](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)**
 
 - Precise memory control with theatrical memory model
 - Zero-cost abstractions
 
-**Embedded Systems / Firmware** → Use *
-*[RazorForge Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)**
+**Embedded Systems / Firmware** → Use **[RazorForge Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)**
 
 - Bare metal programming
 - Custom runtime and memory layout
