@@ -187,8 +187,7 @@ Features shared by both Cake and RazorForge:
 
 1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)—First program
 2. [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)—Type system
-3. [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Memory
-   management
+3. [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Memory management
 4. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Including fixed collections
 5. [Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)—Embedded programming
 6. [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)—Bare metal
@@ -206,17 +205,11 @@ Features shared by both Cake and RazorForge:
 
 ## 🆘 Need Help?
 
-- **Language Design Questions**: See [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
-  and [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)
-- **Syntax Questions**:
-  Check [Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)
-- **Memory Management**:
-  Read [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)
-  or [Cake Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)
-- **Performance**: Explore [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) performance
-  characteristics
-- **Embedded Systems**: Start
-  with [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)
+- **Language Design Questions**: See [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy) and [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)
+- **Syntax Questions**: Check [Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)
+- **Memory Management**: Read [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model) or [Cake Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)
+- **Performance**: Explore [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) performance characteristics
+- **Embedded Systems**: Start with [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)
 
 ---
 
