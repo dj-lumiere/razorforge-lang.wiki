@@ -40,7 +40,7 @@ recipe performance():
 
 ## RazorForge Numeric Types
 
-### Integer Types
+### Signed Fixed-Width Integer Types
 
 | Type | Size     | Range             |
 |------|----------|-------------------|
@@ -50,7 +50,7 @@ recipe performance():
 | s64  | 64 bits  | -2^63 to 2^63-1   |
 | s128 | 128 bits | -2^127 to 2^127-1 |
 
-### Unsigned Types
+### Unsigned Fixed-Width Integer Types
 
 | Type | Size     | Range        |
 |------|----------|--------------|
@@ -130,7 +130,7 @@ let result = a / b  # Result is Fraction(5/2), not 2.5 or 2
 
 ### Integer Division (`//`)
 
-Supported for: `Integer`, `i` types, `u` types (Euclidean quotient), `sys` types
+Supported for: `Integer`, `s` types, `u` types (Euclidean quotient), `sys` types
 
 ```razorforge
 let a = 7
@@ -140,7 +140,7 @@ let quot = a // b  # 2 (Euclidean quotient)
 
 ### Remainder (`%`)
 
-Supported for: `Integer`, `i` types, `u` types (Euclidean remainder), `sys` types
+Supported for: `Integer`, `s` types, `u` types (Euclidean remainder), `sys` types
 
 ```razorforge
 let a = -7
