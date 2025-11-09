@@ -159,7 +159,7 @@ RazorForge has a **strong, static type system** with the following characteristi
     - IEEE754 binary floating point: `f16`, `f32`, `f64`, `f128`
     - IEEE754 decimal floating point: `d32`, `d64`, `d128`
     - System-specific integers: `syssint`, `sysuint`
-- **Text Types**: `Text`, `Text8`, `Text16`
+- **Text Types**: `Text`
 - **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `ThreadShared<T, P>`,
   `ThreadWatched<T, P>`,
   `Snatched<T>`

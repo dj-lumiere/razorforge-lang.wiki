@@ -126,7 +126,7 @@ recipe check_parse_number(text: Text) -> Result<s32> {
 }
 
 # Usage - check Error first (unhappy-first)
-whem check_parse_number("42") {
+when check_parse_number("42") {
     is Error e => show(f"Error: {e}"),
     else n => show(f"Number: {n}")  # Direct value
 }

@@ -122,7 +122,7 @@ when value:
     else => show("Unknown")
 
 # Or with match
-whem result:
+when result:
     is Error e => handle_error(e),
     s => process(s)
 ```

@@ -166,7 +166,7 @@ for i in 0 to 100 {
 recipe safe_input<T>(prompt: Text, parser: Hijacked<Recipe<(Hijacked<Text>), Result<T>>) -> T {
     loop {
         let input_text = input.read_line(prompt)
-        whem input_text.parser() {
+        when input_text.parser() {
             is Error error => {
                 debug.error(f"Parse error: {error}")
                 show.write_line("Invalid input, please try again")

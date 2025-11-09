@@ -58,7 +58,7 @@ recipe main() {
     show("What's your name?")
     
     # Unhappy path first
-    whem check_input_line() {
+    when check_input_line() {
         is Error e => show(f"Error reading input: {e}"),
         name => show(f"Hello, {name}! Welcome to RazorForge!")
     }
