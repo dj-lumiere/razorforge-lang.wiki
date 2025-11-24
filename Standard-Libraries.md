@@ -2,8 +2,8 @@
 
 ## Overview
 
-RazorForge and Cake share a comprehensive standard library designed for modern application development. Both languages
-have access to the same modules, with some Cake-specific concurrency features and RazorForge-specific systems
+RazorForge and Suflae share a comprehensive standard library designed for modern application development. Both languages
+have access to the same modules, with some Suflae-specific concurrency features and RazorForge-specific systems
 programming features.
 
 ## Implementation Strategy
@@ -18,11 +18,11 @@ The standard library leverages battle-tested external libraries via FFI:
 - **HTTP**: libcurl (client), libevent (server)
 - **Database**: libsqlite3
 - **Numeric**: MPFR/libbf (arbitrary precision), Intel DFP (decimal float)
-- **GC**: Boehm GC (Cake cycle detection)
+- **GC**: Boehm GC (Suflae cycle detection)
 - **Async I/O**: libuv
 - **Coroutines**: libco
 
-RazorForge provides low-level FFI bindings, Cake provides ergonomic wrappers.
+RazorForge provides low-level FFI bindings, Suflae provides ergonomic wrappers.
 
 ---
 
@@ -93,14 +93,14 @@ Cross-platform application utilities:
 
 - **`std/c_subsystem`**: C FFI features (Only for RazorForge)
 
-### Cake-Specific Features
+### Suflae-Specific Features
 
-Modules that require Cake's runtime:
+Modules that require Suflae's runtime:
 
 - **`std/math`**: High-precision numeric types
     - `Integer`, `Decimal`, `Fraction`
 
-- **`std/gc`**: Garbage collector for cycle detection in Cake's memory model
+- **`std/gc`**: Garbage collector for cycle detection in Suflae's memory model
 
 ### Post-v1.0 Modules
 
@@ -140,7 +140,7 @@ Features planned after the initial release:
 - `Tuple<...>` - Heterogeneous fixed-size (entity)
 - `ValueTuple<...>` - Heterogeneous fixed-size (record)
 
-**Fixed-size (RazorForge, opt-in for Cake):**
+**Fixed-size (RazorForge, opt-in for Suflae):**
 
 - `Array<T, N>` - Stack-allocated array
 - `BitArray<N>` - Stack-allocated bit array
@@ -180,7 +180,7 @@ Features planned after the initial release:
 
 **Availability:** Both languages
 
-```cake
+```suflae
 import base64
 
 let encoded = base64.encode("Hello, world!")
@@ -192,7 +192,7 @@ let decoded = base64.decode(encoded)
 **Availability:** Both languages  
 **Implementation:** simdjson or yyjson via FFI
 
-```cake
+```suflae
 import json
 
 # Parsing
@@ -208,7 +208,7 @@ let pretty = json.stringify_pretty(data, indent: 2)
 
 **Types:**
 
-```cake
+```suflae
 choice Value:
     Null
     Boolean(bool)
@@ -223,7 +223,7 @@ choice Value:
 **Availability:** Both languages  
 **Implementation:** libcsv via FFI
 
-```cake
+```suflae
 import csv
 
 # Simple parsing
@@ -251,7 +251,7 @@ suspended recipe process_csv(path: Text):
 **Availability:** Both languages  
 **Implementation:** PCRE2 via FFI
 
-```cake
+```suflae
 import regex
 
 let email_regex = regex.compile(r"[a-z]+@[a-z]+\.[a-z]+")
@@ -271,7 +271,7 @@ let censored = email_regex.replace_all(text, "[EMAIL]")
 
 **Types:**
 
-```cake
+```suflae
 entity Regex:
     recipe matches(text: Text) -> bool
     recipe find(text: Text) -> Maybe<Match>
@@ -294,7 +294,7 @@ entity Match:
 
 **Availability:** Both languages
 
-```cake
+```suflae
 import io
 
 # Simple file operations
@@ -313,7 +313,7 @@ using open("output.txt", mode: FileIO.Write) as file:
 
 **Availability:** Both languages
 
-```cake
+```suflae
 import fs
 
 # Directory operations
@@ -345,7 +345,7 @@ let ext = fs.extension("file.txt")
 
 **Availability:** Both languages
 
-```cake
+```suflae
 import console
 
 # Input (stdin)
@@ -369,7 +369,7 @@ alert_line("Error with newline")
 **Availability:** Both languages  
 **Implementation:** libcurl via FFI
 
-```cake
+```suflae
 import http/client
 
 # Simple API
@@ -391,7 +391,7 @@ let response = waitfor client.request("GET", url, body: None)
 
 **Types:**
 
-```cake
+```suflae
 entity HttpClient:
     public recipe __create__(timeout: Duration, headers: Dict<Text, Text>)
     suspended recipe request(method: Text, url: Text, body: Maybe<Text>) -> Result<Response>
@@ -407,7 +407,7 @@ entity Response:
 **Availability:** Both languages  
 **Implementation:** libevent via FFI
 
-```cake
+```suflae
 import http/server
 
 suspended recipe handle_index(req: Request) -> Response:
@@ -427,7 +427,7 @@ suspended recipe main():
 
 **Types:**
 
-```cake
+```suflae
 entity Server:
     public recipe __create__(port: Integer)
     recipe route(path: Text, handler: Handler)
@@ -453,7 +453,7 @@ entity Response:
 **Availability:** Both languages  
 **Implementation:** libwebsockets via FFI
 
-```cake
+```suflae
 import websocket
 
 # Client
@@ -476,7 +476,7 @@ suspended recipe handle_ws(conn: WebSocketConnection):
 **Availability:** Both languages  
 **Implementation:** OS APIs via FFI
 
-```cake
+```suflae
 import tcp
 
 # TCP client
@@ -502,7 +502,7 @@ suspended recipe tcp_server():
 
 **Availability:** Both languages
 
-```cake
+```suflae
 import datetime
 
 # Current time
@@ -530,7 +530,7 @@ show(f"Year: {now.year}, Month: {now.month}, Day: {now.day}")
 
 **Duration literals** (already documented):
 
-```cake
+```suflae
 let timeout = 5s + 500ms
 let week = 7d
 let hour = 60m
@@ -545,7 +545,7 @@ let hour = 60m
 **Availability:** Both languages  
 **Implementation:** zlib, libbz2, liblzma, libarchive via FFI
 
-```cake
+```suflae
 import compression
 
 # Simple API
@@ -567,7 +567,7 @@ waitfor compression.decompress_file("large.txt.gz", "large.txt")
 
 **Formats:**
 
-```cake
+```suflae
 choice CompressionFormat:
     Gzip
     Bzip2
@@ -586,7 +586,7 @@ choice CompressionFormat:
 **Availability:** Both languages  
 **Implementation:** OpenSSL via FFI
 
-```cake
+```suflae
 import hashlib
 
 # Hashing
@@ -603,7 +603,7 @@ let signature = hashlib.hmac_sha256(message, key)
 **Availability:** Both languages  
 **Implementation:** OpenSSL or libsodium via FFI
 
-```cake
+```suflae
 import crypto
 
 # Symmetric encryption
@@ -625,7 +625,7 @@ let valid = crypto.verify(message, signature, public_key)
 **Availability:** Both languages  
 **Implementation:** OS crypto APIs
 
-```cake
+```suflae
 import random
 
 # Secure random bytes
@@ -648,7 +648,7 @@ let choice = random.choice(items)
 **Availability:** Both languages  
 **Implementation:** libsqlite3 via FFI
 
-```cake
+```suflae
 import sqlite
 
 # Open database
@@ -673,7 +673,7 @@ db.close()
 
 **Types:**
 
-```cake
+```suflae
 entity Database:
     recipe open(path: Text) -> Result<Database>
     recipe execute(sql: Text, params: List<Value>) -> Result<Void>
@@ -694,12 +694,12 @@ entity Row:
 
 ## Concurrency
 
-### Cake Concurrency
+### Suflae Concurrency
 
-**Availability:** Cake only  
+**Availability:** Suflae only  
 **Implementation:** libuv (async I/O) + libco (coroutines) + custom scheduler
 
-```cake
+```suflae
 import concurrency
 
 # Spawn tasks (green threads)
@@ -722,7 +722,7 @@ if task.is_done():
 
 **Types:**
 
-```cake
+```suflae
 entity Task<T>:
     suspended recipe wait() -> T  # Called via 'waitfor task'
     recipe is_done() -> Boolean
@@ -735,9 +735,9 @@ suspended recipe select_first<T>(tasks: List<Task<T>>) -> (T, List<Task<T>>)
 
 ### channels
 
-**Availability:** Cake only
+**Availability:** Suflae only
 
-```cake
+```suflae
 import channels
 
 # Create channel
@@ -765,7 +765,7 @@ sender.close()
 
 **Types:**
 
-```cake
+```suflae
 entity Sender<T>:
     recipe send(value: T)
     recipe try_send(value: T) -> Result<Void>
@@ -791,7 +791,7 @@ let data = Data().thread_share!()
 let thread = spawn_thread(worker, data)
 join_thread(thread)
 
-# Green threads (shared with Cake)
+# Green threads (shared with Suflae)
 spawn_task(worker, data)
 ```
 
@@ -803,7 +803,7 @@ spawn_task(worker, data)
 
 **Availability:** Both languages
 
-```cake
+```suflae
 import testing
 
 # Define tests
@@ -829,7 +829,7 @@ recipe assert_ne<T>(left: T, right: T, message: Text)
 **Run tests:**
 
 ```bash
-$ cake test
+$ suflae test
 Running 3 tests...
 ✓ addition works (0.1ms)
 ✓ string operations (0.2ms)
@@ -846,7 +846,7 @@ All tests passed (3/3)
 **Availability:** Both languages  
 **Implementation:** LLVM metadata
 
-```cake
+```suflae
 import runtime/compilerservice
 
 # Type information (compile-time)
@@ -873,7 +873,7 @@ let caller = compilerservice.get_caller_name()
 
 **Availability:** Both languages
 
-```cake
+```suflae
 import runtime/reflection
 
 # Runtime type info
@@ -975,7 +975,7 @@ let result = v1 + v2  # SIMD addition
 **Availability:** Both languages  
 **Implementation:** LLVM intrinsics + MPFR/libbf via FFI
 
-```cake
+```suflae
 import math
 
 # Basic operations
@@ -983,7 +983,7 @@ let x = math.sqrt(16.0)
 let y = math.sin(3.14159)
 let z = math.log(100.0)
 
-# Arbitrary precision (Cake)
+# Arbitrary precision (Suflae)
 let big = math.pow(Integer(2), Integer(1000))
 let precise = math.sqrt(Decimal("2.0"))
 ```
@@ -1000,7 +1000,7 @@ let precise = math.sqrt(Decimal("2.0"))
 - Compression (gzip, zip, tar, 7z, etc.)
 - Security (hashing, encryption, secure random)
 - Testing framework
-- Full concurrency support (Cake: green threads + channels, RazorForge: OS threads)
+- Full concurrency support (Suflae: green threads + channels, RazorForge: OS threads)
 - Systems programming (RazorForge: C FFI, unsafe operations, SIMD)
 
 All implemented via FFI to battle-tested C libraries, wrapped with ergonomic APIs for both languages.

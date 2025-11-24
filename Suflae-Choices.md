@@ -1,8 +1,8 @@
-# Choices in Cake
+# Choices in Suflae
 
 ## Overview
 
-A `choice` in Cake represents a value that can be one of a small, fixed set of **states** or options.
+A `choice` in Suflae represents a value that can be one of a small, fixed set of **states** or options.
 
 ## The "Why" of Choices
 
@@ -28,7 +28,7 @@ Think of a `choice` as a **light switch**:
 A `choice` is a simple value type used for clarity and type safety. It prevents you from accidentally using an invalid
 state.
 
-```cake
+```suflae
 choice AppStatus:
     LOADING,
     RUNNING,
@@ -65,7 +65,7 @@ when current_status:
 
 ## Example Usage
 
-```cake
+```suflae
 choice AppStatus:
     LOADING,
     RUNNING,
@@ -95,7 +95,7 @@ show(status != AppStatus.ERROR)    # Output: true
 
 ## Complete Example
 
-```cake
+```suflae
 choice UserRole:
     ADMIN,
     EDITOR,
@@ -142,7 +142,7 @@ for role in UserRole.all_cases:
 
 Choices work seamlessly with `when` expressions:
 
-```cake
+```suflae
 choice HttpStatus:
     OK,
     NOT_FOUND,
@@ -159,6 +159,6 @@ recipe handle_response(status: HttpStatus):
 
 ## See Also
 
-- [Cake Records](Cake-Records.md)—Value types with custom data
-- [Cake Entities](Cake-Entities.md)—Reference types with identity
-- [Cake Data Types](Cake-Data-Types.md)—Overview of the type system
+- [Suflae Records](Suflae-Records.md)—Value types with custom data
+- [Suflae Entities](Suflae-Entities.md)—Reference types with identity
+- [Suflae Data Types](Suflae-Data-Types.md)—Overview of the type system

@@ -1,16 +1,16 @@
 # Hello World Examples
 
-## Cake Version
+## Suflae Version
 
-```cake
-# hello.cake
-show("Hello from Cake! 🍰")
+```suflae
+# hello.sf
+show("Hello from Suflae! 🍰")
 ```
 
 ### Running:
 
 ```bash
-cake hello.cake
+suflae hello.sf
 ```
 
 ## RazorForge Version
@@ -33,9 +33,9 @@ razorforge build hello.rf
 
 ## Interactive Versions
 
-### Cake—With User Input
+### Suflae—With User Input
 
-```cake
+```suflae
 import Console/{show, input_line}
 
 recipe main():
@@ -46,7 +46,7 @@ recipe main():
         show("No name provided!")
         return
     
-    show(f"Hello, {name}! Welcome to Cake!")
+    show(f"Hello, {name}! Welcome to Suflae!")
 ```
 
 ### RazorForge—With Error Handling

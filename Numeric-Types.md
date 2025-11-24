@@ -9,7 +9,7 @@
 
 The `d` types use IEEE 754 decimal representation, avoiding binary rounding errors for decimal values.
 
-## Cake Numeric Types
+## Suflae Numeric Types
 
 ### Default Types
 
@@ -17,7 +17,7 @@ The `d` types use IEEE 754 decimal representation, avoiding binary rounding erro
 - **Decimal**: Arbitrary precision decimal (default for decimals)
 - **Fraction**: Exact rational numbers (result of Integer division)
 
-```cake
+```suflae
 let count = 42           # Integer (arbitrary precision)
 let price = 19.99        # Decimal (arbitrary precision)
 let ratio = 1 / 3        # Fraction (exact 1/3, not 0.333...)
@@ -29,7 +29,7 @@ let big = 999999999999999999999999  # No overflow!
 Available with explicit import:
 You can use `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`.
 
-```cake
+```suflae
 import std/fixed_width_numeral/{s32, f64, d128}
 
 recipe performance():

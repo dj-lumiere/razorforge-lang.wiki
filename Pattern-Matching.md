@@ -271,13 +271,13 @@ The compiler enforces:
    }
    ```
 
-## Cake Pattern Matching
+## Suflae Pattern Matching
 
-Cake uses Python-style syntax with automatic reference counting:
+Suflae uses Python-style syntax with automatic reference counting:
 
 ### `when` Expression with `=>`
 
-```cake
+```suflae
 when value:
     is None => show("Nothing"),
     is Integer i and i > 0 => show(f"Positive: {i}"),
@@ -288,7 +288,7 @@ when value:
 
 ### `unless` Pattern (Negative-First)
 
-```cake
+```suflae
 recipe process(data: Data?):
     unless data:
         show("No data")

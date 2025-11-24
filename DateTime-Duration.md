@@ -42,7 +42,7 @@ DateTime represents points in time:
 ```razorforge
 let now = DateTime.now()
 let epoch = DateTime.epoch()
-let custom = DateTime(2024, 12, 25, 15, 30, 0)
+let custom = DateTime(year: 2024, month: 12, day: 25, hour: 15, minute: 30, second: 0)
 
 # From timestamp
 let from_unix = DateTime.from_timestamp(1234567890)
@@ -71,10 +71,10 @@ let earlier = start - 30m
 let start = DateTime.now()
 do_work()
 let elapsed = DateTime.now() - start
-show("Took {elapsed.total_seconds()}s")
+show(f"Took {elapsed.total_seconds()}s")
 
 # Scheduling
-let meeting = DateTime(2024, 1, 15, 14, 0, 0)
+let meeting = DateTime(year: 2024, month: 1, day: 15, hour: 14, minute: 0, second: 0)
 let reminder = meeting - 15m  # 15 minutes before
 
 # Timeouts
@@ -82,11 +82,11 @@ let timeout = 5s
 let deadline = DateTime.now() + timeout
 ```
 
-## Cake Usage
+## Suflae Usage
 
-Cake has the same DateTime and Duration support:
+Suflae has the same DateTime and Duration support:
 
-```cake
+```suflae
 recipe schedule_task():
     let now = DateTime.now()
     let delay = 30s
@@ -96,5 +96,5 @@ recipe schedule_task():
         show("Invalid schedule time")
         return
     
-    show("Task scheduled for {run_at}")
+    show(f"Task scheduled for {run_at}")
 ```

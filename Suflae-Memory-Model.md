@@ -1,13 +1,13 @@
-# Cake Memory Model
+# Suflae Memory Model
 
 ## Automatic Memory Management
 
-Cake uses automatic reference counting with incremental garbage collection for cycle detection, compiled with AOT (
+Suflae uses automatic reference counting with incremental garbage collection for cycle detection, compiled with AOT (
 Ahead-of-Time) compilation and supporting live compilation for REPL.
 
 ## Concurrency Model
 
-See [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model) for detailed
+See [Suflae Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Concurrency-Model) for detailed
 information about thread-safety and async programming.
 
 Key points:
@@ -20,7 +20,7 @@ Key points:
 
 ### Automatic Sharing
 
-```cake
+```suflae
 let list1 = List<Integer>()
 let list2 = list1  # Automatically creates RC reference
 list2.push(42)     # Both list1 and list2 see the change
@@ -28,7 +28,7 @@ list2.push(42)     # Both list1 and list2 see the change
 
 ### Value Types Copy Automatically
 
-```cake
+```suflae
 record Point:
     x: Integer
     y: Integer
@@ -40,7 +40,7 @@ p2.x = 3     # p1.x is still 1
 
 ### Reference Types Share Automatically
 
-```cake
+```suflae
 entity Document:
     title: Text
     
@@ -56,7 +56,7 @@ doc2.title = "New"  # doc1.title is also "New"
 
 ### Automatic Cycle Handling
 
-```cake
+```suflae
 entity Node:
     next: Node?
     prev: Node?
@@ -80,10 +80,10 @@ node2.prev = node1  # Cycle created
 
 ### AOT Compilation
 
-Cake compiles to native code for production:
+Suflae compiles to native code for production:
 
 ```bash
-$ cake compile app.cake -o app
+$ suflae compile app.sf -o app
 $ ./app  # Native speed!
 ```
 
@@ -92,7 +92,7 @@ $ ./app  # Native speed!
 Interactive development with JIT-like experience:
 
 ```bash
-$ cake repl
+$ suflae repl
 >>> let x = 42
 >>> show(x * 2)
 84

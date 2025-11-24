@@ -436,7 +436,7 @@ danger! {
 
 ### eval(code: Text) -> Any
 
-Executes arbitrary RazorForge/Cake code at runtime. **ULTIMATE DANGER**—never use with user input!
+Executes arbitrary RazorForge/Suflae code at runtime. **ULTIMATE DANGER**—never use with user input!
 
 ```razorforge
 danger! {

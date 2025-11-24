@@ -1,6 +1,7 @@
-# Cake Data Types
+# Suflae Data Types
 
-Welcome to Cake's type system—simple, safe, and productive. Three core types let you model any application with clarity
+Welcome to Suflae's type system—simple, safe, and productive. Three core types let you model any application with
+clarity
 and confidence.
 
 ---
@@ -21,7 +22,7 @@ and confidence.
 
 **For simple values.** Coordinates, colors, settings.
 
-```cake
+```suflae
 record Point:
     x: f32
     y: f32
@@ -38,7 +39,7 @@ let p3 = p1 with { y: 5.0 }  # Point(x: 10.0, y: 5.0)
 show(Point(10.0, 20.0) == Point(10.0, 20.0))  # true
 ```
 
-**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Records)**
+**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Records)**
 
 ---
 
@@ -46,7 +47,7 @@ show(Point(10.0, 20.0) == Point(10.0, 20.0))  # true
 
 **For complex objects with identity.** Users, documents, connections.
 
-```cake
+```suflae
 entity User:
     name: Text
 
@@ -64,7 +65,7 @@ show(u1 === u2)  # true (same instance)
 
 **Automatic memory management:** Reference counting and garbage collection.
 
-**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)**
+**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Entities)**
 
 ---
 
@@ -72,7 +73,7 @@ show(u1 === u2)  # true (same instance)
 
 **For one of several states.** Status values, roles, modes.
 
-```cake
+```suflae
 choice AppStatus:
     LOADING,
     RUNNING,
@@ -85,18 +86,18 @@ when status:
     else => alert("Error occurred")
 ```
 
-**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices)**
+**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Choices)**
 
 ---
 
 ## Type System Principles
 
-### Universal Root: `CakeObject`
+### Universal Root: `SuflaeObject`
 
-All types inherit from `CakeObject`:
+All types inherit from `SuflaeObject`:
 
 ```
-CakeObject
+SuflaeObject
 ├── Integer, Decimal, Fraction
 ├── Boolean, Text
 ├── List<T>, Dict<K,V>, Set<T>
@@ -109,7 +110,7 @@ Numeric types interoperate automatically:
 
 **Hierarchy:** `Decimal` > `Fraction` > `Integer`
 
-```cake
+```suflae
 let a: Integer = 42
 let b: Decimal = 3.14
 let c = a + b  # Decimal (auto-promoted)
@@ -119,7 +120,7 @@ let c = a + b  # Decimal (auto-promoted)
 
 Use `?` for optional values:
 
-```cake
+```suflae
 let maybe: Integer? = try_get_value()
 unless maybe:
     return
@@ -143,16 +144,16 @@ unless maybe:
 
 ### Core Types
 
-- **[Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Records)** — Value types
-- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)** — Reference types
-- **[Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices)** — Enumerations
+- **[Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Records)** — Value types
+- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Entities)** — Reference types
+- **[Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Choices)** — Enumerations
 
 ### Related
 
 - **[Entity Access Modifiers](https://github.com/dj-lumiere/razorforge-lang/wiki/Entity-Access-Modifiers)** — Access
   control
-- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)** — ARC and GC
-- **[Concurrency](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)** — Thread safety
+- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Memory-Model)** — ARC and GC
+- **[Concurrency](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Concurrency-Model)** — Thread safety
 
 ---
 

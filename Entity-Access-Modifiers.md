@@ -2,14 +2,14 @@
 
 ## Overview
 
-Cake/RazorForge uses descriptive access modifiers that clearly express intent for entity members. This document covers
+Suflae/RazorForge uses descriptive access modifiers that clearly express intent for entity members. This document covers
 all access control mechanisms available for entities.
 
 ## Property Access Control
 
 You can specify different access levels for getters and setters using attributes:
 
-```cake
+```suflae
 entity Account:
     @[public get, private set]
     var balance: Decimal = 0.0  # Public read, private write
@@ -33,7 +33,7 @@ This allows fine-grained control over field access without writing explicit gett
 - Accessible only within the same instance
 - Cannot be accessed from outside the entity or other instances
 
-```cake
+```suflae
 entity BankAccount:
     private var balance: s32 = 0
     private var pin: Text = "0000"
@@ -47,7 +47,7 @@ entity BankAccount:
 - Accessible within the entity and its subclasses
 - Supports inheritance hierarchies
 
-```cake
+```suflae
 entity Vehicle:
     public(family) var engine: Text = "V6"
     public(family) recipe start_engine():
@@ -64,7 +64,7 @@ entity Car from Vehicle:
 - Accessible within the same module/package
 - Encapsulates implementation details at module level
 
-```cake
+```suflae
 entity DatabaseConnection:
     public(module) var connection_string: Text
     public(module) recipe connect():
@@ -77,7 +77,7 @@ entity DatabaseConnection:
 - Accessible from anywhere
 - The default visibility for entity members intended for external use
 
-```cake
+```suflae
 entity Calculator:
     public recipe add(a: s32, b: s32) -> s32:
         return a + b
@@ -89,7 +89,7 @@ entity Calculator:
 
 Use `common` for entity-level members shared across all instances:
 
-```cake
+```suflae
 entity Counter:
     common private var total_created: s32 = 0
     private var instance_id: s32
@@ -109,7 +109,7 @@ entity Counter:
 - Refers to the current instance (possessive form)
 - Use to access instance members, especially when names might be ambiguous
 
-```cake
+```suflae
 entity Person:
     public var name: Text
 
@@ -122,7 +122,7 @@ entity Person:
 - Refers to the parent entity
 - Use to call parent methods or access parent members
 
-```cake
+```suflae
 entity Animal:
     public recipe speak():
         # Base implementation
@@ -137,7 +137,7 @@ entity Dog from Animal:
 
 ## Complete Example
 
-```cake
+```suflae
 entity Employee:
     # Private data
     private var salary: Decimal

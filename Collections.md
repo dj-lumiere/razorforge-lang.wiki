@@ -3,7 +3,7 @@
 RazorForge provides a comprehensive set of collection types organized by memory model and use case. This guide covers
 all available collection types and their performance characteristics.
 
-**Note**: Collections marked with `*` are RazorForge-only. Unmarked collections are available in both Cake and
+**Note**: Collections marked with `*` are RazorForge-only. Unmarked collections are available in both Suflae and
 RazorForge.
 
 ## Table of Contents
@@ -29,7 +29,7 @@ Collections are organized by memory model:
 
 Value types use record semantics—they're copied by value and are immutable after creation.
 
-###        * ValueList<T, N>
+###         * ValueList<T, N>
 
 **RazorForge-only**. Fixed-size list with value semantics. Elements are copied when the list is copied.
 
@@ -38,7 +38,7 @@ let coords: ValueList<f64, 3> = [1.0, 2.0, 3.0]
 let copy = coords  # Copies all elements
 ```
 
-###        * ValueBitList<N>
+###         * ValueBitList<N>
 
 **RazorForge-only**. Fixed-size bit array with value semantics.
 
@@ -50,14 +50,14 @@ let flags: ValueBitList<8> = ValueBitList()
 ### ValueTuple<T...>
 
 Heterogeneous fixed-size collection with value semantics. Automatically used when all tuple elements are records.
-Available in both Cake and RazorForge.
+Available in both Suflae and RazorForge.
 
 ```razorforge
 let point: ValueTuple<s32, s32, f64> = (10, 20, 5.5)
 let x = point[0]  # 10
 ```
 
-###        * Slice<T>
+###         * Slice<T>
 
 **RazorForge-only**. A view into a contiguous sequence of elements. Does not own the data.
 
@@ -70,7 +70,7 @@ let view: Slice<s32> = list.as_slice()
 
 Fixed-size text types with value semantics. Available encodings:
 
-- `ValueText<N>`—32-bit per character (both Cake and RazorForge)
+- `ValueText<N>`—32-bit per character (both Suflae and RazorForge)
 - `ValueText8<N>`—8-bit per character (RazorForge-only)
 - `ValueText16<N>`—16-bit per character (RazorForge-only)
 
@@ -98,7 +98,7 @@ semantics, internal mutability).
 - **Memory location**—Prefers `persistent` space for globals, `dynamic` space for locals
 - **Requires persistent space** enabled in freestanding mode
 
-###        * FixedList<T, N>
+###         * FixedList<T, N>
 
 **RazorForge-only**. Fixed-capacity list that can grow up to N elements. Optimized for small sizes (typically ≤64
 elements).
@@ -111,7 +111,7 @@ let first = buffer[0]
 # buffer.push(...)  # Panics if capacity exceeded
 ```
 
-###        * FixedBitList<N>
+###         * FixedBitList<N>
 
 **RazorForge-only**. Fixed-size bit array with N bits. Optimized for small sizes (≤512 bits).
 
@@ -123,7 +123,7 @@ flags.clear(10)   # Set bit 10 to false
 if flags[0] { }   # Check bit value
 ```
 
-###        * FixedDict<K, V, N>
+###         * FixedDict<K, V, N>
 
 **RazorForge-only**. Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin Hood hashing.
 
@@ -135,7 +135,7 @@ let value = cache[ValueText("key")]  # 42
 if cache.is_full() { }    # Check capacity
 ```
 
-###        * FixedSet<T, N>
+###         * FixedSet<T, N>
 
 **RazorForge-only**. Fixed-capacity hash set with maximum N unique elements. Uses open addressing with Robin Hood
 hashing.
@@ -147,7 +147,7 @@ active.insert(5)  # No effect - already present
 if active.contains(5) { }
 ```
 
-###        * FixedDeque<T, N>
+###         * FixedDeque<T, N>
 
 **RazorForge-only**. Fixed-capacity double-ended queue implemented as circular buffer. O(1) operations at both ends.
 
@@ -159,7 +159,7 @@ let front = queue.pop_front()  # O(1)
 let back = queue.pop_back()    # O(1)
 ```
 
-###        * FixedText<N>, * FixedText8<N>, * FixedText16<N>
+###         * FixedText<N>, * FixedText8<N>, * FixedText16<N>
 
 **RazorForge-only**. Fixed-capacity text buffers with different character encodings. Can grow up to N characters.
 
@@ -355,13 +355,13 @@ deque.rotate_right(3)
 
 ## Entity Types (Heap-Allocated)
 
-Entity types are dynamic, growable collections allocated on the heap. Available in both Cake and RazorForge unless
+Entity types are dynamic, growable collections allocated on the heap. Available in both Suflae and RazorForge unless
 marked otherwise.
 
 ### List<T>
 
 Dynamic array (like std::vector or Vec). Grows by doubling capacity. O(1) amortized push/pop at end. Available in both
-Cake and RazorForge.
+Suflae and RazorForge.
 
 ```razorforge
 let items = List<s32>()
@@ -372,7 +372,7 @@ let first = items[0]
 
 ### BitList
 
-Growable bit vector, heap-allocated. Automatically resizes as needed. Available in both Cake and RazorForge.
+Growable bit vector, heap-allocated. Automatically resizes as needed. Available in both Suflae and RazorForge.
 
 ```razorforge
 let bits = BitList()
@@ -382,7 +382,8 @@ bits.push(false)
 
 ### Deque<T>
 
-Double-ended queue. O(1) operations at both ends. Implemented as circular buffer. Available in both Cake and RazorForge.
+Double-ended queue. O(1) operations at both ends. Implemented as circular buffer. Available in both Suflae and
+RazorForge.
 
 ```razorforge
 let queue = Deque<Task>()
@@ -393,7 +394,7 @@ queue.push_back(task2)   # O(1)
 ### Dict<K, V>
 
 Hash map. O(1) average insert/lookup/delete. Uses separate chaining with SortedDict for collision chains. Available in
-both Cake and RazorForge.
+both Suflae and RazorForge.
 
 ```razorforge
 let users = Dict<s32, User>()
@@ -409,7 +410,7 @@ collisions efficiently with ordered traversal.
 ### Set<T>
 
 Hash set for unique values. O(1) average insert/lookup/delete. Uses separate chaining with SortedSet for collision
-chains. Available in both Cake and RazorForge.
+chains. Available in both Suflae and RazorForge.
 
 ```razorforge
 let unique = Set<Text>()
@@ -424,7 +425,7 @@ collisions efficiently with ordered traversal.
 
 ### SortedDict<K, V>
 
-B-tree map. Keys always sorted, O(log n) operations, efficient iteration in sorted order. Available in both Cake and
+B-tree map. Keys always sorted, O(log n) operations, efficient iteration in sorted order. Available in both Suflae and
 RazorForge.
 
 ```razorforge
@@ -439,7 +440,7 @@ for (name, user) in sorted_users.iter() {
 
 ### SortedSet<T>
 
-B-tree set. Always sorted, O(log n) operations. Range queries efficient. Supports indexing. Available in both Cake and
+B-tree set. Always sorted, O(log n) operations. Range queries efficient. Supports indexing. Available in both Suflae and
 RazorForge.
 
 ```razorforge
@@ -453,7 +454,8 @@ let range = sorted.range(1, 10)  # Get all values 1-10
 
 ### SortedList<T>
 
-B-tree that allows duplicates. Maintains sort order, supports O(log n) indexing. Available in both Cake and RazorForge.
+B-tree that allows duplicates. Maintains sort order, supports O(log n) indexing. Available in both Suflae and
+RazorForge.
 
 ```razorforge
 let grades = SortedList<f64>()
@@ -464,7 +466,7 @@ let median = grades[grades.len() / 2]  # O(log n) access
 
 ### PriorityQueue<TElement, TPriority>
 
-Binary min-heap by default. O(log n) insert/extract-min. For task scheduling, pathfinding. Available in both Cake and
+Binary min-heap by default. O(log n) insert/extract-min. For task scheduling, pathfinding. Available in both Suflae and
 RazorForge.
 
 ```razorforge
@@ -477,7 +479,7 @@ let next = tasks.pop!()  # Gets highest priority (lowest number)
 ### Tuple<T...>
 
 Heterogeneous fixed-size collection, entity under the hood. Used when tuple contains non-record types. Available in both
-Cake and RazorForge.
+Suflae and RazorForge.
 
 ```razorforge
 let mixed: Tuple<s32, Text, List<s32>> = (42, "hello", List())
@@ -489,7 +491,7 @@ let second = mixed[1]  # "hello"
 
 Dynamic text types implemented as `List<letter>`. Heap-allocated, growable.
 
-- `Text`—32-bit per character (both Cake and RazorForge)
+- `Text`—32-bit per character (both Suflae and RazorForge)
 - `Text8`—8-bit per character (RazorForge-only)
 - `Text16`—16-bit per character (RazorForge-only)
 

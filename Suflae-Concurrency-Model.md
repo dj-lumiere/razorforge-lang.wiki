@@ -1,8 +1,8 @@
-# Cake Concurrency Model
+# Suflae Concurrency Model
 
 ## Overview
 
-Cake uses the **actor model** for concurrency—a proven approach from languages like Erlang, Elixir, and Swift. Each
+Suflae uses the **actor model** for concurrency—a proven approach from languages like Erlang, Elixir, and Swift. Each
 `shared` entity runs in its own thread, processing messages one at a time. This eliminates race conditions while keeping
 the syntax simple.
 
@@ -29,7 +29,7 @@ An **actor** is an isolated unit of computation with:
 
 Use the `shared` keyword to create an actor:
 
-```cake
+```suflae
 entity Counter:
     value: s32
 
@@ -52,7 +52,7 @@ shared let counter = Counter(value: 0)
 
 ### Sending Messages (Method Calls)
 
-```cake
+```suflae
 shared let counter = Counter(value: 0)
 
 # These method calls become messages
@@ -70,7 +70,7 @@ let value = counter.get()  # Sends "get" message, waits for response
 
 ### Example: Safe Counter
 
-```cake
+```suflae
 entity Counter:
     value: s32
 
@@ -107,7 +107,7 @@ show(counter.get())  # Output: 1000
 
 ### Regular Entity (Single-threaded)
 
-```cake
+```suflae
 entity Document:
     title: Text
     pages: List<Page>
@@ -125,7 +125,7 @@ doc.title = "Updated"  # Direct field access, fast
 
 ### Shared Actor (Multi-threaded)
 
-```cake
+```suflae
 shared let doc = Document(title: "Report", pages: [])
 
 # Method calls only (field access forbidden)
@@ -145,7 +145,7 @@ let title = doc.get_title()  # Sends message, waits for response
 
 **Regular entities:** Direct field access allowed
 
-```cake
+```suflae
 let doc = Document(title: "Report", pages: [])
 doc.title = "Updated"  # OK
 let t = doc.title  # OK
@@ -153,7 +153,7 @@ let t = doc.title  # OK
 
 **Shared actors:** Field access forbidden
 
-```cake
+```suflae
 shared let doc = Document(title: "Report", pages: [])
 # doc.title = "Updated"  # ERROR: Cannot access fields on shared entity
 # let t = doc.title  # ERROR: Cannot access fields on shared entity
@@ -170,7 +170,7 @@ message-passing explicit and atomic.
 
 **The problem with field access:**
 
-```cake
+```suflae
 # This would be broken with field access:
 if shared_account.balance >= 100:  # Read message 1
     shared_account.balance -= 100  # Write message 2
@@ -179,7 +179,7 @@ if shared_account.balance >= 100:  # Read message 1
 
 **The solution: Atomic methods**
 
-```cake
+```suflae
 entity BankAccount:
     balance: s32
 
@@ -203,7 +203,7 @@ if account.withdraw_if_available(100):
 
 Use `spawn_task` to run code concurrently:
 
-```cake
+```suflae
 suspended recipe worker(name: Text):
     show("Worker {name} started")
     # Do work...
@@ -217,7 +217,7 @@ spawn_task(worker, "Bob")
 
 Actors can be safely shared across tasks:
 
-```cake
+```suflae
 shared let counter = Counter(value: 0)
 
 # Multiple tasks can access the same actor
@@ -233,7 +233,7 @@ All tasks send messages to the same actor, which processes them serially.
 
 ## No Exposed Channels
 
-**Channels are NOT exposed in Cake.** They're used internally to implement the actor model, but you don't use them
+**Channels are NOT exposed in Suflae.** They're used internally to implement the actor model, but you don't use them
 directly.
 
 **Why:**
@@ -251,9 +251,9 @@ tx.send(msg)
 rx.receive()
 ```
 
-**In Cake, just use actors:**
+**In Suflae, just use actors:**
 
-```cake
+```suflae
 # Want to send messages? Use an actor
 entity MessageHandler:
     messages: List<Message>
@@ -284,7 +284,7 @@ multiple tasks.
 
 ### Worker Pool
 
-```cake
+```suflae
 record Task:
     id: s32
     data: Text
@@ -322,7 +322,7 @@ for task in tasks:
 
 ### Shared Cache Actor
 
-```cake
+```suflae
 entity Cache:
     data: Dict<Text, Text>
 
@@ -348,7 +348,7 @@ suspended recipe fetch_with_cache(key: Text) -> Text:
 
 ### Counter Service
 
-```cake
+```suflae
 entity Counter:
     counts: Dict<Text, s32>
 
@@ -372,7 +372,7 @@ for i in 0 to 100:
 
 ## Comparison with RazorForge
 
-| Aspect           | Cake (Actor Model)     | RazorForge (Primitives)                  |
+| Aspect           | Suflae (Actor Model)   | RazorForge (Primitives)                  |
 |------------------|------------------------|------------------------------------------|
 | **Philosophy**   | "Just use actors"      | "Choose your primitive"                  |
 | **Primitives**   | Actors only            | Atomics, Mutex, Channels, Weak refs      |
@@ -411,9 +411,9 @@ tx.send(msg)
 - More verbose but more control
 - For systems programming
 
-### Cake: Actor Model Only
+### Suflae: Actor Model Only
 
-```cake
+```suflae
 shared let counter = Counter(value: 0)
 
 # Method calls are messages (no explicit locking)
@@ -460,14 +460,14 @@ counter.increment()
 
 The compiler enforces actor rules:
 
-```cake
+```suflae
 shared let counter = Counter(value: 0)
 counter.value = 100
 ```
 
 ```
 Error: Cannot access field 'value' on shared entity
-  --> main.cake:15:9
+  --> main.sf:15:9
    |
 15 |     counter.value = 100
    |     ^^^^^^^^^^^^^ shared entities must use methods, not field access
@@ -503,14 +503,14 @@ Then call:
 
 **Need channels?**
 
-- Channels are not exposed in Cake
+- Channels are not exposed in Suflae
 - Use RazorForge if you need low-level channel primitives
 
 ## Summary
 
-Cake provides **one concurrency model: actors.**
+Suflae provides **one concurrency model: actors.**
 
-```cake
+```suflae
 # Define an entity
 entity MyService:
     state: s32
@@ -531,5 +531,6 @@ service.do_thing()  # Safe, no locks needed!
 
 **No channels, no locks, no atomics—just actors.**
 
-For complex concurrency needs, use RazorForge's low-level primitives. For application development, Cake's actors are all
+For complex concurrency needs, use RazorForge's low-level primitives. For application development, Suflae's actors are
+all
 you need.

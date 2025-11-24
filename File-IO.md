@@ -96,18 +96,18 @@ using check_open("uncertain.txt", mode: FileIO.Read) as file {
 }
 ```
 
-## Cake Simplifications
+## Suflae Simplifications
 
-In Cake, file I/O is even simpler:
+In Suflae, file I/O is even simpler:
 
-```cake
+```suflae
 # Read file
 using open("data.txt", mode: FileIO.Read) as file:
     let content = file.read_all()
 
 # Write file  
 using open("output.txt", mode: FileIO.Write) as file:
-    file.write("Hello from Cake!")
+    file.write("Hello from Suflae!")
 
 # Append to file
 using open("log.txt", mode: FileIO.Append) as file:

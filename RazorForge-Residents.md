@@ -1,6 +1,6 @@
 # Residents in RazorForge
 
-**RazorForge Only** - The `resident` keyword is not available in Cake.
+**RazorForge Only** - The `resident` keyword is not available in Suflae.
 
 ## Table of Contents
 

@@ -6,8 +6,8 @@ We believe that a modern programming language is incomplete without a first-clas
 language should not just have a powerful compiler; it should feel intuitive and empowering within an Integrated
 Development Environment (IDE).
 
-Cake and RazorForge were designed from the ground up with the IDE in mind. Our core philosophies—"Developer
-Happiness" in Cake and "Explicit over Implicit" in RazorForge—extend directly to how your editor understands,
+Suflae and RazorForge were designed from the ground up with the IDE in mind. Our core philosophies—"Developer
+Happiness" in Suflae and "Explicit over Implicit" in RazorForge—extend directly to how your editor understands,
 helps, and guides you. The goal is to make the IDE an active partner in the development process, helping you write
 correct, maintainable, and efficient code.
 
@@ -20,7 +20,7 @@ This is achieved through several key principles:
 - Deep Understanding of the Memory Model: The IDE doesn't just see text; it understands RazorForge's unique memory
   tokens and visually represents their state.
 - Seamless Refactoring: Tools that allow you to restructure your code with confidence.
-- Integrated Debugging: A debugger that understands the nuances of both Cake's async model and RazorForge's low-level
+- Integrated Debugging: A debugger that understands the nuances of both Suflae's async model and RazorForge's low-level
   control.
 
 ## Feature Showcase
@@ -39,9 +39,9 @@ It's greyed out with a strikethrough, and hovering over it explains exactly wher
 provides an immediate, visual feedback loop that turns a complex memory model into an intuitive experience. You
 don't just learn the rules; you see them in action.
 
-### 2. Context-Aware Assists (Cake)
+### 2. Context-Aware Assists (Suflae)
 
-Cake's compiler is designed to provide helpful, actionable error messages. The IDE turns these suggestions into
+Suflae's compiler is designed to provide helpful, actionable error messages. The IDE turns these suggestions into
 interactive fixes.
 
 **One-Click Correctness**
@@ -89,7 +89,7 @@ between your code and its documentation.
 
 ## The Vision: A Language-Aware IDE
 
-Our goal is to create an IDE experience that is deeply aware of the unique features and philosophies of Cake and
+Our goal is to create an IDE experience that is deeply aware of the unique features and philosophies of Suflae and
 RazorForge. By providing visual feedback for memory management, interactive compiler assists, and clear warnings for
 unsafe code, we reduce the cognitive load on the developer and help prevent bugs before they are ever compiled.
 

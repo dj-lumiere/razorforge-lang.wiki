@@ -1,8 +1,8 @@
-# Choosing Between RazorForge and Cake
+# Choosing Between RazorForge and Suflae
 
 ## Quick Decision Guide
 
-### Use Cake When:
+### Use Suflae When:
 
 - Building web applications
 - Writing scripts or tools
@@ -26,13 +26,13 @@
 
 ### Use Both When:
 
-- Building large applications (Cake for business logic, RazorForge for hot paths)
-- Creating games (Cake for game logic, RazorForge for engine)
-- System integration (Cake for orchestration, RazorForge for native interop)
+- Building large applications (Suflae for business logic, RazorForge for hot paths)
+- Creating games (Suflae for game logic, RazorForge for engine)
+- System integration (Suflae for orchestration, RazorForge for native interop)
 
 ## Use Case Comparison
 
-| Need              | Cake                | RazorForge       |
+| Need              | Suflae              | RazorForge       |
 |-------------------|---------------------|------------------|
 | Quick prototyping | ✅ Excellent         | ❌ Too verbose    |
 | Memory control    | ❌ Automatic only    | ✅ Full control   |
@@ -45,22 +45,22 @@
 
 ## Feature Comparison
 
-| Feature                     | Cake | RazorForge Normal | RazorForge Danger |
-|-----------------------------|------|-------------------|-------------------|
-| Core Application Features¹  | ✅    | ✅                 | ✅                 |
-| Performance Value Types²    | ✅³   | ✅                 | ✅                 |
-| Explicit Systems Control⁴   | ❌    | ✅                 | ✅                 |
-| Unsafe Memory Manipulation⁵ | ❌    | ❌                 | ✅                 |
+| Feature                     | Suflae | RazorForge Normal | RazorForge Danger |
+|-----------------------------|--------|-------------------|-------------------|
+| Core Application Features¹  | ✅      | ✅                 | ✅                 |
+| Performance Value Types²    | ✅³     | ✅                 | ✅                 |
+| Explicit Systems Control⁴   | ❌      | ✅                 | ✅                 |
+| Unsafe Memory Manipulation⁵ | ❌      | ❌                 | ✅                 |
 
 Feature Group Details  
 ¹ Core Application Features: Includes arbitrary-precision math, collections, `Maybe<T>`/`Result<T>`,
 compiler service, reflection, the default `Text`/`letter` (32-bit) type, `Duration`/`MemorySize` literals,
-concurrency features (with automatic `shared` keyword in Cake), and file system API.
+concurrency features (with automatic `shared` keyword in Suflae), and file system API.
 
 ² Performance Value Types: `record`s, fixed-size collections (`Array`, `BitArray`, `ValueList`, `ValueTuple`),
 and fixed-width numeric types†.
 
-³ In Cake, these features are opt-in via explicit imports (e.g., `import std/numerics/{s32, f64}`).
+³ In Suflae, these features are opt-in via explicit imports (e.g., `import std/numerics/{s32, f64}`).
 
 ⁴ Explicit Systems Control: Manual token-based memory management (`hijack!`, `share!`, `thread_share!`),
 all fixed-width numeric types‡, SIMD, and advanced compile-time features.

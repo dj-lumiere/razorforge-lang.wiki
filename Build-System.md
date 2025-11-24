@@ -1,8 +1,9 @@
 # The Build System: A Comprehensive Guide
 
-The Cake and RazorForge ecosystem is built around a powerful, modern build system designed for clarity, reproducibility,
+The Suflae and RazorForge ecosystem is built around a powerful, modern build system designed for clarity,
+reproducibility,
 and developer happiness. Inspired by best-in-class tools like Rust's Cargo, our build system uses a declarative manifest
-file (`cake.toml` or `razorforge.toml`) to manage every aspect of your project.
+file (`suflae.toml` or `razorforge.toml`) to manage every aspect of your project.
 
 This approach aligns with our core philosophies:
 
@@ -11,7 +12,7 @@ This approach aligns with our core philosophies:
 - **Reduces Total Development Cost**: A robust and reproducible build system saves countless hours of debugging and
   configuration management.
 
-## The Manifest File: `cake.toml` / `razorforge.toml`
+## The Manifest File: `suflae.toml` / `razorforge.toml`
 
 For any non-trivial project, a TOML-based manifest file is the single source of truth. We chose TOML over JSON for its
 superior readability, support for comments, and its status as an industry standard for project configuration.
@@ -94,7 +95,7 @@ clear, intent-driven **optimization profiles**.
 - **`release-space`**: For minimum binary size. Enables aggressive size-reduction techniques, critical for embedded
   systems and web deployment.
 
-## The Lock File: `cake.lock` / `razorforge.lock`
+## The Lock File: `suflae.lock` / `razorforge.lock`
 
 To ensure builds are 100% reproducible, the build tool generates a `*.lock` file the first time you build a project.
 This file contains the exact versions and checksums of every dependency used.
@@ -112,7 +113,7 @@ A rich set of CLI commands provides a seamless developer experience.
 | Command                        | Purpose                                                                  |
 |:-------------------------------|:-------------------------------------------------------------------------|
 | `forge new <name>`             | Create a new RazorForge project.                                         |
-| `bake new <name>`              | Create a new Cake project.                                               |
+| `bake new <name>`              | Create a new Suflae project.                                             |
 | `forge build`                  | Build the project (defaults to debug or release profile).                |
 | `forge build --profile <name>` | Build using a specific profile (e.g., `release-time`).                   |
 | `forge run`                    | Build and run the executable target.                                     |
@@ -129,15 +130,15 @@ A rich set of CLI commands provides a seamless developer experience.
 For learning, quick experiments, or simple scripts, you don't need a manifest file. The tools can execute single files
 directly.
 
-Directly compile and run a single Cake script:
+Directly compile and run a single Suflae script:
 
 ```bash
-bake my_script.cake
+bake my_script.sf
 ```
 
 You can even use a shebang for executable scripts:
 
 ```bash
 #!/usr/bin/env bake
-show("Hello from a Cake script! 🍰")
+show("Hello from a Suflae script! 🍰")
 ```

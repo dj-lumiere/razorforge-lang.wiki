@@ -1,8 +1,8 @@
-# Entities in Cake
+# Entities in Suflae
 
 ## Overview
 
-An `entity` in Cake is a **reference type with automatic shared semantics**, designed for representing complex objects
+An `entity` in Suflae is a **reference type with automatic shared semantics**, designed for representing complex objects
 with unique identity that persist over time and can be shared across your application.
 
 ## The "Why" of Entities
@@ -29,7 +29,7 @@ Think of an `entity` as a **steel beam** in a building:
 
 When you assign an entity, you automatically create a **shared reference** to the original object:
 
-```cake
+```suflae
 entity User:
     name: Text
 
@@ -47,7 +47,7 @@ show(u1.name)  # Output: "Alice Smith"
 
 ### Automatic Memory Management
 
-Entities are managed by Cake's **Reference Counting (RC) / Atomic Reference Counting (ARC)** and **incremental garbage
+Entities are managed by Suflae's **Reference Counting (RC) / Atomic Reference Counting (ARC)** and **incremental garbage
 collector**:
 
 - Memory is automatically allocated when you create an entity
@@ -59,7 +59,7 @@ collector**:
 
 Entities support both value equality and reference equality:
 
-```cake
+```suflae
 entity Document:
     title: Text
 
@@ -78,7 +78,7 @@ show(doc1 === doc3)  # Output: true (same object)
 
 ## Basic Entity Declaration
 
-```cake
+```suflae
 entity User:
     # Entity body here
     pass
@@ -90,7 +90,7 @@ entity User:
 
 Entities are **not thread-safe by default** for performance:
 
-```cake
+```suflae
 entity Counter:
     value: Integer = 0
 
@@ -102,7 +102,7 @@ entity Counter:
 
 Use the `shared` keyword to make entities thread-safe:
 
-```cake
+```suflae
 entity ThreadSafeCounter:
     value: Integer = 0
 
@@ -136,7 +136,7 @@ thread_safe_counter.increment()
 
 ## Example: Complete Entity
 
-```cake
+```suflae
 entity ShoppingCart:
     private var items: List<Item> = []
     private var total: Decimal = 0.0
@@ -175,7 +175,7 @@ show(cart.get_total())  # Output: 32.98 (both references see the same cart)
 | **Use case**  | Complex objects with identity | Simple values           |
 | **Analogy**   | Steel Beam                    | Brick                   |
 
-```cake
+```suflae
 entity UserEntity:
     name: Text
 
@@ -196,6 +196,6 @@ show(r1.name)  # Output: "Alice"
 ## See Also
 
 - [Entity Access Modifiers](Entity-Access-Modifiers.md)—Detailed guide on access control
-- [Cake Data Types](Cake-Data-Types.md)—Overview of the three-type system
-- [Cake Memory Model](Cake-Memory-Model.md)—Details on ARC and garbage collection
-- [Cake Concurrency Model](Cake-Concurrency-Model.md)—Thread safety with `shared` keyword
+- [Suflae Data Types](Suflae-Data-Types.md)—Overview of the three-type system
+- [Suflae Memory Model](Suflae-Memory-Model.md)—Details on ARC and garbage collection
+- [Suflae Concurrency Model](Suflae-Concurrency-Model.md)—Thread safety with `shared` keyword

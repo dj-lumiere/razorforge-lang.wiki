@@ -2,7 +2,7 @@
 
 ## Overview
 
-RazorForge/Cake provides LINQ-style iteration operations for collections. All operations work with lambdas that can
+RazorForge/Suflae provides LINQ-style iteration operations for collections. All operations work with lambdas that can
 capture copyable or sharable objects from their environment, and chain fluently.
 
 ### Lambda Capture Rules
@@ -22,9 +22,9 @@ let numbers = [50, 120, 80, 200]
 let large_numbers = numbers.where(n => n > threshold)
 ```
 
-#### Capture Semantics in Cake
+#### Capture Semantics in Suflae
 
-In Cake, the capture behavior is automatic and safe:
+In Suflae, the capture behavior is automatic and safe:
 
 - Capturing a `record`: The `record` is copied by value into the lambda. The lambda works with an independent copy,
   ensuring

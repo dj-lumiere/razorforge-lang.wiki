@@ -1,6 +1,7 @@
-# RazorForge and Cake Programming Languages
+# RazorForge and Suflae Programming Languages
 
-Welcome to the official wiki for the Cake and RazorForge ecosystem—a new generation of programming languages designed to
+Welcome to the official wiki for the Suflae and RazorForge ecosystem—a new generation of programming languages designed
+to
 bridge the world of high-productivity applications and high-performance systems.
 
 ## The Vision: A Smooth Gradient
@@ -19,7 +20,7 @@ New to our languages? Start here:
 
 - **[Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)**—Our design principles and values
 - **[Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)**—The smooth gradient vision
-- **[Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)**—Cake vs
+- **[Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)**—Suflae vs
   RazorForge: Which is right for you?
 - **[Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)**—Your first program in both
   languages
@@ -31,7 +32,7 @@ New to our languages? Start here:
 
 ## 📚 Core Language Features
 
-Features shared by both Cake and RazorForge:
+Features shared by both Suflae and RazorForge:
 
 ### Type System & Data Structures
 
@@ -95,22 +96,22 @@ Features shared by both Cake and RazorForge:
 
 ---
 
-## 🍰 Cake: Application Development Language
+## 🍰 Suflae: Application Development Language
 
 **"Make Programming Sweet Again"**—A productivity-first language for building modern applications quickly and safely.
 
 ### Core Concepts
 
-- **[Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)**—Introduction to Cake
-- **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types)**—Cake's simplified type system
-- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)**—Automatic memory management
-- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)**—Reference types and object
+- **[Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Overview)**—Introduction to Suflae
+- **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Data-Types)**—Suflae's simplified type system
+- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Memory-Model)**—Automatic memory management
+- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Entities)**—Reference types and object
   lifecycle
-- **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Code-Style)**—Cake coding conventions
+- **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Code-Style)**—Suflae coding conventions
 
 ### Concurrency
 
-- **[Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)**—Easy parallelism
+- **[Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Concurrency-Model)**—Easy parallelism
   with `shared` keyword
 
 ---
@@ -150,51 +151,56 @@ Features shared by both Cake and RazorForge:
 
 ### I'm Building...
 
-**Web Applications / Services** → Start with **[Cake](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)**
+**Web Applications / Services** → Start with *
+*[Suflae](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Overview)**
 
 - High productivity, automatic memory management
 - Easy concurrency with `shared` keyword
 
-**Game Engines / Systems Software** → Start with **[RazorForge](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)**
+**Game Engines / Systems Software** → Start with *
+*[RazorForge](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)**
 
 - Precise memory control with theatrical memory model
 - Zero-cost abstractions
 
-**Embedded Systems / Firmware** → Use **[RazorForge Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)**
+**Embedded Systems / Firmware** → Use *
+*[RazorForge Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)**
 
 - Bare metal programming
 - Custom runtime and memory layout
 
 **Command-Line Tools** → Either language works!
 
-- **Cake** for quick development
+- **Suflae** for quick development
 - **RazorForge** for maximum performance
 
 ---
 
 ## 📚 Learning Paths
 
-### Path 1: Application Developer (Cake)
+### Path 1: Application Developer (Suflae)
 
 1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)—First program
-2. [Cake Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Overview)—Language introduction
-3. [Cake Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types)—Understanding types
+2. [Suflae Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Overview)—Language introduction
+3. [Suflae Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Data-Types)—Understanding types
 4. [Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)—Control flow
 5. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Data structures
-6. [Cake Concurrency](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model)—Parallel programming
+6. [Suflae Concurrency](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Concurrency-Model)—Parallel
+   programming
 
 ### Path 2: Systems Programmer (RazorForge)
 
 1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)—First program
 2. [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)—Type system
-3. [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Memory management
+3. [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Memory
+   management
 4. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Including fixed collections
 5. [Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)—Embedded programming
 6. [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)—Bare metal
 
-### Path 3: From Cake to RazorForge (The Smooth Gradient)
+### Path 3: From Suflae to RazorForge (The Smooth Gradient)
 
-1. Master Cake basics
+1. Master Suflae basics
 2. Read [Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)
 3. Learn [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)
 4. Understand [Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)
@@ -205,11 +211,17 @@ Features shared by both Cake and RazorForge:
 
 ## 🆘 Need Help?
 
-- **Language Design Questions**: See [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy) and [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)
-- **Syntax Questions**: Check [Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)
-- **Memory Management**: Read [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model) or [Cake Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Memory-Model)
-- **Performance**: Explore [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) performance characteristics
-- **Embedded Systems**: Start with [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)
+- **Language Design Questions**: See [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
+  and [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)
+- **Syntax Questions**:
+  Check [Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)
+- **Memory Management**:
+  Read [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)
+  or [Suflae Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Memory-Model)
+- **Performance**: Explore [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) performance
+  characteristics
+- **Embedded Systems**: Start
+  with [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)
 
 ---
 

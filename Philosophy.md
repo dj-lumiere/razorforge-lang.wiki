@@ -82,7 +82,7 @@ Unlike other languages:
 - ❌ No mandatory dynamic dispatch (only if you use protocols)
 - ❌ No global scheduler overhead (only if you spawn threads)
 
-**Cake exception:** GC is always present, but that's explicit in the language choice.
+**Suflae exception:** GC is always present, but that's explicit in the language choice.
 
 ## Memory Management Philosophy
 
@@ -113,7 +113,7 @@ We believe memory management requires **different tools for different jobs**.
 - No hidden moves, no lifetime annotations
 - Complexity is necessary but honest
 
-### Cake: Automatic Simplicity
+### Suflae: Automatic Simplicity
 
 **When you need:**
 
@@ -144,7 +144,7 @@ We believe memory management requires **different tools for different jobs**.
 - Developer cost: Higher (explicit everything)
 - Best for: Systems, drivers, real-time, high performance
 
-**Cake:**
+**Suflae:**
 
 - Runtime cost: Low (GC pauses 1-10ms)
 - Developer cost: Lower (automatic memory)
@@ -191,7 +191,7 @@ We believe memory management requires **different tools for different jobs**.
 
 **Code should read like intent:**
 
-```cake
+```suflae
 # Clear intent
 let sorted = SortedDict<Text, User>()
 let queue = PriorityQueue<Task>()
@@ -217,13 +217,13 @@ danger! {
 }
 ```
 
-**Cake:**
+**Suflae:**
 
-```cake
+```suflae
 # Always safe (GC prevents use-after-free)
 let item = list[i]  # Bounds checked
 
-# No unsafe escape hatch in Cake
+# No unsafe escape hatch in Suflae
 # Use RazorForge if you need it
 ```
 
@@ -272,7 +272,7 @@ We rejected the "one language for everything" approach.
 
 - Memory management requires different tools for different problems
 - Systems programming needs control (RazorForge)
-- Application programming needs convenience (Cake)
+- Application programming needs convenience (Suflae)
 - Trying to do both in one language creates compromise and complexity
 
 **Better:** Two focused languages that excel at their domains.
@@ -284,7 +284,7 @@ We rejected the "one language for everything" approach.
 - Same keywords where possible (`recipe`, `entity`, `record`, `choice`)
 - Same control flow (`when`, `loop`, `for`)
 - Same pattern matching
-- Same standard library (Cake imports RazorForge modules)
+- Same standard library (Suflae imports RazorForge modules)
 
 **Differences only where necessary:**
 
@@ -294,8 +294,8 @@ We rejected the "one language for everything" approach.
 
 ### Learn Once, Use Twice
 
-**Know RazorForge?** Most syntax transfers to Cake.
-**Know Cake?** Understand 80% of RazorForge.
+**Know RazorForge?** Most syntax transfers to Suflae.
+**Know Suflae?** Understand 80% of RazorForge.
 
 ## Design Anti-Patterns We Avoid
 
@@ -329,7 +329,7 @@ We're not C++ accumulating 50 years of cruft. Breaking changes are acceptable if
 
 ### ❌ "Simple" Means "Weak"
 
-Cake is straightforward but powerful. Simplicity in syntax, power in semantics.
+Suflae is straightforward but powerful. Simplicity in syntax, power in semantics.
 
 ### ❌ "Powerful" Means "Obscure"
 
@@ -346,7 +346,7 @@ RazorForge is powerful but explicit. Power through control, not magic.
 - Performance is predictable (no hidden costs)
 - **Writing low-level code feels empowering, not painful**
 
-**For Cake:**
+**For Suflae:**
 
 - Application developers choose it over Python/Go (faster than Python, simpler than Go)
 - Memory leaks are impossible (GC handles it)

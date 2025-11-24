@@ -27,7 +27,7 @@ A single character value. All text types are generic over these letter types:
 
 **Important**: A `letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single visible
 character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed of
-multiple `letter` values. Neither RazorForge nor Cake support grapheme cluster separation.
+multiple `letter` values. Neither RazorForge nor Suflae support grapheme cluster separation.
 
 Most code should use `letter` for simplicity and O(1) indexing.
 
@@ -159,6 +159,7 @@ use `FixedTextBuffer<T, N>`.
 ```razorforge
 # Generic syntax - explicit type parameters required
 let message: FixedText<letter, 64> = FixedText("Hello, World!")
+show(message.length()) # 12
 # message.extend("!")  # ERROR: FixedText is immutable
 # Maximum 64 characters (32 bits per character, UTF-32 default)
 
@@ -454,19 +455,19 @@ let num_str = locale.format_number(1234.56)
 # DE: "1.234,56"
 ```
 
-## Cake Simplifications
+## Suflae Simplifications
 
-Cake provides convenient aliases for the most common text types:
+Suflae provides convenient aliases for the most common text types:
 
-| Cake Alias   | Equivalent To         | Description                            |
+| Suflae Alias | Equivalent To         | Description                            |
 |:-------------|:----------------------|:---------------------------------------|
 | `Bytes`      | `Text<letter8>`       | Immutable 8-bit text (UTF-8 default)   |
 | `ByteBuffer` | `TextBuffer<letter8>` | Mutable 8-bit text buffer              |
 | `Text`       | `Text<letter>`        | Immutable 32-bit text (UTF-32 default) |
 | `TextBuffer` | `TextBuffer<letter>`  | Mutable 32-bit text buffer             |
 
-```cake
-# Using Cake's convenient aliases
+```suflae
+# Using Suflae's convenient aliases
 let message: Text = "Hello, 世界!"         # Immutable 32-bit (UTF-32 default)
 let utf8: Bytes = "Hello"                  # Immutable 8-bit (UTF-8 default)
 
@@ -484,10 +485,10 @@ let immutable: Text = "Hello"
 # immutable[0] = 'h'  # ERROR: Text is immutable
 
 # You can still use explicit generic syntax if needed
-let explicit: Text<letter16> = "Text"      # 16-bit (UTF-16 default, less common in Cake)
+let explicit: Text<letter16> = "Text"      # 16-bit (UTF-16 default, less common in Suflae)
 ```
 
-**Cake simplifies text handling by:**
+**Suflae simplifies text handling by:**
 
 - Providing aliases for common cases (32-bit and 8-bit)
 - Making 32-bit (UTF-32 default) the default with `Text`/`TextBuffer`

@@ -87,14 +87,14 @@ external "C" recipe razorforge_add(a: cint, b: cint) -> cint {
 }
 ```
 
-## Cake C Interop
+## Suflae C Interop
 
-**Cake cannot directly interface with C**.
+**Suflae cannot directly interface with C**.
 
-To use C libraries from Cake:
+To use C libraries from Suflae:
 
 1. Create a RazorForge wrapper module
-2. Import and call the RazorForge module from Cake
+2. Import and call the RazorForge module from Suflae
 
 Example:
 
@@ -109,8 +109,8 @@ public recipe sqrt_wrapper(x: f64) -> f64 {
 }
 ```
 
-```cake
-# Using from Cake
+```suflae
+# Using from Suflae
 import razorforge_subsystem
 import math_wrapper/{sqrt_wrapper}
 

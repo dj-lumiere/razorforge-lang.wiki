@@ -2,7 +2,7 @@
 
 ## Type Parameters
 
-Both Cake and RazorForge support generic types with type parameters:
+Both Suflae and RazorForge support generic types with type parameters:
 
 ```razorforge
 record Container<T> {
@@ -14,7 +14,7 @@ recipe process<T>(item: T) -> T {
 }
 ```
 
-```cake
+```suflae
 entity Container<T>:
     value: T
 
@@ -158,12 +158,12 @@ recipe identity<T>(x: T) -> T {
 let result = identity(5)  # T inferred as s32
 ```
 
-## Cake Specifics
+## Suflae Specifics
 
-In Cake, the syntax is similar but follows Cake conventions:
+In Suflae, the syntax is similar but follows Suflae conventions:
 
-```cake
-@type_requirement(T => T from CakeObject, T => T follows Comparable)
+```suflae
+@type_requirement(T => T from SuflaeObject, T => T follows Comparable)
 entity SortedContainer<T>:
     items: List<T>
     

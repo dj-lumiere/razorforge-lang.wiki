@@ -28,8 +28,8 @@ recipe main() {
 let age = loop {
     when input_line("Enter your age: ").check_s32() {
         is Error => show_line("Please enter a valid number"),
-        value when value >= 0 and value <= 150 => break value,
-        _ => show_line("Age must be between 0 and 150")
+        value when value < 0 or value > 150 => show_line("Age must be between 0 and 150")
+        _ => value,
     }
 }
 ```
@@ -93,19 +93,19 @@ when DEBUG {
 }
 ```
 
-## Cake Simplifications
+## Suflae Simplifications
 
-In Cake, console I/O uses the same three recipes:
+In Suflae, console I/O uses the same three recipes:
 
-```cake
+```suflae
 import Console/{input, show, alert}
 
 recipe main():
     # Input
-    let name = input_line("What's your name? ")
+    let name = input_line(prompt: "What's your name? ")
 
     # Output
-    show_line("Hello, {name}!")
+    show_line(f"Hello, {name}!")
 
     # Debug
     alert("User interaction completed")
@@ -124,7 +124,7 @@ recipe show_menu() -> s32 {
     show_line("0. Exit")
 
     loop {
-        let choice = input_line("Enter choice (0-3): ")
+        let choice = input_line(prompt: "Enter choice (0-3): ")
         when choice.try_s32() {
             is None => show_line("Invalid choice, please try again"),
             n when n >= 0 and n <= 3 => return n,
@@ -177,7 +177,7 @@ recipe safe_input<T>(prompt: Text, parser: Hijacked<Recipe<(Hijacked<Text>), Res
 }
 
 # Usage
-let age = safe_input("Enter age: ", |s| s.parse_int())
+let age = safe_input("Enter age: ", s => check_s32(s))
 ```
 
 ## Stream Redirection

@@ -32,9 +32,9 @@ For signed and unsigned integer types (`s8`, `s16`, `s32`, `s64`, `s128`, `u8`, 
 
 ## Type-Specific Behavior
 
-### Arbitrary Precision Types (Cake)
+### Arbitrary Precision Types (Suflae)
 
-```cake
+```suflae
 # Integer: No overflow, exact arithmetic
 let big = 999999999999999999999999 ** 42  # No problem!
 let ratio = 22 / 7  # Returns exact Fraction, not decimal approximation
@@ -209,11 +209,11 @@ let s: s32 = 200
 let correct = s32(u) + s  # OK: explicit conversion (check range first!)
 ```
 
-### Arbitrary Precision Type Promotions (Cake Only)
+### Arbitrary Precision Type Promotions (Suflae Only)
 
-Only Cake's arbitrary precision types (`Integer`, `Fraction`, `Decimal`) support implicit promotions:
+Only Suflae's arbitrary precision types (`Integer`, `Fraction`, `Decimal`) support implicit promotions:
 
-```cake
+```suflae
 # Integer promotes to Fraction
 let i: Integer = 5
 let f: Fraction = 1/3
@@ -323,7 +323,7 @@ recipe array_offset(base: sysuint, index: sysuint, size: sysuint) -> sysuint {
 
 ### Financial Calculations
 
-```cake
+```suflae
 # Use decimal types for exact financial arithmetic
 recipe calculate_tax(price: Decimal, rate: Decimal) -> Decimal:
     return price * rate

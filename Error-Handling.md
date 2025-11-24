@@ -25,9 +25,9 @@ recipe risky_operation() -> s32 {
 }
 ```
 
-### Cake Custom Errors
+### Suflae Custom Errors
 
-```cake
+```suflae
 record MyError follows Crashable:
     message: Text
     code: s32
@@ -50,13 +50,13 @@ When `crash!` is invoked, the runtime captures:
 - **Location**: File name and line number
 - **Context**: Entity/module name where error occurred
 
-## Cake Error Handling
+## Suflae Error Handling
 
 ### unless-First Pattern
 
-Cake encourages checking error conditions first:
+Suflae encourages checking error conditions first:
 
-```cake
+```suflae
 recipe read_config(path: Text) -> Config:
     let file = File.open(path)
     unless file:
@@ -78,7 +78,7 @@ recipe read_config(path: Text) -> Config:
 
 ### Nullable Types (? suffix)
 
-```cake
+```suflae
 recipe find_user(id: Integer) -> User?:
     let user = database.try_get_user(id)
     unless user:

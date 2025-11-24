@@ -1,10 +1,10 @@
-# Cake Code Style Guide
+# Suflae Code Style Guide
 
 ## Comments
 
 Use `#` for comments:
 
-```cake
+```suflae
 # This is a comment
 let x = 42  # Inline comment
 ```
@@ -15,7 +15,7 @@ let x = 42  # Inline comment
 
 Use snake_case:
 
-```cake
+```suflae
 let user_name = "Alice"
 let total_count = 42
 
@@ -27,7 +27,7 @@ recipe calculate_total(items: List<Item>) -> Integer:
 
 Use PascalCase:
 
-```cake
+```suflae
 entity UserAccount:
     user_id: Integer
     created_at: DateTime
@@ -45,7 +45,7 @@ record Point:
 
 Use `__create__` recipe for constructors:
 
-```cake
+```suflae
 entity Person:
     name: Text
     age: Integer
@@ -61,7 +61,7 @@ let person = Person("Alice", 30)
 
 Use `###` for documentation:
 
-```cake
+```suflae
 ### Calculate the factorial of a number
 ### 
 ### Args:
@@ -81,9 +81,9 @@ recipe factorial(n: Integer) -> Integer:
 
 ## Indentation-Based Blocks
 
-Cake uses Python-style indentation:
+Suflae uses Python-style indentation:
 
-```cake
+```suflae
 recipe example():
     if condition:
         do_something()
@@ -98,7 +98,7 @@ recipe example():
 
 Always use proper indentation:
 
-```cake
+```suflae
 # Wrong
 if condition: do_something()
 
@@ -113,7 +113,7 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 
 ### Single-Line Pattern Matching with `=>`
 
-```cake
+```suflae
 # Allowed for pattern matching ONLY
 when value:
     is None => show("Nothing"),
@@ -129,7 +129,7 @@ when result:
 
 ### Multi-Line Pattern Matching with :
 
-```cake
+```suflae
 # Use : and indentation for complex patterns
 when data:
     is ComplexType(a, b, c):
@@ -163,7 +163,7 @@ recipe Integer(forward a: Text, base: Integer) -> Integer:
 
 ### Standard: 4 Spaces
 
-```cake
+```suflae
 recipe process():
     for item in items:        # 4 spaces
         if item.valid:         # 8 spaces
@@ -181,7 +181,7 @@ recipe process():
 
 ### Within a File
 
-```cake
+```suflae
 # If first indented line uses spaces, entire file must use spaces
 # If first indented line uses tabs, entire file must use tabs
 

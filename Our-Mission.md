@@ -14,16 +14,16 @@ enjoyable ecosystem.
 We believe that learning to manipulate memory ownership should be a "teachable moment," not a trial by fire. We believe
 that writing sharp, performant programs should feel empowering, not punishing.
 
-This is the promise of Cake and RazorForge.
+This is the promise of Suflae and RazorForge.
 
 ## The Journey: A Step-by-Step Path to Mastery
 
 Our ecosystem is designed as a learning journey. Each step builds naturally on the last, introducing new concepts only
 when you are ready for them.
 
-### Step 1: The Sweet Start — Just Build Things (Cake)
+### Step 1: The Sweet Start — Just Build Things (Suflae)
 
-You begin your journey with Cake. Your only goal is to build.
+You begin your journey with Suflae. Your only goal is to build.
 
 - You start with simple numbers and calculations. You don't need to know about `s32` vs `s64`; you just use Integer, and
   it's always safe.
@@ -37,10 +37,10 @@ You begin your journey with Cake. Your only goal is to build.
 
 At this stage, you are learning to be a productive programmer.
 
-### Step 2: The First Taste of Performance — The "Sport Mode" (Still in Cake)
+### Step 2: The First Taste of Performance — The "Sport Mode" (Still in Suflae)
 
 As your application grows, you discover a part of your code that needs to be faster. You don't need to leave the safety
-of Cake. You just press the "Sport Mode" button.
+of Suflae. You just press the "Sport Mode" button.
 
 - You `import` fixed-width types like `s64` for a tight loop.
 

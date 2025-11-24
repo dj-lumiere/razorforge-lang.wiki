@@ -5,7 +5,7 @@
 The runtime provides essential services for both languages with a clear safety hierarchy:
 
 - **CompilerService**—Compile-time information available at runtime (always safe)
-- **Reflection**—Runtime type introspection (opt-in in RazorForge, always available in Cake)
+- **Reflection**—Runtime type introspection (opt-in in RazorForge, always available in Suflae)
 
 ## Safety Philosophy
 
@@ -47,7 +47,7 @@ let name = compilerservice.get_compile_type_name<List<s32>>()
 
 ### field_names<T>() -> List<Text>
 
-Returns list of field names for records and entities.
+Returns a list of field names for records and entities.
 
 ```razorforge
 record Person { name: Text, age: s32 }
@@ -66,7 +66,7 @@ let types = compilerservice.field_types<Person>()
 
 ### field_count<T>() -> s32
 
-Returns number of fields in the type.
+Returns the number of fields in the type.
 
 ```razorforge
 let count = compilerservice.field_count<Person>()
@@ -153,12 +153,12 @@ let attrs = compilerservice.get_attributes<User>()
 # Reflection
 
 Reflection provides **runtime type introspection** and **dynamic code generation**. It's optional in RazorForge (
-requires explicit import) but always available in Cake.
+requires explicit import) but always available in Suflae.
 
 ## Safety Model
 
 - **RazorForge**: Opt-in via `import runtime/reflection`—enables codegen and runtime type manipulation
-- **Cake**: Always available—everything inherits from CakeObject
+- **Suflae**: Always available—everything inherits from SuflaeObject
 - **Public only**: Reflection respects access modifiers—no private field/method access
 - **Type safe**: All operations return proper types or throw exceptions
 
@@ -179,12 +179,12 @@ recipe inspect_object(obj: Entity) {
 }
 ```
 
-## Usage in Cake
+## Usage in Suflae
 
-```cake
+```suflae
 import runtime/reflection
 
-recipe inspect_anything(obj: CakeObject) {
+recipe inspect_anything(obj: SuflaeObject) {
     let type_name = reflection.get_type_name(obj)
     let methods = reflection.get_public_methods(obj)
 

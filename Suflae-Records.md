@@ -1,8 +1,8 @@
-# Records in Cake
+# Records in Suflae
 
 ## Overview
 
-A `record` in Cake is a **value type** designed for simple, disposable values where the content *is* the identity.
+A `record` in Suflae is a **value type** designed for simple, disposable values where the content *is* the identity.
 
 ## The "Why" of Records
 
@@ -26,10 +26,11 @@ Think of a `record` as a **brick**:
 
 ### Value Semantics (Copied by Default)
 
-In Cake, `record`s are automatically copied on assignment. This makes your code predictable and prevents "spooky action
+In Suflae, `record`s are automatically copied on assignment. This makes your code predictable and prevents "spooky
+action
 at a distance."
 
-```cake
+```suflae
 record Point:
     x: f32
     y: f32
@@ -63,7 +64,7 @@ show(p1.x)  # Output: 10
 The `with` statement creates a modified copy of a record, similar to C#'s record `with` expressions. This is the
 idiomatic way to create variations of records:
 
-```cake
+```suflae
 record Point:
     x: f32
     y: f32
@@ -81,7 +82,7 @@ show(p3.to_text())  # Output: "Point(x: 10.0, y: 20.0)"
 
 This is particularly useful for creating variations while maintaining immutability:
 
-```cake
+```suflae
 record PlayerState:
     health: f32
     position: Point
@@ -104,7 +105,7 @@ let upgraded_player = player with {
 
 ## Example Usage
 
-```cake
+```suflae
 record Point:
     x: f32
     y: f32
@@ -130,7 +131,7 @@ positions[Point(5.0, 15.0)] = "Player 2"
 
 ## Complete Example
 
-```cake
+```suflae
 record Color:
     r: f32
     g: f32
@@ -166,7 +167,7 @@ palette.append(Color(0.0, 0.0, 1.0, 1.0))  # blue
 
 ## See Also
 
-- [Cake Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Entities)—Reference types with shared
+- [Suflae Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Entities)—Reference types with shared
   semantics
-- [Cake Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Choices)—Enumeration types
-- [Cake Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Data-Types)—Overview of the type system
+- [Suflae Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Choices)—Enumeration types
+- [Suflae Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Data-Types)—Overview of the type system

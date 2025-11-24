@@ -2,7 +2,8 @@
 
 ## Overview
 
-Range objects in RazorForge and Cake are value types (records) that represent a span between two values. They provide an
+Range objects in RazorForge and Suflae are value types (records) that represent a span between two values. They provide
+an
 efficient way to represent intervals, slices, and sequences.
 
 ## Structure
@@ -19,7 +20,7 @@ Ranges are implemented as records for performance, containing:
 var index_range = 0 to 10
 var stepped_range = 2 to 20 step 2  # [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
 
-# Cake syntax
+# Suflae syntax
 var index_range = 0 to 10
 var stepped_range = 2 to 20 step 2
 ```

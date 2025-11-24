@@ -2,7 +2,8 @@
 
 ## Overview
 
-Both RazorForge and Cake support comparison operator chaining, allowing mathematical-style comparisons like `a < b < c`
+Both RazorForge and Suflae support comparison operator chaining, allowing mathematical-style comparisons like
+`a < b < c`
 without verbose `and` operators.
 
 ## Chaining Rules
@@ -18,8 +19,8 @@ if a == b == c == d {
 }
 ```
 
-```cake
-# Cake
+```suflae
+# Suflae
 if a == b == c == d:
     show("All values are equal")
 ```
@@ -45,8 +46,8 @@ if 0 <= index == target < length {  # Practical example
 }
 ```
 
-```cake
-# Cake - same patterns
+```suflae
+# Suflae - same patterns
 if a < b < c:                     # Strict ascending
     show("Strictly increasing")
 
@@ -77,8 +78,8 @@ if a > b == c > d {               # Mixed with equality
 }
 ```
 
-```cake
-# Cake
+```suflae
+# Suflae
 if a > b > c:                     # Strict descending
     show("Strictly decreasing")
 
@@ -130,7 +131,7 @@ if a < _tmp_b and _tmp_b == _tmp_c and _tmp_c <= d {
 
 ### Range Checking
 
-```cake
+```suflae
 recipe validate_age(age: Integer) -> Boolean:
     return 0 <= age <= 150
 
@@ -151,7 +152,7 @@ recipe find_plateau(arr: List<s32>, i: sysuint) -> bool {
 
 ### Validating Sorted Arrays with Duplicates
 
-```cake
+```suflae
 recipe is_sorted_segment(arr: List<Integer>, i: Integer) -> Boolean:
     if i <= 0 or i >= arr.length - 2:
         return false

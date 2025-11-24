@@ -2,7 +2,8 @@
 
 ## Overview
 
-Both RazorForge and Cake support memory size literals for expressing sizes in a human-readable way. These literals cover
+Both RazorForge and Suflae support memory size literals for expressing sizes in a human-readable way. These literals
+cover
 both binary (base-2) and decimal (base-10) units.
 
 ## Basic Unit
@@ -14,7 +15,7 @@ let size = 100b        # 100 bytes
 let buffer = 256b      # 256 bytes
 ```
 
-```cake
+```suflae
 let size = 100b        # 100 bytes
 let buffer = 256b      # 256 bytes
 ```

@@ -1,8 +1,8 @@
-# Cake Overview
+# Suflae Overview
 
 ## Philosophy
 
-Cake is an application programming language designed for developer happiness and productivity. It provides:
+Suflae is an application programming language designed for developer happiness and productivity. It provides:
 
 - **Automatic memory management**: Reference counting with cycle detection
 - **Arbitrary-precision by default**: No integer overflow surprises
@@ -16,7 +16,7 @@ Cake is an application programming language designed for developer happiness and
 
 Entities use reference counting automatically. No manual token management required:
 
-```cake
+```suflae
 entity Document:
     title: Text
     content: Text
@@ -27,25 +27,25 @@ let copy = doc  # Automatic reference counting
 
 For thread-safe sharing, use the `shared` keyword:
 
-```cake
+```suflae
 shared let cache = Dict<Text, Data>()
 spawn_task(worker, cache)  # Safe to share across tasks
 ```
 
-See [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model) for details.
+See [Suflae Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Concurrency-Model) for details.
 
 ### Numeric Types
 
 Default to arbitrary-precision for safety:
 
-```cake
+```suflae
 let big = 999999999999999999999999  # Integer (arbitrary precision)
 let precise = 0.1 + 0.2             # Decimal (exact 0.3)
 ```
 
 Fixed-width types available via import when needed:
 
-```cake
+```suflae
 import std/numerics/{s32, f64}
 
 recipe calculate() -> s32:
@@ -58,7 +58,7 @@ recipe calculate() -> s32:
 
 Built-in async/await and threading:
 
-```cake
+```suflae
 suspended recipe fetch_user(id: Integer) -> Result<User>:
     let response = waitfor http.get(f"/users/{id}")
     unless response:
@@ -69,14 +69,14 @@ suspended recipe fetch_user(id: Integer) -> Result<User>:
 spawn_task(worker, data)
 ```
 
-See [Cake Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Cake-Concurrency-Model) for full
+See [Suflae Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Concurrency-Model) for full
 details.
 
 ### Collections and Text
 
 Rich standard library:
 
-```cake
+```suflae
 let items = List<Integer>()
 let lookup = Dict<Text, User>()
 let unique = Set<Text>()
@@ -89,7 +89,7 @@ message[0] = 'h'  # Text is mutable
 
 Call RazorForge libraries when you need systems-level control:
 
-```cake
+```suflae
 import razorforge_subsystem
 import my_razorforge_lib
 
@@ -97,11 +97,11 @@ recipe process():
     let result = my_razorforge_lib.low_level_operation(data)
 ```
 
-Cake handles the memory management boundary automatically.
+Suflae handles the memory management boundary automatically.
 
-## When to Use Cake
+## When to Use Suflae
 
-Use Cake for:
+Use Suflae for:
 
 - Web applications and APIs
 - CLI tools and scripts

@@ -5,19 +5,17 @@
 This document covers **single-threaded memory management** in RazorForge. For multi-threaded concurrency,
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
-**Single-threaded Core Types (7 types + syntax):**
+**Single-threaded Core Types (5 types + syntax):**
 
-**Compile-time scoped access:**
+**Scoped access (for entities/residents):**
 
 - **`Viewed<T>`** - Read-only scoped access (from `viewing`)
 - **`Hijacked<T>`** - Exclusive scoped access (from `hijacking`)
 
-**Runtime-checked access:**
+**Long-lived references:**
 
-- **`Shared<T>`** - Reference counted ownership (Rc+RefCell, from `share!()`)
+- **`Shared<T>`** - Reference counted ownership (Rc, from `share!()`) - direct access allowed
 - **`Watched<T>`** - Weak references (from `watch!()`)
-- **`Witnessed<T>`** - Read-only runtime borrow (from `viewing` on `Shared<T>`)
-- **`Seized<T>`** - Exclusive runtime borrow (from `hijacking` on `Shared<T>`)
 
 **Unsafe raw access:**
 
@@ -25,8 +23,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 **Parser syntax:** `viewing`, `hijacking`
 
-For multi-threaded concurrency (`ThreadShared<T, Policy>`, `ThreadWatched<T, Policy>`, `ThreadWitnessed<T>`,
-`ThreadSeized<T>`, etc.),
+For multi-threaded concurrency (`Vault<T, Policy>`, `Witnessed<T>`, `Seized<T>` via `witnessing`/`seizing` syntax),
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 ---
@@ -98,7 +95,7 @@ viewing logger as v {
 - ✅ Read-only access
 - ✅ Can be copied (e.g., `f(v, v)` is allowed)
 - ✅ Multiple viewers can coexist
-- ✅ Works on `resident`, `entity`, and `Shared<T>`
+- ✅ Works on `resident` and `entity` only
 - ✅ Can downgrade from `hijacking`
 
 **Returns:** `Viewed<T>` token
@@ -119,7 +116,7 @@ hijacking logger as h {
 - ✅ Exclusive write access (single-threaded only)
 - ❌ Cannot be copied (e.g., `f(h, h)` is an error - violates uniqueness)
 - ❌ No other access allowed while hijacked
-- ✅ Works on `resident`, `entity`, and `Shared<T>`
+- ✅ Works on `resident` and `entity` only
 
 **Returns:** `Hijacked<T>` token
 
@@ -163,12 +160,12 @@ hijacking counter as h {
 
 RazorForge provides **three categories** of single-threaded access tokens:
 
-### Compile-Time Scoped Tokens (Temporary, Cannot Escape Scope)
+### Scoped Tokens (Temporary, Cannot Escape Scope)
 
-These are created by scoped statements on direct entities/residents and cannot be stored or returned:
+These are created by scoped statements on entities/residents and cannot be stored or returned:
 
-- 👁️ **`Viewed<T>`** - Read-only access (from `viewing` on direct entity/resident)
-- ✋ **`Hijacked<T>`** - Exclusive single-threaded access (from `hijacking` on direct entity/resident)
+- 👁️ **`Viewed<T>`** - Read-only access (from `viewing` on entity/resident)
+- ✋ **`Hijacked<T>`** - Exclusive access (from `hijacking` on entity/resident)
 
 **Properties:**
 
@@ -178,26 +175,11 @@ These are created by scoped statements on direct entities/residents and cannot b
 - ✅ Compile-time enforced
 - ✅ Zero runtime overhead
 
-### Runtime-Checked Tokens (RefCell Borrows)
-
-These are created by scoped statements on `Shared<T>` and cannot be stored or returned:
-
-- 🔍 **`Witnessed<T>`** - Read-only runtime borrow (from `viewing` on `Shared<T>`)
-- 🎯 **`Seized<T>`** - Exclusive runtime borrow (from `hijacking` on `Shared<T>`)
-
-**Properties:**
-
-- ✅ Automatic lifetime management
-- ✅ Cannot escape scope
-- ✅ Cannot be stored in fields
-- ✅ Runtime borrow checking (RefCell)
-- ⚠️ Can panic if borrow rules violated
-
 ### Long-Lived Tokens (Can Be Stored/Returned)
 
 These are created by token methods and invalidate the source:
 
-- 🟢 **`Shared<T>`** (from `share!`) - Shared ownership with interior mutability (RC+RefCell)
+- 🟢 **`Shared<T>`** (from `share!`) - Shared ownership with direct access (Rc)
 - 🟤 **`Watched<T>`** (from `watch!`) - Weak observer (doesn't prevent destruction)
 
 **Properties:**
@@ -205,7 +187,15 @@ These are created by token methods and invalidate the source:
 - ✅ Can be stored in fields
 - ✅ Can be returned from functions
 - ✅ Reference counted
+- ✅ Direct field access (for Shared)
 - ⚠️ Invalidates source
+
+**Note:** `Shared<T>` allows direct field mutation - no scoped access needed:
+
+```razorforge
+let shared = node.share!()
+shared.value = 10  # Direct access, no viewing/hijacking required
+```
 
 ### Unsafe Raw Pointers
 
@@ -222,14 +212,14 @@ These bypass all safety mechanisms:
 
 **Key Differences:**
 
-| Aspect           | Compile-Time Scoped             | Runtime-Checked                      | Long-Lived Tokens            | Unsafe Raw             |
-|------------------|---------------------------------|--------------------------------------|------------------------------|------------------------|
-| **Creation**     | `viewing`/`hijacking` on entity | `viewing`/`hijacking` on `Shared<T>` | `share!`/`watch!` methods    | `snatch()` in `danger` |
-| **Lifetime**     | Scope-bound only                | Scope-bound only                     | Can be stored/returned       | Manual                 |
-| **Checking**     | Compile-time                    | Runtime (RefCell)                    | Reference counted            | None                   |
-| **Invalidation** | No (temporary borrow)           | No (temporary borrow)                | Yes (source becomes deadref) | N/A                    |
-| **Safety**       | ✅ Always safe                   | ⚠️ Can panic                         | ✅ Safe (RC)                  | ⚠️ Unsafe              |
-| **Use Case**     | Temporary access                | Shared access                        | Persistent references        | FFI, low-level         |
+| Aspect           | Scoped Tokens                   | Long-Lived Tokens            | Unsafe Raw             |
+|------------------|---------------------------------|------------------------------|------------------------|
+| **Creation**     | `viewing`/`hijacking` on entity | `share!`/`watch!` methods    | `snatch()` in `danger` |
+| **Lifetime**     | Scope-bound only                | Can be stored/returned       | Manual                 |
+| **Checking**     | Compile-time                    | Reference counted            | None                   |
+| **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref) | N/A                    |
+| **Safety**       | ✅ Always safe                   | ✅ Safe (RC)                  | ⚠️ Unsafe              |
+| **Use Case**     | Temporary access to entities    | Persistent shared references | FFI, low-level         |
 
 ## The Invalidation Principle
 
@@ -336,22 +326,18 @@ let out = list.pop()            # moved back out
 
 ## Wrapper Types
 
-**Single-threaded types (7 types):**
+**Single-threaded types (5 types):**
 
 ```razorforge
 # Owned (no wrapper needed)
 Node  # Direct ownership when caught or in containers
 
-# Compile-Time Scoped Access
-Viewed<T>       # Read-only compile-time scoped access (from `viewing` on entity)
-Hijacked<T>     # Exclusive compile-time scoped access (from `hijacking` on entity)
-
-# Runtime-Checked Scoped Access
-Witnessed<T>    # Read-only runtime borrow (from `viewing` on Shared<T>)
-Seized<T>       # Exclusive runtime borrow (from `hijacking` on Shared<T>)
+# Scoped Access (entities/residents only)
+Viewed<T>       # Read-only scoped access (from `viewing` on entity/resident)
+Hijacked<T>     # Exclusive scoped access (from `hijacking` on entity/resident)
 
 # Long-Lived Reference Counting
-Shared<T>       # RC+RefCell wrapped link (from `share!()`)
+Shared<T>       # RC wrapped link with direct access (from `share!()`)
 Watched<T>      # Weak reference link (from `watch!()`)
 
 # Unsafe Raw Pointer
@@ -391,16 +377,16 @@ recipe get_exclusive() -> Hijacked<Node> {
 
 *Only when RC = 1
 
-**Note on Scoped Tokens:** `Viewed<T>`, `Hijacked<T>`, `Witnessed<T>`, and `Seized<T>` are scope-bound only (created via
-`viewing`/`hijacking` statements). They cannot be created via functions and thus don't appear in this matrix. They exist
+**Note on Scoped Tokens:** `Viewed<T>` and `Hijacked<T>` are scope-bound only (created via
+`viewing`/`hijacking` statements on entities/residents). They cannot be created via functions and thus don't appear in
+this matrix. They exist
 only within their scoped block and cannot be converted to other token types.
 
 **Scoped Token Creation:**
 
-| Source                    | `viewing` produces         | `hijacking` produces         |
-|---------------------------|----------------------------|------------------------------|
-| **Owned entity/resident** | `Viewed<T>` (compile-time) | `Hijacked<T>` (compile-time) |
-| **Shared\<T\>**           | `Witnessed<T>` (runtime)   | `Seized<T>` (runtime)        |
+| Source                    | `viewing` produces | `hijacking` produces |
+|---------------------------|--------------------|----------------------|
+| **Owned entity/resident** | `Viewed<T>`        | `Hijacked<T>`        |
 
 **Note**: All transitions (except creating multiple Shared/Watched references) invalidate the source.
 
@@ -803,20 +789,21 @@ This explicit space model makes allocation behavior predictable.
 
 RazorForge's single-threaded memory model provides:
 
-✅ **Complete** - 7 types covering all access patterns:
+✅ **Complete** - 5 types covering all access patterns:
 
-- **Compile-time scoped**: `Viewed<T>`, `Hijacked<T>`
-- **Runtime-checked**: `Witnessed<T>`, `Seized<T>`
-- **Long-lived**: `Shared<T>`, `Watched<T>`
+- **Scoped access**: `Viewed<T>`, `Hijacked<T>` (entities/residents only)
+- **Long-lived**: `Shared<T>` (direct access), `Watched<T>` (weak refs)
 - **Unsafe**: `Snatched<T>`
-  ✅ **Explicit** - Every memory operation is visible
-  ✅ **No lifetimes** - Prevented by design through no-alias rule
-  ✅ **Scoped safety** - Automatic cleanup via `viewing`/`hijacking`
-  ✅ **Clear semantics** - Invalidation principle prevents confusion
-  ✅ **Flexible** - Choose compile-time safety or runtime flexibility
-  ✅ **Escape hatch** - Raw pointers available when needed
+
+✅ **Explicit** - Every memory operation is visible
+✅ **No lifetimes** - Prevented by design through no-alias rule
+✅ **Scoped safety** - Automatic cleanup via `viewing`/`hijacking`
+✅ **Clear semantics** - Invalidation principle prevents confusion
+✅ **Direct access for Shared** - No scoping needed for `Shared<T>`
+✅ **Escape hatch** - Raw pointers available when needed
 
 **The Heist Theme**: Memory management as a coordinated heist - view the target, hijack control, share the loot, post a
-lookout, witness the operation, seize the prize, or just snatch it raw!
+lookout, or just snatch it raw!
 
-**For multi-threaded programming**, see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
+**For multi-threaded programming** with `Vault<T, Policy>`, `witnessing`/`seizing` syntax,
+see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
