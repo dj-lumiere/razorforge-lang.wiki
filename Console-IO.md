@@ -3,7 +3,7 @@
 Console I/O operations use three distinct recipes for the three standard streams:
 
 - `input()`—Get from console input, stdin equivalent
-- `show()`—show into the console window, stdout equivalent
+- `show()`—Show into the console window, stdout equivalent
 - `alert()`—Alert into the console window, stderr equivalent
 
 This separation provides clear distinction between user input, program output, and debug/error information.
@@ -39,7 +39,7 @@ let age = loop {
 ### showing Output
 
 ```razorforge
-import Console/show
+import Console/{show, show_line}
 
 recipe main() {
     # Write with newline
@@ -98,7 +98,7 @@ when DEBUG {
 In Suflae, console I/O uses the same three recipes:
 
 ```suflae
-import Console/{input, show, alert}
+import Console/{input_line, show, show_line, alert}
 
 recipe main():
     # Input
