@@ -9,8 +9,7 @@ bridge the world of high-productivity applications and high-performance systems.
 Our mission is to provide a single, continuous path that can take any developer from their first "Hello World" to
 building world-class, performance-critical software, all within one cohesive, enjoyable ecosystem.
 
-**Read more
-**: [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission) | [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
+**Read more**: [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission) | [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
 
 ---
 
