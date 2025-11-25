@@ -9,22 +9,23 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 
 **Thread-safe wrapper:**
 
-- **`Vault<T, Policy>`**: Thread-safe reference counting with configurable locking policy (Arc+Lock)
+- **`Shared<T, Policy>`**: Thread-safe reference counting with configurable locking policy (Arc+Lock)
 
 **Thread-safe runtime locks:**
 
-- **`Witnessed<T>`**: Thread-safe shared read access (from `witnessing` on `Vault<T>`)
-- **`Seized<T>`**: Thread-safe exclusive access (from `seizing` on `Vault<T>`)
+- **`Observed<T>`**: Thread-safe shared read access (from `observing` on `Shared<T>`)
+- **`Seized<T>`**: Thread-safe exclusive access (from `seizing` on `Shared<T>`)
 
 **Unified weak references:**
 
-- **`Watched<T>`**: Weak references (works for both `Shared<T>` and `Vault<T>`)
+- **`Tracked<Retained<T>>`**: Weak references to Retained (single-threaded)
+- **`Tracked<Shared<T, Policy>>`**: Weak references to Shared (multi-threaded)
 
 **Lock-free:**
 
 - **`Atomic<T>`**: Lock-free atomic operations
 
-**Parser syntax**: `witnessing`, `seizing`
+**Parser syntax**: `observing`, `seizing`
 
 **Locking Policies:**
 
@@ -45,10 +46,10 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 - [Data Race Prevention Strategies](#data-race-prevention-strategies)
 - [Quick Reference](#quick-reference)
 - [Choosing the Right Primitive](#choosing-the-right-primitive)
-- [Lock Syntax for Vault](#lock-syntax-for-vault)
+- [Lock Syntax for Shared](#lock-syntax-for-shared)
 - [Thread Safety Primitives](#thread-safety-primitives)
-- [Weak References: Watched](#weak-references-watchedt)
-- [Downgrading Seized to Witnessed](#downgrading-seized-to-witnessed)
+- [Weak References: Tracked](#weak-references-trackedt)
+- [Downgrading Seized to Observed](#downgrading-seized-to-observed)
 - [Atomic Operations](#atomic-operations)
 - [Channels (Message Passing)](#channels-message-passing)
 - [Spawning Threads](#spawning-threads)
@@ -87,8 +88,8 @@ more than one writer OR multiple coordinated readers** can access data simultane
 
 **Primitives:**
 
-- `Vault<T, Mutex>` with `seizing` (exclusive access)
-- `Vault<T, MultiReadLock>` with `seizing` (write) and `witnessing` (read)
+- `Shared<T, Mutex>` with `seizing` (exclusive access)
+- `Shared<T, MultiReadLock>` with `seizing` (write) and `observing` (read)
 
 **How it prevents data races:**
 
@@ -100,14 +101,14 @@ more than one writer OR multiple coordinated readers** can access data simultane
 **Example:**
 
 ```razorforge
-let shared = counter.vault!(policy: MultiReadLock)
+let shared = counter.share!(policy: MultiReadLock)
 
 # Multiple readers can access concurrently
-witnessing shared as r1 {
+observing shared as r1 {
     show(r1.value)  # Safe: read-only
 }
 
-witnessing shared as r2 {
+observing shared as r2 {
     show(r2.value)  # Safe: concurrent reads allowed
 }
 
@@ -210,7 +211,7 @@ when rx.receive() {
 
 ```razorforge
 let caster = ThreadSignalCaster()
-let queue = Queue().vault!(policy: Mutex)
+let queue = Queue().share!(policy: Mutex)
 
 # Consumer: Wait for data
 seizing queue as q {
@@ -242,19 +243,19 @@ seizing queue as q {
 
 ---
 
-### Understanding Seized vs Witnessed
+### Understanding Seized vs Observed
 
 **The naming parallels single-threaded memory management:**
 
 | Single-threaded | Multi-threaded | Aliasing            | Mutability  |
 |-----------------|----------------|---------------------|-------------|
-| `Seized<T>`     | `Seized<T>`    | ❌ Unique (no alias) | ✅ Mutable   |
-| `Witnessed<T>`  | `Witnessed<T>` | ✅ Copyable (alias)  | ❌ Read-only |
+| `Hijacked<T>`   | `Seized<T>`    | ❌ Unique (no alias) | ✅ Mutable   |
+| `Viewed<T>`     | `Observed<T>`  | ✅ Copyable (alias)  | ❌ Read-only |
 
 **`Seized<T>` is unique and cannot be aliased:**
 
 ```razorforge
-let shared = data.vault!(policy: Mutex)
+let shared = data.share!(policy: Mutex)
 
 seizing shared as ts {
     # The token 'ts' is unique - you CANNOT copy or alias it
@@ -265,16 +266,16 @@ seizing shared as ts {
 }
 ```
 
-**Why "Seized"?** Just like single-threaded `Seized<T>`, it represents **exclusive ownership** of the data. -
+**Why "Seized"?** Just like single-threaded `Hijacked<T>`, it represents **exclusive ownership** of the data.
 You've "seized" exclusive access—no one else can read or write while you hold this token. The token is unique (
 non-copyable) because mutable access cannot be aliased.
 
-**`Witnessed<T>` is copyable and allows aliasing:**
+**`Observed<T>` is copyable and allows aliasing:**
 
 ```razorforge
-let shared = data.vault!(policy: MultiReadLock)
+let shared = data.share!(policy: MultiReadLock)
 
-witnessing shared as tw {
+observing shared as tw {
     # The token 'tw' is copyable - you can pass it to functions or alias it
     let tw2 = tw  # ✅ Alias the token
     compare(tw, tw)  # ✅ Pass the same token multiple times
@@ -282,20 +283,20 @@ witnessing shared as tw {
 }
 ```
 
-**Why this works:** The `Witnessed<T>` token is just a read-only view that can be copied. Since it only allows
+**Why this works:** The `Observed<T>` token is just a read-only view that can be copied. Since it only allows
 immutable access, aliasing is safe—you're just creating multiple read-only references to the same data.
 
 **Multiple threads can also acquire read locks concurrently:**
 
 ```razorforge
-let shared = data.vault!(policy: MultiReadLock)
+let shared = data.share!(policy: MultiReadLock)
 
 # Multiple threads can hold read locks simultaneously
 # Thread 1
-witnessing shared as r1 { show(r1.value) }
+observing shared as r1 { show(r1.value) }
 
 # Thread 2 (concurrent!)
-witnessing shared as r2 { show(r2.value) }
+observing shared as r2 { show(r2.value) }
 ```
 
 The RwLock allows multiple readers to hold locks at the same time, preventing writers from accessing the data.
@@ -336,12 +337,12 @@ let value = counter.load()  # No lock needed
 
 **Trade-offs:**
 
-- **`witnessing`**: True shared access, token is copyable/aliasable within the lock scope, lock overhead (~10-20ns
+- **`observing`**: True shared access, token is copyable/aliasable within the lock scope, lock overhead (~10-20ns
   per acquisition)
 - **Message passing**: No locks, but creates data copies
 - **Atomics**: Lock-free, but only for simple types
 
-**Key insight:** The `Witnessed<T>` token doesn't need special "reading tokens" because the token itself is
+**Key insight:** The `Observed<T>` token doesn't need special "reading tokens" because the token itself is
 already
 copyable. You can pass it around, alias it, and use it multiple times within the same lock scope—it's just a read-only
 reference, so aliasing is inherently safe.
@@ -352,21 +353,21 @@ Choose based on your access patterns and performance requirements.
 
 ```razorforge
 # Core - Multi-threaded with Mutex (default)
-let ts = data.vault!()                  # Vault<T, Mutex> (Mutex is default)
-let ts = data.vault!(policy: Mutex)     # Explicit Mutex policy
+let ts = data.share!()                  # Shared<T, Mutex> (Mutex is default)
+let ts = data.share!(policy: Mutex)     # Explicit Mutex policy
 seizing ts as s { s.value = 100 }       # Seized<T> - exclusive only
 
 # Core - Multi-threaded with MultiReadLock (RwLock)
-let tsr = data.vault!(policy: MultiReadLock) # Vault<T, MultiReadLock>
+let tsr = data.share!(policy: MultiReadLock) # Shared<T, MultiReadLock>
 seizing tsr as s { s.value = 100 }            # Seized<T> - exclusive (write)
-witnessing tsr as w { show(w.value) }         # Witnessed<T> - shared (read)
+observing tsr as w { show(w.value) }          # Observed<T> - shared (read)
 
 # Core - Multi-threaded immutable (RejectEdit)
-let immut = config.vault!(policy: RejectEdit)  # Vault<T, RejectEdit>
+let immut = config.share!(policy: RejectEdit)  # Shared<T, RejectEdit>
 show(immut.value)                              # Direct access, no locks!
 
 # Weak references (unified)
-let tw = ts.watch!()                    # Watched<T>
+let tw = ts.track!()                    # Tracked<Shared<T, Mutex>>
 
 # Core - Lock-free
 let counter = Atomic(0)                 # Atomic<T>
@@ -380,21 +381,21 @@ rx.receive()
 
 ## Choosing the Right Primitive
 
-**Use Vault with RejectEdit when:**
+**Use Shared with RejectEdit when:**
 
 - Data is truly immutable (configuration, constants)
 - Multiple threads only need to read
 - You want zero lock overhead
 - Perfect for read-only shared state
 
-**Use Vault with Mutex when:**
+**Use Shared with Mutex when:**
 
 - Multiple threads need to access and modify the same data
 - Write-heavy workload (mostly mutations)
 - Simplest and fastest for exclusive access
 - You don't need concurrent reads
 
-**Use Vault with MultiReadLock when:**
+**Use Shared with MultiReadLock when:**
 
 - Multiple threads need to access and modify the same data
 - Read-heavy workload (90%+ reads)
@@ -413,7 +414,7 @@ rx.receive()
 - Performance-critical code with high contention
 - Building lock-free data structures (expert level)
 
-**Use Watched (Weak References) when:**
+**Use Tracked (Weak References) when:**
 
 - Breaking reference cycles in shared data structures
 - Implementing caches that don't prevent cleanup
@@ -421,24 +422,24 @@ rx.receive()
 
 ---
 
-## Lock Syntax for Vault
+## Lock Syntax for Shared
 
-`Vault<T, Policy>` provides different locking modes based on the policy:
+`Shared<T, Policy>` provides different locking modes based on the policy:
 
 ### Locking Policy Choice
 
 ```razorforge
 # Default: Mutex policy (exclusive only)
-let default_data = data.vault!()  # Uses Mutex by default
+let default_data = data.share!()  # Uses Mutex by default
 
 # Explicit Mutex policy
-let mutex_data = data.vault!(policy: Mutex)
+let mutex_data = data.share!(policy: Mutex)
 
 # MultiReadLock policy (RwLock) - supports concurrent reads
-let rwlock_data = data.vault!(policy: MultiReadLock)
+let rwlock_data = data.share!(policy: MultiReadLock)
 
 # RejectEdit policy - immutable, no locks
-let immutable_data = data.vault!(policy: RejectEdit)
+let immutable_data = data.share!(policy: RejectEdit)
 ```
 
 **Policy determines internal implementation:**
@@ -449,20 +450,20 @@ let immutable_data = data.vault!(policy: RejectEdit)
 
 ### `seizing` — Exclusive Lock
 
-**Syntax:** `seizing <thread_shared> as <handle> { ... }`
+**Syntax:** `seizing <shared> as <handle> { ... }`
 
 **Works with both policies:**
 
 ```razorforge
 # With Mutex (Mutex)
-let ts = counter.vault!(policy: Mutex)
+let ts = counter.share!(policy: Mutex)
 seizing ts as c {
     c.value = 100
     c.increment()
 }  # Mutex lock released
 
 # With MultiReadLock (RwLock)
-let tsr = counter.vault!(policy: MultiReadLock)
+let tsr = counter.share!(policy: MultiReadLock)
 seizing tsr as c {
     c.value = 100
     c.increment()
@@ -478,59 +479,59 @@ seizing tsr as c {
 
 **Type:** `Seized<T>` - exclusive mutable access
 
-### `witnessing` — Shared Read Lock (MultiReadLock only)
+### `observing` — Shared Read Lock (MultiReadLock only)
 
-**Syntax:** `witnessing <thread_shared> as <handle> { ... }`
+**Syntax:** `observing <shared> as <handle> { ... }`
 
 **Only works with MultiReadLock policy:**
 
 ```razorforge
 # ✅ WORKS - MultiReadLock policy
-let tsr = counter.vault!(policy: MultiReadLock)
-witnessing tsr as r {
+let tsr = counter.share!(policy: MultiReadLock)
+observing tsr as r {
     show(r.value)
     let copy = r.value
 }  # Read lock released
 
-# ❌ ERROR - Mutex policy doesn't support witnessing
-let ts = counter.vault!(policy: Mutex)
-witnessing ts as r { ... }  # COMPILE ERROR
+# ❌ ERROR - Mutex policy doesn't support observing
+let ts = counter.share!(policy: Mutex)
+observing ts as r { ... }  # COMPILE ERROR
 ```
 
 **What happens:**
 
 1. Acquires **read lock** (shared — multiple concurrent readers allowed)
-2. `r` is a `Witnessed<Counter>` token with read-only access
+2. `r` is an `Observed<Counter>` token with read-only access
 3. Lock is held for the entire block
 4. Lock is **automatically released** at scope end
 
-**Type:** `Witnessed<T>` - shared read-only access
+**Type:** `Observed<T>` - shared read-only access
 
 **Key benefit:** Multiple threads can hold read locks simultaneously!
 
 ```razorforge
-let shared = data.vault!(policy: MultiReadLock)
+let shared = data.share!(policy: MultiReadLock)
 
 # Thread 1
-witnessing shared as r1 {
+observing shared as r1 {
     show(r1.value)  # Can read
 }
 
 # Thread 2 (concurrent!)
-witnessing shared as r2 {
+observing shared as r2 {
     show(r2.value)  # Can also read at the same time!
 }
 ```
 
 ### `viewing` — Direct Access (RejectEdit only)
 
-**Syntax:** `viewing <vault> as <handle> { ... }` or direct field access
+**Syntax:** `viewing <shared> as <handle> { ... }` or direct field access
 
 **Only works with RejectEdit policy:**
 
 ```razorforge
 # ✅ WORKS - RejectEdit policy (immutable)
-let config = data.vault!(policy: RejectEdit)
+let config = data.share!(policy: RejectEdit)
 
 # Option 1: Use viewing (no lock acquired, just Arc deref)
 viewing config as v {
@@ -559,28 +560,28 @@ show(config.value)  # Direct field access, no locks!
 **With MultiReadLock policy:**
 
 - **`seizing`**: Exclusive write access
-- **`witnessing`**: Shared read access (multiple threads can read concurrently)
+- **`observing`**: Shared read access (multiple threads can read concurrently)
 
 **With RejectEdit policy:**
 
 - **`viewing`** or **direct access**: Immutable, no locks, zero overhead
-- ❌ Cannot use `seizing` or `witnessing` (compile error - immutable!)
+- ❌ Cannot use `seizing` or `observing` (compile error - immutable!)
 
 **Works on:**
 
-- `Vault<T, Policy>`
+- `Shared<T, Policy>`
 
 **Does NOT work on:**
 
-- `Shared<T>`: Single-threaded only
+- `Retained<T>`: Single-threaded only
 
 ---
 
 ## Thread Safety Primitives
 
-### `Vault<T, Policy>`
+### `Shared<T, Policy>`
 
-**Vault** provides thread-safe shared state using atomic reference counting (Arc) and a configurable locking
+**Shared** provides thread-safe shared state using atomic reference counting (Arc) and a configurable locking
 strategy.
 
 ```razorforge
@@ -595,8 +596,8 @@ entity Counter {
 let counter = Counter(value: 0)
 
 # Choose policy at creation
-let ts_mutex = counter.vault!(policy: Mutex)      # Arc<Mutex<T>>
-let ts_rwlock = counter.vault!(policy: MultiReadLock)  # Arc<RwLock<T>>
+let ts_mutex = counter.share!(policy: Mutex)      # Arc<Mutex<T>>
+let ts_rwlock = counter.share!(policy: MultiReadLock)  # Arc<RwLock<T>>
 ```
 
 **Properties:**
@@ -611,7 +612,7 @@ let ts_rwlock = counter.vault!(policy: MultiReadLock)  # Arc<RwLock<T>>
 ### Multiple Locking Blocks
 
 ```razorforge
-let shared = counter.vault!(policy: Mutex)
+let shared = counter.share!(policy: Mutex)
 
 seizing shared as c {
     c.increment()
@@ -628,17 +629,17 @@ Each `seizing` block acquires and releases the lock independently.
 
 ```razorforge
 # Mutex - write-heavy workload
-let cache = Cache().vault!(policy: Mutex)
+let cache = Cache().share!(policy: Mutex)
 seizing cache as c {
     c.update("key", "value")
     c.update("key2", "value2")
 }
 
 # MultiReadLock - read-heavy workload
-let config = Config().vault!(policy: MultiReadLock)
+let config = Config().share!(policy: MultiReadLock)
 
 # Many concurrent readers
-witnessing config as r {
+observing config as r {
     show(r.setting)
 }
 
@@ -676,32 +677,40 @@ seizing shared as c {
 
 ---
 
-## Weak References: `Watched<T>`
+## Weak References: `Tracked<T>`
 
-**Watched** is a unified weak reference type that works for both single-threaded `Shared<T>` and multi-threaded
-`Vault<T>`.
+**Tracked** is a unified weak reference type that wraps strong references - either `Retained<T>` (single-threaded)
+or `Shared<T, Policy>` (multi-threaded).
 
-**Unified across threading models:**
+**Unified across threading models with explicit wrapping:**
 
-- Single-threaded: `Shared<T>` (Rc) → `Watched<T>` (Weak)
-- Multi-threaded: `Vault<T, Policy>` (Arc+Lock) → `Watched<T>` (Weak)
+- Single-threaded: `Retained<T>` (Rc) → `Tracked<Retained<T>>` (Weak)
+- Multi-threaded: `Shared<T, Policy>` (Arc+Lock) → `Tracked<Shared<T, Policy>>` (Weak)
 
 ```razorforge
 # Single-threaded
-let shared = node.share!()      # Shared<Node>
-let weak1 = shared.watch!()     # Watched<Node>
+let retained = node.retain!()              # Retained<Node>
+let weak1 = retained.track!()              # Tracked<Retained<Node>>
+
+when weak1.try_recover() {
+    is None => show("Node deallocated"),
+    else strong => {
+        # strong is Retained<Node>
+        strong.value = 42
+    }
+}
 
 # Multi-threaded
-let vault = Counter(value: 0).vault!(policy: Mutex)  # Vault<Counter, Mutex>
-let weak2 = vault.watch!()                           # Watched<Counter>
+let shared = Counter(value: 0).share!(policy: Mutex)  # Shared<Counter, Mutex>
+let weak2 = shared.track!()                           # Tracked<Shared<Counter, Mutex>>
 
-# Try to upgrade weak reference
-when weak2.try_upgrade() {
+# Try to recover weak reference
+when weak2.try_recover() {
     is None => {
         show("Data was deallocated")
     },
     else strong => {
-        # strong is Vault<Counter, Mutex>
+        # strong is Shared<Counter, Mutex>
         seizing strong as s {
             s.increment()
         }
@@ -716,11 +725,12 @@ when weak2.try_upgrade() {
 - Observer patterns without memory leaks
 - Works seamlessly across single and multi-threaded code
 
-**Note**: `Watched<T>` depends on having a strong reference (`Shared<T>` or `Vault<T>`) to upgrade from.
+**Key insight**: `Tracked` wraps the strong reference type (`Retained` or `Shared`), not the inner data.
+This makes recovery semantics crystal clear - you get back the exact strong reference type you tracked.
 
-## Downgrading Seized to Witnessed
+## Downgrading Seized to Observed
 
-You can create a read-only view from a unique seized reference (same as single-threaded `Seized` → `Witnessed`):
+You can create a read-only view from a unique seized reference (same as single-threaded `Hijacked` → `Viewed`):
 
 ```razorforge
 seizing shared as s {
@@ -740,10 +750,10 @@ seizing shared as s {
 
 **Why this is useful**:
 
-- Convert unique mutable access (`Seized`) to copyable read-only access (`Witnessed`)
+- Convert unique mutable access (`Seized`) to copyable read-only access (`Observed`)
 - Pass read-only views to functions that shouldn't mutate
 - Maintain type safety—the type system prevents mutation through `v`
-- Mirrors single-threaded `Seized<T>` → `Witnessed<T>` downgrading
+- Mirrors single-threaded `Hijacked<T>` → `Viewed<T>` downgrading
 
 ---
 
@@ -841,12 +851,12 @@ handle.join()
 **With shared state:**
 
 ```razorforge
-let counter = Counter(value: 0).vault!()  # Uses default Mutex policy
+let counter = Counter(value: 0).share!()  # Uses default Mutex policy
 
 let handles = List<JoinHandle>()
 
 for i in 0 to 10 {
-    let shared = counter  # Vault can be copied (clones Arc)
+    let shared = counter  # Shared can be copied (clones Arc)
     let handle = spawn({
         seizing shared as c {
             c.increment()
@@ -914,7 +924,7 @@ entity Cache {
     data: Dict<Text<letter>, Text<letter>>
 }
 
-let cache = Cache(data: Dict()).vault!()  # Default Mutex policy
+let cache = Cache(data: Dict()).share!()  # Default Mutex policy
 
 # Multiple threads can access
 seizing cache as c {
@@ -940,7 +950,7 @@ entity Logger {
     }
 }
 
-let logger = Logger(file: File.open("log.txt")).vault!()  # Default Mutex
+let logger = Logger(file: File.open("log.txt")).share!()  # Default Mutex
 
 # Clone the Arc for each thread
 let logger1 = logger
@@ -976,7 +986,7 @@ For producer-consumer patterns with efficient waiting:
 import concurrency/thread_signal_caster
 
 let caster = ThreadSignalCaster()
-let queue = Queue().vault!()  # Default Mutex policy
+let queue = Queue().share!()  # Default Mutex policy
 
 # Consumer waits efficiently for signal
 seizing queue as q {
@@ -1024,12 +1034,12 @@ scenarios where you need fine-grained control over waiting and signaling.
     - Easier to reason about
 
 4. **Encapsulate locking**
-    - Hide `Vault` inside entity methods
+    - Hide `Shared` inside entity methods
     - Provide clean API without exposing locks
     - Example:
    ```razorforge
    entity ThreadSafeCounter {
-       inner: Vault<Counter>
+       inner: Shared<Counter>
 
        recipe increment() {
            seizing me.inner as c {
@@ -1050,9 +1060,9 @@ scenarios where you need fine-grained control over waiting and signaling.
 
 | Operation                  | Cost                 | Notes         |
 |----------------------------|----------------------|---------------|
-| `vault!()`                 | Arc allocation       | One-time cost |
+| `share!()`                 | Arc allocation       | One-time cost |
 | Clone Arc                  | Atomic increment     | ~5ns          |
-| `witnessing` (uncontended) | Read lock            | ~10-20ns      |
+| `observing` (uncontended)  | Read lock            | ~10-20ns      |
 | `seizing` (uncontended)    | Write lock           | ~20-35ns      |
 | `seizing` (contended)      | Block + context swap | Microseconds+ |
 | `atomic.fetch_add()`       | Lock-free            | ~5-10 cycles  |
@@ -1061,7 +1071,7 @@ scenarios where you need fine-grained control over waiting and signaling.
 
 **Optimization tips:**
 
-1. **Use `witnessing` for read-heavy workloads**—Multiple readers can access concurrently
+1. **Use `observing` for read-heavy workloads**—Multiple readers can access concurrently
 2. **Batch operations** in single `seizing` block
 3. **Keep critical sections short**—Release locks quickly
 4. **Use atomics for simple counters**—Lock-free is faster
@@ -1114,7 +1124,7 @@ counter.increment()
 ### RazorForge: Explicit Locking
 
 ```razorforge
-let counter = Counter(value: 0).vault!()
+let counter = Counter(value: 0).share!()
 
 seizing counter as c {
     c.increment()
@@ -1137,15 +1147,15 @@ RazorForge's concurrency model is split between core and stdlib:
 
 **Core language (3 types + syntax + 1 lock-free):**
 
-- **Vault<T, Policy>** - Multi-threaded reference counting with configurable locking
+- **Shared<T, Policy>** - Multi-threaded reference counting with configurable locking
     - `Mutex` policy → `Arc<Mutex<T>>`
     - `MultiReadLock` policy → `Arc<RwLock<T>>`
     - `RejectEdit` policy → `Arc<T>` (no locks, immutable)
-- **Watched<T>** - Unified weak references (works for both Shared and Vault)
+- **Tracked<Shared<T, Policy>>** - Weak references to Shared (explicit wrapping)
 - **Seized<T>** - Thread-safe exclusive access (from `seizing`)
-- **Witnessed<T>** - Thread-safe shared access (from `witnessing`, MultiReadLock only)
+- **Observed<T>** - Thread-safe shared read access (from `observing`, MultiReadLock only)
 - **Atomic<T>** - Lock-free operations
-- **Parser syntax:** `witnessing`, `seizing`
+- **Parser syntax:** `observing`, `seizing`
 
 **Standard library (2 types):**
 
@@ -1155,16 +1165,16 @@ RazorForge's concurrency model is split between core and stdlib:
 **Benefits:**
 
 ✅ **Focused**—3 core types + 1 lock-free + 2 stdlib tools (simple!)
-✅ **Flexible**—One `Vault<T, Policy>` type with 3 policies
+✅ **Flexible**—One `Shared<T, Policy>` type with 3 policies
 ✅ **Choice at creation**—Pick `Mutex`, `MultiReadLock`, or `RejectEdit` based on workload
 ✅ **Zero-overhead immutability**—`RejectEdit` policy for lock-free read-only data
-✅ **Explicit control**—Lock scope is always visible (`seizing`, `witnessing`)
+✅ **Explicit control**—Lock scope is always visible (`seizing`, `observing`)
 ✅ **Scoped safety**—Automatic unlock prevents leaks (via core syntax)
 ✅ **Concurrent reads**—Multiple threads can read simultaneously with `MultiReadLock` policy
-✅ **Type safety**—`witnessing` only compiles with `MultiReadLock` policy
-✅ **Unified weak refs**—Same `Watched<T>` works for single and multi-threaded
+✅ **Type safety**—`observing` only compiles with `MultiReadLock` policy
+✅ **Unified weak refs**—`Tracked` wraps both `Retained` and `Shared` with explicit types
 ✅ **Predictable**—No hidden overhead or surprises
-✅ **Thread-safety explicit**—Syntax distinguishes single vs multi-threaded (`viewing`/`hijacking` vs `witnessing`/
+✅ **Thread-safety explicit**—Syntax distinguishes single vs multi-threaded (`viewing`/`hijacking` vs `observing`/
 `seizing`)
 ✅ **Data race prevention**—Four complementary strategies ensure thread safety
 ✅ **Heist-themed consistency**—Naming parallels single-threaded memory model
@@ -1173,16 +1183,16 @@ RazorForge's concurrency model is split between core and stdlib:
 
 ```razorforge
 # 1. Create thread-safe reference with policy
-let shared = data.vault!(policy: Mutex)              # Mutex
-let rwshared = data.vault!(policy: MultiReadLock)    # RwLock
-let immutable = config.vault!(policy: RejectEdit)    # Immutable
+let shared = data.share!(policy: Mutex)              # Mutex
+let rwshared = data.share!(policy: MultiReadLock)    # RwLock
+let immutable = config.share!(policy: RejectEdit)    # Immutable
 
 # 2. Lock to access (or direct access for RejectEdit)
 seizing shared as s {
     s.mutate()
 }
 
-witnessing rwshared as w {  # Concurrent reads
+observing rwshared as w {  # Concurrent reads
     show(w.value)
 }
 
@@ -1194,10 +1204,10 @@ show(immutable.value)  # Direct access, no locks!
 **The philosophy:**
 
 - **Core language:** All memory management (single & multi-threaded) + atomics
-    - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `Snatched<T>`
-    - Multi-threaded: `Vault<T, Policy>`, `Witnessed<T>`, `Seized<T>`, `Watched<T>`
+    - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Retained<T>`, `Tracked<Retained<T>>`, `Snatched<T>`
+    - Multi-threaded: `Shared<T, Policy>`, `Observed<T>`, `Seized<T>`, `Tracked<Shared<T, Policy>>`
     - Lock-free: `Atomic<T>`
-    - Parser syntax: `viewing`, `hijacking` (single-threaded), `witnessing`, `seizing` (multi-threaded)
+    - Parser syntax: `viewing`, `hijacking` (single-threaded), `observing`, `seizing` (multi-threaded)
 - **Standard library:** Communication and synchronization
     - Message passing: `Channel<T>`
     - Synchronization: `ThreadSignalCaster`
@@ -1207,17 +1217,17 @@ For systems programming where performance and control matter, RazorForge's focus
 overwhelming you with choices. The language core handles all memory management (including atomics), while the standard
 library provides specialized communication and synchronization tools.
 
-**Key insight:** `Vault<T, Policy>` uses a configurable locking policy, giving you the flexibility to choose
+**Key insight:** `Shared<T, Policy>` uses a configurable locking policy, giving you the flexibility to choose
 between:
 
 - **`Mutex`** - Pure mutex (`Arc<Mutex<T>>`) for write-heavy workloads
 - **`MultiReadLock`** - Reader-writer lock (`Arc<RwLock<T>>`) for read-heavy workloads with concurrent reads
 - **`RejectEdit`** - Immutable (`Arc<T>`) for truly read-only data with zero lock overhead
 
-Choose the policy at creation based on your access pattern. The type system enforces correct usage — `witnessing`
+Choose the policy at creation based on your access pattern. The type system enforces correct usage — `observing`
 only compiles with `MultiReadLock` policy, and mutation is rejected for `RejectEdit`!
 
-**The Heist Theme:** Concurrency as a coordinated multi-crew heist - seize exclusive control, witness from multiple
-vantage points, coordinate with thread-safe shared loot!
+**The Heist Theme:** Concurrency as a coordinated multi-crew heist - seize exclusive control, observe from multiple
+vantage points, track the progress, share the loot!
 
 **For single-threaded programming**, see [RazorForge Memory Model](RazorForge-Memory-Model).

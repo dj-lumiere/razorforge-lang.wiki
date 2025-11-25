@@ -119,15 +119,15 @@ when check_file(path) {
 RazorForge's scoped access constructs (`viewing`, `hijacking`, `locking`) integrate seamlessly with pattern matching:
 
 ```razorforge
-# Pattern matching with weak reference upgrade
-let weak: Watched<Counter> = ...
+# Pattern matching with weak reference recovery
+let weak: Tracked<Retained<Counter>> = ...
 
-when weak.try_upgrade() {
+when weak.try_recover() {
     is None => {
         show("Counter was deallocated")
     },
     else strong => {
-        # strong is type Shared<Counter>
+        # strong is type Retained<Counter>
         strong.increment()
     }
 }
