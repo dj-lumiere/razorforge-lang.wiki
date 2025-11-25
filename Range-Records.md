@@ -27,7 +27,7 @@ var stepped_range = 2 to 20 step 2
 
 ## Usage Examples
 
-### Array/List Slicing
+### List Slicing
 
 ```razorforge
 var numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]

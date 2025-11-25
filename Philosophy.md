@@ -68,8 +68,8 @@ Even the language itself costs:
 **Tradeoffs are explicit:**
 
 ```razorforge
-let shared = doc.share!()        // Pay: RC overhead (visible)
-let thread_safe = doc.thread_share!()  // Pay: atomic overhead (visible)
+let retained = doc.retain!()             // Pay: RC overhead (visible)
+let shared = doc.share!(policy: Mutex)   // Pay: atomic overhead (visible)
 ```
 
 You choose. You control. You know the cost.
@@ -101,7 +101,7 @@ We believe memory management requires **different tools for different jobs**.
 
 **You get:**
 
-- Manual tokens (`share!`, `hijack!`, `steal!`)
+- Manual tokens (`retain!`, `share!`, `steal!`)
 - Explicit invalidation (visible in code)
 - RC for sharing, weak refs for cycles
 - `danger!` blocks for zero-cost operations
@@ -233,7 +233,7 @@ let item = list[i]  # Bounds checked
 
 ```razorforge
 # Can't use entity after invalidation
-let owned = doc.hijack!()
+let retained = doc.retain!()
 # 'doc' is now deadref - compiler prevents use
 
 # Optional vs nullable

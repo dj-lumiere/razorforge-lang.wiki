@@ -48,8 +48,10 @@ let sub = buffer.slice!(4, 16)     # Create sub-slice
 #### Wrapper Type Integration
 
 ```razorforge
-let hijacked = buffer.hijack!()    # Exclusive access
-let raw_ref = buffer.refer!()      # Raw reference
+hijacking buffer as h {             # Exclusive scoped access
+    # Use h here
+}
+let retained = buffer.retain!()     # Single-threaded RC
 ```
 
 #### Danger Zone Operations

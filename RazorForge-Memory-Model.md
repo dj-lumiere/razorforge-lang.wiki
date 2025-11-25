@@ -382,10 +382,21 @@ public recipe __create__() -> Retained<Node> {
     return Node(42).retain!()  # Regular recipes CAN return retained tokens
 }
 
-# ❌ FORBIDDEN - Regular recipes cannot return exclusive tokens
-recipe get_exclusive() -> Hijacked<Node> {
-    let node = Node()
-    return node.hijack!()  # COMPILER ERROR: Only usurping recipes can return Hijacked!
+# ❌ FORBIDDEN - Cannot return from within scoped blocks
+recipe get_value(node: Node) -> s32 {
+    hijacking node as h {
+        return h.value  # COMPILER ERROR: Cannot return from within scoped block!
+                        # Scoped handles cannot escape, and early returns are forbidden
+    }
+}
+
+# ✅ CORRECT - Compute value, then return after block
+recipe get_value(node: Node) -> s32 {
+    var result: s32
+    hijacking node as h {
+        result = h.value  # Store value in outer scope
+    }
+    return result  # Return after block exits
 }
 ```
 

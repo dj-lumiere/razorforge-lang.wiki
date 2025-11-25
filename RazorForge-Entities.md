@@ -259,13 +259,13 @@ entity Data {
 let data = Data(value: 42)
 
 # Explicit operations required:
-let shared = data.share!()           # Single-threaded RC
-let thread_safe = data.thread_share!()    # Multi-threaded Arc + Mutex
+let retained = data.retain!()              # Single-threaded RC
+let shared = data.share!(policy: Mutex)    # Multi-threaded Arc + Mutex
 
-# With thread-safe sharing, you need locks
-let guard = thread_safe.lock!()
-guard.value = 100
-drop(guard)  # Release lock
+# With thread-safe sharing, you need scoped access
+seizing shared as s {
+    s.value = 100
+}  # Lock automatically released
 ```
 
 This explicitness provides:

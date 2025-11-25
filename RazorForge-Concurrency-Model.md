@@ -13,12 +13,11 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 
 **Thread-safe runtime locks:**
 
-- **`Observed<T>`**: Thread-safe shared read access (from `observing` on `Shared<T>`)
-- **`Seized<T>`**: Thread-safe exclusive access (from `seizing` on `Shared<T>`)
+- **`Observed<T>`**: Thread-safe shared read access (from `observing` on `Shared<T, Policy>`)
+- **`Seized<T>`**: Thread-safe exclusive access (from `seizing` on `Shared<T, Policy>`)
 
-**Unified weak references:**
+**Weak references:**
 
-- **`Tracked<Retained<T>>`**: Weak references to Retained (single-threaded)
 - **`Tracked<Shared<T, Policy>>`**: Weak references to Shared (multi-threaded)
 
 **Lock-free:**
@@ -1039,7 +1038,7 @@ scenarios where you need fine-grained control over waiting and signaling.
     - Example:
    ```razorforge
    entity ThreadSafeCounter {
-       inner: Shared<Counter>
+       inner: Shared<Counter, Mutex>
 
        recipe increment() {
            seizing me.inner as c {

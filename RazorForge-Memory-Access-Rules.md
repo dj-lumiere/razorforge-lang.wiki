@@ -12,31 +12,33 @@ These scoped statements produce different token types depending on the source:
 - `viewing entity/resident as v { ... }` → `Viewed<T>` (compile-time checked, zero overhead)
 - `hijacking entity/resident as h { ... }` → `Hijacked<T>` (compile-time checked, zero overhead)
 
-**Runtime-checked scoped access (on `Shared<T>`):**
+**Runtime-checked scoped access (on `Retained<T>`):**
 
 - `viewing shared as w { ... }` → `Witnessed<T>` (RefCell::borrow, can panic)
 - `hijacking shared as s { ... }` → `Seized<T>` (RefCell::borrow_mut, can panic)
 
-**Thread-safe scoped access (on `ThreadShared<T, Policy>`):**
+**Thread-safe scoped access (on `Shared<T, Policy>`):**
 
-- `threadwitnessing ts as w { ... }` → `ThreadWitnessed<T>` (RwLock::read, MultiReadLock only)
-- `threadseizing ts as s { ... }` → `ThreadSeized<T>` (Mutex/RwLock::write)
+- `observing ts as w { ... }` → `Observed<T>` (RwLock::read, MultiReadLock only)
+- `seizing ts as s { ... }` → `Seized<T>` (Mutex/RwLock::write)
 
 These access controls prevent data races and ensure memory safety for:
 
 - **`resident`** - Permanent global objects
 - **`entity`** - Dynamic runtime objects
-- **`Shared<T>`** - Single-threaded shared ownership
-- **`ThreadShared<T, Policy>`** - Multi-threaded shared ownership
+- **`Retained<T>`** - Single-threaded shared ownership
+- **`Shared<T, Policy>`** - Multi-threaded shared ownership
 
 ---
 
 ## The Two Access Patterns
 
-| Keyword         | Purpose          | Exclusivity | Can Copy | Token Produced                                       |
-|:----------------|:-----------------|:------------|:---------|:-----------------------------------------------------|
-| **`viewing`**   | Read-only access | Shared      | Yes      | `Viewed<T>`, `Witnessed<T>`, or `ThreadWitnessed<T>` |
-| **`hijacking`** | Exclusive access | Unique      | No       | `Hijacked<T>`, `Seized<T>`, or `ThreadSeized<T>`     |
+| Keyword         | Purpose          | Exclusivity | Can Copy | Token Produced |
+|:----------------|:-----------------|:------------|:---------|:---------------|
+| **`viewing`**   | Read-only access | Unique      | Yes      | `Viewed<T>`    |
+| **`hijacking`** | Exclusive access | Unique      | No       | `Hijacked<T>`  |
+| **`observing`** | Read-only lock   | Unique      | Yes      | `Observed<T>`  |
+| **`seizing`**   | Exclusive lock   | Unique      | No       | `Seized<T>`    |
 
 ---
 
@@ -59,8 +61,8 @@ hijacking logger as h {
 ### ❌ Incorrect:
 
 ```razorforge
-let v = logger.view()    # ERROR: Not a method
-let h = logger.hijack!() # ERROR: Not a method
+let v = logger.view()    # ERROR: Not a statement, use 'viewing' instead
+let h = logger.hijack()  # ERROR: Not a statement, use 'hijacking' instead
 ```
 
 ---
@@ -183,7 +185,7 @@ other readers).
 
 ---
 
-## Rule 6: Cannot Promote to `Shared` or `ThreadShared`
+## Rule 6: Cannot Promote to `Retained` or `Shared`
 
 **`viewed` and `hijacked` handles cannot be promoted to long-lived references.**
 
@@ -195,12 +197,12 @@ They are scope-bound and cannot escape their scope.
 global var stored_handle: SomeType = ???
 
 hijacking logger as h {
-    stored_handle = h.share!()        # ERROR: Cannot escape scope
-    stored_handle = h.thread_share!() # ERROR: Cannot escape scope
+    stored_handle = h.retain!()  # ERROR: Cannot escape scope
+    stored_handle = h.share!()   # ERROR: Cannot escape scope
 }
 
 viewing config as v {
-    stored_handle = v.share!()  # ERROR: Cannot escape scope
+    stored_handle = v.retain!()  # ERROR: Cannot escape scope
 }
 ```
 
@@ -226,6 +228,66 @@ hijacking logger as h1 {
 ```
 
 **Why?** `hijacked` already provides exclusive access. Re-hijacking is redundant and semantically meaningless.
+
+---
+
+## Rule 8: Cannot Return from Within Scoped Blocks
+
+**You cannot use early `return` statements from within scoped access blocks.**
+
+Scoped handles (`Viewed<T>`, `Hijacked<T>`, `Observed<T>`, `Seized<T>`) are bound to their lexical scope and cannot escape. This means you cannot return from the enclosing recipe while inside a scoped block.
+
+### ❌ Not Allowed:
+
+```razorforge
+recipe get_value(node: Node) -> s32 {
+    hijacking node as h {
+        return h.value  # ERROR: Cannot return from within scoped block
+    }
+}
+
+recipe find_first(list: List<Node>, target: s32) -> Maybe<s32> {
+    for node in list {
+        viewing node as v {
+            if v.value == target {
+                return Some(v.value)  # ERROR: Cannot return from scoped block
+            }
+        }
+    }
+    return None
+}
+```
+
+### ✅ Correct Pattern:
+
+```razorforge
+# Store the value, then return after block exits
+recipe get_value(node: Node) -> s32 {
+    var result: s32
+    hijacking node as h {
+        result = h.value
+    }
+    return result
+}
+
+# Use flags or accumulate results outside the scoped block
+recipe find_first(list: List<Node>, target: s32) -> Maybe<s32> {
+    var found: Maybe<s32> = None
+    for node in list {
+        viewing node as v {
+            if v.value == target {
+                found = Some(v.value)
+            }
+        }
+        if found is Some {
+            break  # Exit loop, but not from within scoped block
+        }
+    }
+    return found
+}
+```
+
+**Why?** Scoped handles enforce strict lexical scoping to guarantee memory safety. Allowing early returns would complicate the compiler's ability to prove that resources are properly released at the end of the scope.
 
 ---
 
@@ -338,20 +400,20 @@ recipe validate_document(d: viewed<Document>) {
 ## Summary
 
 1. **Scoped statements** - Use `viewing`/`hijacking` syntax, not methods
-2. **Unique exclusive access** - `Hijacked<T>`, `Seized<T>`, `ThreadSeized<T>` cannot be passed twice (e.g., `f(h, h)`
+2. **Unique exclusive access** - `Hijacked<T>`, `Seized<T>` cannot be passed twice (e.g., `f(h, h)`
    fails)
-3. **Copyable read-only access** - `Viewed<T>`, `Witnessed<T>`, `ThreadWitnessed<T>` CAN be passed multiple times (e.g.,
+3. **Copyable read-only access** - `Viewed<T>`, `Observed<T>` CAN be passed multiple times (e.g.,
    `f(v, v)` works)
 4. **Whole object access** - Must view/hijack entire object, not fields
-5. **Downgrade allowed** - Can `viewing` from within `hijacking`/`threadseizing`, but not reverse
-6. **No promotion** - Cannot convert scoped tokens to `Shared`/`ThreadShared`
+5. **Downgrade allowed** - Can `viewing`/`observing` from within `hijacking`/`seizing`, but not reverse
+6. **No promotion** - Cannot convert scoped tokens to `Retained`/`Shared`
 7. **No double hijack** - Exclusive access handles cannot be re-hijacked
 
 **Token type depends on source:**
 
 - Direct entity/resident → `Viewed<T>` / `Hijacked<T>` (compile-time)
-- `Shared<T>` → `Witnessed<T>` / `Seized<T>` (runtime RefCell)
-- `ThreadShared<T, Policy>` → `ThreadWitnessed<T>` / `ThreadSeized<T>` (runtime locks)
+- `Retained<T>`
+- `Shared<T, Policy>` → `Observed<T>` / `Seized<T>` (runtime locks)
 
 These rules ensure **memory safety** while providing flexible access patterns for concurrent systems programming.
 

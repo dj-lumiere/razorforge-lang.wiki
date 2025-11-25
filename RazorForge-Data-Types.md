@@ -160,8 +160,8 @@ RazorForge has a **strong, static type system** with the following characteristi
     - IEEE754 decimal floating point: `d32`, `d64`, `d128`
     - System-specific integers: `syssint`, `sysuint`
 - **Text Types**: `Text`
-- **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Watched<T>`, `ThreadShared<T, P>`,
-  `ThreadWatched<T, P>`,
+- **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Retained<T>`, `Shared<T, P>`,
+  `Tracked<T>`,
   `Snatched<T>`
 - **Variants**: `Maybe<T>`, `Result<T>`
 - **Collections**: `List<T>`, `Dict<K, V>`, etc.

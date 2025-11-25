@@ -387,10 +387,10 @@ for i in 0 to 100:
 ### RazorForge: Explicit Primitives
 
 ```razorforge
-let counter = Counter(value: 0).thread_share!()
+let counter = Counter(value: 0).share!(policy: Mutex)
 
 # Explicit locking required
-locking counter as c {
+seizing counter as c {
     c.value += 1
 }
 

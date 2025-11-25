@@ -34,7 +34,7 @@ Our tooling makes this fundamental rule impossible to ignore.
 
 **Instantly Visualize the "Story of Memory"**
 
-When you create a token like `hijack!` or `share!`, the IDE visually marks the original variable as "invalidated."
+When you create a token like `retain!()` or `share!()`, the IDE visually marks the original variable as "invalidated."
 It's greyed out with a strikethrough, and hovering over it explains exactly where its link was transferred. This
 provides an immediate, visual feedback loop that turns a complex memory model into an intuitive experience. You
 don't just learn the rules; you see them in action.

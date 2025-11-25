@@ -179,7 +179,6 @@ entity SortedContainer<T>:
 - `List<T>`—Dynamic array
 - `Dict<K, V>`—Hash map with key type K, value type V
 - `Set<T>`—Unique values
-- `Array<T, N>`—Fixed size N array
 
 ### Result Types
 
@@ -188,24 +187,25 @@ entity SortedContainer<T>:
 
 ### Smart Pointers
 
-- `Shared<T>`—Reference counted pointer
-- `Weak<T>`—Weak reference
+- `Retained<T>`—Single-threaded reference counted pointer
+- `Shared<T, Policy>`—Multi-threaded reference counted pointer
+- `Tracked<T>`—Weak reference
 
 ## Examples
 
 ### Generic Stack Implementation
 
 ```razorforge
-record Stack<T> {
+entity Stack<T> {
     items: List<T>
     
     recipe push(item: T) {
         items.push(item)
     }
     
-    recipe pop() -> T? {
+    recipe pop!() -> T {
         if items.is_empty() {
-            return none
+            return NoSuchElementError()
         }
         return items.pop()
     }
@@ -214,7 +214,7 @@ record Stack<T> {
 # Usage
 let int_stack = Stack<s32>()
 int_stack.push(42)
-let value = int_stack.pop()  # s32?
+let value = int_stack.try_pop()  # s32?
 ```
 
 ### Constrained Generic Function

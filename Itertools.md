@@ -44,7 +44,7 @@ In RazorForge, captures must be explicit and align with the memory token system:
 
 - A lambda cannot capture raw, owned `entity`. This would violate the ownership model.
 
-- A lambda can only capture `Shared<T>`, `ThreadShared<T>`, `Watched<T>`, `ThreadWatched<T>`. The token itself dictates
+- A lambda can only capture `Retained<T>`, `Shared<T, Policy>`, `Tracked<Retained<T>>`, `Tracked<Shared<T, Policy>>`. The token itself dictates
   how
   the captured
   variable can be accessed, preserving RazorForge's memory safety guarantees. Note that `Hijacked<T>` CANNOT be
@@ -217,11 +217,13 @@ Itertools respect RazorForge's memory model:
 
 ```razorforge
 # Operations on different wrapper types
-recipe process_shared(items: Shared<List<s32>>) {
-    # Shared allows mutation through iterator
-    items.where(x => x > 0)
+recipe process_shared(items: Shared<List<s32>, Mutex>) {
+    # Shared allows mutation through seizing
+    seizing items as i {
+        i.where(x => x > 0)
          .select(x => x * 2)
          .to_list()
+    }
 }
 
 recipe process_referred(items: Referred<List<s32>>) {
@@ -266,11 +268,11 @@ recipe process_records(records: Referred<List<Record>>) -> List<Summary> {
     records
         .where(r => r.valid)
         .group_by(r => r.category)
-        .select(g => Summary {
+        .select(g => Summary(
             category: g.key,
             total: g.sum(r => r.value),
             count: g.count()
-        })
+        ))
         .order_by_desc(s => s.total)
         .to_list()
 }
@@ -310,7 +312,7 @@ recipe batch_process(items: Hijacked<List<Item>>) {
 2. **Use `force()` carefully** — Forces full evaluation
 3. **Prefer single pass** — Chain operations to avoid multiple iterations
 4. **Watch for materialization** — `to_list()`, `to_array()` trigger execution
-5. **Consider memory** — Some operations like `group_by` hold the entire result in memory
+5. **Consider memory** — Some operations like `group_by` may hold the entire result in memory
 
 ## Comparison with Other Languages
 

@@ -153,12 +153,12 @@ danger! {
 danger! {
     # Mix reference groups (normally forbidden)
     let data = Node()
-    let shared = data.share!()        # Group 2: RC
-    let hijacked = data.hijack!()     # ERROR in safe code, OK in danger!
-    
-    # Multiple exclusive references (normally forbidden)
-    let h1 = data.hijack!()
-    let h2 = data.hijack!()           # ERROR in safe code, OK in danger!
+    let retained = data.retain!()     # Group 2: Single-threaded RC
+    let shared = retained.share!()    # ERROR in safe code: mixing groups, OK in danger!
+
+    # Create multiple RC references from owned (normally forbidden)
+    let r1 = data.retain!()
+    let r2 = data.retain!()           # ERROR in safe code: data already moved, OK in danger!
     
     # Access dead references
     let obj = Node()

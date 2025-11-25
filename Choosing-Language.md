@@ -57,12 +57,12 @@ Feature Group Details
 compiler service, reflection, the default `Text`/`letter` (32-bit) type, `Duration`/`MemorySize` literals,
 concurrency features (with automatic `shared` keyword in Suflae), and file system API.
 
-² Performance Value Types: `record`s, fixed-size collections (`Array`, `BitArray`, `ValueList`, `ValueTuple`),
+² Performance Value Types: `record`s, fixed-size collections (`ValueList`, `ValueTuple`),
 and fixed-width numeric types†.
 
 ³ In Suflae, these features are opt-in via explicit imports (e.g., `import std/numerics/{s32, f64}`).
 
-⁴ Explicit Systems Control: Manual token-based memory management (`hijack!`, `share!`, `thread_share!`),
+⁴ Explicit Systems Control: Manual token-based memory management (`retain!`, `share!`),
 all fixed-width numeric types‡, SIMD, and advanced compile-time features.
 
 ⁵ Unsafe Memory Manipulation: Enables `mutant`, C FFI, custom allocators, ObjectHacker, and

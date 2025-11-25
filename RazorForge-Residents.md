@@ -147,7 +147,7 @@ entity Document {
     tags: List<Text<letter>>
 }
 let doc1 = Document(title: "Hello", tags: List())
-# let doc2 = doc1  # ERROR: Must be explicit (.share!(), .hijack!(), etc.)
+# let doc2 = doc1  # ERROR: Must be explicit (.retain!(), .share!(), hijacking, etc.)
 
 # Resident: Reference semantics, fixed size, persistent space
 resident SystemLogger {
@@ -203,20 +203,20 @@ global var logger = SystemLogger(log_count: 0)
 
 recipe example() {
     # Create long-lived references
-    let shared_ref = logger.share!()              # Shared<SystemLogger> (RC)
-    let watched_ref = logger.watch!()             # Watched<SystemLogger> (RC, read-only)
-    let thread_shared = logger.thread_share!()    # ThreadShared<SystemLogger> (Arc + Mutex)
-    let thread_watched = logger.thread_watch!()   # ThreadWatched<SystemLogger> (Arc, read-only)
+    let retained = logger.retain!()                        # Retained<SystemLogger> (single-threaded RC)
+    let tracked = retained.track!()                        # Tracked<Retained<SystemLogger>> (weak)
+    let shared = logger.share!(policy: Mutex)              # Shared<SystemLogger, Mutex> (Arc + Mutex)
+    let tracked_shared = shared.track!()                   # Tracked<Shared<SystemLogger, Mutex>> (weak)
 
     # Can store, pass, and return these tokens
-    process_logger(shared_ref)
+    process_logger(retained)
 }
 ```
 
 **Scoped vs Token-Based:**
 
-- **Scoped (`viewing`/`hijacking`)**: Temporary, scope-bound, automatic lifetime management
-- **Token-Based (`share!`, `watch!`, etc.)**: Long-lived, can be stored/passed/returned, reference counted
+- **Scoped (`viewing`/`hijacking`, `observing`/`seizing`)**: Temporary, scope-bound, automatic lifetime management
+- **Token-Based (`retain!`, `share!`, `track!`)**: Long-lived, can be stored/passed/returned, reference counted
 
 **[Full access rules documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)
 **

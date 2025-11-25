@@ -44,8 +44,8 @@ entity DocumentManager {
 Use SCREAMING_SNAKE_CASE:
 
 ```razorforge
-const MAX_CONNECTIONS = 100
-const DEFAULT_TIMEOUT = 30s  # Duration literal
+preset MAX_CONNECTIONS = 100
+preset DEFAULT_TIMEOUT = 30s  # Duration literal
 ```
 
 ### Function Suffixes
@@ -100,7 +100,7 @@ entity FileHandle {
         self.fd = open(path.as_cstr())
     }
     
-    recipe __destroy__() {
+    private recipe __destroy__() {
         close(self.fd)
     }
 }
@@ -131,9 +131,9 @@ Single-argument methods can be chained:
 
 ```razorforge
 let data = List<s32>()
-let shared = data.share!()  # Convert to Shared<List<s32>>
+let retained = data.retain!()  # Convert to Retained<List<s32>>
 let text = "42"
-let num = text.s32()        # Parse to s32
+let num = text.s32()            # Parse to s32
 ```
 
 Multi-argument methods with `forward` parameter:
@@ -142,5 +142,5 @@ Multi-argument methods with `forward` parameter:
 common recipe s32(forward a: Text, base: s32) -> s32 {
     # Parse with base
 }
-let hex = "FF".s32(16)  # "FF" goes first due to 'forward'
+let hex = "FF".s32(base: 16)  # "FF" goes first due to 'forward'
 ```

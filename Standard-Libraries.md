@@ -142,8 +142,7 @@ Features planned after the initial release:
 
 **Fixed-size (RazorForge, opt-in for Suflae):**
 
-- `Array<T, N>` - Stack-allocated array
-- `BitArray<N>` - Stack-allocated bit array
+- `FixedList<T, N>` - Fixed-capacity list
 - `BitList` - Heap-allocated bit vector
 - `ValueText<T, N>` - Immutable fixed-size text
 
@@ -214,7 +213,7 @@ choice Value:
     Boolean(bool)
     Number(Decimal)
     String(Text)
-    Array(List<Value>)
+    List(List<Value>)
     Object(Dict<Text, Value>)
 ```
 
@@ -783,11 +782,13 @@ entity Receiver<T>:
 
 ```razorforge
 # OS threads (1:1)
-recipe worker(data: ThreadShared<Data>) {
-    data.process()
+recipe worker(data: Shared<Data, Mutex>) {
+    seizing data as d {
+        d.process()
+    }
 }
 
-let data = Data().thread_share!()
+let data = Data().share!(policy: Mutex)
 let thread = spawn_thread(worker, data)
 join_thread(thread)
 

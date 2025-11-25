@@ -297,7 +297,7 @@ recipe safe_multiply(a: s32, b: s32) -> Maybe<s32> {
     return a *? b
 }
 
-recipe saturating_add_array(arr: Array<u8>) -> u8 {
+recipe saturating_add_list(arr: List<u8>) -> u8 {
     let sum: u8 = 0
     for value in arr {
         sum = sum +^ value  # Never overflows, clamps to 255

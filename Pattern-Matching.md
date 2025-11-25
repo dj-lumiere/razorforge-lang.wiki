@@ -352,16 +352,11 @@ when check_process() {
 ### Thread-Safe Pattern Matching
 
 ```razorforge
-# ThreadShared requires locking for mutation
-let shared: ThreadShared<Counter, Mutex> = ...
+# Shared requires seizing for mutation
+let shared: Shared<Counter, Mutex> = ...
 
-when shared.check_increment() {
-    is Error err => log(err),
-    else new_value => show(new_value)
-}
-
-# Access ThreadShared through locking
-locking shared as locked {
+# Access Shared through seizing
+seizing shared as locked {
     when locked.check_process() {
         is Error err => locked.reset(),
         else result => locked.set(result)
