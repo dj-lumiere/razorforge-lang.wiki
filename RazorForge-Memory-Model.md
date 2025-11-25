@@ -19,11 +19,12 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 **Unsafe raw access:**
 
-- **`Snatched<T>`** - Raw pointer (from `snatch()` in `danger` blocks)
+- **`Snatched<T>`** - Raw memory access (from `.snatch!()` in `danger!` blocks) - use with danger block operations
 
 **Parser syntax:** `viewing`, `hijacking`
 
-For multi-threaded concurrency (`Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `Observed<T>`, `Seized<T>` via `observing`/`seizing` syntax),
+For multi-threaded concurrency (`Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `Observed<T>`, `Seized<T>` via
+`observing`/`seizing` syntax),
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 ---
@@ -198,6 +199,7 @@ retained.value = 10  # Direct access, no viewing/hijacking required
 ```
 
 **Tracked usage:**
+
 ```razorforge
 let retained = node.retain!()
 let weak = retained.track!()  # Tracked<Retained<Node>>
@@ -215,7 +217,10 @@ when weak.try_recover() {
 
 These bypass all safety mechanisms:
 
-- ⚠️ **`Snatched<T>`** (from `snatch()` in `danger` blocks) - Raw pointer with no safety checks
+- ⚠️ **`Snatched<T>`** (from `.snatch!()` in `danger!` blocks) - Raw reference with no safety checks, use 
+  `reveal_as<T>()
+` to
+  access
 
 **Properties:**
 
@@ -226,14 +231,14 @@ These bypass all safety mechanisms:
 
 **Key Differences:**
 
-| Aspect           | Scoped Tokens                   | Long-Lived Tokens                           | Unsafe Raw             |
-|------------------|---------------------------------|---------------------------------------------|------------------------|
-| **Creation**     | `viewing`/`hijacking` on entity | `retain!` → Retained, `track!` → Tracked    | `snatch()` in `danger` |
-| **Lifetime**     | Scope-bound only                | Can be stored/returned                      | Manual                 |
-| **Checking**     | Compile-time                    | Reference counted (RC for Retained, Weak)   | None                   |
-| **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)                | N/A                    |
-| **Safety**       | ✅ Always safe                   | ✅ Safe (RC/Weak)                            | ⚠️ Unsafe              |
-| **Use Case**     | Temporary access to entities    | Persistent references, cycle prevention     | FFI, low-level         |
+| Aspect           | Scoped Tokens                   | Long-Lived Tokens                         | Unsafe Raw             |
+|------------------|---------------------------------|-------------------------------------------|------------------------|
+| **Creation**     | `viewing`/`hijacking` on entity | `retain!` → Retained, `track!` → Tracked  | `snatch()` in `danger` |
+| **Lifetime**     | Scope-bound only                | Can be stored/returned                    | Manual                 |
+| **Checking**     | Compile-time                    | Reference counted (RC for Retained, Weak) | None                   |
+| **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)              | N/A                    |
+| **Safety**       | ✅ Always safe                   | ✅ Safe (RC/Weak)                          | ⚠️ Unsafe              |
+| **Use Case**     | Temporary access to entities    | Persistent references, cycle prevention   | FFI, low-level         |
 
 ## The Invalidation Principle
 
@@ -338,9 +343,6 @@ when weak.try_recover() {
     }
 }
 
-# Taking back ownership (when safe)
-let stolen = retained.steal!()  # retained invalidated, direct link restored (if RC=1)
-
 # Container operations
 let list: List<Node> = List()
 list.push(node)                 # node moved in, becomes deadref
@@ -363,8 +365,8 @@ Hijacked<T>            # Exclusive scoped access (from `hijacking` on entity/res
 Retained<T>            # RC wrapped link with direct access (from `retain!()`)
 Tracked<Retained<T>>   # Weak reference to Retained (from `track!()` on Retained)
 
-# Unsafe Raw Pointer
-Snatched<T>            # Raw pointer (from `snatch()` in `danger` blocks)
+# Unsafe Raw Pointer (in danger! blocks only)
+Snatched<T>            # Raw pointer (from `.snatch!()` - use with `reveal_as<T>()`)
 ```
 
 ## The Floating Entity Rule
@@ -402,16 +404,15 @@ recipe get_value(node: Node) -> s32 {
 
 ## Memory Operation Matrix
 
-| From ↓ To →                 | transferred | steal!    | retain! 🟢  | track! 🟤                     | snatch() ⚠️ |
-|-----------------------------|-------------|-----------|-------------|-------------------------------|-------------|
-| **Owned**                   | ✅ Container | ✅         | ✅           | ❌                             | ✅ (danger)  |
-| **Retained 🟢**             | ❌           | ✅*        | ✅ Inc RC    | ✅ → Tracked<Retained<T>>      | ✅ (danger)  |
-| **Tracked<Retained<T>> 🟤** | ❌           | ❌         | ✅ Via try_  | ✅ Clone weak                  | ❌           |
-| **Snatched ⚠️**             | ⚠️ Unsafe   | ⚠️ Unsafe | ⚠️ Unsafe   | ❌                             | ✅           |
-
-*Only when RC = 1
+| From ↓ To →                 | transferred | retain! 🟢     | track! 🟤                | snatch! ⚠️ (danger!) |
+|-----------------------------|-------------|----------------|--------------------------|----------------------|
+| **Entity (floating)**       | ✅ Container | ✅              | ❌                        | ❌                    |
+| **Retained 🟢**             | ❌           | ✅ Inc RC       | ✅ → Tracked<Retained<T>> | ✅ → Snatched<T>      |
+| **Tracked<Retained<T>> 🟤** | ❌           | ✅ Via recover! | ✅ Clone weak             | ❌                    |
+| **Snatched<T> ⚠️**          | ⚠️ Unsafe   | ⚠️ reveal_as   | ❌                        | N/A                  |
 
 **Key points:**
+
 * `track!()` on `Retained<T>` produces `Tracked<Retained<T>>` (explicit wrapping)
 * `try_recover()` on `Tracked<Retained<T>>` returns `Maybe<Retained<T>>`
 * Weak references wrap the strong reference type, not the inner data
@@ -832,7 +833,7 @@ RazorForge's single-threaded memory model provides:
 
 - **Scoped access**: `Viewed<T>`, `Hijacked<T>` (entities/residents only)
 - **Long-lived**: `Retained<T>` (direct access), `Tracked<Retained<T>>` (weak refs)
-- **Unsafe**: `Snatched<T>`
+- **Unsafe**: `Snatched<T>` (raw pointer from `.snatch!()` in `danger!`)
 
 ✅ **Explicit** - Every memory operation is visible
 ✅ **No lifetimes** - Prevented by design through no-alias rule
@@ -841,7 +842,8 @@ RazorForge's single-threaded memory model provides:
 ✅ **Direct access for Retained** - No scoping needed for `Retained<T>`
 ✅ **Escape hatch** - Raw pointers available when needed
 
-**The Heist Theme**: Memory management as a coordinated heist - view the target, hijack control, retain your share, track the loot, or just snatch it raw!
+**The Heist Theme**: Memory management as a coordinated heist - view the target, hijack control, retain your share,
+track the loot, or just snatch it raw!
 
 **For multi-threaded programming** with `Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `observing`/`seizing` syntax,
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).

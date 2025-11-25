@@ -35,7 +35,7 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 **Standard Library (2 types):**
 
 - **`Channel<T>`**: Message passing between threads
-- **`ThreadSignalCaster`**: Condition variables
+- **`SignalCaster`**: Condition variables
 
 ---
 
@@ -196,7 +196,7 @@ when rx.receive() {
 
 **Primitives:**
 
-- `ThreadSignalCaster` (condition variables) with `wait`, `notify_one`, `notify_all`
+- `SignalCaster` (condition variables) with `wait`, `notify_one`, `notify_all`
 
 **How it prevents data races:**
 
@@ -209,7 +209,7 @@ when rx.receive() {
 **Example:**
 
 ```razorforge
-let caster = ThreadSignalCaster()
+let caster = SignalCaster()
 let queue = Queue().share!(policy: Mutex)
 
 # Consumer: Wait for data
@@ -976,7 +976,7 @@ spawn({
 
 Beyond the core primitives, the standard library also includes:
 
-### ThreadSignalCaster (Condition Variables)
+### SignalCaster (Condition Variables)
 
 For producer-consumer patterns with efficient waiting:
 
@@ -984,7 +984,7 @@ For producer-consumer patterns with efficient waiting:
 # Stdlib usage
 import concurrency/thread_signal_caster
 
-let caster = ThreadSignalCaster()
+let caster = SignalCaster()
 let queue = Queue().share!()  # Default Mutex policy
 
 # Consumer waits efficiently for signal
@@ -1010,7 +1010,7 @@ seizing queue as q {
 - Waiting for state changes (e.g., "wait until count >= 10")
 - Event notification between threads
 
-**Why in stdlib:** Channel solves most message-passing needs more safely. ThreadSignalCaster is for performance-critical
+**Why in stdlib:** Channel solves most message-passing needs more safely. SignalCaster is for performance-critical
 scenarios where you need fine-grained control over waiting and signaling.
 
 ---
@@ -1159,7 +1159,7 @@ RazorForge's concurrency model is split between core and stdlib:
 **Standard library (2 types):**
 
 - **Channel<T>**—Message passing
-- **ThreadSignalCaster**—Condition variables
+- **SignalCaster**—Condition variables
 
 **Benefits:**
 
@@ -1203,13 +1203,13 @@ show(immutable.value)  # Direct access, no locks!
 **The philosophy:**
 
 - **Core language:** All memory management (single & multi-threaded) + atomics
-    - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Retained<T>`, `Tracked<Retained<T>>`, `Snatched<T>`
+    - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Retained<T>`, `Tracked<Retained<T>>`
     - Multi-threaded: `Shared<T, Policy>`, `Observed<T>`, `Seized<T>`, `Tracked<Shared<T, Policy>>`
     - Lock-free: `Atomic<T>`
     - Parser syntax: `viewing`, `hijacking` (single-threaded), `observing`, `seizing` (multi-threaded)
 - **Standard library:** Communication and synchronization
     - Message passing: `Channel<T>`
-    - Synchronization: `ThreadSignalCaster`
+    - Synchronization: `SignalCaster`
 - **External libraries:** Everything else (async/await, thread pools, custom patterns)
 
 For systems programming where performance and control matter, RazorForge's focused model provides what you need without

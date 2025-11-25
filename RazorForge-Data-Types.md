@@ -162,7 +162,7 @@ RazorForge has a **strong, static type system** with the following characteristi
 - **Text Types**: `Text`
 - **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Retained<T>`, `Shared<T, P>`,
   `Tracked<T>`,
-  `Snatched<T>`
+  `Snatched<T>` (raw pointer from `.snatch!()` in `danger!`)
 - **Variants**: `Maybe<T>`, `Result<T>`
 - **Collections**: `List<T>`, `Dict<K, V>`, etc.
 

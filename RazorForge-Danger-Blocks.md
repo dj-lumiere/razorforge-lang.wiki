@@ -112,7 +112,7 @@ danger! {
     volatile_write<s32>(address, 42)            # *(volatile s32*)addr = 42
     
     # Invalidate memory
-    invalidate!(addr_of(value))                        # Force invalidate, free(&value)
+    invalidate!(addr_of(value))                 # Force invalidate, free(&value)
 }
 ```
 
@@ -232,7 +232,6 @@ danger! {
 | Bounds checking     | Disabled                | Disabled            | Never had it |
 | Null checks         | Disabled                | Disabled            | Manual       |
 | Type punning        | `obtain_as`/`reveal_as` | Transmute           | Cast         |
-| Force ownership     | `seize()`               | Not possible        | N/A          |
 | Raw pointers        | `cptr<T>`               | `*const T`/`*mut T` | `T*`         |
 | Arithmetic overflow | Wraps                   | Wraps               | UB           |
 
