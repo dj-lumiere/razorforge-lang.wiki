@@ -289,7 +289,7 @@ when value:
 ### `unless` Pattern (Negative-First)
 
 ```suflae
-recipe process(data: Data?):
+routine process(data: Data?):
     unless data:
         show("No data")
         return
@@ -297,7 +297,7 @@ recipe process(data: Data?):
     # data is auto-unwrapped to Data here
     show(f"Processing {data.name}")
 
-recipe divide(a: Integer, b: Integer) -> Fraction?:
+routine divide(a: Integer, b: Integer) -> Fraction?:
     unless b != 0:
         show("Cannot divide by zero")
         return None
@@ -315,7 +315,7 @@ Since RazorForge forbids direct aliasing, borrowing must be explicit using scope
 
 ```razorforge
 # Function that takes a borrow
-recipe print_data(d: Viewed<Data>) {
+routine print_data(d: Viewed<Data>) {
     show(d.value)
 }
 
@@ -369,7 +369,7 @@ seizing shared as locked {
 ### Early Return on Error
 
 ```razorforge
-recipe process_file(path: Text) -> Maybe<Data> {
+routine process_file(path: Text) -> Maybe<Data> {
     when check_read_file(path) {
         is Error err => {
             log_error(err)

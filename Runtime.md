@@ -27,7 +27,7 @@ compilation.
 ```razorforge
 import runtime/compilerservice
 
-recipe debug_type<T>(value: T) {
+routine debug_type<T>(value: T) {
     let type_name = compilerservice.get_compile_type_name<T>()
     let size = compilerservice.size_of<T>()
     show("Type: {type_name}, Size: {size}")
@@ -167,7 +167,7 @@ requires explicit import) but always available in Suflae.
 ```razorforge
 import runtime/reflection  # Enables reflection + codegen
 
-recipe inspect_object(obj: Entity) {
+routine inspect_object(obj: Entity) {
     let type_name = reflection.get_type_name(obj)
     let fields = reflection.get_serializable_fields(obj)
 
@@ -184,7 +184,7 @@ recipe inspect_object(obj: Entity) {
 ```suflae
 import runtime/reflection
 
-recipe inspect_anything(obj: SuflaeObject) {
+routine inspect_anything(obj: SuflaeObject) {
     let type_name = reflection.get_type_name(obj)
     let methods = reflection.get_public_methods(obj)
 
@@ -237,7 +237,7 @@ let bases = reflection.get_base_types(emp)
 Returns all protocols implemented by the object's type.
 
 ```razorforge
-protocol Drawable { recipe draw() }
+protocol Drawable { routine draw() }
 entity Circle follows Drawable { radius: f32 }
 
 let circle = Circle(5.0)

@@ -381,7 +381,7 @@ Calls a private method, bypassing access controls completely.
 
 ```razorforge
 entity SecretService {
-    private recipe classified_operation() -> Text {
+    private routine classified_operation() -> Text {
         return "TOP SECRET DATA"
     }
 }
@@ -401,7 +401,7 @@ Replaces the implementation of an existing method at runtime. Extremely dangerou
 ```razorforge
 danger! {
     # Replace a security method with malicious implementation
-    let evil_impl = recipe(args) { return "HACKED" }
+    let evil_impl = routine(args) { return "HACKED" }
     metamorph.replace_method(security_obj, "authenticate", evil_impl)
     # All security checks are now compromised!
 }
@@ -413,7 +413,7 @@ Dynamically adds a new method to an object at runtime.
 
 ```razorforge
 danger! {
-    let new_method = recipe(args) { show("Injected method called!") }
+    let new_method = routine(args) { show("Injected method called!") }
     metamorph.add_method(user, "injected_method", new_method)
 }
 ```
@@ -714,7 +714,7 @@ danger! {
         bytes: Array<u8, 4>
     }
 
-    recipe call_c_function(val: CValue) {
+    routine call_c_function(val: CValue) {
         # Pass to C function that expects exact union layout
         external.c_function_taking_union(val)
     }
@@ -731,7 +731,7 @@ danger! {
         as_bytes: Array<u8, 4>
     }
 
-    recipe inspect_float(f: f32) {
+    routine inspect_float(f: f32) {
         let bits = FloatBits()
         mutant.set_member(bits, "as_float", f)
 
@@ -761,7 +761,7 @@ danger! {
         payload: Array<u8, 12>
     }
 
-    recipe parse_packet(raw_bytes: Array<u8, 20>) -> PacketStruct {
+    routine parse_packet(raw_bytes: Array<u8, 20>) -> PacketStruct {
         let header = PacketHeader()
         mutant.set_member(header, "as_bytes", raw_bytes)
         return mutant.get_member<PacketStruct>(header, "as_struct")
@@ -784,14 +784,14 @@ entity SafeNumberUnion {
     private data: NumberUnion
     private active_member: Text
 
-    recipe set_int(value: s32) {
+    routine set_int(value: s32) {
         danger! {
             mutant.set_member(me.data, "as_int", value)
         }
         me.active_member = "as_int"
     }
 
-    recipe get_int() -> s32? {
+    routine get_int() -> s32? {
         if me.active_member == "as_int" {
             danger! {
                 return mutant.get_member<s32>(me.data, "as_int")
@@ -945,14 +945,14 @@ danger! {
 record IpAddress {
     public bytes: Array<u8, 4>
 
-    recipe as_u32() -> u32 {
+    routine as_u32() -> u32 {
         return u32(me.bytes[0]) << 24 |
                u32(me.bytes[1]) << 16 |
                u32(me.bytes[2]) << 8 |
                u32(me.bytes[3])
     }
 
-    recipe from_u32(value: u32) -> IpAddress {
+    routine from_u32(value: u32) -> IpAddress {
         return IpAddress([
             u8(value >> 24),
             u8(value >> 16),

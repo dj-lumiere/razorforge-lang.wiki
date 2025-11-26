@@ -75,7 +75,7 @@ Features shared by both Suflae and RazorForge:
 - **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)**—record, resident, entity,
   choice, variant
 - **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)**—The theatrical memory
-  system (retain!, share!, steal!)
+  system (retain, share, steal!)
 - **[Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)**—Fixed-size reference
   types for embedded systems
 - **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)**—RazorForge coding

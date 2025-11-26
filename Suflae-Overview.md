@@ -48,7 +48,7 @@ Fixed-width types available via import when needed:
 ```suflae
 import std/numerics/{s32, f64}
 
-recipe calculate() -> s32:
+routine calculate() -> s32:
     let x: s32 = 42
     let y: f64 = 3.14
     return x
@@ -59,7 +59,7 @@ recipe calculate() -> s32:
 Built-in async/await and threading:
 
 ```suflae
-suspended recipe fetch_user(id: Integer) -> Result<User>:
+suspended routine fetch_user(id: Integer) -> Result<User>:
     let response = waitfor http.get(f"/users/{id}")
     unless response:
         return Error("Network error")
@@ -93,7 +93,7 @@ Call RazorForge libraries when you need systems-level control:
 import razorforge_subsystem
 import my_razorforge_lib
 
-recipe process():
+routine process():
     let result = my_razorforge_lib.low_level_operation(data)
 ```
 

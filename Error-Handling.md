@@ -11,13 +11,13 @@ record MyError follows Crashable {
     message: Text
     code: s32
     
-    recipe crash_message() -> Text {
+    routine crash_message() -> Text {
         return f"Error {code}: {message}"
     }
 }
 
 # Throwing errors
-recipe risky_operation() -> s32 {
+routine risky_operation() -> s32 {
     if something_wrong {
         crash!(MyError { message: "Operation failed", code: 500 })
     }
@@ -32,11 +32,11 @@ record MyError follows Crashable:
     message: Text
     code: s32
     
-    recipe crash_message() -> Text:
+    routine crash_message() -> Text:
         return f"Error {code}: {message}"
 
 # Throwing errors  
-recipe risky_operation() -> s32:
+routine risky_operation() -> s32:
     if something_wrong:
         raise MyError(message: "Operation failed", code: 500)
     return 42
@@ -46,7 +46,7 @@ recipe risky_operation() -> s32:
 
 When `crash!` is invoked, the runtime captures:
 
-- **Stack trace**: Full call stack with recipe names
+- **Stack trace**: Full call stack with routine names
 - **Location**: File name and line number
 - **Context**: Entity/module name where error occurred
 
@@ -57,7 +57,7 @@ When `crash!` is invoked, the runtime captures:
 Suflae encourages checking error conditions first:
 
 ```suflae
-recipe read_config(path: Text) -> Config:
+routine read_config(path: Text) -> Config:
     let file = File.open(path)
     unless file:
         show("Cannot open file: {path}")
@@ -79,7 +79,7 @@ recipe read_config(path: Text) -> Config:
 ### Nullable Types (? suffix)
 
 ```suflae
-recipe find_user(id: Integer) -> User?:
+routine find_user(id: Integer) -> User?:
     let user = database.try_get_user(id)
     unless user:
         return None
@@ -101,7 +101,7 @@ show(f"Found user: {user.name}")
 
 ```razorforge
 # RazorForge also uses ? suffix for maybe types
-recipe try_divide(a: s32, b: s32) -> s32? {
+routine try_divide(a: s32, b: s32) -> s32? {
     unless b != 0 {
         return None
     }
@@ -121,7 +121,7 @@ show(f"Result: {result}")
 ### Result Type (check_ prefix on method)—No Wrappers
 
 ```razorforge
-recipe check_parse_number(text: Text) -> Result<s32> {
+routine check_parse_number(text: Text) -> Result<s32> {
     # Returns direct value or Error
 }
 
@@ -136,12 +136,12 @@ when check_parse_number("42") {
 
 ```razorforge
 # try_ prefix for nullable (T?)
-recipe try_find(id: s32) -> User? {
+routine try_find(id: s32) -> User? {
     # Returns User or None
 }
 
 # check_ prefix for Result<T> (can error)
-recipe check_divide(a: s32, b: s32) -> Result<s32> {
+routine check_divide(a: s32, b: s32) -> Result<s32> {
     if b == 0 {
         return Error("Division by zero")
     }
@@ -149,7 +149,7 @@ recipe check_divide(a: s32, b: s32) -> Result<s32> {
 }
 
 # ! suffix for operations that can crash
-recipe divide!(a: s32, b: s32) -> s32 {
+routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
         crash!("Division by zero")
     }
@@ -160,7 +160,7 @@ recipe divide!(a: s32, b: s32) -> s32 {
 ### Error Propagation
 
 ```razorforge
-recipe check_process() -> Result<Data> {
+routine check_process() -> Result<Data> {
     let input = check_read_file("input.txt")?  # ? propagates Error
     let parsed = check_parse_data(input)?
     let result = check_transform(parsed)?

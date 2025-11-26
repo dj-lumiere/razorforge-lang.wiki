@@ -1,6 +1,6 @@
 # Console I/O Operations
 
-Console I/O operations use three distinct recipes for the three standard streams:
+Console I/O operations use three distinct routines for the three standard streams:
 
 - `input()`—Get from console input, stdin equivalent
 - `show()`—Show into the console window, stdout equivalent
@@ -15,7 +15,7 @@ This separation provides clear distinction between user input, program output, a
 ```razorforge
 import console/input_line
 
-recipe main() {
+routine main() {
     # Read a line from stdin
     let name = input_line()
 }
@@ -41,7 +41,7 @@ let age = loop {
 ```razorforge
 import Console/{show, show_line}
 
-recipe main() {
+routine main() {
     # Write with newline
     show_line("Hello, world!")
     
@@ -77,7 +77,7 @@ show_colored("Error!", color: Red)
 ```razorforge
 import Console/alert
 
-recipe main() {
+routine main() {
     # Debug information
     alert_line("Starting application...")
 }
@@ -95,12 +95,12 @@ when DEBUG {
 
 ## Suflae Simplifications
 
-In Suflae, console I/O uses the same three recipes:
+In Suflae, console I/O uses the same three routines:
 
 ```suflae
 import Console/{input_line, show, show_line, alert}
 
-recipe main():
+routine main():
     # Input
     let name = input_line(prompt: "What's your name? ")
 
@@ -116,7 +116,7 @@ recipe main():
 ### Kind Systems
 
 ```razorforge
-recipe show_menu() -> s32 {
+routine show_menu() -> s32 {
     show_line("Choose an option:")
     show_line("1. Create file")
     show_line("2. Read file")
@@ -138,7 +138,7 @@ recipe show_menu() -> s32 {
 
 ```razorforge
 # Simple progress bar
-recipe show_progress(current: int, total: int) {
+routine show_progress(current: int, total: int) {
     let percent = (current * 100) / total
     let bar_length = 50
     let filled = (current * bar_length) / total
@@ -163,7 +163,7 @@ for i in 0 to 100 {
 ### Graceful Input Handling
 
 ```razorforge
-recipe safe_input<T>(prompt: Text, parser: Hijacked<Recipe<(Hijacked<Text>), Result<T>>) -> T {
+routine safe_input<T>(prompt: Text, parser: Hijacked<routine<(Hijacked<Text>), Result<T>>) -> T {
     loop {
         let input_text = input.read_line(prompt)
         when input_text.parser() {

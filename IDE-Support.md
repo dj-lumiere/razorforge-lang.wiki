@@ -34,7 +34,7 @@ Our tooling makes this fundamental rule impossible to ignore.
 
 **Instantly Visualize the "Story of Memory"**
 
-When you create a token like `retain!()` or `share!()`, the IDE visually marks the original variable as "invalidated."
+When you create a token like `retain()` or `share()`, the IDE visually marks the original variable as "invalidated."
 It's greyed out with a strikethrough, and hovering over it explains exactly where its link was transferred. This
 provides an immediate, visual feedback loop that turns a complex memory model into an intuitive experience. You
 don't just learn the rules; you see them in action.
@@ -78,12 +78,12 @@ as possible.
 
 ### 4. Rich Documentation on Hover
 
-The IDE parses the `###` documentation syntax to provide rich, formatted tooltips for any `recipe`, `entity`, or
+The IDE parses the `###` documentation syntax to provide rich, formatted tooltips for any `routine`, `entity`, or
 `record`.
 
 **Your Documentation, Integrated**
 
-Hover over any recipe call, and the IDE will instantly display its purpose, arguments, return values, and usage
+Hover over any routine call, and the IDE will instantly display its purpose, arguments, return values, and usage
 examples—exactly as you wrote them. This makes libraries easier to explore and reduces the need to constantly switch
 between your code and its documentation.
 

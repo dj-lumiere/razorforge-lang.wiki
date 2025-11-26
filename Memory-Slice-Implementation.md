@@ -51,7 +51,7 @@ let sub = buffer.slice!(4, 16)     # Create sub-slice
 hijacking buffer as h {             # Exclusive scoped access
     # Use h here
 }
-let retained = buffer.retain!()     # Single-threaded RC
+let retained = buffer.retain()     # Single-threaded RC
 ```
 
 #### Danger Zone Operations
@@ -71,7 +71,7 @@ danger! {
 
 **Added Support For:**
 
-- External function declarations: `external recipe func_name!() -> type`
+- External function declarations: `external routine func_name!() -> type`
 - Danger blocks: `danger! { ... }`
 - Slice constructors: `DynamicSlice(size)`, `TemporarySlice(size)`
 - Generic method calls: `obj.method<T>!(args)`

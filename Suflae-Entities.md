@@ -94,7 +94,7 @@ Entities are **not thread-safe by default** for performance:
 entity Counter:
     value: Integer = 0
 
-    public recipe increment():
+    public routine increment():
         me.value += 1  # Fast, but not thread-safe
 ```
 
@@ -106,7 +106,7 @@ Use the `shared` keyword to make entities thread-safe:
 entity ThreadSafeCounter:
     value: Integer = 0
 
-    public recipe increment():
+    public routine increment():
         me.value += 1  # Automatically thread-safe with Arc + Mutex
 
 shared let thread_safe_counter = ThreadSafeCounter()
@@ -142,14 +142,14 @@ entity ShoppingCart:
     private var total: Decimal = 0.0
     public var customer: Text
 
-    public recipe add_item(item: Item):
+    public routine add_item(item: Item):
         me.items.append(item)
         me.total += item.price
 
-    public recipe get_total() -> Decimal:
+    public routine get_total() -> Decimal:
         return me.total
 
-    public recipe checkout():
+    public routine checkout():
         # Process checkout
         me.items.clear()
         me.total = 0.0

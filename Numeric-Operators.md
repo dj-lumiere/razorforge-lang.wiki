@@ -271,11 +271,11 @@ let corrected = d64(binary) + decimal  # OK: explicit conversion
 
 ```razorforge
 # Use explicit conversions for clarity and safety
-recipe convert_safely(value: s8) -> s32 {
+routine convert_safely(value: s8) -> s32 {
     return s32(value)  # Sign extension is safe
 }
 
-recipe convert_with_check(value: s64) -> Maybe<s32> {
+routine convert_with_check(value: s64) -> Maybe<s32> {
     if s64(S32_MIN) <= value <= s64(S32_MAX) {
         return s32(value)
     } else {
@@ -293,11 +293,11 @@ let sys: sysuint = normal  # OK: implicit conversion to system type
 ### Safe Arithmetic Patterns
 
 ```razorforge
-recipe safe_multiply(a: s32, b: s32) -> Maybe<s32> {
+routine safe_multiply(a: s32, b: s32) -> Maybe<s32> {
     return a *? b
 }
 
-recipe saturating_add_list(arr: List<u8>) -> u8 {
+routine saturating_add_list(arr: List<u8>) -> u8 {
     let sum: u8 = 0
     for value in arr {
         sum = sum +^ value  # Never overflows, clamps to 255
@@ -310,13 +310,13 @@ recipe saturating_add_list(arr: List<u8>) -> u8 {
 
 ```razorforge
 # Use wrapping arithmetic for performance when overflow is acceptable
-recipe hash_combine(a: sysuint, b: sysuint) -> sysuint {
+routine hash_combine(a: sysuint, b: sysuint) -> sysuint {
     # Wrapping operations are often faster (no overflow checks)
     return a +% (b *% 0x9e3779b9)  # Golden ratio hash mixing
 }
 
 # Use system types for pointer arithmetic
-recipe array_offset(base: sysuint, index: sysuint, size: sysuint) -> sysuint {
+routine array_offset(base: sysuint, index: sysuint, size: sysuint) -> sysuint {
     return base +% (index *% size)  # Address calculation
 }
 ```
@@ -325,10 +325,10 @@ recipe array_offset(base: sysuint, index: sysuint, size: sysuint) -> sysuint {
 
 ```suflae
 # Use decimal types for exact financial arithmetic
-recipe calculate_tax(price: Decimal, rate: Decimal) -> Decimal:
+routine calculate_tax(price: Decimal, rate: Decimal) -> Decimal:
     return price * rate
 
-recipe compound_interest(principal: Decimal, rate: Decimal, years: Integer) -> Decimal:
+routine compound_interest(principal: Decimal, rate: Decimal, years: Integer) -> Decimal:
     return principal * (1 + rate) ** years  # Exact calculation
 ```
 

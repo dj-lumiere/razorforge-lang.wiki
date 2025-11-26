@@ -9,7 +9,7 @@ record Container<T> {
     value: T
 }
 
-recipe process<T>(item: T) -> T {
+routine process<T>(item: T) -> T {
     return item
 }
 ```
@@ -18,7 +18,7 @@ recipe process<T>(item: T) -> T {
 entity Container<T>:
     value: T
 
-recipe process<T>(item: T) -> T:
+routine process<T>(item: T) -> T:
     return item
 ```
 
@@ -47,7 +47,7 @@ Require type to implement features/traits:
 
 ```razorforge
 @type_requirement(T => T follows Comparable)
-recipe sort<T>(list: List<T>) {
+routine sort<T>(list: List<T>) {
     # Can use Comparable methods on T
 }
 
@@ -104,7 +104,7 @@ if dogs from List<Animal> {
 Use the `from` operator to check type relationships at runtime:
 
 ```razorforge
-recipe feed_animals(animals: List<Animal>) {
+routine feed_animals(animals: List<Animal>) {
     if animals from List<Dog> {
         # Special handling for dogs
     }
@@ -119,7 +119,7 @@ Generic types can have dependent/associated types:
 @type_requirement(T => T follows Container)
 record Processor<T> {
     # T.Element is an associated type from Container
-    recipe process(container: T) -> T.Element {
+    routine process(container: T) -> T.Element {
         return container.first()
     }
 }
@@ -132,12 +132,12 @@ Methods can have their own type parameters:
 ```razorforge
 record DataStore {
     @type_requirement(T => T follows Serializable)
-    recipe save<T>(item: T) {
+    routine save<T>(item: T) {
         # Serialize and save
     }
     
     @type_requirement(T => T from BaseModel)
-    recipe load<T>() -> T? {
+    routine load<T>() -> T? {
         # Load and deserialize
     }
 }
@@ -151,7 +151,7 @@ The compiler infers types where possible:
 let list = List<s32>()  # Explicit
 list.push(42)           # T inferred as s32
 
-recipe identity<T>(x: T) -> T {
+routine identity<T>(x: T) -> T {
     return x
 }
 
@@ -167,7 +167,7 @@ In Suflae, the syntax is similar but follows Suflae conventions:
 entity SortedContainer<T>:
     items: List<T>
     
-    recipe add(item: T):
+    routine add(item: T):
         items.push(item)
         items.sort()  # Can use because T follows Comparable
 ```
@@ -199,11 +199,11 @@ entity SortedContainer<T>:
 entity Stack<T> {
     items: List<T>
     
-    recipe push(item: T) {
+    routine push(item: T) {
         items.push(item)
     }
     
-    recipe pop!() -> T {
+    routine pop!() -> T {
         if items.is_empty() {
             return NoSuchElementError()
         }
@@ -221,7 +221,7 @@ let value = int_stack.try_pop()  # s32?
 
 ```razorforge
 @type_requirement(T => T follows Numeric)
-recipe sum<T>(values: List<T>) -> T {
+routine sum<T>(values: List<T>) -> T {
     var total = T.zero()  # Numeric provides zero()
     for value in values {
         total += value  # Numeric provides += operator

@@ -38,7 +38,7 @@ entity BankAccount:
     private var balance: s32 = 0
     private var pin: Text = "0000"
 
-    public recipe get_balance() -> s32:
+    public routine get_balance() -> s32:
         return me.balance  # Can access own private members
 ```
 
@@ -50,12 +50,12 @@ entity BankAccount:
 ```suflae
 entity Vehicle:
     public(family) var engine: Text = "V6"
-    public(family) recipe start_engine():
+    public(family) routine start_engine():
         # Protected method for subclasses
         pass
 
 entity Car from Vehicle:
-    public recipe drive():
+    public routine drive():
         me.start_engine()  # Can access parent's protected members
 ```
 
@@ -67,7 +67,7 @@ entity Car from Vehicle:
 ```suflae
 entity DatabaseConnection:
     public(module) var connection_string: Text
-    public(module) recipe connect():
+    public(module) routine connect():
         # Internal implementation details
         pass
 ```
@@ -79,7 +79,7 @@ entity DatabaseConnection:
 
 ```suflae
 entity Calculator:
-    public recipe add(a: s32, b: s32) -> s32:
+    public routine add(a: s32, b: s32) -> s32:
         return a + b
 
     public var result: s32 = 0
@@ -94,11 +94,11 @@ entity Counter:
     common private var total_created: s32 = 0
     private var instance_id: s32
 
-    public recipe new() -> Counter:
+    public routine new() -> Counter:
         common total_created += 1
         return Counter(instance_id: common total_created)
 
-    public recipe get_total_count() -> s32:
+    public routine get_total_count() -> s32:
         return total_created
 ```
 
@@ -113,7 +113,7 @@ entity Counter:
 entity Person:
     public var name: Text
 
-    public recipe set_name(name: Text):
+    public routine set_name(name: Text):
         me.name = name  # Disambiguates parameter from field
 ```
 
@@ -124,12 +124,12 @@ entity Person:
 
 ```suflae
 entity Animal:
-    public recipe speak():
+    public routine speak():
         # Base implementation
         pass
 
 entity Dog from Animal:
-    public recipe speak():
+    public routine speak():
         parent.speak()  # Call parent method
         # Additional dog-specific behavior
         pass
@@ -157,7 +157,7 @@ entity Employee:
     common var company_name: Text = "TechCorp"
     common var total_employees: Integer = 0
 
-    public recipe __create__(name: Text, email: Text, department: Text) -> Employee:
+    public routine __create__(name: Text, email: Text, department: Text) -> Employee:
         common total_employees += 1
         me.name = name
         me.email = email
@@ -166,19 +166,19 @@ entity Employee:
         me.start_date = Date.today()
         return me
 
-    public recipe get_public_info() -> Text:
+    public routine get_public_info() -> Text:
         return f"Name: {me.name}, Email: {me.email}"
 
-    public(family) recipe get_department_info() -> Text:
+    public(family) routine get_department_info() -> Text:
         return f"Department: {me.department}"
 
-    private recipe get_salary_info() -> Text:
+    private routine get_salary_info() -> Text:
         return f"Salary: ${me.salary}"
 
 entity Manager(Employee):
     public var team_size: s32 = 0
 
-    public recipe get_team_info() -> Text:
+    public routine get_team_info() -> Text:
         # Can access protected parent members
         return f"{me.get_department_info()}, Team Size: {me.team_size}"
 ```

@@ -104,7 +104,7 @@ variant Result<T> {
     ERROR(error: ErrorInfo)
 }
 
-recipe divide(a: f32, b: f32) -> Result<f32> {
+routine divide(a: f32, b: f32) -> Result<f32> {
     if b == 0.0 {
         return Result.ERROR(ErrorInfo(
             code: 1,
@@ -114,7 +114,7 @@ recipe divide(a: f32, b: f32) -> Result<f32> {
     return Result.OK(a / b)
 }
 
-recipe main() {
+routine main() {
     let result1 = divide(10.0, 2.0)
     let result2 = divide(10.0, 0.0)
 
@@ -159,7 +159,7 @@ variant GameState {
     GAME_OVER(final_score: s32)
 }
 
-recipe update_game(state: GameState) -> GameState {
+routine update_game(state: GameState) -> GameState {
     when state {
         is GameState.MENU(_) => {
             # Start new game
@@ -185,7 +185,7 @@ recipe update_game(state: GameState) -> GameState {
     }
 }
 
-recipe main() {
+routine main() {
     var game = GameState.MENU(None)
 
     # Start game
@@ -228,7 +228,7 @@ variant FileResult {
     ERROR(details: ErrorDetails)
 }
 
-recipe handle_file_result(result: FileResult) {
+routine handle_file_result(result: FileResult) {
     when result {
         is FileResult.SUCCESS(data) => show(f"Content: {data.content}"),
         is FileResult.NOT_FOUND(_) => show("File not found"),

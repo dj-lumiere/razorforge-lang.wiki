@@ -51,7 +51,7 @@ In RazorForge, captures must be explicit and align with the memory token system:
   captured.
 
 ```
-let data = MyData().share!() # Create a shared token
+let data = MyData().share() # Create a shared token
 
 # The lambda captures the 'Shared<MyData>' token, not the raw object.
 let results = my_list.select(item => item.process_with(data))
@@ -151,7 +151,7 @@ iter.position()                     # Current position
 # Zip operations
 iter1.zip(iter2)                    # Combine parallel elements into tuples
 iter1.zip_longest(iter2, default)   # Zip with default for shorter sequence
-iter1.zip_with(iter2, (a, b) => a + b)  # Zip with combiner recipe
+iter1.zip_with(iter2, (a, b) => a + b)  # Zip with combiner routine
 
 # Cartesian product
 iter1.product(iter2)                # All combinations (a1,b1), (a1,b2), ...
@@ -217,7 +217,7 @@ Itertools respect RazorForge's memory model:
 
 ```razorforge
 # Operations on different wrapper types
-recipe process_shared(items: Shared<List<s32>, Mutex>) {
+routine process_shared(items: Shared<List<s32>, Mutex>) {
     # Shared allows mutation through seizing
     seizing items as i {
         i.where(x => x > 0)
@@ -226,13 +226,13 @@ recipe process_shared(items: Shared<List<s32>, Mutex>) {
     }
 }
 
-recipe process_referred(items: Referred<List<s32>>) {
+routine process_referred(items: Referred<List<s32>>) {
     # Referred allows read-only operations
     let sum = items.sum(x => x)
     let max = items.max(x => x)
 }
 
-recipe process_hijacked(items: Hijacked<List<s32>>) {
+routine process_hijacked(items: Hijacked<List<s32>>) {
     # Hijacked allows full mutation
     items.where(x => x < 0)
          .for_each(x => x.negate!())  # Mutate in place
@@ -249,8 +249,8 @@ let threshold = 100
 # ❌ ERROR: Cannot capture threshold
 list.where(x => x > threshold)
 
-# ✅ OK: Use named recipe
-recipe above_100(x: s32) -> bool {
+# ✅ OK: Use named routine
+routine above_100(x: s32) -> bool {
     x > 100
 }
 list.where(above_100)
@@ -264,7 +264,7 @@ list.where_greater_than(100)
 ### Pipeline Processing
 
 ```razorforge
-recipe process_records(records: Referred<List<Record>>) -> List<Summary> {
+routine process_records(records: Referred<List<Record>>) -> List<Summary> {
     records
         .where(r => r.valid)
         .group_by(r => r.category)
@@ -281,7 +281,7 @@ recipe process_records(records: Referred<List<Record>>) -> List<Summary> {
 ### Data Analysis
 
 ```razorforge
-recipe analyze_data(data: Referred<List<DataPoint>>) {
+routine analyze_data(data: Referred<List<DataPoint>>) {
     let stats = {
         mean: data.average(d => d.value),
         min: data.min(d => d.value),
@@ -297,7 +297,7 @@ recipe analyze_data(data: Referred<List<DataPoint>>) {
 ### Batch Processing
 
 ```razorforge
-recipe batch_process(items: Hijacked<List<Item>>) {
+routine batch_process(items: Hijacked<List<Item>>) {
     items
         .chunk(100)                 # Process in batches of 100
         .for_each_parallel(batch => {

@@ -87,7 +87,7 @@ let deadline = DateTime.now() + timeout
 Suflae has the same DateTime and Duration support:
 
 ```suflae
-recipe schedule_task():
+routine schedule_task():
     let now = DateTime.now()
     let delay = 30s
     let run_at = now + delay

@@ -69,7 +69,7 @@ RazorForge's Theatrical Memory Model, which enforces explicit, scope-bound acces
 ```razorforge
 global var logger = SystemLogger()
 
-recipe example() {
+routine example() {
     # Must use scoped access patterns
     hijacking logger as h {
         h.log("Event occurred")
@@ -120,7 +120,7 @@ compile time.
 resident SystemLogger {
     var log_count: s32
 
-    recipe log(message: Text<letter>) {
+    routine log(message: Text<letter>) {
         me.log_count += 1
         # Logging logic here
     }
@@ -147,7 +147,7 @@ entity Document {
     tags: List<Text<letter>>
 }
 let doc1 = Document(title: "Hello", tags: List())
-# let doc2 = doc1  # ERROR: Must be explicit (.retain!(), .share!(), hijacking, etc.)
+# let doc2 = doc1  # ERROR: Must be explicit (.retain(), .share(), hijacking, etc.)
 
 # Resident: Reference semantics, fixed size, persistent space
 resident SystemLogger {
@@ -171,7 +171,7 @@ RazorForge provides **two types of access** for residents:
 **`hijacking`** - Exclusive write access (unique, cannot be copied)
 
 ```razorforge
-recipe do_work() {
+routine do_work() {
     hijacking logger as h {
         h.log("System event occurred.")
     } # Exclusive access automatically released
@@ -181,7 +181,7 @@ recipe do_work() {
 **`viewing`** - Read-only access (shared, can be copied)
 
 ```razorforge
-recipe inspect_state() {
+routine inspect_state() {
     viewing logger as v {
         show(v.to_text())
         show(v.log_count)
@@ -194,32 +194,101 @@ recipe inspect_state() {
 - `hijacked` handles are **unique** - cannot pass the same token twice (e.g., `f(h, h)` is an error)
 - `viewed` handles are **copyable** - can pass multiple times (e.g., `f(v, v)` is allowed)
 
-### Token-Based Access (Long-Lived References)
+### Token Creation is Blocked for Residents
 
-Residents also support token-based access methods like entities:
+Unlike entities, **residents cannot create reference-counted tokens** (`.retain()`, `.share()`, `.track()`) after initialization. This is because:
+
+1. **Residents are foundational pillars** - They're designed to be permanent, stationary objects accessed via scoping
+2. **Token controllers require entities** - `Retained<T>` and `Shared<T, Policy>` are implemented using entity wrappers
+3. **Freestanding compatibility** - In environments without dynamic space, entities are disabled
+
+**Blocked operations:**
 
 ```razorforge
+resident SystemLogger { log_count: u32 }
+
 global var logger = SystemLogger(log_count: 0)
 
-recipe example() {
-    # Create long-lived references
-    let retained = logger.retain!()                        # Retained<SystemLogger> (single-threaded RC)
-    let tracked = retained.track!()                        # Tracked<Retained<SystemLogger>> (weak)
-    let shared = logger.share!(policy: Mutex)              # Shared<SystemLogger, Mutex> (Arc + Mutex)
-    let tracked_shared = shared.track!()                   # Tracked<Shared<SystemLogger, Mutex>> (weak)
-
-    # Can store, pass, and return these tokens
-    process_logger(retained)
+routine example() {
+    # ❌ ALL BLOCKED - Cannot create tokens from residents
+    let retained = logger.retain()           # ERROR: Cannot create Retained from resident
+    let shared = logger.share(policy: Mutex) # ERROR: Cannot create Shared from resident
+    let tracked = logger.track()             # ERROR: Tracking requires a token first
 }
 ```
 
-**Scoped vs Token-Based:**
+**Exception: Multi-threaded initialization (when dynamic space is available)**
 
-- **Scoped (`viewing`/`hijacking`, `observing`/`seizing`)**: Temporary, scope-bound, automatic lifetime management
-- **Token-Based (`retain!`, `share!`, `track!`)**: Long-lived, can be stored/passed/returned, reference counted
+You CAN wrap a resident in `Shared<T, Policy>` at **global initialization time** if the dynamic memory space is enabled:
 
-**[Full access rules documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)
-**
+```razorforge
+# ✅ ALLOWED - Wrapping at initialization (requires dynamic space)
+global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)
+# Type: Shared<SystemLogger, Mutex>
+
+# Access using multi-threaded scoped syntax
+seizing mt_logger as s {
+    s.log_count += 1
+}
+
+observing mt_logger as o {  # Only if using MultiReadLock policy
+    show(o.log_count)
+}
+```
+
+**Why this works:**
+- The `.share()` call happens at initialization, creating a `Shared<T, Policy>` wrapper
+- The global variable stores the `Shared<T, Policy>`, not the raw resident
+- This requires the `dynamic` memory space to be defined (for entity allocation)
+- `Shared<T, Policy>` also requires OS threading primitives (Mutex/RwLock), typically only available when you have dynamic space
+
+**Environment-dependent behavior:**
+
+```razorforge
+# WITHOUT dynamic space (bare metal, KBs of RAM):
+# - Entity keyword is DISABLED
+# - Shared<T, Policy> cannot exist
+# - Global residents are SINGLE-THREADED ONLY
+
+[memory.spaces]
+temporary = { size = "2kib" }
+persistent = { size = "2kib" }
+# No dynamic space!
+
+global var logger = SystemLogger(log_count: 0)
+# Type: SystemLogger (raw resident)
+# ✅ Access: viewing/hijacking only
+# ❌ .share() is unavailable (Shared<T> requires entities)
+
+# WITH dynamic space (OS-symbiotic or runtime with heap):
+# - Entity keyword is ENABLED
+# - Shared<T, Policy> is available
+# - Can optionally wrap residents in Shared at initialization
+
+[memory.spaces]
+temporary = { size = "16kib" }
+persistent = { size = "48kib" }
+dynamic = { size = "64kib" }
+
+# Option A: Single-threaded
+global var logger = SystemLogger(log_count: 0)
+# Type: SystemLogger
+# Access: viewing/hijacking
+
+# Option B: Multi-threaded (wrapped at initialization)
+global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)
+# Type: Shared<SystemLogger, Mutex>
+# Access: seizing/observing
+```
+
+**Summary of access patterns:**
+
+- **Scoped access (`viewing`/`hijacking`)**: Always available for raw residents, single-threaded
+- **Scoped multi-threaded (`observing`/`seizing`)**: Only for `Shared<Resident, Policy>`, requires dynamic space
+- **Token creation (`.retain()`, `.share()`)**: Always blocked after initialization
+- **Initialization wrapping (`.share()`)**: Allowed at global initialization if dynamic space exists
+
+**[Full access rules documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)**
 
 ---
 
@@ -241,7 +310,7 @@ residents have reference semantics.
 global var config = SystemConfig()  # Lives in .bss or .data section
 
 # 2. Local resident → dynamic space (requires heap)
-recipe create_local() {
+routine create_local() {
     let local_resident = SomeResident()  # Heap allocated, cleaned up on scope exit
 }
 
@@ -272,11 +341,14 @@ system allows it to be embedded in other contexts where it follows the container
 * Can only contain `record`s, primitives, or other `resident`s (no `entity` fields)
 * Only reference type that can be `global`, living in the **`persistent`** memory space
 * Safe access requires **scoped access patterns** (`viewing`/`hijacking`)
+* **Token creation is blocked** – Cannot call `.retain()`, `.share()`, or `.track()` after initialization
+* **Multi-threaded access** – Can wrap in `Shared<T, Policy>` at global initialization (requires dynamic space)
 * **Memory location is context-dependent**:
     * Global `resident` → `persistent` space (intended primary use case)
     * Local `resident` → `dynamic` space (heap-allocated)
     * `resident` in `entity` → `dynamic` space (inline with entity)
 * Requires `persistent` memory space to be enabled in configuration
+* **Multi-threading requires dynamic space** – `Shared<T, Policy>` needs entities and OS primitives
 
 ---
 
@@ -302,7 +374,7 @@ system allows it to be embedded in other contexts where it follows the container
 resident SystemLogger {
     var log_count: s32
 
-    recipe log(message: Text<letter>) {
+    routine log(message: Text<letter>) {
         me.log_count += 1
         # Logging logic here
     }
@@ -310,7 +382,7 @@ resident SystemLogger {
 
 global var logger = SystemLogger(log_count: 0)
 
-recipe do_work() {
+routine do_work() {
     # To safely interact with a global resident, you must acquire a
     # temporary, exclusive handle using scoped access
     hijacking logger as handle {
@@ -324,7 +396,7 @@ recipe do_work() {
     } # The exclusive access is automatically released here
 }
 
-recipe compare_residents() {
+routine compare_residents() {
     let logger1 = SystemLogger(log_count: 0)
     let logger2 = SystemLogger(log_count: 0)
 
@@ -361,11 +433,11 @@ resident ConfigManager {
     var config: AppConfig,
     var load_count: s32
 
-    recipe get_config() -> AppConfig {
+    routine get_config() -> AppConfig {
         return me.config
     }
 
-    recipe update_config(new_config: AppConfig) {
+    routine update_config(new_config: AppConfig) {
         me.config = new_config
         me.load_count += 1
     }
@@ -376,7 +448,7 @@ global var config_mgr = ConfigManager(
     load_count: 0
 )
 
-recipe main() {
+routine main() {
     # Access configuration with scoped access
     hijacking config_mgr as cfg {
         let current = cfg.get_config()
@@ -409,14 +481,14 @@ Residents provide **stable memory addresses**:
 resident HardwareBuffer {
     data: ValueList<u8, 1024>  # Fixed-size array of 1024 bytes
 
-    recipe get_ptr() -> *u8 {
-        return &me.data[0]
+    routine get_ptr() -> sysuint {
+        return me.data[0].get_address()
     }
 }
 
 global var buffer = HardwareBuffer(data: ValueList<u8, 1024>())
 
-recipe hardware_operation() {
+routine hardware_operation() {
     hijacking buffer as buf {
         let ptr = buf.get_ptr()
         # This pointer remains valid because resident has stable address

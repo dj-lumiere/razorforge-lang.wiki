@@ -46,6 +46,7 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 - [Quick Reference](#quick-reference)
 - [Choosing the Right Primitive](#choosing-the-right-primitive)
 - [Lock Syntax for Shared](#lock-syntax-for-shared)
+- [Fallible Lock Acquisition](#fallible-lock-acquisition)
 - [Thread Safety Primitives](#thread-safety-primitives)
 - [Weak References: Tracked](#weak-references-trackedt)
 - [Downgrading Seized to Observed](#downgrading-seized-to-observed)
@@ -100,7 +101,7 @@ more than one writer OR multiple coordinated readers** can access data simultane
 **Example:**
 
 ```razorforge
-let shared = counter.share!(policy: MultiReadLock)
+let shared = counter.share(policy: MultiReadLock)
 
 # Multiple readers can access concurrently
 observing shared as r1 {
@@ -210,7 +211,7 @@ when rx.receive() {
 
 ```razorforge
 let caster = SignalCaster()
-let queue = Queue().share!(policy: Mutex)
+let queue = Queue().share(policy: Mutex)
 
 # Consumer: Wait for data
 seizing queue as q {
@@ -254,7 +255,7 @@ seizing queue as q {
 **`Seized<T>` is unique and cannot be aliased:**
 
 ```razorforge
-let shared = data.share!(policy: Mutex)
+let shared = data.share(policy: Mutex)
 
 seizing shared as ts {
     # The token 'ts' is unique - you CANNOT copy or alias it
@@ -272,7 +273,7 @@ non-copyable) because mutable access cannot be aliased.
 **`Observed<T>` is copyable and allows aliasing:**
 
 ```razorforge
-let shared = data.share!(policy: MultiReadLock)
+let shared = data.share(policy: MultiReadLock)
 
 observing shared as tw {
     # The token 'tw' is copyable - you can pass it to functions or alias it
@@ -288,7 +289,7 @@ immutable access, aliasing is safe—you're just creating multiple read-only ref
 **Multiple threads can also acquire read locks concurrently:**
 
 ```razorforge
-let shared = data.share!(policy: MultiReadLock)
+let shared = data.share(policy: MultiReadLock)
 
 # Multiple threads can hold read locks simultaneously
 # Thread 1
@@ -352,21 +353,21 @@ Choose based on your access patterns and performance requirements.
 
 ```razorforge
 # Core - Multi-threaded with Mutex (default)
-let ts = data.share!()                  # Shared<T, Mutex> (Mutex is default)
-let ts = data.share!(policy: Mutex)     # Explicit Mutex policy
+let ts = data.share()                  # Shared<T, Mutex> (Mutex is default)
+let ts = data.share(policy: Mutex)     # Explicit Mutex policy
 seizing ts as s { s.value = 100 }       # Seized<T> - exclusive only
 
 # Core - Multi-threaded with MultiReadLock (RwLock)
-let tsr = data.share!(policy: MultiReadLock) # Shared<T, MultiReadLock>
+let tsr = data.share(policy: MultiReadLock) # Shared<T, MultiReadLock>
 seizing tsr as s { s.value = 100 }            # Seized<T> - exclusive (write)
 observing tsr as w { show(w.value) }          # Observed<T> - shared (read)
 
 # Core - Multi-threaded immutable (RejectEdit)
-let immut = config.share!(policy: RejectEdit)  # Shared<T, RejectEdit>
+let immut = config.share(policy: RejectEdit)  # Shared<T, RejectEdit>
 show(immut.value)                              # Direct access, no locks!
 
 # Weak references (unified)
-let tw = ts.track!()                    # Tracked<Shared<T, Mutex>>
+let tw = ts.track()                    # Tracked<Shared<T, Mutex>>
 
 # Core - Lock-free
 let counter = Atomic(0)                 # Atomic<T>
@@ -429,16 +430,16 @@ rx.receive()
 
 ```razorforge
 # Default: Mutex policy (exclusive only)
-let default_data = data.share!()  # Uses Mutex by default
+let default_data = data.share()  # Uses Mutex by default
 
 # Explicit Mutex policy
-let mutex_data = data.share!(policy: Mutex)
+let mutex_data = data.share(policy: Mutex)
 
 # MultiReadLock policy (RwLock) - supports concurrent reads
-let rwlock_data = data.share!(policy: MultiReadLock)
+let rwlock_data = data.share(policy: MultiReadLock)
 
 # RejectEdit policy - immutable, no locks
-let immutable_data = data.share!(policy: RejectEdit)
+let immutable_data = data.share(policy: RejectEdit)
 ```
 
 **Policy determines internal implementation:**
@@ -455,14 +456,14 @@ let immutable_data = data.share!(policy: RejectEdit)
 
 ```razorforge
 # With Mutex (Mutex)
-let ts = counter.share!(policy: Mutex)
+let ts = counter.share(policy: Mutex)
 seizing ts as c {
     c.value = 100
     c.increment()
 }  # Mutex lock released
 
 # With MultiReadLock (RwLock)
-let tsr = counter.share!(policy: MultiReadLock)
+let tsr = counter.share(policy: MultiReadLock)
 seizing tsr as c {
     c.value = 100
     c.increment()
@@ -486,14 +487,14 @@ seizing tsr as c {
 
 ```razorforge
 # ✅ WORKS - MultiReadLock policy
-let tsr = counter.share!(policy: MultiReadLock)
+let tsr = counter.share(policy: MultiReadLock)
 observing tsr as r {
     show(r.value)
     let copy = r.value
 }  # Read lock released
 
 # ❌ ERROR - Mutex policy doesn't support observing
-let ts = counter.share!(policy: Mutex)
+let ts = counter.share(policy: Mutex)
 observing ts as r { ... }  # COMPILE ERROR
 ```
 
@@ -509,7 +510,7 @@ observing ts as r { ... }  # COMPILE ERROR
 **Key benefit:** Multiple threads can hold read locks simultaneously!
 
 ```razorforge
-let shared = data.share!(policy: MultiReadLock)
+let shared = data.share(policy: MultiReadLock)
 
 # Thread 1
 observing shared as r1 {
@@ -530,7 +531,7 @@ observing shared as r2 {
 
 ```razorforge
 # ✅ WORKS - RejectEdit policy (immutable)
-let config = data.share!(policy: RejectEdit)
+let config = data.share(policy: RejectEdit)
 
 # Option 1: Use viewing (no lock acquired, just Arc deref)
 viewing config as v {
@@ -576,6 +577,369 @@ show(config.value)  # Direct field access, no locks!
 
 ---
 
+## Fallible Lock Acquisition
+
+While `seizing` and `observing` syntax blocks until the lock is acquired (and panics on poison), RazorForge provides *
+*fallible lock acquisition methods** for scenarios where you need more control over timeouts, non-blocking attempts, or
+explicit poison handling.
+
+### Three Ways to Acquire a Lock
+
+RazorForge provides a three-tier API for lock acquisition, offering progressive complexity:
+
+| Method                              | Return Type                                 | Behavior                                                          | Use Case                      |
+|-------------------------------------|---------------------------------------------|-------------------------------------------------------------------|-------------------------------|
+| `seizing` / `observing`             | Direct scope                                | Blocks until acquired, panics on poison                           | Happy path, expect success    |
+| `try_seize()` / `try_observe()`     | `Maybe<Seized<T>>` / `Maybe<Observed<T>>`   | Non-blocking with optional timeout, returns `None` on ANY failure | Quick availability check      |
+| `check_seize()` / `check_observe()` | `Result<Seized<T>>` / `Result<Observed<T>>` | Non-blocking with optional timeout, discriminates error types     | Full control, poison recovery |
+
+All three methods produce **scope-bound tokens** that cannot escape their scope, ensuring locks are released
+automatically.
+
+### `try_seize()` / `try_observe()` — Simple Fallible Acquisition
+
+**Returns:** `Maybe<Seized<T>>` or `Maybe<Observed<T>>`
+
+**Behavior:**
+
+- Returns `None` if lock cannot be acquired (busy, poisoned, timed out, or any other error)
+- Does not discriminate between error types
+- Use when you only care "did I get it or not?"
+
+**Syntax:**
+
+```razorforge
+# Without timeout - immediate try
+when shared.try_seize() {
+    is None => {
+        show("Lock is busy or unavailable")
+        return
+    },
+    else seized => {
+        # seized is Seized<T> - scope-bound to this block
+        seized.value = 100
+    }  # Lock released automatically
+}
+
+# With timeout - wait up to specified duration
+when shared.try_seize(timeout: 1000ms) {
+    is None => {
+        show("Could not acquire lock within 1 second")
+        return
+    },
+    else seized => {
+        seized.value = 100
+    }  # Lock released
+}
+
+# Same for try_observe (MultiReadLock only)
+when shared.try_observe(timeout: 500ms) {
+    is None => return,
+    else observed => {
+        show(observed.value)
+    }  # Read lock released
+}
+```
+
+**Properties:**
+
+- ✅ **Idiomatic unhappy-path-first** - Check for `None` before `else`
+- ✅ **Scope-bound token** - `seized`/`observed` cannot escape the `else` block
+- ✅ **Automatic unlock** - Lock released when block ends
+- ✅ **Simple error handling** - All failures become `None`
+- ⚠️ **No poison discrimination** - Cannot distinguish between busy and poisoned
+
+**When to use:**
+
+- Quick "is the lock available?" checks
+- Don't care about the specific failure reason
+- Want simple binary success/failure handling
+- Implementing retry loops or fallback logic
+
+### `check_seize()` / `check_observe()` — Full Error Control
+
+**Returns:** `Result<Seized<T>>` or `Result<Observed<T>>`
+
+**Behavior:**
+
+- Returns `token` on success
+- Returns `LockError` with specific error type on failure
+- Allows explicit handling of poison, timeout, and other errors
+- Use when you need to discriminate between error types or recover from poison
+
+**Error types:**
+
+```razorforge
+variant LockError {
+    TimeoutError,                   # Lock acquisition timed out
+    PoisonedLockError(PoisonInfo),  # Lock was poisoned by panic in another thread
+    # Other platform-specific errors...
+}
+
+# Poison type allows recovery
+record PoisonInfo {
+    routine inner_guard() -> Seized<T>  # Extract the guard despite poison
+}
+```
+
+**Syntax:**
+
+```razorforge
+# With full error discrimination
+when shared.check_seize(timeout: 1000ms) {
+    is TimeoutError error => {
+        show("Timed out waiting for lock")
+        return
+    },
+    is PoisonedLockError poison => {
+        show("Lock was poisoned, recovering...")
+        # Can recover and access data despite poison
+        let seized = poison.inner_guard()
+        seized.value = 100  # Fix corrupted state
+        return
+    },
+    else seized => {
+        # seized is Seized<T> - successful acquisition
+        seized.value = 100
+    }  # Lock released
+}
+
+# Handle all errors together
+when shared.check_seize(timeout: 1000ms) {
+    is Error err => {
+        show("Failed to acquire lock: {err.message}")
+        return
+    },
+    else seized => {
+        seized.value = 100
+    }
+}
+
+# Immediate try without timeout
+when shared.check_seize() {
+    is Error err => return,
+    else seized => {
+        seized.value = 100
+    }
+}
+
+# Same for check_observe (MultiReadLock only)
+when shared.check_observe(timeout: 500ms) {
+    is Error err => {
+        show("Cannot read: {err}")
+        return
+    },
+    else observed => {
+        show(observed.value)
+    }
+}
+```
+
+**Properties:**
+
+- ✅ **Full error discrimination** – Know exactly why acquisition failed
+- ✅ **Poison recovery** – Can access data despite poisoned lock
+- ✅ **Scope-bound token** – Cannot escape the `else` block
+- ✅ **Automatic unlock** – Lock released when block ends
+- ✅ **Configurable timeout** – Specify how long to wait
+
+**When to use:**
+
+- Need to distinguish between timeout and poison
+- Want to recover from poisoned locks
+- Building robust systems that handle panics gracefully
+- Debugging or logging specific lock failures
+
+### Scope-Bound Semantics
+
+**Critical:** `Seized<T>` and `Observed<T>` are **scope-bound tokens** just like `Hijacked<T>` and `Viewed<T>` in
+single-threaded code.
+
+```razorforge
+when shared.try_seize() {
+    is None => return,
+    else seized => {
+        # seized is Seized<T> - scope-bound
+
+        seized.value = 100        # ✅ OK: Use in this scope
+        process_data(seized)      # ✅ OK: Pass to function (borrow)
+
+        let stored = seized       # ❌ ERROR: Cannot move scope-bound token
+        return seized             # ❌ ERROR: Cannot return scope-bound token
+
+        # seized.retain()         # ❌ ERROR: Cannot convert to Retained
+        # seized.share()          # ❌ ERROR: Cannot convert to Shared
+    }  # seized dropped here, lock released automatically
+}
+
+# Lock is guaranteed to be released here
+```
+
+This ensures:
+
+- ✅ Locks cannot be held indefinitely
+- ✅ Lock lifetime is explicit and visible
+- ✅ No accidental lock leaks
+- ✅ Consistent with single-threaded scoped access patterns
+
+### Comparison: Three Tiers
+
+```razorforge
+# TIER 1: Simple blocking - for happy path
+seizing shared as s {
+    s.value = 100
+}  # Blocks until acquired, panics on poison
+
+# TIER 2: Simple fallible - binary success/fail
+when shared.try_seize(timeout: 1000ms) {
+    is None => return,  # Any failure
+    else s => {
+        s.value = 100
+    }
+}
+
+# TIER 3: Full control - error discrimination
+when shared.check_seize(timeout: 1000ms) {
+    is TimeoutError => {
+        show("Timed out")
+        return
+    },
+    is PoisonedError poison => {
+        # Recover from poison
+        let s = poison.inner_guard()
+        s.value = 100
+        return
+    },
+    else s => {
+        s.value = 100
+    }
+}
+```
+
+### Lock Lifetime Visualization
+
+```razorforge
+# Lock NOT held
+when shared.try_seize(timeout: 1000ms) {
+    is None => {
+        # Lock NOT held - acquisition failed
+        do_fallback_work()
+        return
+    },
+    else seized => {
+        # ← Lock ACQUIRED here (start of else block)
+        seized.value = 100
+        do_work(seized)
+        seized.value = 200
+        # Lock HELD for entire else block
+    }  # ← Lock RELEASED here (end of else block)
+}
+# Lock NOT held - definitely released
+```
+
+### Idiomatic Patterns
+
+**Pattern 1: Retry with exponential backoff**
+
+```razorforge
+let delay = 10ms
+for attempt in 0 to 5 {
+    when shared.try_seize() {
+        is None => {
+            show("Attempt {attempt} failed, retrying in {delay}...")
+            sleep(delay)
+            delay = delay * 2
+        },
+        else seized => {
+            seized.value = 100
+            return  # Success!
+        }
+    }
+}
+show("Failed after 5 attempts")
+```
+
+**Pattern 2: Fallback to alternative action**
+
+```razorforge
+when cache.try_seize(timeout: 100ms) {
+    is None => {
+        # Cache is busy, compute directly instead
+        return compute_expensive_value()
+    },
+    else cache_guard => {
+        when cache_guard.get(key) {
+            is None => {
+                let value = compute_expensive_value()
+                cache_guard.insert(key, value)
+                return value
+            },
+            else cached => return cached
+        }
+    }
+}
+```
+
+**Pattern 3: Poison recovery with logging**
+
+```razorforge
+when shared.check_seize(timeout: 1000ms) {
+    is TimeoutError => {
+        log_error("Lock timeout on critical section")
+        return ServiceUnavailableError
+    },
+    is Error Poisoned poison => {
+        log_critical("Lock poisoned, attempting recovery")
+        let seized = poison.into_inner()
+
+        # Reset to safe state
+        seized.reset_to_defaults()
+
+        log_info("Lock recovered successfully")
+        return None
+    },
+    else seized => {
+        seized.process()
+        return None
+    }
+}
+```
+
+**Pattern 4: Try-lock for optional optimization**
+
+```razorforge
+# Try to use cache, but don't wait for it
+when cache.try_seize() {
+    is None => {
+        # Cache locked, skip optimization
+        return slow_path()
+    },
+    else cache_guard => {
+        # Got cache, use fast path
+        return fast_path_with_cache(cache_guard)
+    }
+}
+```
+
+### Performance Considerations
+
+| Operation                 | Cost                      | Notes                                     |
+|---------------------------|---------------------------|-------------------------------------------|
+| `try_seize()` (immediate) | ~15-30ns                  | Same as regular lock attempt              |
+| `try_seize(timeout)`      | ~15-30ns to timeout       | Blocks up to timeout                      |
+| `check_seize()`           | ~15-30ns + error creation | Slightly more overhead for error handling |
+| Lock contention           | Can be high               | Use timeout to avoid indefinite blocking  |
+
+**Optimization tips:**
+
+1. **Use immediate try for hot paths** - `try_seize()` without timeout
+2. **Set reasonable timeouts** - Balance responsiveness vs throughput
+3. **Prefer `try_` over `check_` for simple cases** - Less error handling overhead
+4. **Batch operations** - Once you have the lock, do all work in one go
+5. **Avoid retry storms** - Use exponential backoff, not tight loops
+
+---
+
 ## Thread Safety Primitives
 
 ### `Shared<T, Policy>`
@@ -587,7 +951,7 @@ strategy.
 entity Counter {
     value: s32
 
-    recipe increment() {
+    routine increment() {
         me.value += 1
     }
 }
@@ -595,8 +959,8 @@ entity Counter {
 let counter = Counter(value: 0)
 
 # Choose policy at creation
-let ts_mutex = counter.share!(policy: Mutex)      # Arc<Mutex<T>>
-let ts_rwlock = counter.share!(policy: MultiReadLock)  # Arc<RwLock<T>>
+let ts_mutex = counter.share(policy: Mutex)      # Arc<Mutex<T>>
+let ts_rwlock = counter.share(policy: MultiReadLock)  # Arc<RwLock<T>>
 ```
 
 **Properties:**
@@ -611,7 +975,7 @@ let ts_rwlock = counter.share!(policy: MultiReadLock)  # Arc<RwLock<T>>
 ### Multiple Locking Blocks
 
 ```razorforge
-let shared = counter.share!(policy: Mutex)
+let shared = counter.share(policy: Mutex)
 
 seizing shared as c {
     c.increment()
@@ -628,14 +992,14 @@ Each `seizing` block acquires and releases the lock independently.
 
 ```razorforge
 # Mutex - write-heavy workload
-let cache = Cache().share!(policy: Mutex)
+let cache = Cache().share(policy: Mutex)
 seizing cache as c {
     c.update("key", "value")
     c.update("key2", "value2")
 }
 
 # MultiReadLock - read-heavy workload
-let config = Config().share!(policy: MultiReadLock)
+let config = Config().share(policy: MultiReadLock)
 
 # Many concurrent readers
 observing config as r {
@@ -688,8 +1052,8 @@ or `Shared<T, Policy>` (multi-threaded).
 
 ```razorforge
 # Single-threaded
-let retained = node.retain!()              # Retained<Node>
-let weak1 = retained.track!()              # Tracked<Retained<Node>>
+let retained = node.retain()              # Retained<Node>
+let weak1 = retained.track()              # Tracked<Retained<Node>>
 
 when weak1.try_recover() {
     is None => show("Node deallocated"),
@@ -700,8 +1064,8 @@ when weak1.try_recover() {
 }
 
 # Multi-threaded
-let shared = Counter(value: 0).share!(policy: Mutex)  # Shared<Counter, Mutex>
-let weak2 = shared.track!()                           # Tracked<Shared<Counter, Mutex>>
+let shared = Counter(value: 0).share(policy: Mutex)  # Shared<Counter, Mutex>
+let weak2 = shared.track()                           # Tracked<Shared<Counter, Mutex>>
 
 # Try to recover weak reference
 when weak2.try_recover() {
@@ -764,11 +1128,11 @@ For simple counters and flags, use lock-free atomics:
 entity AtomicCounter {
     count: Atomic<s32>
 
-    recipe increment() {
+    routine increment() {
         me.count.fetch_add(1)  # Lock-free!
     }
 
-    recipe get() -> s32 {
+    routine get() -> s32 {
         return me.count.load()
     }
 }
@@ -811,7 +1175,7 @@ let (tx, rx) = Channel<Message>()
 # Spawn thread with receiver
 spawn({
     loop {
-        when rx.receive() {
+        when rx.try_receive() {
             is None => break,  # Channel closed
             else msg => process(msg)
         }
@@ -850,7 +1214,7 @@ handle.join()
 **With shared state:**
 
 ```razorforge
-let counter = Counter(value: 0).share!()  # Uses default Mutex policy
+let counter = Counter(value: 0).share()  # Uses default Mutex policy
 
 let handles = List<JoinHandle>()
 
@@ -923,7 +1287,7 @@ entity Cache {
     data: Dict<Text<letter>, Text<letter>>
 }
 
-let cache = Cache(data: Dict()).share!()  # Default Mutex policy
+let cache = Cache(data: Dict()).share()  # Default Mutex policy
 
 # Multiple threads can access
 seizing cache as c {
@@ -944,12 +1308,12 @@ seizing cache as c {
 entity Logger {
     file: File
 
-    recipe log(message: Text<letter>) {
+    routine log(message: Text<letter>) {
         me.file.write(message)
     }
 }
 
-let logger = Logger(file: File.open("log.txt")).share!()  # Default Mutex
+let logger = Logger(file: File.open("log.txt")).share()  # Default Mutex
 
 # Clone the Arc for each thread
 let logger1 = logger
@@ -985,7 +1349,7 @@ For producer-consumer patterns with efficient waiting:
 import concurrency/thread_signal_caster
 
 let caster = SignalCaster()
-let queue = Queue().share!()  # Default Mutex policy
+let queue = Queue().share()  # Default Mutex policy
 
 # Consumer waits efficiently for signal
 seizing queue as q {
@@ -1040,7 +1404,7 @@ scenarios where you need fine-grained control over waiting and signaling.
    entity ThreadSafeCounter {
        inner: Shared<Counter, Mutex>
 
-       recipe increment() {
+       routine increment() {
            seizing me.inner as c {
                c.value += 1
            }
@@ -1057,16 +1421,16 @@ scenarios where you need fine-grained control over waiting and signaling.
 
 ## Performance Considerations
 
-| Operation                  | Cost                 | Notes         |
-|----------------------------|----------------------|---------------|
-| `share!()`                 | Arc allocation       | One-time cost |
-| Clone Arc                  | Atomic increment     | ~5ns          |
-| `observing` (uncontended)  | Read lock            | ~10-20ns      |
-| `seizing` (uncontended)    | Write lock           | ~20-35ns      |
-| `seizing` (contended)      | Block + context swap | Microseconds+ |
-| `atomic.fetch_add()`       | Lock-free            | ~5-10 cycles  |
-| Channel send (unbuffered)  | Synchronization      | ~100ns        |
-| Channel send (buffered)    | Queue operation      | ~20-50ns      |
+| Operation                 | Cost                 | Notes         |
+|---------------------------|----------------------|---------------|
+| `share()`                 | Arc allocation       | One-time cost |
+| Clone Arc                 | Atomic increment     | ~5ns          |
+| `observing` (uncontended) | Read lock            | ~10-20ns      |
+| `seizing` (uncontended)   | Write lock           | ~20-35ns      |
+| `seizing` (contended)     | Block + context swap | Microseconds+ |
+| `atomic.fetch_add()`      | Lock-free            | ~5-10 cycles  |
+| Channel send (unbuffered) | Synchronization      | ~100ns        |
+| Channel send (buffered)   | Queue operation      | ~20-50ns      |
 
 **Optimization tips:**
 
@@ -1089,13 +1453,13 @@ seizing shared as c {
 }  # Lock is poisoned
 
 # Other threads detect poisoning
-when shared.check_lock() {
+when shared.check_seize() {
     is Error err => {
         # Lock was poisoned, but can still access data
         let guard = err.into_inner()
         # Recover or propagate error
     },
-    else guard => { /* Normal access */ }
+    else seized => { /* Normal access */ }
 }
 ```
 
@@ -1123,7 +1487,7 @@ counter.increment()
 ### RazorForge: Explicit Locking
 
 ```razorforge
-let counter = Counter(value: 0).share!()
+let counter = Counter(value: 0).share()
 
 seizing counter as c {
     c.increment()
@@ -1182,9 +1546,9 @@ RazorForge's concurrency model is split between core and stdlib:
 
 ```razorforge
 # 1. Create thread-safe reference with policy
-let shared = data.share!(policy: Mutex)              # Mutex
+let shared = data.share(policy: Mutex)              # Mutex
 let rwshared = data.share!(policy: MultiReadLock)    # RwLock
-let immutable = config.share!(policy: RejectEdit)    # Immutable
+let immutable = config.share!(policy: RejectEdit)    # Unmodifiable
 
 # 2. Lock to access (or direct access for RejectEdit)
 seizing shared as s {
@@ -1226,7 +1590,7 @@ between:
 Choose the policy at creation based on your access pattern. The type system enforces correct usage — `observing`
 only compiles with `MultiReadLock` policy, and mutation is rejected for `RejectEdit`!
 
-**The Heist Theme:** Concurrency as a coordinated multi-crew heist - seize exclusive control, observe from multiple
+**The Heist Theme:** Concurrency as a coordinated multi-crew heist – seize exclusive control, observe from multiple
 vantage points, track the progress, share the loot!
 
 **For single-threaded programming**, see [RazorForge Memory Model](RazorForge-Memory-Model).

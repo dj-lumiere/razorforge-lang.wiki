@@ -71,10 +71,10 @@ C-allocated memory is properly freed even if errors occur.
 
 ```razorforge
 external "C" {
-    recipe malloc(size: sysuint) -> cptr<cvoid>
-    recipe free(ptr: cptr<cvoid>)
-    recipe strlen(s: cptr<cchar>) -> sysuint
-    recipe printf(fmt: ccptr<cchar>, ...) -> cint
+    routine malloc(size: sysuint) -> cptr<cvoid>
+    routine free(ptr: cptr<cvoid>)
+    routine strlen(s: cptr<cchar>) -> sysuint
+    routine printf(fmt: ccptr<cchar>, ...) -> cint
 }
 ```
 
@@ -82,7 +82,7 @@ external "C" {
 
 ```razorforge
 #[no_mangle]
-external "C" recipe razorforge_add(a: cint, b: cint) -> cint {
+external "C" routine razorforge_add(a: cint, b: cint) -> cint {
     return a + b
 }
 ```
@@ -101,10 +101,10 @@ Example:
 ```razorforge
 # math_wrapper.rf
 external "C" {
-    recipe c_sqrt(x: f64) -> f64
+    routine c_sqrt(x: f64) -> f64
 }
 
-public recipe sqrt_wrapper(x: f64) -> f64 {
+public routine sqrt_wrapper(x: f64) -> f64 {
     return c_sqrt(x)
 }
 ```
@@ -114,6 +114,6 @@ public recipe sqrt_wrapper(x: f64) -> f64 {
 import razorforge_subsystem
 import math_wrapper/{sqrt_wrapper}
 
-recipe calculate():
+routine calculate():
     let result = sqrt_wrapper(16.0)
 ```

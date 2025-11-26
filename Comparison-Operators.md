@@ -132,17 +132,17 @@ if a < _tmp_b and _tmp_b == _tmp_c and _tmp_c <= d {
 ### Range Checking
 
 ```suflae
-recipe validate_age(age: Integer) -> Boolean:
+routine validate_age(age: Integer) -> Boolean:
     return 0 <= age <= 150
 
-recipe in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> Boolean:
+routine in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> Boolean:
     return 0 <= x < width and 0 <= y < height
 ```
 
 ### Finding Patterns
 
 ```razorforge
-recipe find_plateau(arr: List<s32>, i: sysuint) -> bool {
+routine find_plateau(arr: List<s32>, i: sysuint) -> bool {
     if i == 0 or i >= arr.len() - 1 {
         return false
     }
@@ -153,7 +153,7 @@ recipe find_plateau(arr: List<s32>, i: sysuint) -> bool {
 ### Validating Sorted Arrays with Duplicates
 
 ```suflae
-recipe is_sorted_segment(arr: List<Integer>, i: Integer) -> Boolean:
+routine is_sorted_segment(arr: List<Integer>, i: Integer) -> Boolean:
     if i <= 0 or i >= arr.length - 2:
         return false
     return arr[i-1] <= arr[i] == arr[i+1] <= arr[i+2]

@@ -62,7 +62,7 @@ and fixed-width numeric types†.
 
 ³ In Suflae, these features are opt-in via explicit imports (e.g., `import std/numerics/{s32, f64}`).
 
-⁴ Explicit Systems Control: Manual token-based memory management (`retain!`, `share!`),
+⁴ Explicit Systems Control: Manual token-based memory management (`retain`, `share`),
 all fixed-width numeric types‡, SIMD, and advanced compile-time features.
 
 ⁵ Unsafe Memory Manipulation: Enables `mutant`, C FFI, custom allocators, ObjectHacker, and

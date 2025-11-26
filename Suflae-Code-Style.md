@@ -11,7 +11,7 @@ let x = 42  # Inline comment
 
 ## Naming Conventions
 
-### Variables and Functions (Recipes)
+### Variables and Functions (routines)
 
 Use snake_case:
 
@@ -19,7 +19,7 @@ Use snake_case:
 let user_name = "Alice"
 let total_count = 42
 
-recipe calculate_total(items: List<Item>) -> Integer:
+routine calculate_total(items: List<Item>) -> Integer:
     # Calculate sum
 ```
 
@@ -32,7 +32,7 @@ entity UserAccount:
     user_id: Integer
     created_at: DateTime
     
-    public recipe __create__(id: Integer):
+    public routine __create__(id: Integer):
         me.user_id = id
         me.created_at = DateTime.now()
 
@@ -43,21 +43,21 @@ record Point:
 
 ### Initialization
 
-Use `__create__` recipe for constructors:
+Use `__create__` routine for constructors:
 
 ```suflae
 entity Person:
     name: Text
     age: Integer
     
-    public recipe __create__(name: Text, age: Integer):
+    public routine __create__(name: Text, age: Integer):
         me.name = name
         me.age = age
 
 let person = Person("Alice", 30)
 ```
 
-## Recipe Documentation
+## routine Documentation
 
 Use `###` for documentation:
 
@@ -72,7 +72,7 @@ Use `###` for documentation:
 ###
 ### Example:
 ###   factorial(5)  # Returns 120
-recipe factorial(n: Integer) -> Integer:
+routine factorial(n: Integer) -> Integer:
     unless n > 0:
         return 1
     
@@ -84,7 +84,7 @@ recipe factorial(n: Integer) -> Integer:
 Suflae uses Python-style indentation:
 
 ```suflae
-recipe example():
+routine example():
     if condition:
         do_something()
         if nested:
@@ -124,8 +124,33 @@ when value:
 # Or with match
 when result:
     is Error e => handle_error(e),
-    s => process(s)
+    else s => process(s)
 ```
+
+### Line Length Limit: 79 Characters
+
+Single-line pattern matching is **disallowed** if it exceeds 79 characters per line:
+
+```suflae
+# ❌ WRONG - Line too long (exceeds 79 chars)
+when value:
+    is VeryLongTypeName x => process_with_very_long_function_name(x, additional_parameter),
+    else => show("Unknown")
+
+# ✅ RIGHT - Use multi-line syntax for long expressions
+when value:
+    is VeryLongTypeName x:
+        process_with_very_long_function_name(x, additional_parameter)
+    else:
+        show("Unknown")
+
+# ✅ ALSO RIGHT - Break into helper function
+when value:
+    is VeryLongTypeName x => process_value(x),
+    else => show("Unknown")
+```
+
+**Rule**: If a single-line pattern exceeds 79 characters, use block syntax (`:` with indentation).
 
 ### Multi-Line Pattern Matching with :
 
@@ -144,7 +169,7 @@ when data:
 
 Single-argument methods can be chained:
 
-```razorforge
+```suflae
 let data = List<Integer>()
 let shared = data.push(123)
 let text = "42"
@@ -153,10 +178,54 @@ let num = text.Integer()        # Parse to Integer
 
 Multi-argument methods with `forward` parameter:
 
-```razorforge
-recipe Integer(forward a: Text, base: Integer) -> Integer:
+```suflae
+routine Integer(forward a: Text, base: Integer) -> Integer:
     # Parse with base
 "42".Integer(base: 16) # "42" goes first due to 'forward'
+```
+
+## Method Chaining
+
+### One Method Per Line
+
+Method chaining should have **no more than one method call per line**:
+
+```suflae
+# ❌ WRONG - Multiple methods on one line
+result = data.filter(predicate).map(transform).reduce(combine)
+
+# ✅ RIGHT - One method per line with leading dot
+result = data
+    .filter(predicate)
+    .map(transform)
+    .reduce(combine)
+
+# ✅ ALSO RIGHT - Short chains (2 methods) can stay on one line if under 79 chars
+result = data.filter(is_valid)
+```
+
+**Rules:**
+- No more than one method call per line for chains of 3+ methods
+- Leading dot (`.`) on continuation lines
+- Short chains (2 methods) OK on one line if under 79 characters
+
+### Multi-Line Lambda in Method Chains
+
+Use block syntax for complex lambdas:
+
+```suflae
+# ❌ WRONG - Lambda too complex for single line
+result = data
+    .map(lambda x: transform(x) if x.is_valid() else default_value(x))
+
+# ✅ RIGHT - Use block lambda
+result = data
+    .map(lambda x:
+        if x.is_valid():
+            return transform(x)
+        else:
+            return default_value(x)
+    )
 ```
 
 ## Indentation Amount
@@ -164,7 +233,7 @@ recipe Integer(forward a: Text, base: Integer) -> Integer:
 ### Standard: 4 Spaces
 
 ```suflae
-recipe process():
+routine process():
     for item in items:        # 4 spaces
         if item.valid:         # 8 spaces
             process(item)      # 12 spaces
@@ -186,15 +255,81 @@ recipe process():
 # If first indented line uses tabs, entire file must use tabs
 
 # Mixing is an ERROR
-recipe bad_example():
+routine bad_example():
     line_one()     # 4 spaces
 	line_two()     # Tab - ERROR!
 ```
 
+## Actor Model Best Practices
+
+Suflae uses automatic message passing for `shared` entities (actor model). Follow these patterns:
+
+### Prefer Message Passing Over Shared State
+
+```suflae
+# ✅ GOOD - Message passing (actor model)
+shared entity Counter:
+    count: Integer
+
+    routine increment():
+        me.count += 1
+
+    routine get_count() -> Integer:
+        return me.count
+
+# Automatic message passing
+counter.increment()  # Sends message
+value = counter.get_count()  # Sends message, waits for response
+```
+
+### Avoid Blocking Operations in Actors
+
+```suflae
+# ❌ BAD - Blocking in actor
+shared entity Worker:
+    routine do_work():
+        # This blocks the actor's message queue!
+        let result = expensive_blocking_call()
+        process(result)
+
+# ✅ GOOD - Delegate blocking work
+shared entity Worker:
+    routine do_work():
+        # Spawn separate task for blocking work
+        spawn_task(lambda:
+            let result = expensive_blocking_call()
+            me.process_result(result)  # Send result back as message
+        )
+
+    routine process_result(result: Data):
+        process(result)
+```
+
+### Keep Actor State Private
+
+```suflae
+# ❌ BAD - Public mutable state
+shared entity BadActor:
+    public count: Integer  # Breaks actor encapsulation!
+
+# ✅ GOOD - Private state, public accessors
+shared entity GoodActor:
+    private count: Integer
+
+    public routine get_count() -> Integer:
+        return me.count
+
+    public routine increment():
+        me.count += 1
+```
+
 ## Design Rationale
 
-1. **No top-level statements**: Unless there are no recipe/record/entity/choice declaration, you should
+1. **No top-level statements**: Unless there are no routine/record/entity/choice declaration, you should
    provide a entry point called main.
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions
-4. **Flexible tabs/spaces**: Respects team preferences while enforcing consistency
+4. **79 character limit**: Enforces readable, concise code; encourages refactoring long expressions
+5. **One method per line chaining**: Improves readability and git diffs
+6. **Actor model patterns**: Automatic message passing requires specific patterns for best performance
+7. **Flexible tabs/spaces**: Respects team preferences while enforcing consistency

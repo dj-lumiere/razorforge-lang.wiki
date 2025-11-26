@@ -86,7 +86,7 @@ hijacking logger as h {
 
 ```razorforge
 hijacking logger as h {
-    some_recipe(h, h)      # ERROR: Cannot use same token twice
+    some_routine(h, h)      # ERROR: Cannot use same token twice
     merge_logs(h, h)       # ERROR: Violates uniqueness
 }
 ```
@@ -105,7 +105,7 @@ Since `viewed` is read-only, multiple copies are safe.
 
 ```razorforge
 viewing config as v {
-    some_recipe(v, v)       # OK: Both are read-only
+    some_routine(v, v)       # OK: Both are read-only
     compare_settings(v, v)  # OK: Safe concurrent reads
 }
 ```
@@ -197,12 +197,12 @@ They are scope-bound and cannot escape their scope.
 global var stored_handle: SomeType = ???
 
 hijacking logger as h {
-    stored_handle = h.retain!()  # ERROR: Cannot escape scope
-    stored_handle = h.share!()   # ERROR: Cannot escape scope
+    stored_handle = h.retain()  # ERROR: Cannot escape scope
+    stored_handle = h.share()   # ERROR: Cannot escape scope
 }
 
 viewing config as v {
-    stored_handle = v.retain!()  # ERROR: Cannot escape scope
+    stored_handle = v.retain()  # ERROR: Cannot escape scope
 }
 ```
 
@@ -235,18 +235,18 @@ hijacking logger as h1 {
 
 **You cannot use early `return` statements from within scoped access blocks.**
 
-Scoped handles (`Viewed<T>`, `Hijacked<T>`, `Observed<T>`, `Seized<T>`) are bound to their lexical scope and cannot escape. This means you cannot return from the enclosing recipe while inside a scoped block.
+Scoped handles (`Viewed<T>`, `Hijacked<T>`, `Observed<T>`, `Seized<T>`) are bound to their lexical scope and cannot escape. This means you cannot return from the enclosing routine while inside a scoped block.
 
 ### ❌ Not Allowed:
 
 ```razorforge
-recipe get_value(node: Node) -> s32 {
+routine get_value(node: Node) -> s32 {
     hijacking node as h {
         return h.value  # ERROR: Cannot return from within scoped block
     }
 }
 
-recipe find_first(list: List<Node>, target: s32) -> Maybe<s32> {
+routine find_first(list: List<Node>, target: s32) -> Maybe<s32> {
     for node in list {
         viewing node as v {
             if v.value == target {
@@ -262,7 +262,7 @@ recipe find_first(list: List<Node>, target: s32) -> Maybe<s32> {
 
 ```razorforge
 # Store the value, then return after block exits
-recipe get_value(node: Node) -> s32 {
+routine get_value(node: Node) -> s32 {
     var result: s32
     hijacking node as h {
         result = h.value
@@ -271,7 +271,7 @@ recipe get_value(node: Node) -> s32 {
 }
 
 # Use flags or accumulate results outside the scoped block
-recipe find_first(list: List<Node>, target: s32) -> Maybe<s32> {
+routine find_first(list: List<Node>, target: s32) -> Maybe<s32> {
     var found: Maybe<s32> = None
     for node in list {
         viewing node as v {
@@ -302,21 +302,21 @@ resident Database {
 global var db = Database(connection_count: 0, query_cache: List<Text>())
 
 # Multiple readers (safe)
-recipe reader_task_1() {
+routine reader_task_1() {
     viewing db as v {
         show(f"Connections: {v.connection_count}")
         show(f"Cache size: {v.query_cache.length()}")
     }
 }
 
-recipe reader_task_2() {
+routine reader_task_2() {
     viewing db as v {
         show(f"Connections: {v.connection_count}")  # Safe: concurrent read
     }
 }
 
 # Single writer (exclusive)
-recipe writer_task() {
+routine writer_task() {
     hijacking db as h {
         h.connection_count += 1
         h.query_cache.append("SELECT * FROM users")
@@ -332,7 +332,7 @@ recipe writer_task() {
 }
 
 # Validation function (read-only)
-recipe validate_cache_integrity(db: viewed<Database>) {
+routine validate_cache_integrity(db: viewed<Database>) {
     # Multiple read access is safe
     show(f"Cache has {db.query_cache.length()} entries")
 }
@@ -349,7 +349,7 @@ entity Document {
     version: s32
 }
 
-recipe process_document() {
+routine process_document() {
     let doc = Document(
         title: "Report",
         content: "...",
@@ -386,11 +386,11 @@ recipe process_document() {
     }
 }
 
-recipe compare_versions(d1: viewed<Document>, d2: viewed<Document>) {
+routine compare_versions(d1: viewed<Document>, d2: viewed<Document>) {
     show(f"Comparing: {d1.version} vs {d2.version}")
 }
 
-recipe validate_document(d: viewed<Document>) {
+routine validate_document(d: viewed<Document>) {
     show(f"Validating: {d.title}")
 }
 ```

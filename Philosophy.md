@@ -68,8 +68,8 @@ Even the language itself costs:
 **Tradeoffs are explicit:**
 
 ```razorforge
-let retained = doc.retain!()             // Pay: RC overhead (visible)
-let shared = doc.share!(policy: Mutex)   // Pay: atomic overhead (visible)
+let retained = doc.retain()             // Pay: RC overhead (visible)
+let shared = doc.share(policy: Mutex)   // Pay: atomic overhead (visible)
 ```
 
 You choose. You control. You know the cost.
@@ -101,7 +101,7 @@ We believe memory management requires **different tools for different jobs**.
 
 **You get:**
 
-- Manual tokens (`retain!`, `share!`, `steal!`)
+- Manual tokens (`retain`, `share`, `steal!`)
 - Explicit invalidation (visible in code)
 - RC for sharing, weak refs for cycles
 - `danger!` blocks for zero-cost operations
@@ -168,7 +168,7 @@ We believe memory management requires **different tools for different jobs**.
 
 - `SortedDict`—Use when you need sorted keys
 - `PriorityQueue`—Use when you need prioritized ordering
-- `share!()`—Use when you want to share ownership
+- `share()`—Use when you want to share ownership
 
 **Acceptable (WHAT-focused):**
 
@@ -233,7 +233,7 @@ let item = list[i]  # Bounds checked
 
 ```razorforge
 # Can't use entity after invalidation
-let retained = doc.retain!()
+let retained = doc.retain()
 # 'doc' is now deadref - compiler prevents use
 
 # Optional vs nullable
@@ -247,7 +247,7 @@ let doc: Document = ...      # Guaranteed: never None
 
 ```razorforge
 # In 0.2+ with Result<T>
-recipe divide(a: s32, b: s32) -> Result<s32, Text> {
+routine divide(a: s32, b: s32) -> Result<s32, Text> {
     if b == 0:
         return error("division by zero")
     return ok(a / b)
@@ -281,7 +281,7 @@ We rejected the "one language for everything" approach.
 
 **Shared syntax and semantics:**
 
-- Same keywords where possible (`recipe`, `entity`, `record`, `choice`)
+- Same keywords where possible (`routine`, `entity`, `record`, `choice`)
 - Same control flow (`when`, `loop`, `for`)
 - Same pattern matching
 - Same standard library (Suflae imports RazorForge modules)

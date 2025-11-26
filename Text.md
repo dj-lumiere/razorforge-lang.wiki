@@ -73,7 +73,7 @@ text" # It supports multiline by default!
 
 **Characteristics:**
 
-- **Entity semantics**: Shared references (use `share!()`, `copy!()`)
+- **Entity semantics**: Shared references (use `share()`, `copy!()`)
 - **Dynamic capacity**: Size determined at creation
 - **Immutable**: Cannot be modified after creation
 - **Generic**: Works with any letter type (`letter`, `letter8`, `letter16`)
@@ -106,11 +106,11 @@ buffer8[0] = l8'h'  # Modify in place
 - String manipulation and processing
 - When you need mutable text operations
 - Text parsing and tokenization
-- Writing generic recipes that work with any letter encoding
+- Writing generic routines that work with any letter encoding
 
 **Characteristics:**
 
-- **Entity semantics**: Shared references (use `share!()`, `copy!()`)
+- **Entity semantics**: Shared references (use `share()`, `copy!()`)
 - **Dynamic capacity**: Grows as needed
 - **Mutable**: Can be modified
 - **Generic**: Works with any letter type

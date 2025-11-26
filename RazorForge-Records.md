@@ -146,7 +146,7 @@ record Vec3 {
     z: f32
 }
 
-recipe add_vec3(a: Vec3, b: Vec3) -> Vec3 {
+routine add_vec3(a: Vec3, b: Vec3) -> Vec3 {
     return Vec3(
         x: a.x + b.x,
         y: a.y + b.y,
@@ -154,11 +154,11 @@ recipe add_vec3(a: Vec3, b: Vec3) -> Vec3 {
     )
 }
 
-recipe dot_product(a: Vec3, b: Vec3) -> f32 {
+routine dot_product(a: Vec3, b: Vec3) -> f32 {
     return a.x * b.x + a.y * b.y + a.z * b.z
 }
 
-recipe main() {
+routine main() {
     let v1 = Vec3(1.0, 0.0, 0.0)
     let v2 = Vec3(0.0, 1.0, 0.0)
     let v3 = add_vec3(v1, v2)

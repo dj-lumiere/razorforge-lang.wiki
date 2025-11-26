@@ -106,7 +106,7 @@ entity File {
     access: FileAccess,
     status: FileStatus
 
-    recipe can_read() -> bool {
+    routine can_read() -> bool {
         when me.access {
             is FileAccess.READ => return me.status == FileStatus.OPEN,
             is FileAccess.READ_WRITE => return me.status == FileStatus.OPEN,
@@ -114,7 +114,7 @@ entity File {
         }
     }
 
-    recipe can_write() -> bool {
+    routine can_write() -> bool {
         when me.access {
             is FileAccess.WRITE => return me.status == FileStatus.OPEN,
             is FileAccess.READ_WRITE => return me.status == FileStatus.OPEN,
@@ -123,7 +123,7 @@ entity File {
     }
 }
 
-recipe main() {
+routine main() {
     let file = File(
         path: "/tmp/data.txt",
         access: FileAccess.READ_WRITE,
@@ -155,7 +155,7 @@ choice NetworkState {
     ERROR
 }
 
-recipe handle_network_state(state: NetworkState) {
+routine handle_network_state(state: NetworkState) {
     when state {
         is NetworkState.CONNECTING => show("Connecting..."),
         is NetworkState.CONNECTED => show("Connected!"),
@@ -178,7 +178,7 @@ choice LogLevel {
     ERROR
 }
 
-recipe parse_log_level(input: Text) -> LogLevel {
+routine parse_log_level(input: Text) -> LogLevel {
     let maybe_level = LogLevel.from_text(input)
     when maybe_level {
         None => return LogLevel.INFO,  # Default
@@ -186,7 +186,7 @@ recipe parse_log_level(input: Text) -> LogLevel {
     }
 }
 
-recipe main() {
+routine main() {
     show(parse_log_level("ERROR"))    # Output: LogLevel.ERROR
     show(parse_log_level("INVALID"))  # Output: LogLevel.INFO (default)
 }
@@ -204,7 +204,7 @@ choice Priority {
     CRITICAL
 }
 
-recipe print_all_priorities() {
+routine print_all_priorities() {
     show("Available priorities:")
     for priority in Priority.all_cases {
         show(f"  {priority.to_integer()}: {priority.to_text()}")

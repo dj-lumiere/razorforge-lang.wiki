@@ -60,8 +60,8 @@ Instead of a wall of rules, we tell you a story: the **"Story of Memory."**
 
 - You learn that you are the owner of the data.
 
-- You learn the explicit, theatrical verbs of ownership: you `hijacking` for exclusive scoped control, you `retain!` or
-  `share!` for collaboration, you `steal!` to take ownership back.
+- You learn the explicit, theatrical verbs of ownership: you `hijacking` for exclusive scoped control, you `retain` or
+  `share` for collaboration, you `steal!` to take ownership back.
 
 - The compiler becomes your tutor, guiding you with helpful error messages about your ownership story.
 

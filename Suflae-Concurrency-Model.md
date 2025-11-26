@@ -33,10 +33,10 @@ Use the `shared` keyword to create an actor:
 entity Counter:
     value: s32
 
-    recipe increment():
+    routine increment():
         me.value += 1
 
-    recipe get() -> s32:
+    routine get() -> s32:
         return me.value
 
 # Create an actor (spawns a thread)
@@ -74,13 +74,13 @@ let value = counter.get()  # Sends "get" message, waits for response
 entity Counter:
     value: s32
 
-    recipe increment():
+    routine increment():
         me.value += 1
 
-    recipe decrement():
+    routine decrement():
         me.value -= 1
 
-    recipe get() -> s32:
+    routine get() -> s32:
         return me.value
 
 shared let counter = Counter(value: 0)
@@ -183,7 +183,7 @@ if shared_account.balance >= 100:  # Read message 1
 entity BankAccount:
     balance: s32
 
-    recipe withdraw_if_available(amount: s32) -> bool:
+    routine withdraw_if_available(amount: s32) -> bool:
         # This entire method runs atomically in the actor
         if me.balance >= amount:
             me.balance -= amount
@@ -204,7 +204,7 @@ if account.withdraw_if_available(100):
 Use `spawn_task` to run code concurrently:
 
 ```suflae
-suspended recipe worker(name: Text):
+suspended routine worker(name: Text):
     show("Worker {name} started")
     # Do work...
 
@@ -258,10 +258,10 @@ rx.receive()
 entity MessageHandler:
     messages: List<Message>
 
-    recipe handle(msg: Message):
+    routine handle(msg: Message):
         me.messages.push(msg)
 
-    recipe get_all() -> List<Message>:
+    routine get_all() -> List<Message>:
         return me.messages
 
 shared let handler = MessageHandler(messages: [])
@@ -293,10 +293,10 @@ record Task:
 entity TaskQueue:
     tasks: List<Task>
 
-    recipe push(task: Task):
+    routine push(task: Task):
         me.tasks.push(task)
 
-    recipe pop() -> Option<Task>:
+    routine pop() -> Option<Task>:
         if me.tasks.is_empty():
             return None
         return Some(me.tasks.pop())
@@ -305,7 +305,7 @@ shared let queue = TaskQueue(tasks: [])
 
 # Spawn worker pool
 for i in 0 to 4:
-    suspended recipe worker(id: s32):
+    suspended routine worker(id: s32):
         loop:
             when queue.pop():
                 is Some(task) =>
@@ -326,15 +326,15 @@ for task in tasks:
 entity Cache:
     data: Dict<Text, Text>
 
-    recipe get(key: Text) -> Option<Text>:
+    routine get(key: Text) -> Option<Text>:
         return me.data.get(key)
 
-    recipe set(key: Text, value: Text):
+    routine set(key: Text, value: Text):
         me.data[key] = value
 
 shared let cache = Cache(data: {})
 
-suspended recipe fetch_with_cache(key: Text) -> Text:
+suspended routine fetch_with_cache(key: Text) -> Text:
     # Check cache
     when cache.get(key):
         is Some(value) => return value,
@@ -352,13 +352,13 @@ suspended recipe fetch_with_cache(key: Text) -> Text:
 entity Counter:
     counts: Dict<Text, s32>
 
-    recipe increment(name: Text) -> s32:
+    routine increment(name: Text) -> s32:
         let current = me.counts.get(name).unwrap_or(0)
         let new_value = current + 1
         me.counts[name] = new_value
         return new_value
 
-    recipe get(name: Text) -> s32:
+    routine get(name: Text) -> s32:
         return me.counts.get(name).unwrap_or(0)
 
 shared let counter = Counter(counts: {})
@@ -387,7 +387,7 @@ for i in 0 to 100:
 ### RazorForge: Explicit Primitives
 
 ```razorforge
-let counter = Counter(value: 0).share!(policy: Mutex)
+let counter = Counter(value: 0).share(policy: Mutex)
 
 # Explicit locking required
 seizing counter as c {
@@ -473,7 +473,7 @@ Error: Cannot access field 'value' on shared entity
    |     ^^^^^^^^^^^^^ shared entities must use methods, not field access
    |
 Help: Define a method in the Counter entity:
-   recipe set_value(new_value: s32):
+   routine set_value(new_value: s32):
        me.value = new_value
 Then call:
    counter.set_value(100)
@@ -515,7 +515,7 @@ Suflae provides **one concurrency model: actors.**
 entity MyService:
     state: s32
 
-    recipe do_thing():
+    routine do_thing():
         me.state += 1
 
 # Make it an actor

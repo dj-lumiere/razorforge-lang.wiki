@@ -57,7 +57,7 @@ show(Point(1.0, 2.0) == Point(1.0, 2.0))  # Output: true
 resident SystemLogger { ... }
 global var logger = SystemLogger()
 
-recipe do_work() {
+routine do_work() {
     hijacking logger as handle {
         handle.log("Event occurred")
     }
@@ -85,7 +85,7 @@ entity Document { title: Text<letter> }
 
 let doc1 = Document(title: "My Doc")
 # let doc2 = doc1  # ERROR! Must be explicit
-let doc2 = doc1.share!()  # OK: Explicit sharing
+let doc2 = doc1.share()  # OK: Explicit sharing
 
 # Equality operators
 let doc3 = Document(title: "My Doc")

@@ -14,8 +14,8 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 **Long-lived references:**
 
-- **`Retained<T>`** - Reference counted ownership (Rc, from `retain!()`) - direct access allowed
-- **`Tracked<Retained<T>>`** - Weak references to Retained (from `track!()` on Retained)
+- **`Retained<T>`** - Reference counted ownership (Rc, from `retain()`) - direct access allowed
+- **`Tracked<Retained<T>>`** - Weak references to Retained (from `track()` on Retained)
 
 **Unsafe raw access:**
 
@@ -56,19 +56,19 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 RazorForge single-threaded memory management follows a simple narrative:
 
-1. **Recipes create floating entities** - exist in memory but no one has a link to them
-2. **First person establishes a link** - "catching" creates a symbolic link (pointer) to the entity
-3. **Creating tokens invalidates source** - each token transformation breaks the previous link
-4. **Out of scope = everything dies** - links severed, entities destroyed, no questions asked
+1. **routines create floating entities** – exist in memory but no one has a link to them
+2. **First person establishes a link** – "catching" creates a symbolic link (pointer) to the entity
+3. **Creating tokens invalidates source** – each token transformation breaks the previous link
+4. **Out of scope = everything dies** – links severed, entities destroyed, no questions asked
 
-The `!` suffix marks operations that can crash/panic on invalid use - these are the "dangerous" actions in our story.
+The `!` suffix marks operations that can crash/panic on invalid use – these are the "dangerous" actions in our story.
 
 ## Core Concept: Links, Not Ownership
 
-When you "catch" a floating entity, you're not taking possession - you're establishing a symbolic link to it:
+When you "catch" a floating entity, you're not taking possession – you're establishing a symbolic link to it:
 
 ```razorforge
-public recipe __create__() -> Node {
+public routine __create__() -> Node {
     return Node(42)  # entity exists in memory, floating (no links yet)
 }
 
@@ -115,7 +115,7 @@ hijacking logger as h {
 **Properties:**
 
 - ✅ Exclusive write access (single-threaded only)
-- ❌ Cannot be copied (e.g., `f(h, h)` is an error - violates uniqueness)
+- ❌ Cannot be copied (e.g., `f(h, h)` is an error – violates uniqueness)
 - ❌ No other access allowed while hijacked
 - ✅ Works on `resident` and `entity` only
 
@@ -123,13 +123,13 @@ hijacking logger as h {
 
 ### Scoped Access Rules
 
-1. **Scoped statements** - Use `viewing`/`hijacking` syntax, NOT method calls
-2. **Uniqueness** - `Hijacked<T>` cannot be copied (pass same token twice is error)
-3. **Copyable** - `Viewed<T>` CAN be copied (pass same token multiple times is safe)
-4. **Whole object access** - Must access entire object, not individual fields
-5. **Downgrade allowed** - Can create `viewing` from within `hijacking`
-6. **No promotion** - Cannot convert scoped tokens to `Shared`
-7. **No double borrow** - `Hijacked<T>` handles cannot be re-hijacked
+1. **Scoped statements** – Use `viewing`/`hijacking` syntax, NOT method calls
+2. **Uniqueness** – `Hijacked<T>` cannot be copied (pass same token twice is error)
+3. **Copyable** – `Viewed<T>` CAN be copied (pass same token multiple times is safe)
+4. **Whole object access** – Must access entire object, not individual fields
+5. **Downgrade allowed** – Can create `viewing` from within `hijacking`
+6. **No promotion** – Cannot convert scoped tokens to `Retained` or `Shared`
+7. **No double borrow** – `Hijacked<T>` handles cannot be re-hijacked
 
 ### Example: Both Scoped Access Patterns
 
@@ -165,8 +165,8 @@ RazorForge provides **three categories** of single-threaded access tokens:
 
 These are created by scoped statements on entities/residents and cannot be stored or returned:
 
-- 👁️ **`Viewed<T>`** - Read-only access (from `viewing` on entity/resident)
-- ✋ **`Hijacked<T>`** - Exclusive access (from `hijacking` on entity/resident)
+- 👁️ **`Viewed<T>`** – Read-only access (from `viewing` on entity/resident)
+- ✋ **`Hijacked<T>`** – Exclusive access (from `hijacking` on entity/resident)
 
 **Properties:**
 
@@ -180,8 +180,8 @@ These are created by scoped statements on entities/residents and cannot be store
 
 These are created by token methods and invalidate the source:
 
-- 🟢 **`Retained<T>`** (from `retain!`) - Reference counted ownership with direct access (Rc)
-- 🟤 **`Tracked<Retained<T>>`** (from `track!`) - Weak observer to Retained (doesn't prevent destruction)
+- 🟢 **`Retained<T>`** (from `retain`) – Reference counted ownership with direct access (Rc)
+- 🟤 **`Tracked<Retained<T>>`** (from `track`) – Weak observer to Retained (doesn't prevent destruction)
 
 **Properties:**
 
@@ -194,15 +194,15 @@ These are created by token methods and invalidate the source:
 **Note:** `Retained<T>` allows direct field mutation - no scoped access needed:
 
 ```razorforge
-let retained = node.retain!()
+let retained = node.retain()
 retained.value = 10  # Direct access, no viewing/hijacking required
 ```
 
 **Tracked usage:**
 
 ```razorforge
-let retained = node.retain!()
-let weak = retained.track!()  # Tracked<Retained<Node>>
+let retained = node.retain()
+let weak = retained.track()  # Tracked<Retained<Node>>
 
 when weak.try_recover() {
     is None => show("Node was deallocated"),
@@ -217,7 +217,7 @@ when weak.try_recover() {
 
 These bypass all safety mechanisms:
 
-- ⚠️ **`Snatched<T>`** (from `.snatch!()` in `danger!` blocks) - Raw reference with no safety checks, use 
+- ⚠️ **`Snatched<T>`** (from `.snatch()` in `danger!` blocks) - Raw reference with no safety checks, use
   `reveal_as<T>()
 ` to
   access
@@ -233,7 +233,7 @@ These bypass all safety mechanisms:
 
 | Aspect           | Scoped Tokens                   | Long-Lived Tokens                         | Unsafe Raw             |
 |------------------|---------------------------------|-------------------------------------------|------------------------|
-| **Creation**     | `viewing`/`hijacking` on entity | `retain!` → Retained, `track!` → Tracked  | `snatch()` in `danger` |
+| **Creation**     | `viewing`/`hijacking` on entity | `retain` → Retained, `track` → Tracked    | `snatch()` in `danger` |
 | **Lifetime**     | Scope-bound only                | Can be stored/returned                    | Manual                 |
 | **Checking**     | Compile-time                    | Reference counted (RC for Retained, Weak) | None                   |
 | **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)              | N/A                    |
@@ -248,7 +248,7 @@ These bypass all safety mechanisms:
 let obj = get_node()        # obj links to node
 
 # Creating retained token invalidates obj:
-let r = obj.retain!()       # obj becomes deadref
+let r = obj.retain()       # obj becomes deadref
 
 # obj.value = 42            # ERROR: obj is invalidated!
 ```
@@ -286,7 +286,7 @@ Since moved entities become deadrefs, there are no lifetime problems:
 # For reference-counted access, use Retained<T> explicitly
 let list: List<Retained<Node>> = List()
 let node = Node(42)
-let retained = node.retain!()  # node invalidated
+let retained = node.retain()  # node invalidated
 list.push(retained)            # Retained reference added
 # Can still access through list
 ```
@@ -299,11 +299,6 @@ Dict keys must be Hashable:
 # Option 1: Copyable keys (primitives, records)
 let dict: Dict<s32, Node> = Dict()
 dict.insert(42, node)  # Key copied, value moved
-
-# Option 2: Retained keys for entities
-let dict: Dict<Retained<Text<letter>>, Node> = Dict()
-let key: Text<letter> = "hello"
-dict.insert(key.retain!(), node)  # Key retained, value moved
 ```
 
 ### Nested Container Types
@@ -311,9 +306,6 @@ dict.insert(key.retain!(), node)  # Key retained, value moved
 ```razorforge
 # Owned list in dict
 Dict<s32, List<Node>>  # Dict owns Lists, Lists own Nodes
-
-# Reference-counted structures
-Dict<Retained<Text>, Retained<List<Retained<Node>>>>  # Everything reference-counted
 
 # Mixed ownership
 Dict<s32, Retained<List<Node>>>  # Dict owns retained lists that own nodes
@@ -323,7 +315,7 @@ Dict<s32, Retained<List<Node>>>  # Dict owns retained lists that own nodes
 
 ```razorforge
 # Creating floating entities
-public recipe __create__() -> Node {
+public routine __create__() -> Node {
     return Node(42)  # entity exists, floating, no links
 }
 
@@ -331,8 +323,8 @@ public recipe __create__() -> Node {
 let mine = Node()  # 'mine' points to the floating entity
 
 # Creating tokens (each invalidates source)
-let retained = mine.retain!()      # mine invalidated, retained points through RC wrapper
-let weak = retained.track!()       # Tracked<Retained<Node>> - weak ref to retained
+let retained = mine.retain()      # mine invalidated, retained points through RC wrapper
+let weak = retained.track()       # Tracked<Retained<Node>> - weak ref to retained
 
 # Using weak references
 when weak.try_recover() {
@@ -362,30 +354,30 @@ Viewed<T>              # Read-only scoped access (from `viewing` on entity/resid
 Hijacked<T>            # Exclusive scoped access (from `hijacking` on entity/resident)
 
 # Long-Lived Reference Counting
-Retained<T>            # RC wrapped link with direct access (from `retain!()`)
-Tracked<Retained<T>>   # Weak reference to Retained (from `track!()` on Retained)
+Retained<T>            # RC wrapped link with direct access (from `retain()`)
+Tracked<Retained<T>>   # Weak reference to Retained (from `track()` on Retained)
 
 # Unsafe Raw Pointer (in danger! blocks only)
-Snatched<T>            # Raw pointer (from `.snatch!()` - use with `reveal_as<T>()`)
+Snatched<T>            # Raw pointer (from `.snatch()` - use with `reveal_as<T>()`)
 ```
 
 ## The Floating Entity Rule
 
-**Recipes can only return floating (unwrapped) entities or retained tokens**, never exclusive tokens:
+**routines can only return floating (unwrapped) entities or retained tokens**, never exclusive tokens:
 
 ```razorforge
 # ✅ ALLOWED - Returns floating entity
-public recipe __create__() -> Node {
+public routine __create__() -> Node {
     return Node(42)  # entity floats out, waiting for a link
 }
 
 # ✅ ALLOWED - Returns retained tokens
-public recipe __create__() -> Retained<Node> {
-    return Node(42).retain!()  # Regular recipes CAN return retained tokens
+public routine __create__() -> Retained<Node> {
+    return Node(42).retain()  # Regular routines CAN return retained tokens
 }
 
 # ❌ FORBIDDEN - Cannot return from within scoped blocks
-recipe get_value(node: Node) -> s32 {
+routine get_value(node: Node) -> s32 {
     hijacking node as h {
         return h.value  # COMPILER ERROR: Cannot return from within scoped block!
                         # Scoped handles cannot escape, and early returns are forbidden
@@ -393,7 +385,7 @@ recipe get_value(node: Node) -> s32 {
 }
 
 # ✅ CORRECT - Compute value, then return after block
-recipe get_value(node: Node) -> s32 {
+routine get_value(node: Node) -> s32 {
     var result: s32
     hijacking node as h {
         result = h.value  # Store value in outer scope
@@ -404,7 +396,7 @@ recipe get_value(node: Node) -> s32 {
 
 ## Memory Operation Matrix
 
-| From ↓ To →                 | transferred | retain! 🟢     | track! 🟤                | snatch! ⚠️ (danger!) |
+| From ↓ To →                 | transferred | retain 🟢     | track 🟤                | snatch! ⚠️ (danger!) |
 |-----------------------------|-------------|----------------|--------------------------|----------------------|
 | **Entity (floating)**       | ✅ Container | ✅              | ❌                        | ❌                    |
 | **Retained 🟢**             | ❌           | ✅ Inc RC       | ✅ → Tracked<Retained<T>> | ✅ → Snatched<T>      |
@@ -413,7 +405,7 @@ recipe get_value(node: Node) -> s32 {
 
 **Key points:**
 
-* `track!()` on `Retained<T>` produces `Tracked<Retained<T>>` (explicit wrapping)
+* `track()` on `Retained<T>` produces `Tracked<Retained<T>>` (explicit wrapping)
 * `try_recover()` on `Tracked<Retained<T>>` returns `Maybe<Retained<T>>`
 * Weak references wrap the strong reference type, not the inner data
 
@@ -441,9 +433,9 @@ entity Node {
     prev: Tracked<Retained<Node>>?  # Weak to prevent cycles
 }
 
-recipe link_two_nodes(n1: Retained<Node>, n2: Retained<Node>) {
+routine link_two_nodes(n1: Retained<Node>, n2: Retained<Node>) {
     n1.next = n2
-    n2.prev = n1.track!()  # Tracked<Retained<Node>> - weak back-reference
+    n2.prev = n1.track()  # Tracked<Retained<Node>> - weak back-reference
 }
 ```
 
@@ -451,7 +443,7 @@ recipe link_two_nodes(n1: Retained<Node>, n2: Retained<Node>) {
 
 ```razorforge
 # Owned container - moves values
-recipe process_list() -> List<Node> {
+routine process_list() -> List<Node> {
     let list: List<Node> = List()
 
     let n1 = Node(1)
@@ -464,13 +456,13 @@ recipe process_list() -> List<Node> {
 }
 
 # Reference-counted container - for multiple access
-recipe retained_cache() -> Dict<Retained<Text<letter>>, Retained<Document>> {
+routine retained_cache() -> Dict<Retained<Text<letter>>, Retained<Document>> {
     let cache = Dict()
 
     let key: Text<letter> = "report"
     let doc = Document()
 
-    cache.insert(key.retain!(), doc.retain!())  # Both retained
+    cache.insert(key.retain(), doc.retain())  # Both retained
     # key and doc are now deadref, access through cache
 
     return cache
@@ -483,7 +475,7 @@ Since RazorForge forbids direct aliasing, **all borrowing must use scoped constr
 
 ```razorforge
 # Function that takes a borrow
-recipe print_data(d: Hijacked<Data>) {
+routine print_data(d: Hijacked<Data>) {
     show(d.value)
 }
 
@@ -556,10 +548,10 @@ This maintains entity invariants established by constructors.
 
 ## Inline Equivalency
 
-Non-usurping recipes preserve tokens through inline equivalency:
+Non-usurping routines preserve tokens through inline equivalency:
 
 ```razorforge
-recipe process(h: Hijacked<Node>) {
+routine process(h: Hijacked<Node>) {
     h.value = 42
 }
 
@@ -576,13 +568,13 @@ hijacking node as h {
 }
 ```
 
-Only usurping recipes transfer ownership.
+Only usurping routines transfer ownership.
 
 ## Philosophy: Why This Works
 
 ### No Lifetime Annotations Needed
 
-By forbidding reference returns from recipes, we eliminate the entire category of lifetime problems:
+By forbidding reference returns from routines, we eliminate the entire category of lifetime problems:
 
 - Can't return reference to local variable ✓
 - Can't create dangling references ✓
@@ -601,8 +593,8 @@ Containers are just another form of ownership:
 Every operation is dramatic and visible:
 
 - **steal!** - Taking back what's yours
-- **retain!** - Keeping your reference
-- **track!** - Following from a distance
+- **retain** - Keeping your reference
+- **track** - Following from a distance
 
 ### Clear Mental Model
 
@@ -672,7 +664,7 @@ global var logger = Logger(count: 0)
 # Reference type (dynamic size) - handle-based
 entity Node { var value: s32 }
 let node = Node(value: 42)
-let retained = node.retain!()  # Explicit token creation
+let retained = node.retain()  # Explicit token creation
 ```
 
 **Result:** Type keyword determines semantics. No ambiguity.
@@ -699,7 +691,7 @@ let moved = vec;  // Copies Vec handle (ptr, len, cap), invalidates 'vec'
 
 ```razorforge
 let node = Node(value: 42)
-let retained = node.retain!()  # Copies handle into Retained<T> wrapper, invalidates node
+let retained = node.retain()  # Copies handle into Retained<T> wrapper, invalidates node
 # node is now deadref
 ```
 
@@ -789,7 +781,7 @@ entity Node {
 }
 
 let node1 = Node(value: 1, next: None)
-let node2 = Node(value: 2, next: node1.retain!())
+let node2 = Node(value: 2, next: node1.retain())
 # node1 invalidated, node2 has retained reference
 ```
 
@@ -819,8 +811,8 @@ This explicit space model makes allocation behavior predictable.
 | **Container Semantics**  | Handle transfer + invalidation       | Move by default                 | Copy/Move varies      | Copy/Reference        |
 | **Mutable Borrow**       | `hijacking` → `Hijacked<T>`          | `&mut T`                        | `T&` or `T*`          | `inout`               |
 | **Immutable Borrow**     | `viewing` → `Viewed<T>`              | `&T`                            | `const T&`            | `let` binding         |
-| **Reference Counting**   | `retain!()` → `Retained<T>`          | `Rc<RefCell<T>>`                | `shared_ptr`          | `class` (ARC)         |
-| **Weak References**      | `track!()` → `Tracked<T>`            | `Weak<T>`                       | `weak_ptr`            | `weak`                |
+| **Reference Counting**   | `retain()` → `Retained<T>`          | `Rc<RefCell<T>>`                | `shared_ptr`          | `class` (ARC)         |
+| **Weak References**      | `track()` → `Tracked<T>`            | `Weak<T>`                       | `weak_ptr`            | `weak`                |
 | **Lifetime Annotations** | ❌ Not needed!                        | ✅ Required                      | ❌ None                | ❌ None                |
 | **Memory Safety**        | Compile-time + runtime               | Compile-time                    | Manual                | Runtime (ARC)         |
 | **Memory Spaces**        | Named (temporary/dynamic/persistent) | Generic (stack/heap)            | Generic (stack/heap)  | Generic (stack/heap)  |

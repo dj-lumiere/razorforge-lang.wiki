@@ -236,7 +236,7 @@ let records = csv.parse_with_headers("name,age\nAlice,30")
 let output = csv.write([["Alice", "30"], ["Bob", "25"]])
 
 # Streaming for large files
-suspended recipe process_csv(path: Text):
+suspended routine process_csv(path: Text):
     let reader = waitfor csv.read_rows(path)
     loop:
         when waitfor reader.next():
@@ -272,11 +272,11 @@ let censored = email_regex.replace_all(text, "[EMAIL]")
 
 ```suflae
 entity Regex:
-    recipe matches(text: Text) -> bool
-    recipe find(text: Text) -> Maybe<Match>
-    recipe find_all(text: Text) -> List<Match>
-    recipe replace(text: Text, replacement: Text) -> Text
-    recipe replace_all(text: Text, replacement: Text) -> Text
+    routine matches(text: Text) -> bool
+    routine find(text: Text) -> Maybe<Match>
+    routine find_all(text: Text) -> List<Match>
+    routine replace(text: Text, replacement: Text) -> Text
+    routine replace_all(text: Text, replacement: Text) -> Text
 
 entity Match:
     text: Text
@@ -392,8 +392,8 @@ let response = waitfor client.request("GET", url, body: None)
 
 ```suflae
 entity HttpClient:
-    public recipe __create__(timeout: Duration, headers: Dict<Text, Text>)
-    suspended recipe request(method: Text, url: Text, body: Maybe<Text>) -> Result<Response>
+    public routine __create__(timeout: Duration, headers: Dict<Text, Text>)
+    suspended routine request(method: Text, url: Text, body: Maybe<Text>) -> Result<Response>
 
 entity Response:
     status: Integer
@@ -409,14 +409,14 @@ entity Response:
 ```suflae
 import http/server
 
-suspended recipe handle_index(req: Request) -> Response:
+suspended routine handle_index(req: Request) -> Response:
     return Response(200, "Hello, World!", {})
 
-suspended recipe handle_user(req: Request) -> Response:
+suspended routine handle_user(req: Request) -> Response:
     let user_id = req.params["id"]
     return Response(200, f"User {user_id}", {})
 
-suspended recipe main():
+suspended routine main():
     let server = Server(8080)
     server.route("/", handle_index)
     server.route("/users/:id", handle_user)
@@ -428,13 +428,13 @@ suspended recipe main():
 
 ```suflae
 entity Server:
-    public recipe __create__(port: Integer)
-    recipe route(path: Text, handler: Handler)
-    recipe static_files(path: Text, directory: Text)
-    recipe middleware(mw: Middleware)
-    suspended recipe listen()
+    public routine __create__(port: Integer)
+    routine route(path: Text, handler: Handler)
+    routine static_files(path: Text, directory: Text)
+    routine middleware(mw: Middleware)
+    suspended routine listen()
 
-type Handler = suspended recipe(Request) -> Response
+type Handler = suspended routine(Request) -> Response
 
 entity Request:
     method: Text
@@ -444,7 +444,7 @@ entity Request:
     params: Dict<Text, Text>
 
 entity Response:
-    public recipe __create__(status: Integer, body: Text, headers: Dict<Text, Text>)
+    public routine __create__(status: Integer, body: Text, headers: Dict<Text, Text>)
 ```
 
 ### websocket
@@ -456,14 +456,14 @@ entity Response:
 import websocket
 
 # Client
-suspended recipe ws_client():
+suspended routine ws_client():
     let ws = waitfor websocket.connect("ws://localhost:8080")
     waitfor ws.send("Hello")
     let msg = waitfor ws.receive()
     ws.close()
 
 # Server
-suspended recipe handle_ws(conn: WebSocketConnection):
+suspended routine handle_ws(conn: WebSocketConnection):
     loop:
         when waitfor conn.receive():
             is Error => break
@@ -479,14 +479,14 @@ suspended recipe handle_ws(conn: WebSocketConnection):
 import tcp
 
 # TCP client
-suspended recipe tcp_client():
+suspended routine tcp_client():
     let conn = waitfor tcp.connect("localhost", 8080)
     waitfor conn.send("GET / HTTP/1.1\r\n\r\n")
     let response = waitfor conn.receive(1024)
     conn.close()
 
 # TCP server
-suspended recipe tcp_server():
+suspended routine tcp_server():
     let listener = tcp.listen("0.0.0.0", 8080)
     loop:
         let conn = waitfor listener.accept()
@@ -674,19 +674,19 @@ db.close()
 
 ```suflae
 entity Database:
-    recipe open(path: Text) -> Result<Database>
-    recipe execute(sql: Text, params: List<Value>) -> Result<Void>
-    recipe query(sql: Text, params: List<Value>) -> Result<List<Row>>
-    recipe begin_transaction()
-    recipe commit()
-    recipe rollback()
-    recipe close()
+    routine open(path: Text) -> Result<Database>
+    routine execute(sql: Text, params: List<Value>) -> Result<Void>
+    routine query(sql: Text, params: List<Value>) -> Result<List<Row>>
+    routine begin_transaction()
+    routine commit()
+    routine rollback()
+    routine close()
 
 entity Row:
-    recipe get(column: Text) -> Value
-    recipe get_int(column: Text) -> Integer
-    recipe get_text(column: Text) -> Text
-    recipe get_real(column: Text) -> Decimal
+    routine get(column: Text) -> Value
+    routine get_int(column: Text) -> Integer
+    routine get_text(column: Text) -> Text
+    routine get_real(column: Text) -> Decimal
 ```
 
 ---
@@ -723,13 +723,13 @@ if task.is_done():
 
 ```suflae
 entity Task<T>:
-    suspended recipe wait() -> T  # Called via 'waitfor task'
-    recipe is_done() -> Boolean
-    recipe cancel()
+    suspended routine wait() -> T  # Called via 'waitfor task'
+    routine is_done() -> Boolean
+    routine cancel()
 
-recipe spawn_task<T>(recipe: Recipe, ...args) -> Task<T>
-suspended recipe join_all<T>(tasks: List<Task<T>>) -> List<T>
-suspended recipe select_first<T>(tasks: List<Task<T>>) -> (T, List<Task<T>>)
+routine spawn_task<T>(routine: routine, ...args) -> Task<T>
+suspended routine join_all<T>(tasks: List<Task<T>>) -> List<T>
+suspended routine select_first<T>(tasks: List<Task<T>>) -> (T, List<Task<T>>)
 ```
 
 ### channels
@@ -766,13 +766,13 @@ sender.close()
 
 ```suflae
 entity Sender<T>:
-    recipe send(value: T)
-    recipe try_send(value: T) -> Result<Void>
-    recipe close()
+    routine send(value: T)
+    routine try_send(value: T) -> Result<Void>
+    routine close()
 
 entity Receiver<T>:
-    suspended recipe receive() -> Result<T>
-    recipe try_receive() -> Maybe<T>
+    suspended routine receive() -> Result<T>
+    routine try_receive() -> Maybe<T>
 ```
 
 ### RazorForge Threading
@@ -782,13 +782,13 @@ entity Receiver<T>:
 
 ```razorforge
 # OS threads (1:1)
-recipe worker(data: Shared<Data, Mutex>) {
+routine worker(data: Shared<Data, Mutex>) {
     seizing data as d {
         d.process()
     }
 }
 
-let data = Data().share!(policy: Mutex)
+let data = Data().share(policy: Mutex)
 let thread = spawn_thread(worker, data)
 join_thread(thread)
 
@@ -817,14 +817,14 @@ test "string operations":
     assert text.uppercase() == "HELLO"
 
 test "async operation":
-    suspended recipe test_fetch():
+    suspended routine test_fetch():
         let result = waitfor fetch_data()
         assert result.is_ok()
 
 # Assertions
-recipe assert(condition: bool, message: Text)
-recipe assert_eq<T>(left: T, right: T, message: Text)
-recipe assert_ne<T>(left: T, right: T, message: Text)
+routine assert(condition: bool, message: Text)
+routine assert_eq<T>(left: T, right: T, message: Text)
+routine assert_ne<T>(left: T, right: T, message: Text)
 ```
 
 **Run tests:**
@@ -930,14 +930,14 @@ danger! {
 import C_subsystem
 
 external "C" {
-    recipe malloc(size: sysuint) -> cptr<cvoid>
-    recipe free(ptr: cptr<cvoid>)
-    recipe strlen(s: cptr<cchar>) -> sysuint
+    routine malloc(size: sysuint) -> cptr<cvoid>
+    routine free(ptr: cptr<cvoid>)
+    routine strlen(s: cptr<cchar>) -> sysuint
 }
 
 # Create C-compatible functions
 #[no_mangle]
-external "C" recipe add(a: cint, b: cint) -> cint {
+external "C" routine add(a: cint, b: cint) -> cint {
     return a + b
 }
 ```

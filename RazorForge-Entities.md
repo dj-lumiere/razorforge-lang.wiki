@@ -59,7 +59,7 @@ entity Document {
 
 let doc1 = Document(title: "My Doc")
 # let doc2 = doc1  # COMPILE ERROR! Must be explicit.
-let doc2 = doc1.share!()  # OK: Creates an explicit shared reference
+let doc2 = doc1.share()  # OK: Creates an explicit shared reference
 ```
 
 **[See Memory Model documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)** for
@@ -73,7 +73,7 @@ Unlike `record` and `resident`, entities can have **dynamic size**:
 entity Database {
     records: List<Text>  # Dynamic size
 
-    recipe add_record(record: Text) {
+    routine add_record(record: Text) {
         me.records.append(record)
     }
 }
@@ -161,7 +161,7 @@ entity Document {
 
 let doc1 = Document(title: "My Doc")
 # let doc2 = doc1  # COMPILE ERROR! Must be explicit in RazorForge
-let doc2 = doc1.share!()  # OK: Creates an explicit shared reference
+let doc2 = doc1.share()  # OK: Creates an explicit shared reference
 let doc3 = Document(title: "My Doc")
 let doc4 = doc1.copy!()  # Deep copy
 
@@ -197,7 +197,7 @@ entity Task {
     title: Text,
     completed: bool
 
-    recipe mark_complete() {
+    routine mark_complete() {
         me.completed = true
     }
 }
@@ -205,18 +205,18 @@ entity Task {
 entity TaskManager {
     tasks: List<Task>
 
-    recipe add_task(title: Text) {
+    routine add_task(title: Text) {
         let task = Task(title: title, completed: false)
         me.tasks.append(task)
     }
 
-    recipe complete_task(index: s32) {
+    routine complete_task(index: s32) {
         if index < me.tasks.length() {
             me.tasks[index].mark_complete()
         }
     }
 
-    recipe count_completed() -> s32 {
+    routine count_completed() -> s32 {
         var count = 0
         for task in me.tasks {
             if task.completed {
@@ -227,7 +227,7 @@ entity TaskManager {
     }
 }
 
-recipe main() {
+routine main() {
     let manager = TaskManager(tasks: List<Task>())
 
     manager.add_task("Write documentation")
@@ -240,7 +240,7 @@ recipe main() {
     show(manager.count_completed())  # Output: 2
 
     # Share the manager
-    let shared_mgr = manager.share!()
+    let shared_mgr = manager.share()
     shared_mgr.complete_task(2)
 
     show(manager.count_completed())  # Output: 3 (shared reference!)
@@ -259,8 +259,8 @@ entity Data {
 let data = Data(value: 42)
 
 # Explicit operations required:
-let retained = data.retain!()              # Single-threaded RC
-let shared = data.share!(policy: Mutex)    # Multi-threaded Arc + Mutex
+let retained = data.retain()              # Single-threaded RC
+let shared = data.share(policy: Mutex)    # Multi-threaded Arc + Mutex
 
 # With thread-safe sharing, you need scoped access
 seizing shared as s {
@@ -284,7 +284,7 @@ This explicitness provides:
 | **Memory**    | Heap (dynamic)          | Persistent or Dynamic        | Stack          |
 | **Global?**   | No ✗                    | Yes ✓                        | No ✗           |
 | **Contains**  | Anything                | Records, Residents           | Records only   |
-| **Explicit**  | Yes (share!/copy!)      | Yes (hijack)                 | N/A            |
+| **Explicit**  | Yes (share/copy!)      | Yes (hijack)                 | N/A            |
 | **Use case**  | Complex runtime objects | Global state                 | Simple values  |
 | **Analogy**   | Steel Beam              | Foundational Pillar          | Brick          |
 

@@ -62,14 +62,14 @@ danger! {
 ```razorforge
 danger! {
     # Force ownership regardless of reference counts
-    let shared = node.share!()      # RC = 1
+    let shared = node.share()      # RC = 1
     let shared2 = shared            # RC = 2
     
     let owned = shared.snatch!()     # Forces ownership, ignores RC
     # WARNING: shared and shared2 are now dangling!
     
     # Also works with sync references
-    let sync = data.sync_share!()   # Arc = 2 (across threads)
+    let sync = data.sync_share()   # Arc = 2 (across threads)
     let forced = sync.snatch!()      # Forces ownership, ignores Arc
 }
 ```
@@ -153,16 +153,15 @@ danger! {
 danger! {
     # Mix reference groups (normally forbidden)
     let data = Node()
-    let retained = data.retain!()     # Group 2: Single-threaded RC
-    let shared = retained.share!()    # ERROR in safe code: mixing groups, OK in danger!
+    let retained = data.retain()     # Group 2: Single-threaded RC
+    let shared = retained.share()    # ERROR in safe code: mixing groups, OK in danger!
 
     # Create multiple RC references from owned (normally forbidden)
-    let r1 = data.retain!()
-    let r2 = data.retain!()           # ERROR in safe code: data already moved, OK in danger!
+    let r1 = data.retain()
+    let r2 = data.retain()           # ERROR in safe code: data already moved, OK in danger!
     
     # Access dead references
     let obj = Node()
-    let stolen = obj.steal!()
     let value = obj.value             # Accessing deadref (0xDEADBEEF)
 }
 ```

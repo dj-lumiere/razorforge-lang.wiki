@@ -138,7 +138,7 @@ record Color:
     b: f32
     a: f32
 
-    public recipe with_alpha(alpha: f32) -> Color:
+    public routine with_alpha(alpha: f32) -> Color:
         return Color(me.r, me.g, me.b, alpha)
 
 # Creating and copying records

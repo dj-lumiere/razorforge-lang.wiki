@@ -112,7 +112,7 @@ entity User:
     public var name: Text
     public var role: UserRole
 
-    public recipe has_permission(perm: Permission) -> Boolean:
+    public routine has_permission(perm: Permission) -> Boolean:
         when me.role:
             is UserRole.ADMIN => return true,  # Admins can do anything
             is UserRole.EDITOR => return perm != Permission.MANAGE_USERS,
@@ -149,7 +149,7 @@ choice HttpStatus:
     SERVER_ERROR,
     UNAUTHORIZED
 
-recipe handle_response(status: HttpStatus):
+routine handle_response(status: HttpStatus):
     when status:
         is HttpStatus.OK => show("Success!"),
         is HttpStatus.NOT_FOUND => show("Page not found"),
