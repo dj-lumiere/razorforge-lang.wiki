@@ -196,7 +196,8 @@ routine inspect_state() {
 
 ### Token Creation is Blocked for Residents
 
-Unlike entities, **residents cannot create reference-counted tokens** (`.retain()`, `.share()`, `.track()`) after initialization. This is because:
+Unlike entities, **residents cannot create reference-counted tokens** (`.retain()`, `.share()`, `.track()`) after
+initialization. This is because:
 
 1. **Residents are foundational pillars** - They're designed to be permanent, stationary objects accessed via scoping
 2. **Token controllers require entities** - `Retained<T>` and `Shared<T, Policy>` are implemented using entity wrappers
@@ -237,10 +238,12 @@ observing mt_logger as o {  # Only if using MultiReadLock policy
 ```
 
 **Why this works:**
+
 - The `.share()` call happens at initialization, creating a `Shared<T, Policy>` wrapper
 - The global variable stores the `Shared<T, Policy>`, not the raw resident
 - This requires the `dynamic` memory space to be defined (for entity allocation)
-- `Shared<T, Policy>` also requires OS threading primitives (Mutex/RwLock), typically only available when you have dynamic space
+- `Shared<T, Policy>` also requires OS threading primitives (Mutex/RwLock), typically only available when you have
+  dynamic space
 
 **Environment-dependent behavior:**
 
@@ -288,7 +291,8 @@ global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)
 - **Token creation (`.retain()`, `.share()`)**: Always blocked after initialization
 - **Initialization wrapping (`.share()`)**: Allowed at global initialization if dynamic space exists
 
-**[Full access rules documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)**
+**[Full access rules documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)
+**
 
 ---
 

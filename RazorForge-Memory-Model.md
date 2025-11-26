@@ -396,7 +396,7 @@ routine get_value(node: Node) -> s32 {
 
 ## Memory Operation Matrix
 
-| From ↓ To →                 | transferred | retain 🟢     | track 🟤                | snatch! ⚠️ (danger!) |
+| From ↓ To →                 | transferred | retain 🟢      | track 🟤                 | snatch! ⚠️ (danger!) |
 |-----------------------------|-------------|----------------|--------------------------|----------------------|
 | **Entity (floating)**       | ✅ Container | ✅              | ❌                        | ❌                    |
 | **Retained 🟢**             | ❌           | ✅ Inc RC       | ✅ → Tracked<Retained<T>> | ✅ → Snatched<T>      |
@@ -811,8 +811,8 @@ This explicit space model makes allocation behavior predictable.
 | **Container Semantics**  | Handle transfer + invalidation       | Move by default                 | Copy/Move varies      | Copy/Reference        |
 | **Mutable Borrow**       | `hijacking` → `Hijacked<T>`          | `&mut T`                        | `T&` or `T*`          | `inout`               |
 | **Immutable Borrow**     | `viewing` → `Viewed<T>`              | `&T`                            | `const T&`            | `let` binding         |
-| **Reference Counting**   | `retain()` → `Retained<T>`          | `Rc<RefCell<T>>`                | `shared_ptr`          | `class` (ARC)         |
-| **Weak References**      | `track()` → `Tracked<T>`            | `Weak<T>`                       | `weak_ptr`            | `weak`                |
+| **Reference Counting**   | `retain()` → `Retained<T>`           | `Rc<RefCell<T>>`                | `shared_ptr`          | `class` (ARC)         |
+| **Weak References**      | `track()` → `Tracked<T>`             | `Weak<T>`                       | `weak_ptr`            | `weak`                |
 | **Lifetime Annotations** | ❌ Not needed!                        | ✅ Required                      | ❌ None                | ❌ None                |
 | **Memory Safety**        | Compile-time + runtime               | Compile-time                    | Manual                | Runtime (ARC)         |
 | **Memory Spaces**        | Named (temporary/dynamic/persistent) | Generic (stack/heap)            | Generic (stack/heap)  | Generic (stack/heap)  |

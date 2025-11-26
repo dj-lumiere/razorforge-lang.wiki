@@ -284,7 +284,7 @@ This explicitness provides:
 | **Memory**    | Heap (dynamic)          | Persistent or Dynamic        | Stack          |
 | **Global?**   | No ✗                    | Yes ✓                        | No ✗           |
 | **Contains**  | Anything                | Records, Residents           | Records only   |
-| **Explicit**  | Yes (share/copy!)      | Yes (hijack)                 | N/A            |
+| **Explicit**  | Yes (share/copy!)       | Yes (hijack)                 | N/A            |
 | **Use case**  | Complex runtime objects | Global state                 | Simple values  |
 | **Analogy**   | Steel Beam              | Foundational Pillar          | Brick          |
 

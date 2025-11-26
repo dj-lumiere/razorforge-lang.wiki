@@ -205,6 +205,7 @@ result = data.filter(is_valid)
 ```
 
 **Rules:**
+
 - No more than one method call per line for chains of 3+ methods
 - Leading dot (`.`) on continuation lines
 - Short chains (2 methods) OK on one line if under 79 characters

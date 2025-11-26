@@ -235,7 +235,8 @@ hijacking logger as h1 {
 
 **You cannot use early `return` statements from within scoped access blocks.**
 
-Scoped handles (`Viewed<T>`, `Hijacked<T>`, `Observed<T>`, `Seized<T>`) are bound to their lexical scope and cannot escape. This means you cannot return from the enclosing routine while inside a scoped block.
+Scoped handles (`Viewed<T>`, `Hijacked<T>`, `Observed<T>`, `Seized<T>`) are bound to their lexical scope and cannot
+escape. This means you cannot return from the enclosing routine while inside a scoped block.
 
 ### ❌ Not Allowed:
 
@@ -287,7 +288,8 @@ routine find_first(list: List<Node>, target: s32) -> Maybe<s32> {
 }
 ```
 
-**Why?** Scoped handles enforce strict lexical scoping to guarantee memory safety. Allowing early returns would complicate the compiler's ability to prove that resources are properly released at the end of the scope.
+**Why?** Scoped handles enforce strict lexical scoping to guarantee memory safety. Allowing early returns would
+complicate the compiler's ability to prove that resources are properly released at the end of the scope.
 
 ---
 

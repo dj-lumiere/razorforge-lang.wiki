@@ -50,6 +50,7 @@ preset PI = 3.14159265359     # May be precalculated at compile time
 ```
 
 **`preset` vs `let`:**
+
 - `preset` - Compile-time constant (may be precalculated), immutable
 - `let` - Runtime/compile-time binding, prevents rebinding
 
@@ -371,6 +372,7 @@ danger! {
 ### Why Explicit Memory Management?
 
 RazorForge targets **high-performance applications** and **hardware-constrained environments** where:
+
 - Every allocation matters
 - GC pauses are unacceptable
 - Memory layout must be explicit
@@ -379,6 +381,7 @@ RazorForge targets **high-performance applications** and **hardware-constrained 
 ### Why Scoped Access Patterns?
 
 Scoped access (`viewing`/`hijacking`/`observing`/`seizing`) exists to:
+
 - **Remove lifetime annotations** - No need for Rust-style `'a` lifetimes
 - **Prevent token leaks** - Tokens are scope-bound and cannot escape
 - **Make access explicit** - Clear where data is being accessed
@@ -393,6 +396,7 @@ The three memory spaces (`temporary`, `persistent`, `dynamic`) reflect **hardwar
 - **Dynamic (Heap)**: Flexible allocation, for runtime-sized data
 
 This matches actual hardware memory mapping and allows:
+
 - Bare-metal programming (KB of RAM)
 - OS-symbiotic mode (GB of RAM)
 - Everything in between
@@ -400,6 +404,7 @@ This matches actual hardware memory mapping and allows:
 ### Why Tokens Invalidate Sources?
 
 When creating tokens (`.retain()`, `.share()`), the source is invalidated to:
+
 - **Prevent aliasing bugs** - Can't accidentally use both source and token
 - **Clear ownership** - Explicit transfer of responsibility
 - **Compile-time safety** - Compiler enforces single owner

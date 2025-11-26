@@ -4,7 +4,7 @@
 
 | Traditional         | RazorForge/Suflae | Purpose                              |
 |---------------------|-------------------|--------------------------------------|
-| `function`/`func`   | `routine`          | Function declaration                 |
+| `function`/`func`   | `routine`         | Function declaration                 |
 | `class`             | `entity`          | Reference type (reference on assign) |
 | `struct`            | `record`          | Value type (copy on assign)          |
 | `enum`              | `choice`          | Enumeration                          |

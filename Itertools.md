@@ -44,7 +44,8 @@ In RazorForge, captures must be explicit and align with the memory token system:
 
 - A lambda cannot capture raw, owned `entity`. This would violate the ownership model.
 
-- A lambda can only capture `Retained<T>`, `Shared<T, Policy>`, `Tracked<Retained<T>>`, `Tracked<Shared<T, Policy>>`. The token itself dictates
+- A lambda can only capture `Retained<T>`, `Shared<T, Policy>`, `Tracked<Retained<T>>`, `Tracked<Shared<T, Policy>>`.
+  The token itself dictates
   how
   the captured
   variable can be accessed, preserving RazorForge's memory safety guarantees. Note that `Hijacked<T>` CANNOT be
