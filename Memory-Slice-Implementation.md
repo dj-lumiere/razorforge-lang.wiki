@@ -61,7 +61,7 @@ danger! {
     let addr = 0xDEADBEEF
     write_as<s32>!(addr, 999)
     let value = read_as<s32>!(addr)
-    let obj_addr = addr_of!(some_object)
+    let obj_addr = address_of!(some_object)
 }
 ```
 
@@ -195,7 +195,7 @@ void read_as_bytes(sysuint address, void* output, sysuint bytes);
 void write_as_bytes(sysuint address, const void* input, sysuint bytes);
 void volatile_read_bytes(sysuint address, void* output, sysuint bytes);
 void volatile_write_bytes(sysuint address, const void* input, sysuint bytes);
-sysuint addr_of(const void* object);
+sysuint address_of(const void* object);
 void invalidate_memory(sysuint address);
 ```
 

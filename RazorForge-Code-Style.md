@@ -382,10 +382,10 @@ RazorForge targets **high-performance applications** and **hardware-constrained 
 
 Scoped access (`viewing`/`hijacking`/`observing`/`seizing`) exists to:
 
-- **Remove lifetime annotations** - No need for Rust-style `'a` lifetimes
-- **Prevent token leaks** - Tokens are scope-bound and cannot escape
-- **Make access explicit** - Clear where data is being accessed
-- **Automatic cleanup** - Locks released, access ends at scope exit
+- **Remove lifetime annotations** – No need for Rust-style `'a` lifetimes
+- **Prevent token leaks** – Tokens are scope-bound and cannot escape
+- **Make access explicit** – Clear where data is being accessed
+- **Automatic cleanup** – Locks released, access ends at scope exit
 
 ### Why Three Memory Spaces?
 
@@ -405,8 +405,8 @@ This matches actual hardware memory mapping and allows:
 
 When creating tokens (`.retain()`, `.share()`), the source is invalidated to:
 
-- **Prevent aliasing bugs** - Can't accidentally use both source and token
-- **Clear ownership** - Explicit transfer of responsibility
-- **Compile-time safety** - Compiler enforces single owner
+- **Prevent aliasing bugs** – Can't accidentally use both source and token
+- **Clear ownership** – Explicit transfer of responsibility
+- **Compile-time safety** – Compiler enforces single owner
 
 Exception: Scoped access doesn't invalidate because tokens are temporary and can't escape.

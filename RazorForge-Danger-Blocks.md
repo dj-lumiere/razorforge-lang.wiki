@@ -112,7 +112,7 @@ danger! {
     volatile_write<s32>(address, 42)            # *(volatile s32*)addr = 42
     
     # Invalidate memory
-    invalidate!(addr_of(value))                 # Force invalidate, free(&value)
+    invalidate!(address_of(value))                 # Force invalidate, free(&value)
 }
 ```
 
@@ -135,7 +135,7 @@ danger! {
 ```razorforge
 danger! {
     let obj = MyStruct { x: 10, y: 20 }
-    let address = addr_of(obj)                  # &obj as sysuint
+    let address = address_of(obj)                  # &obj as sysuint
 }
 ```
 
