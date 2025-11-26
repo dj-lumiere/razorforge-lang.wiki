@@ -16,12 +16,12 @@ danger! {
 }
 ```
 
-### No Null Checks
+### No None Checks
 
 ```razorforge
 danger! {
     let ptr: cptr<s32> = cnull
-    let value = reveal_as<s32>(ptr)  # No check, undefined behavior
+    let value = ptr.reveal_as<s32>()  # No check, undefined behavior
 }
 ```
 
@@ -35,47 +35,163 @@ danger! {
 }
 ```
 
-### Raw Memory Access
+### Raw Memory Access with Snatched<T>
 
 ```razorforge
 danger! {
-    # Direct memory manipulation
-    let addr = 0xDEADBEEF
-    write_as<s32>(addr, 999)  # Write to arbitrary address
-    
+    let node = Node(value: 42)
+    let ptr = node.snatch!()           # Get Snatched<Node> pointer
+
+    # Direct address access
+    let addr = ptr.address             # Direct property access
+
+    # Type-safe operations
+    let value = ptr.read()             # Read Node
+    ptr.write(new_node)                # Write Node
+    ptr.volatile_read()                # Volatile read
+    ptr.volatile_write(new_node)       # Volatile write
+
     # Type punning
-    let float: f32 = 3.14
-    let ptr = obtain_as<u32>(float)
-    let bits = reveal_as<u32>(ptr)
-    
-    # Manual allocation
-    using get_heap!(100b) as ptr {
-        # Use memory
+    let bits = ptr.reveal_as<u64>()    # Read as different type
+    let int_ptr = ptr.obtain_as<u32>() # Cast pointer type
+
+    # Memory management
+    ptr.invalidate!()                  # Free memory
+}
+```
+
+## Core Unsafe Type: Snatched<T>
+
+`Snatched<T>` is the fundamental unsafe pointer type in RazorForge. It bypasses all safety guarantees.
+
+### Creating Snatched Pointers
+
+```razorforge
+danger! {
+    let obj = Node(value: 42)
+    let ptr = obj.snatch!()            # Create from any object
+
+    # Direct address property
+    let addr: sysuint = ptr.address    # Public field access
+
+    # Create from raw address
+    let raw_ptr = Snatched<Node>(address: 0xDEADBEEF_sysuint)
+
+    # Create none pointer
+    let none_ptr = snatched_none<Node>()
+
+    # Check if none
+    when ptr.is_none() {
+        true => show("Pointer is none"),
+        false => show("Valid pointer")
+    }
+}
+```
+
+### Memory Operations
+
+All memory operations are **methods on `Snatched<T>`**:
+
+```razorforge
+danger! {
+    let obj = Node(value: 42)
+    let ptr = obj.snatch!()
+
+    # Type-safe read/write (uses T from Snatched<T>)
+    let value: Node = ptr.read()       # *(Node*)ptr.address
+    ptr.write(new_node)                # *(Node*)ptr.address = new_node
+
+    # Volatile operations
+    let vol_val = ptr.volatile_read()  # *(volatile Node*)ptr.address
+    ptr.volatile_write(new_node)       # *(volatile Node*)ptr.address = new_node
+
+    # Free memory
+    ptr.invalidate!()                  # free(ptr.address)
+}
+```
+
+### Type Punning
+
+Type punning is done via **methods on any type**:
+
+```razorforge
+danger! {
+    # reveal_as<U>() - Works on ANY type
+    let int_val: s32 = 42
+    let bits = int_val.reveal_as<u32>()        # Read int as uint bits
+
+    let float_val: f32 = 3.14
+    let float_bits = float_val.reveal_as<u32>() # IEEE-754 bits
+
+    # On Snatched<T>:
+    let ptr = node.snatch!()
+    let raw_bytes = ptr.reveal_as<u64>()       # Read Node as u64
+
+    # obtain_as<U>() - Cast Snatched pointer type
+    let node_ptr = node.snatch!()              # Snatched<Node>
+    let byte_ptr = node_ptr.obtain_as<u8>()   # Snatched<u8>
+
+    # Now can read as bytes
+    let first_byte = byte_ptr.read()           # Read u8
+}
+```
+
+### Pointer Arithmetic
+
+```razorforge
+danger! {
+    let array = [1, 2, 3, 4, 5]
+    let ptr = array.snatch!()
+
+    # Offset by bytes
+    let next_ptr = ptr.offset(4_bytes)         # Move 4 bytes forward
+    let val = next_ptr.read()                  # Read from offset
+
+    # Compare pointers
+    when ptr.ptr_eq(next_ptr) {
+        true => show("Same address"),
+        false => show("Different address")
     }
 }
 ```
 
 ## Memory Management Operations
 
-### Force Ownership with snatch!
+### Creating Unsafe Pointers with snatch!
+
+`snatch!()` creates a `Snatched<T>` pointer from **any value** - entities, residents, records, primitives, or wrapper types.
 
 ```razorforge
 danger! {
-    # Force ownership regardless of reference counts
+    # From entities
+    let node = Node(value: 42)
+    let ptr = node.snatch!()       # Snatched<Node>
+
+    # From records (value types)
+    let point = Point { x: 1.0, y: 2.0 }
+    let point_ptr = point.snatch!()  # Snatched<Point>
+
+    # From primitives
+    let x: s32 = 42
+    let x_ptr = x.snatch!()        # Snatched<s32>
+
+    # From wrapper types - bypasses reference counting!
     let shared = node.share()      # RC = 1
     let shared2 = shared            # RC = 2
-    
-    let owned = shared.snatch!()     # Forces ownership, ignores RC
+
+    let wrapped_ptr = shared.snatch!()  # Snatched<Shared<Node, Mutex>>
     # WARNING: shared and shared2 are now dangling!
-    
-    # Also works with sync references
-    let sync = data.sync_share()   # Arc = 2 (across threads)
-    let forced = sync.snatch!()      # Forces ownership, ignores Arc
+    # snatch!() ignores RC/Arc counts completely
+
+    # From multi-threaded wrappers
+    let sync = data.share()        # Arc = 2 (across threads)
+    let forced_ptr = sync.snatch!()  # Snatched<Shared<Data, Mutex>>
+    # WARNING: All Arc references now dangling!
 }
 ```
 
-Unlike `steal!()` which safely checks reference counts, `snatch!()` forcibly takes ownership regardless of other
-references. This will leave all other references dangling and cause undefined behavior if they're accessed.
+**Important:** `snatch!()` works on ALL types and completely bypasses memory safety. It doesn't check reference counts,
+doesn't respect ownership rules, and will leave other references dangling. Use with extreme caution!
 
 ## Object Hacking in danger!
 
@@ -84,66 +200,102 @@ import runtime/objecthacker
 
 danger! {
     let obj = MyClass()
-    
+
     # Hack private fields
     objecthacker.hack_object(obj, "private_field", 42)
-    
+
     # Get/set vtable
     let vtable = objecthacker.get_vtable(obj)
     objecthacker.set_vtable(obj, custom_vtable)
-    
+
     # Find field offset
     let offset = objecthacker.find_field_by_name(obj, "field")
 }
 ```
 
-## Memory Operations
+## Universal Type Punning: reveal_as<U>()
 
-### Reading and Writing Memory
+`reveal_as<U>()` is available on **ALL types** in `danger!` blocks:
 
 ```razorforge
 danger! {
-    # Read from address
-    let value = read_as<s32>(address)           # *(s32*)addr
-    let vol = volatile_read<s32>(address)       # *(volatile s32*)addr
-    
-    # Write to address  
-    write_as<s32>(address, 42)                  # *(s32*)addr = 42
-    volatile_write<s32>(address, 42)            # *(volatile s32*)addr = 42
-    
-    # Invalidate memory
-    invalidate!(address_of(value))                 # Force invalidate, free(&value)
+    # On primitives
+    let x: s32 = -1
+    let unsigned = x.reveal_as<u32>()       # 0xFFFFFFFF
+
+    # On structs
+    let point = Point { x: 1.0, y: 2.0 }
+    let bytes = point.reveal_as<FixedList<u8, 16>>() # Raw bytes
+
+    # On entities
+    let node = Node(value: 42)
+    let raw = node.reveal_as<RawNode>()     # Unsafe cast
+
+    # On wrapper types
+    let retained = node.retain()
+    let rc_data = retained.reveal_as<RCBlock>() # View RC internals
+
+    # On pointers
+    let ptr = node.snatch!()
+    let addr_bits = ptr.reveal_as<u64>()   # Pointer as integer
 }
 ```
 
-### Type Punning
+## Common danger! Patterns
+
+### Direct Hardware Access
 
 ```razorforge
 danger! {
-    # Get address of object as different pointer type
-    let int_val: s32 = 42
-    let ptr = obtain_as<u32>(int_val)           # (u32*)&int_val
-    
-    # Dereference pointer as different type
-    let float_ptr: cptr<f32> = get_some_ptr()
-    let as_int = reveal_as<s32>(float_ptr)      # *(s32*)float_ptr
+    # Memory-mapped I/O
+    const GPIO_BASE: sysuint = 0x40020000_sysuint
+    let gpio_ptr = Snatched<u32>(address: GPIO_BASE + 0x14_sysuint)
+    gpio_ptr.volatile_write(0xFF_u32)  # Set GPIO pins
+
+    # DMA setup
+    const DMA_CONTROL: sysuint = 0x40026000_sysuint
+    const DMA_SRC: sysuint = 0x20000000_sysuint
+    let dma_ptr = Snatched<sysuint>(address: DMA_CONTROL)
+    dma_ptr.write(DMA_SRC)
 }
 ```
 
-### Getting Addresses
+### Custom Memory Allocator
 
 ```razorforge
 danger! {
-    let obj = MyStruct { x: 10, y: 20 }
-    let address = address_of(obj)                  # &obj as sysuint
+    # Manual memory management
+    let raw_mem = DynamicSlice(1024b)
+    let ptr = raw_mem.snatch!()
+    let header = ptr.obtain_as<AllocHeader>()
+
+    header.write(AllocHeader(
+        size: 1024,
+        next: none
+    ))
+
+    # Use memory...
+
+    # Manual free
+    ptr.invalidate!()
 }
 ```
 
-### Invalidate Address & Object
+### FFI Interop
 
 ```razorforge
 danger! {
-    invalidate!(address: sysuint)               # deallocate memory in address
+    # Call C function with raw pointers
+    let buffer = DynamicSlice(256b)
+    let ptr = buffer.snatch!()
+    let c_str = ptr.obtain_as<s8>()
+
+    # Call external C function
+    external("C") routine c_function(ptr: Snatched<s8>, len: s32) -> s32
+    let result = c_function(c_str, 256)
+
+    # Interpret result
+    let data = result.reveal_as<MyStruct>()
 }
 ```
 
@@ -159,60 +311,10 @@ danger! {
     # Create multiple RC references from owned (normally forbidden)
     let r1 = data.retain()
     let r2 = data.retain()           # ERROR in safe code: data already moved, OK in danger!
-    
+
     # Access dead references
     let obj = Node()
     let value = obj.value             # Accessing deadref (0xDEADBEEF)
-}
-```
-
-## Common danger! Patterns
-
-### Direct Hardware Access
-
-```razorforge
-danger! {
-    # Memory-mapped I/O
-    const GPIO_BASE: sysuint = 0x40020000
-    volatile_write<u32>(GPIO_BASE + 0x14, 0xFF)  # Set GPIO pins
-    
-    # DMA setup
-    const DMA_SRC: sysuint = 0x20000000
-    const DMA_DST: sysuint = 0x20001000
-    write_as<sysuint>(DMA_CONTROL, DMA_SRC)
-}
-```
-
-### Custom Memory Allocator
-
-```razorforge
-danger! {
-    # Manual memory management
-    let raw_mem = get_heap(1024b)
-    let header = obtain_as<AllocHeader>(raw_mem)
-    header.size = 1024
-    header.next = cnull
-    
-    # Use memory...
-    
-    # Manual free
-    invalidate(raw_mem)
-}
-```
-
-### FFI Interop
-
-```razorforge
-danger! {
-    # Call C function with raw pointers
-    let buffer = get_heap(256b)
-    let c_str = obtain_as<s8>(buffer)
-    
-    # Call external C function
-    let result = c_function(c_str, 256)
-    
-    # Interpret result
-    let data = reveal_as<MyStruct>(result)
 }
 ```
 
@@ -223,16 +325,52 @@ danger! {
 3. **Document assumptions**—Clearly state why safety checks can be bypassed
 4. **Test thoroughly**—Undefined behavior may vary across platforms
 5. **Consider alternatives**—Often there's a safe way to achieve the same goal
+6. **Use Snatched<T>**—Prefer typed pointers over raw `sysuint` addresses
 
 ## Comparison with Other Languages
 
-| Operation           | RazorForge danger!      | Rust unsafe         | C/C++        |
-|---------------------|-------------------------|---------------------|--------------|
-| Bounds checking     | Disabled                | Disabled            | Never had it |
-| Null checks         | Disabled                | Disabled            | Manual       |
-| Type punning        | `obtain_as`/`reveal_as` | Transmute           | Cast         |
-| Raw pointers        | `cptr<T>`               | `*const T`/`*mut T` | `T*`         |
-| Arithmetic overflow | Wraps                   | Wraps               | UB           |
+| Operation           | RazorForge danger!           | Rust unsafe         | C/C++        |
+|---------------------|------------------------------|---------------------|--------------|
+| Bounds checking     | Disabled                     | Disabled            | Never had it |
+| None checks         | Disabled                     | Disabled            | Manual       |
+| Type punning        | `reveal_as<U>()`             | Transmute           | Cast         |
+| Raw pointers        | `Snatched<T>`                | `*const T`/`*mut T` | `T*`         |
+| Pointer operations  | Methods on `Snatched<T>`     | Unsafe functions    | Operators    |
+| Memory operations   | `ptr.read()`, `ptr.write()`  | `ptr::read/write`   | `*ptr`       |
+| Arithmetic overflow | Wraps                        | Wraps               | UB           |
+
+## API Summary
+
+### Universal Operations (on any type T):
+```razorforge
+T.snatch!() -> Snatched<T>        # Create unsafe pointer
+T.reveal_as<U>() -> U             # Type-pun read (any type)
+```
+
+### Snatched<T> Properties:
+```razorforge
+.address: sysuint                 # Direct address access (public field)
+```
+
+### Snatched<T> Methods:
+```razorforge
+.read() -> T                      # Type-safe read
+.write(value: T)                  # Type-safe write
+.volatile_read() -> T             # Volatile read
+.volatile_write(value: T)         # Volatile write
+.invalidate!()                    # Free memory
+.reveal_as<U>() -> U              # Type-pun read
+.obtain_as<U>() -> Snatched<U>    # Cast pointer type
+.offset(bytes: MemorySize) -> Snatched<T>  # Pointer arithmetic
+.ptr_eq(other: Snatched<T>) -> bool        # Compare addresses
+.is_none() -> bool                # Check if none
+```
+
+### Snatched<T> Constructors:
+```razorforge
+Snatched<T>(address: sysuint)     # Create from raw address
+snatched_none<T>()                # Create none pointer
+```
 
 ## Warning
 
