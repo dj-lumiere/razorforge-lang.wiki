@@ -79,31 +79,50 @@ entity Database {
 }
 ```
 
-### Scoped Access with `viewing` and `hijacking`
+### Temporary Access with `.view()` and `.hijack()`
 
-Entities support **scoped access patterns** for safe, temporary access:
+Entities support **inline access methods** for safe, temporary access. These tokens are **inline-only** and cannot be stored in variables.
 
-**`viewing`** - Read-only scoped access (copyable)
+**`.view()`** - Inline read-only access
 
 ```razorforge
-viewing doc as v {
-    show(v.title)
-    show(v.id())
-    compare(v, v)  # OK: Can pass same viewed token multiple times
-}
+# Inline use only - cannot be stored
+show(doc.view().title)
+show(doc.view().id())
+compare(doc.view(), doc.view())  # OK: Multiple inline views allowed
 ```
 
-**`hijacking`** - Exclusive scoped access (unique)
+**`.hijack()`** - Inline exclusive access
+
+```razorforge
+# Inline use only - cannot be stored
+doc.hijack().title = "Updated"
+doc.hijack().version += 1
+```
+
+**Scoped access** - For multiple operations
 
 ```razorforge
 hijacking doc as h {
     h.title = "Updated"
     h.version += 1
-    # process(h, h)  # ERROR: Cannot pass same hijacked token twice
+    process(h)
+}
+
+viewing doc as v {
+    show(v.title)
+    show(v.version)
 }
 ```
 
-**[Complete scoped access rules →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)**
+**`.consume()`** - Ownership transfer (explicit)
+
+```razorforge
+let node = Node(42)
+list.push(node.consume())  # Explicit: node becomes deadref
+```
+
+**[Complete access rules →](RazorForge-Memory-Access-Rules)**
 
 ## Key Rules
 

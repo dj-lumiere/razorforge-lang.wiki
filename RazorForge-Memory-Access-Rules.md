@@ -1,112 +1,176 @@
-# RazorForge Memory Access Rules: `viewing` and `hijacking`
+# RazorForge Memory Access Rules: `.view()` and `.hijack()`
 
 ## Overview
 
-RazorForge provides scoped memory access patterns for safe interaction with **both `resident` and `entity` types**:
-**`viewing`** (read-only) and **`hijacking`** (exclusive write access).
+RazorForge provides **two access patterns** for safe memory interaction:
 
-These scoped statements produce different token types depending on the source:
+**Inline methods (entities only):**
 
-**Compile-time scoped access (on direct entity/resident):**
+- `entity.view()` → `Viewed<T>` - Read-only, **inline only** (cannot be stored)
+- `entity.hijack()` → `Hijacked<T>` - Exclusive, **inline only** (cannot be stored)
 
-- `viewing entity/resident as v { ... }` → `Viewed<T>` (compile-time checked, zero overhead)
-- `hijacking entity/resident as h { ... }` → `Hijacked<T>` (compile-time checked, zero overhead)
+**Scoped blocks (entities, for multiple operations):**
 
-**Runtime-checked scoped access (on `Retained<T>`):**
+- `viewing entity as v { ... }` → `Viewed<T>` - Storable within block
+- `hijacking entity as h { ... }` → `Hijacked<T>` - Storable within block
 
-- `viewing shared as w { ... }` → `Witnessed<T>` (RefCell::borrow, can panic)
-- `hijacking shared as s { ... }` → `Seized<T>` (RefCell::borrow_mut, can panic)
+**Global residents:** Direct access - no tokens needed
 
-**Thread-safe scoped access (on `Shared<T, Policy>`):**
+**Thread-safe (on `Shared<T, Policy>`):**
 
-- `observing ts as w { ... }` → `Observed<T>` (RwLock::read, MultiReadLock only)
-- `seizing ts as s { ... }` → `Seized<T>` (Mutex/RwLock::write)
+- `observing shared as o { ... }` → `Observed<T>` (RwLock::read)
+- `seizing shared as s { ... }` → `Seized<T>` (Mutex/RwLock::write)
 
 These access controls prevent data races and ensure memory safety for:
 
-- **`resident`** - Permanent global objects
-- **`entity`** - Dynamic runtime objects
-- **`Retained<T>`** - Single-threaded shared ownership
-- **`Shared<T, Policy>`** - Multi-threaded shared ownership
+- **`entity`** - Dynamic runtime objects (inline or scoped access)
+- **`resident`** - Permanent global objects (direct access)
+- **`Retained<T>`** - Single-threaded shared ownership (direct access allowed)
+- **`Shared<T, Policy>`** - Multi-threaded shared ownership (scoped syntax required)
 
 ---
 
-## The Two Access Patterns
+## The Access Patterns
 
-| Keyword         | Purpose          | Exclusivity | Can Copy | Token Produced |
-|:----------------|:-----------------|:------------|:---------|:---------------|
-| **`viewing`**   | Read-only access | Unique      | Yes      | `Viewed<T>`    |
-| **`hijacking`** | Exclusive access | Unique      | No       | `Hijacked<T>`  |
-| **`observing`** | Read-only lock   | Unique      | Yes      | `Observed<T>`  |
-| **`seizing`**   | Exclusive lock   | Unique      | No       | `Seized<T>`    |
-
----
-
-## Rule 1: Scoped Statement Syntax
-
-**`viewed` and `hijacked` are scoped statements, NOT method calls.**
-
-### ✅ Correct:
-
-```razorforge
-viewing logger as v {
-    show(v.to_text())
-}
-
-hijacking logger as h {
-    h.log("Event")
-}
-```
-
-### ❌ Incorrect:
-
-```razorforge
-let v = logger.view()    # ERROR: Not a statement, use 'viewing' instead
-let h = logger.hijack()  # ERROR: Not a statement, use 'hijacking' instead
-```
+| Method/Syntax   | Purpose          | Storable?              | Token Produced  |
+|:----------------|:-----------------|:-----------------------|:----------------|
+| **`.view()`**   | Read-only access | **No** - inline only   | `Viewed<T>`     |
+| **`.hijack()`** | Exclusive access | **No** - inline only   | `Hijacked<T>`   |
+| **`viewing`**   | Read-only block  | Yes - within block     | `Viewed<T>`     |
+| **`hijacking`** | Exclusive block  | Yes - within block     | `Hijacked<T>`   |
+| **`observing`** | Read-only lock   | Yes - within block     | `Observed<T>`   |
+| **`seizing`**   | Exclusive lock   | Yes - within block     | `Seized<T>`     |
 
 ---
 
-## Rule 2: `hijacked` is Uniquely Exclusive
+## Rule 1: Inline Methods Cannot Be Stored
 
-**You cannot pass the same `hijacked` token more than once.**
+**`.view()` and `.hijack()` produce inline-only tokens - they cannot be assigned to variables.**
 
-The `hijacked` handle represents unique, exclusive access. Passing it multiple times would violate exclusivity.
-
-### ✅ Allowed:
+### ✅ Correct - Inline Use:
 
 ```razorforge
-hijacking logger as h {
-    write_log(h)           # Single use
-    process_entry(h)       # Single use (sequential)
+# Direct field access
+show(node.view().value)
+
+# Direct method call
+node.hijack().increment()
+
+# Direct function argument
+process(node.hijack())
+
+# Chained access
+node.hijack().child.hijack().value = 42
+```
+
+### ❌ Incorrect - Cannot Store:
+
+```razorforge
+# ERROR: Cannot store inline tokens
+let v = node.view()    # COMPILER ERROR
+let h = node.hijack()  # COMPILER ERROR
+var x = node.view()    # COMPILER ERROR
+```
+
+### ✅ For Multiple Operations - Use Scoped Syntax:
+
+```razorforge
+hijacking node as h {
+    h.value = 42
+    h.name = "foo"
+    process(h)
+}
+
+viewing node as v {
+    show(v.value)
+    show(v.name)
 }
 ```
+
+---
+
+## Rule 2: The No-Return Rule
+
+**`Viewed<T>` and `Hijacked<T>` tokens cannot be returned from routines.**
+
+This rule, combined with inline-only tokens, eliminates the need for lifetime annotations.
 
 ### ❌ Not Allowed:
 
 ```razorforge
-hijacking logger as h {
-    some_routine(h, h)      # ERROR: Cannot use same token twice
-    merge_logs(h, h)       # ERROR: Violates uniqueness
+routine get_view(node: Node) -> Viewed<Node> {
+    viewing node as v {
+        return v  # ERROR: Cannot return Viewed<T>
+    }
+}
+
+routine get_hijack(node: Node) -> Hijacked<Node> {
+    hijacking node as h {
+        return h  # ERROR: Cannot return Hijacked<T>
+    }
 }
 ```
 
-**Why?** Two parameters with the same `hijacked` token would imply two exclusive owners, which is impossible.
+### ✅ Correct Patterns:
+
+```razorforge
+# Return the VALUE, not the token
+routine get_value(node: Node) -> s32 {
+    return node.view().value
+}
+
+# Use callbacks for borrowed access
+routine with_node(node: Node, action: (Hijacked<Node>) -> void) {
+    hijacking node as h {
+        action(h)
+    }
+}
+```
+
+**Why?** By forbidding token returns and storage, RazorForge achieves memory safety without lifetime annotations.
 
 ---
 
-## Rule 3: `viewed` Can Be Copied
+## Rule 3: `Hijacked<T>` is Uniquely Exclusive
 
-**You CAN pass the same `viewed` token multiple times.**
+**You cannot pass the same `Hijacked<T>` token more than once in a single call.**
 
-Since `viewed` is read-only, multiple copies are safe.
+The `Hijacked<T>` handle represents unique, exclusive access. Passing it multiple times would violate exclusivity.
+
+### ✅ Allowed - Sequential Use:
+
+```razorforge
+hijacking logger as h {
+    write_log(h)           # Single use
+    process_entry(h)       # Single use (sequential is fine)
+}
+```
+
+### ❌ Not Allowed - Same Call:
+
+```razorforge
+hijacking logger as h {
+    some_routine(h, h)      # ERROR: Cannot use same token twice in one call
+    merge_logs(h, h)        # ERROR: Violates uniqueness
+}
+```
+
+**Why?** Two parameters with the same `Hijacked<T>` token would imply two exclusive owners, which is impossible.
+
+---
+
+## Rule 4: `Viewed<T>` Can Be Passed Multiple Times
+
+**You CAN pass the same `Viewed<T>` token multiple times.**
+
+Since `Viewed<T>` is read-only, multiple copies are safe.
 
 ### ✅ Allowed:
 
 ```razorforge
 viewing config as v {
     some_routine(v, v)       # OK: Both are read-only
-    compare_settings(v, v)  # OK: Safe concurrent reads
+    compare_settings(v, v)   # OK: Safe concurrent reads
 }
 ```
 
@@ -114,24 +178,29 @@ viewing config as v {
 
 ---
 
-## Rule 4: Access the Entire Object
+## Rule 5: Access the Entire Object
 
-**`viewed` and `hijacked` apply to the entire object, not individual fields.**
+**`.view()` and `.hijack()` apply to the entire object, not individual fields.**
 
 You cannot selectively view or hijack parts of an object.
 
 ### ✅ Correct:
 
 ```razorforge
-resident Config {
+entity Config {
     setting1: s32,
-    setting2: Text
+    setting2: Text<letter>
 }
 
-global var config = Config(...)
+let config = Config(setting1: 42, setting2: "test")
 
+# View whole object, access fields inline
+show(config.view().setting1)
+show(config.view().setting2)
+
+# Or use scoped for multiple operations
 viewing config as v {
-    show(v.setting1)  # Access fields through the handle
+    show(v.setting1)
     show(v.setting2)
 }
 ```
@@ -140,16 +209,14 @@ viewing config as v {
 
 ```razorforge
 # Cannot do this:
-viewing config.setting1 as v {  # ERROR: Must view entire object
-    ...
-}
+config.setting1.view()  # ERROR: Must view entire object
 ```
 
 ---
 
-## Rule 5: Scoped `view` from `hijack` Allowed
+## Rule 6: Downgrade from `Hijacked<T>` to `Viewed<T>` Allowed
 
-**You CAN create a `viewed` scope from within a `hijacked` scope.**
+**You CAN call `.view()` on a `Hijacked<T>` token to get read-only access.**
 
 This allows temporarily "downgrading" exclusive access to shared read-only access.
 
@@ -159,11 +226,9 @@ This allows temporarily "downgrading" exclusive access to shared read-only acces
 hijacking logger as h {
     h.log("Start processing")
 
-    # Downgrade to read-only for inspection
-    viewing h as v {
-        inspect_log_state(v)
-        validate_entries(v)
-    }
+    # Downgrade inline for inspection
+    inspect_log_state(h.view())
+    validate_entries(h.view())
 
     # Back to exclusive access
     h.log("End processing")
@@ -174,9 +239,7 @@ hijacking logger as h {
 
 ```razorforge
 viewing logger as v {
-    hijacking v as h {  # ERROR: Cannot upgrade read to write
-        h.log("Fail")
-    }
+    v.hijack()  # ERROR: Cannot upgrade read to write
 }
 ```
 
@@ -185,11 +248,11 @@ other readers).
 
 ---
 
-## Rule 6: Cannot Promote to `Retained` or `Shared`
+## Rule 7: Cannot Promote to `Retained` or `Shared`
 
-**`viewed` and `hijacked` handles cannot be promoted to long-lived references.**
+**`Viewed<T>` and `Hijacked<T>` handles cannot be promoted to long-lived references.**
 
-They are scope-bound and cannot escape their scope.
+They are temporary and cannot escape their scope.
 
 ### ❌ Not Allowed:
 
@@ -197,23 +260,22 @@ They are scope-bound and cannot escape their scope.
 global var stored_handle: SomeType = ???
 
 hijacking logger as h {
-    stored_handle = h.retain()  # ERROR: Cannot escape scope
-    stored_handle = h.share()   # ERROR: Cannot escape scope
+    stored_handle = h.retain()  # ERROR: Cannot promote temporary token
+    stored_handle = h.share()   # ERROR: Cannot promote temporary token
 }
 
 viewing config as v {
-    stored_handle = v.retain()  # ERROR: Cannot escape scope
+    stored_handle = v.retain()  # ERROR: Cannot promote temporary token
 }
 ```
 
-**Why?** `viewed` and `hijacked` are compile-time scope-bound. Promoting them would allow them to escape their
-guaranteed lifetime.
+**Why?** `Viewed<T>` and `Hijacked<T>` are temporary tokens. Promoting them would allow them to escape and create dangling references.
 
 ---
 
-## Rule 7: `hijacked` is Not Hijackable
+## Rule 8: `Hijacked<T>` Cannot Be Re-Hijacked
 
-**You cannot hijack a hijacked handle.**
+**You cannot hijack a `Hijacked<T>` handle.**
 
 Once you have exclusive access, you already have maximum control.
 
@@ -221,133 +283,108 @@ Once you have exclusive access, you already have maximum control.
 
 ```razorforge
 hijacking logger as h1 {
-    hijacking h1 as h2 {  # ERROR: Already exclusive
-        ...
-    }
+    h1.hijack()  # ERROR: Already exclusive
 }
 ```
 
-**Why?** `hijacked` already provides exclusive access. Re-hijacking is redundant and semantically meaningless.
+**Why?** `Hijacked<T>` already provides exclusive access. Re-hijacking is redundant and semantically meaningless.
 
 ---
 
-## Rule 8: Cannot Return from Within Scoped Blocks
+## Rule 9: Explicit Ownership Transfer with `.consume()`
 
-**You cannot use early `return` statements from within scoped access blocks.**
+**Use `.consume()` for explicit ownership transfer. No implicit moves.**
 
-Scoped handles (`Viewed<T>`, `Hijacked<T>`, `Observed<T>`, `Seized<T>`) are bound to their lexical scope and cannot
-escape. This means you cannot return from the enclosing routine while inside a scoped block.
+### ✅ Correct:
+
+```razorforge
+let node = Node(42)
+list.push(node.consume())  # Explicit: node becomes deadref
+
+let a = Node(1)
+let b = a.consume()  # Explicit: a becomes deadref, b owns node
+```
+
+### ❌ Incorrect:
+
+```razorforge
+let node = Node(42)
+list.push(node)  # ERROR: Must use .consume() for ownership transfer
+```
+
+**Why?** RazorForge requires explicit ownership transfers to make every move visible at the call site.
+
+---
+
+## Rule 10: Scoped Tokens Cannot Escape Their Block
+
+**Tokens created with `viewing`/`hijacking` cannot escape their scoped block.**
 
 ### ❌ Not Allowed:
 
 ```razorforge
-routine get_value(node: Node) -> s32 {
-    hijacking node as h {
-        return h.value  # ERROR: Cannot return from within scoped block
-    }
-}
+var escaped: Viewed<Node>
 
-routine find_first(list: List<Node>, target: s32) -> Maybe<s32> {
-    for node in list {
-        viewing node as v {
-            if v.value == target {
-                return Some(v.value)  # ERROR: Cannot return from scoped block
-            }
-        }
-    }
-    return None
+viewing node as v {
+    escaped = v  # ERROR: Token cannot escape scope
 }
+use(escaped)  # Would be dangling!
 ```
 
-### ✅ Correct Pattern:
+### ✅ Correct - Extract Values:
 
 ```razorforge
-# Store the value, then return after block exits
-routine get_value(node: Node) -> s32 {
-    var result: s32
-    hijacking node as h {
-        result = h.value
-    }
-    return result
-}
+var value: s32
 
-# Use flags or accumulate results outside the scoped block
-routine find_first(list: List<Node>, target: s32) -> Maybe<s32> {
-    var found: Maybe<s32> = None
-    for node in list {
-        viewing node as v {
-            if v.value == target {
-                found = Some(v.value)
-            }
-        }
-        if found is Some {
-            break  # Exit loop, but not from within scoped block
-        }
-    }
-    return found
+viewing node as v {
+    value = v.value  # OK: Extract the value, not the token
 }
+use(value)  # Fine: value is a copy
 ```
-
-**Why?** Scoped handles enforce strict lexical scoping to guarantee memory safety. Allowing early returns would
-complicate the compiler's ability to prove that resources are properly released at the end of the scope.
 
 ---
 
-## Complete Example: Safe Concurrent Access with Residents
+## Complete Example: Safe Access with Global Residents
+
+Global residents use **direct access** - no tokens needed:
 
 ```razorforge
 resident Database {
     var connection_count: s32,
-    var query_cache: List<Text>
+    var query_cache: List<Text<letter>>
 }
 
-global var db = Database(connection_count: 0, query_cache: List<Text>())
+global var db = Database(connection_count: 0, query_cache: List())
 
-# Multiple readers (safe)
-routine reader_task_1() {
-    viewing db as v {
-        show(f"Connections: {v.connection_count}")
-        show(f"Cache size: {v.query_cache.length()}")
-    }
+# Direct access - no tokens needed for global residents
+routine reader_task() {
+    show(f"Connections: {db.connection_count}")
+    show(f"Cache size: {db.query_cache.length()}")
 }
 
-routine reader_task_2() {
-    viewing db as v {
-        show(f"Connections: {v.connection_count}")  # Safe: concurrent read
-    }
-}
-
-# Single writer (exclusive)
 routine writer_task() {
-    hijacking db as h {
-        h.connection_count += 1
-        h.query_cache.append("SELECT * FROM users")
+    db.connection_count += 1
+    db.query_cache.append("SELECT * FROM users")
 
-        # Can temporarily view for inspection
-        viewing h as v {
-            validate_cache_integrity(v)
-        }
+    # Call validation with current values
+    validate_cache_integrity(db.query_cache.length())
 
-        # Back to writing
-        h.connection_count -= 1
-    }
+    db.connection_count -= 1
 }
 
-# Validation function (read-only)
-routine validate_cache_integrity(db: viewed<Database>) {
-    # Multiple read access is safe
-    show(f"Cache has {db.query_cache.length()} entries")
+routine validate_cache_integrity(cache_size: s32) {
+    show(f"Cache has {cache_size} entries")
 }
 ```
 
 ---
 
-## Complete Example: Scoped Access with Entities
+## Complete Example: Access with Entities
 
 ```razorforge
 entity Document {
-    title: Text,
-    content: Text,
+    title: Text<letter>,
+    content: Text<letter>,
     version: s32
 }
 
@@ -358,41 +395,39 @@ routine process_document() {
         version: 1
     )
 
-    # Multiple readers can view simultaneously
-    viewing doc as v1 {
-        viewing doc as v2 {
-            # Both can read - safe concurrent access
-            show(v1.title)
-            show(v2.version)
+    # Inline reads
+    show(doc.view().title)
+    show(doc.view().version)
 
-            # Can pass same viewed token multiple times
-            compare_versions(v1, v2)  # OK: both read-only
-        }
+    # Scoped for multiple reads
+    viewing doc as v {
+        compare_versions(v, v)  # OK: both read-only, can pass same token
     }
 
-    # Exclusive write access
+    # Scoped for exclusive write access
     hijacking doc as h {
         h.title = "Final Report"
         h.version += 1
 
-        # Cannot pass same hijacked token twice
+        # Cannot pass same hijacked token twice in one call
         # merge_docs(h, h)  # ERROR: violates uniqueness
 
-        # But can downgrade to viewing within hijacking
-        viewing h as v {
-            validate_document(v)  # Read-only validation
-        }
+        # But can downgrade inline for validation
+        validate_document(h.view())
 
         # Back to exclusive writing
         h.content = "Updated content"
     }
+
+    # Ownership transfer to container
+    archive.push(doc.consume())  # doc becomes deadref
 }
 
-routine compare_versions(d1: viewed<Document>, d2: viewed<Document>) {
+routine compare_versions(d1: Viewed<Document>, d2: Viewed<Document>) {
     show(f"Comparing: {d1.version} vs {d2.version}")
 }
 
-routine validate_document(d: viewed<Document>) {
+routine validate_document(d: Viewed<Document>) {
     show(f"Validating: {d.title}")
 }
 ```
@@ -401,31 +436,32 @@ routine validate_document(d: viewed<Document>) {
 
 ## Summary
 
-1. **Scoped statements** - Use `viewing`/`hijacking` syntax, not methods
-2. **Unique exclusive access** - `Hijacked<T>`, `Seized<T>` cannot be passed twice (e.g., `f(h, h)`
-   fails)
-3. **Copyable read-only access** - `Viewed<T>`, `Observed<T>` CAN be passed multiple times (e.g.,
-   `f(v, v)` works)
-4. **Whole object access** - Must view/hijack entire object, not fields
-5. **Downgrade allowed** - Can `viewing`/`observing` from within `hijacking`/`seizing`, but not reverse
-6. **No promotion** - Cannot convert scoped tokens to `Retained`/`Shared`
-7. **No double hijack** - Exclusive access handles cannot be re-hijacked
+1. **Inline-only tokens** - `.view()`/`.hijack()` cannot be stored in variables
+2. **Scoped syntax** - Use `viewing`/`hijacking` blocks for multiple operations
+3. **No-return rule** - Tokens cannot be returned from routines (eliminates lifetime annotations)
+4. **Unique exclusive access** - `Hijacked<T>` cannot be passed twice in same call
+5. **Copyable read-only access** - `Viewed<T>` CAN be passed multiple times
+6. **Whole object access** - Must view/hijack entire object, not fields
+7. **Downgrade allowed** - Can `.view()` from `Hijacked<T>`, but cannot upgrade from `Viewed<T>`
+8. **No promotion** - Cannot convert temporary tokens to `Retained`/`Shared`
+9. **No double hijack** - Exclusive access handles cannot be re-hijacked
+10. **Explicit ownership** - Use `.consume()` for ownership transfer (no implicit moves)
+11. **No scope escape** - Scoped tokens cannot escape their block
 
-**Token type depends on source:**
+**Token types:**
 
-- Direct entity/resident → `Viewed<T>` / `Hijacked<T>` (compile-time)
-- `Retained<T>`
-- `Shared<T, Policy>` → `Observed<T>` / `Seized<T>` (runtime locks)
+- Direct entity → `Viewed<T>` / `Hijacked<T>` (inline or scoped, cannot escape)
+- Global resident → Direct access (no tokens needed)
+- `Retained<T>` → Direct access allowed (no view/hijack needed)
+- `Shared<T, Policy>` → `Observed<T>` / `Seized<T>` (scoped syntax with `observing`/`seizing`)
 
-These rules ensure **memory safety** while providing flexible access patterns for concurrent systems programming.
+These rules ensure **memory safety** without lifetime annotations while providing flexible access patterns.
 
 ---
 
 ## See Also
 
-- [RazorForge Residents](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Residents) - Resident type
-  documentation
-- [RazorForge Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities) - Dynamic reference
-  types
-- [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types) - Type system
-  overview
+- [RazorForge Residents](RazorForge-Residents) - Resident type documentation
+- [RazorForge Entities](RazorForge-Entities) - Dynamic reference types
+- [RazorForge Data Types](RazorForge-Data-Types) - Type system overview
+- [RazorForge Concurrency Model](RazorForge-Concurrency-Model) - Thread-safe access with `observing`/`seizing`

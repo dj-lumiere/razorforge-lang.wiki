@@ -8,7 +8,7 @@
 - [What is a Resident?](#what-is-a-resident)
 - [When to Use Residents](#when-to-use-residents)
 - [Core Semantics](#core-semantics)
-- [Scoped Access Patterns](#scoped-access-patterns)
+- [Access Patterns](#access-patterns)
 - [Memory Space Behavior](#memory-space-behavior)
 - [Key Rules](#key-rules)
 - [Available Methods and Operators](#available-methods-and-operators)
@@ -61,30 +61,24 @@ Without a persistent space defined, attempting to use `resident` will result in 
 **[See Memory Model documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)** for
 detailed information on memory spaces and configuration.
 
-### The Theatrical Memory Model Requirement
+### Direct Access for Global Residents
 
-Residents require **scoped access patterns** (`viewing`/`hijacking`) for safe access to global state. This is part of
-RazorForge's Theatrical Memory Model, which enforces explicit, scope-bound access to shared resources.
+Global residents use **direct access** in single-threaded code - no tokens or methods required:
 
 ```razorforge
-global var logger = SystemLogger()
+global var logger = SystemLogger(log_count: 0)
 
 routine example() {
-    # Must use scoped access patterns
-    hijacking logger as h {
-        h.log("Event occurred")
-    }
-
-    viewing logger as v {
-        show(v.log_count)
-    }
+    # Direct access - no .view()/.hijack() needed
+    logger.log_count += 1
+    logger.log("Event occurred")
+    show(logger.log_count)
 }
 ```
 
-Direct access to global residents without scoped access patterns is a compile error.
+**For multi-threaded access**, wrap in `Shared<T, Policy>` and use `observing`/`seizing` scoped syntax.
 
-**[See Memory Model documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)** for
-complete details on the Theatrical Memory Model, scoped access patterns, and token-based access methods.
+**[See Memory Model documentation →](RazorForge-Memory-Model)** for complete details.
 
 ---
 
@@ -162,37 +156,26 @@ global var logger = SystemLogger(
 
 ---
 
-## Scoped Access Patterns
+## Access Patterns
 
-RazorForge provides **two types of access** for residents:
+Global residents use **direct access** in single-threaded code:
 
-### Scoped Access (Temporary, Scope-Bound)
+### Direct Access (Single-Threaded)
 
-**`hijacking`** - Exclusive write access (unique, cannot be copied)
+Global residents allow direct field access and method calls - no `.view()` or `.hijack()` required:
 
 ```razorforge
+global var logger = SystemLogger(log_count: 0)
+
 routine do_work() {
-    hijacking logger as h {
-        h.log("System event occurred.")
-    } # Exclusive access automatically released
+    # Direct access - just use the global
+    logger.log("System event occurred.")
+    logger.log_count += 1
+    show(logger.log_count)
 }
 ```
 
-**`viewing`** - Read-only access (shared, can be copied)
-
-```razorforge
-routine inspect_state() {
-    viewing logger as v {
-        show(v.to_text())
-        show(v.log_count)
-    } # Read access automatically released
-}
-```
-
-**Key difference:**
-
-- `hijacked` handles are **unique** - cannot pass the same token twice (e.g., `f(h, h)` is an error)
-- `viewed` handles are **copyable** - can pass multiple times (e.g., `f(v, v)` is allowed)
+This is simple and efficient - global residents are "foundational pillars" that are always accessible.
 
 ### Token Creation is Blocked for Residents
 
@@ -286,7 +269,7 @@ global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)
 
 **Summary of access patterns:**
 
-- **Scoped access (`viewing`/`hijacking`)**: Always available for raw residents, single-threaded
+- **Direct access**: Global residents allow direct field access and method calls (single-threaded)
 - **Scoped multi-threaded (`observing`/`seizing`)**: Only for `Shared<Resident, Policy>`, requires dynamic space
 - **Token creation (`.retain()`, `.share()`)**: Always blocked after initialization
 - **Initialization wrapping (`.share()`)**: Allowed at global initialization if dynamic space exists
@@ -344,7 +327,7 @@ system allows it to be embedded in other contexts where it follows the container
 * Must have **fixed size** known at compile time
 * Can only contain `record`s, primitives, or other `resident`s (no `entity` fields)
 * Only reference type that can be `global`, living in the **`persistent`** memory space
-* Safe access requires **scoped access patterns** (`viewing`/`hijacking`)
+* **Direct access** for global residents - no `.view()`/`.hijack()` needed (single-threaded)
 * **Token creation is blocked** – Cannot call `.retain()`, `.share()`, or `.track()` after initialization
 * **Multi-threaded access** – Can wrap in `Shared<T, Policy>` at global initialization (requires dynamic space)
 * **Memory location is context-dependent**:
@@ -387,40 +370,25 @@ resident SystemLogger {
 global var logger = SystemLogger(log_count: 0)
 
 routine do_work() {
-    # To safely interact with a global resident, you must acquire a
-    # temporary, exclusive handle using scoped access
-    hijacking logger as handle {
-        handle.log("System event occurred.")
+    # Direct access to global residents - no tokens needed
+    logger.log("System event occurred.")
 
-        # Using instance methods
-        show(handle.to_text())       # Output: "SystemLogger(id: 54321)"
-        show(handle.to_debug())      # Output: (detailed debug representation)
-        show(handle.memory_size())   # Output: 4 (size of s32)
-        show(handle.id())            # Output: 54321 (unique identifier)
-    } # The exclusive access is automatically released here
+    # Using instance methods directly
+    show(logger.to_text())       # Output: "SystemLogger(id: 54321)"
+    show(logger.to_debug())      # Output: (detailed debug representation)
+    show(logger.memory_size())   # Output: 4 (size of s32)
+    show(logger.id())            # Output: 54321 (unique identifier)
 }
 
 routine compare_residents() {
-    let logger1 = SystemLogger(log_count: 0)
-    let logger2 = SystemLogger(log_count: 0)
-
     # Value equality - compares by content
-    show(logger1 == logger2)   # Output: true (same field values)
+    show(logger == logger)   # Output: true (same instance)
 
     # Reference equality - checks if same instance
-    show(logger1 === logger2)  # Output: false (different instances)
-    show(logger1 === logger1)  # Output: true (same instance)
+    show(logger === logger)  # Output: true (same instance)
 
-    hijacking logger as h1 {
-        hijacking logger as h2 {
-            # Both handles point to the same resident
-            show(h1 === h2)  # Output: true (same instance)
-            show(h1 == h2)   # Output: true (same content)
-
-            # Type checking
-            show(h1 is SystemLogger)  # Output: true
-        }
-    }
+    # Type checking
+    show(logger is SystemLogger)  # Output: true
 }
 ```
 
@@ -453,25 +421,19 @@ global var config_mgr = ConfigManager(
 )
 
 routine main() {
-    # Access configuration with scoped access
-    hijacking config_mgr as cfg {
-        let current = cfg.get_config()
-        show(current.max_connections)  # Output: 100
+    # Direct access to global resident
+    let current = config_mgr.get_config()
+    show(current.max_connections)  # Output: 100
 
-        # Update configuration
-        cfg.update_config(AppConfig(
-            max_connections: 200,
-            timeout_ms: 10000,
-            debug_mode: true
-        ))
+    # Update configuration directly
+    config_mgr.update_config(AppConfig(
+        max_connections: 200,
+        timeout_ms: 10000,
+        debug_mode: true
+    ))
 
-        show(cfg.load_count)  # Output: 1
-    }
-
-    # Multiple accesses are safe with scoped patterns
-    hijacking config_mgr as cfg {
-        show(cfg.get_config().debug_mode)  # Output: true
-    }
+    show(config_mgr.load_count)  # Output: 1
+    show(config_mgr.get_config().debug_mode)  # Output: true
 }
 ```
 
@@ -493,11 +455,9 @@ resident HardwareBuffer {
 global var buffer = HardwareBuffer(data: ValueList<u8, 1024>())
 
 routine hardware_operation() {
-    hijacking buffer as buf {
-        let ptr = buf.get_ptr()
-        # This pointer remains valid because resident has stable address
-        # Safe to pass to FFI or hardware operations
-    }
+    let ptr = buffer.get_ptr()
+    # This pointer remains valid because resident has stable address
+    # Safe to pass to FFI or hardware operations
 }
 ```
 
@@ -555,14 +515,9 @@ It is essential for:
 
 ## See Also
 
-- [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Theatrical
-  Memory
-  Model, memory spaces, and scoped access patterns
-- [RazorForge Memory Access Rules](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)—
-  Complete `viewing`/`hijacking` documentation
-- [RazorForge Records](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records)—Value types
-- [RazorForge Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities)—Dynamic reference types
-- [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)—Overview of the type
-  system
-- [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Fixed collections and performance
-  characteristics
+- [RazorForge Memory Model](RazorForge-Memory-Model)—Theatrical Memory Model, memory spaces, and access methods
+- [RazorForge Memory Access Rules](RazorForge-Memory-Access-Rules)—Complete `.view()`/`.hijack()` documentation
+- [RazorForge Records](RazorForge-Records)—Value types
+- [RazorForge Entities](RazorForge-Entities)—Dynamic reference types
+- [RazorForge Data Types](RazorForge-Data-Types)—Overview of the type system
+- [Collections](Collections)—Fixed collections and performance characteristics
