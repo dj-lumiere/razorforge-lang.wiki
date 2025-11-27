@@ -159,7 +159,8 @@ danger! {
 
 ### Creating Unsafe Pointers with snatch!
 
-`snatch!()` creates a `Snatched<T>` pointer from **any value** - entities, residents, records, primitives, or wrapper types.
+`snatch!()` creates a `Snatched<T>` pointer from **any value** - entities, residents, records, primitives, or wrapper
+types.
 
 ```razorforge
 danger! {
@@ -329,30 +330,33 @@ danger! {
 
 ## Comparison with Other Languages
 
-| Operation           | RazorForge danger!           | Rust unsafe         | C/C++        |
-|---------------------|------------------------------|---------------------|--------------|
-| Bounds checking     | Disabled                     | Disabled            | Never had it |
-| None checks         | Disabled                     | Disabled            | Manual       |
-| Type punning        | `reveal_as<U>()`             | Transmute           | Cast         |
-| Raw pointers        | `Snatched<T>`                | `*const T`/`*mut T` | `T*`         |
-| Pointer operations  | Methods on `Snatched<T>`     | Unsafe functions    | Operators    |
-| Memory operations   | `ptr.read()`, `ptr.write()`  | `ptr::read/write`   | `*ptr`       |
-| Arithmetic overflow | Wraps                        | Wraps               | UB           |
+| Operation           | RazorForge danger!          | Rust unsafe         | C/C++        |
+|---------------------|-----------------------------|---------------------|--------------|
+| Bounds checking     | Disabled                    | Disabled            | Never had it |
+| None checks         | Disabled                    | Disabled            | Manual       |
+| Type punning        | `reveal_as<U>()`            | Transmute           | Cast         |
+| Raw pointers        | `Snatched<T>`               | `*const T`/`*mut T` | `T*`         |
+| Pointer operations  | Methods on `Snatched<T>`    | Unsafe functions    | Operators    |
+| Memory operations   | `ptr.read()`, `ptr.write()` | `ptr::read/write`   | `*ptr`       |
+| Arithmetic overflow | Wraps                       | Wraps               | UB           |
 
 ## API Summary
 
 ### Universal Operations (on any type T):
+
 ```razorforge
 T.snatch!() -> Snatched<T>        # Create unsafe pointer
 T.reveal_as<U>() -> U             # Type-pun read (any type)
 ```
 
 ### Snatched<T> Properties:
+
 ```razorforge
 .address: sysuint                 # Direct address access (public field)
 ```
 
 ### Snatched<T> Methods:
+
 ```razorforge
 .read() -> T                      # Type-safe read
 .write(value: T)                  # Type-safe write
@@ -367,6 +371,7 @@ T.reveal_as<U>() -> U             # Type-pun read (any type)
 ```
 
 ### Snatched<T> Constructors:
+
 ```razorforge
 Snatched<T>(address: sysuint)     # Create from raw address
 snatched_none<T>()                # Create none pointer

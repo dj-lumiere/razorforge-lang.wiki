@@ -95,7 +95,7 @@ unless user:
 show(f"Found user: {user.name}")
 ```
 
-## RazorForge Error Handling
+## RazorForge/Suflae Error Handling
 
 ### Maybe Types (? suffix/`Maybe<T>`)
 
@@ -143,7 +143,7 @@ routine try_find(id: s32) -> User? {
 # check_ prefix for Result<T> (can error)
 routine check_divide(a: s32, b: s32) -> Result<s32> {
     if b == 0 {
-        return Error("Division by zero")
+        return DivisionByZeroError("Division by zero")
     }
     return a / b  # Direct value, no Ok()
 }
@@ -151,7 +151,7 @@ routine check_divide(a: s32, b: s32) -> Result<s32> {
 # ! suffix for operations that can crash
 routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
-        crash!("Division by zero")
+        raise DivisionByZeroError("Division by zero")
     }
     return a / b
 }
