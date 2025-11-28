@@ -132,7 +132,7 @@ show(p1 == p2)  # Output: false (different content)
 show(p1 is Point)  # Output: true
 
 # Records are perfect as dictionary keys
-let positions: Dict<Point, ValueText<letter, 64>> = {}
+let positions: Dict<Point, ValueText<letter32, 64>> = {}
 positions[p1] = ValueText("Player 1")
 positions[Point(5.0, 15.0)] = ValueText("Player 2")
 ```

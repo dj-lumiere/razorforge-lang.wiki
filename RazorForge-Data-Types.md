@@ -81,7 +81,7 @@ show(r1 === r2)  # Reference equality (checks if same instance)
 **Key behavior:** Reference semantics with dynamic size. Explicit sharing required (Theatrical Memory Model).
 
 ```razorforge
-entity Document { title: Text<letter> }
+entity Document { title: Text<letter32> }
 
 let doc1 = Document(title: "My Doc")
 # let doc2 = doc1  # ERROR! Must be explicit

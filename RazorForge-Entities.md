@@ -54,7 +54,7 @@ Simple assignment is a compile error.
 
 ```razorforge
 entity Document {
-    title: Text<letter>
+    title: Text<letter32>
 }
 
 let doc1 = Document(title: "My Doc")
@@ -155,12 +155,12 @@ pattern for configuration maps, caches, and lookups.
 
 ```razorforge
 # ✓ Text can be used as Dict key (the only hashable entity)
-let config: Dict<Text<letter>, s32> = {}
+let config: Dict<Text<letter32>, s32> = {}
 config.insert("max_connections", 100)
 config.insert("timeout", 5000)
 
 # ✗ Other entities cannot be used as keys or in sets
-entity Document { title: Text<letter> }
+entity Document { title: Text<letter32> }
 # let docs: Set<Document> = {}  # COMPILE ERROR: Document is not hashable
 # let map: Dict<Document, s32> = {}  # COMPILE ERROR: Document is not hashable
 

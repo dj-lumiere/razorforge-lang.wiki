@@ -221,8 +221,8 @@ protocol Crashable {
 
 # Custom error type
 record FileError follows Crashable {
-    path: ValueText<letter, 256>
-    reason: ValueText<letter, 256>
+    path: ValueText<letter32, 256>
+    reason: ValueText<letter32, 256>
 
     routine crash_message() -> Text {
         return f"File error at '{me.path}': {me.reason}"
@@ -244,8 +244,8 @@ routine open_file!(path: Text) -> File {
 
 ```razorforge
 record ValidationError follows Crashable {
-    field_name: ValueText<letter, 256>,
-    reason: ValueText<letter, 256>,
+    field_name: ValueText<letter32, 256>,
+    reason: ValueText<letter32, 256>,
     code: s32
 
     routine crash_message() -> Text {
@@ -373,7 +373,7 @@ let result = divide!(10, 0)  # Program crashes with DivisionError
 
 ```razorforge
 record MyError follows Crashable {
-    message: ValueText<letter, 256>
+    message: ValueText<letter32, 256>
 
     routine crash_message() -> Text<letter32> {
         return me.message.to_text()
@@ -407,7 +407,7 @@ Because all errors implement `Crashable`, you can return different error types:
 ```razorforge
 record NetworkError follows Crashable {
     code: s32
-    message: ValueText<letter, 256>
+    message: ValueText<letter32, 256>
 
     routine crash_message() -> Text {
         return f"Network error {me.code}: {me.message}"
@@ -417,7 +417,7 @@ record NetworkError follows Crashable {
 record ParseError follows Crashable {
     line: s32
     column: s32
-    reason: ValueText<letter, 256>
+    reason: ValueText<letter32, 256>
 
     routine crash_message() -> Text {
         return f"Parse error at {me.line}:{me.column} - {me.reason}"
@@ -736,7 +736,7 @@ routine get_logger!(name: Text) -> SystemLogger {
 
 ```razorforge
 record CacheError follows Crashable {
-    message: ValueText<letter, 256>
+    message: ValueText<letter32, 256>
 
     routine crash_message() -> Text {
         return f"Cache error: {me.message}"
@@ -744,11 +744,11 @@ record CacheError follows Crashable {
 }
 
 record Cache {
-    items: Dict<ValueText<letter, 256>, Value>,
+    items: Dict<ValueText<letter32, 256>, Value>,
     connected: bool
 
     # User writes the ! function with absent keyword
-    routine get!(key: ValueText<letter, 256>) -> Value {
+    routine get!(key: ValueText<letter32, 256>) -> Value {
         unless me.connected {
             fail CacheError(message: "Cache disconnected")
         }
@@ -766,7 +766,7 @@ record Cache {
 # - find_get(key) -> Lookup<Value>
 
 # Usage
-let cache = Cache(items: Dict<ValueText<letter, 256>, Value>(), connected: true)
+let cache = Cache(items: Dict<ValueText<letter32, 256>, Value>(), connected: true)
 
 # Use find_ for three-way handling (compiler-generated)
 let result = cache.find_get("user_42")
@@ -820,8 +820,8 @@ show(f"Value: {value}")
 
 ```razorforge
 record FileError follows Crashable {
-    path: ValueText<letter, 256>
-    reason: ValueText<letter, 256>
+    path: ValueText<letter32, 256>
+    reason: ValueText<letter32, 256>
 
     routine crash_message() -> Text {
         return f"File error at '{me.path}': {me.reason}"
@@ -830,7 +830,7 @@ record FileError follows Crashable {
 
 record ParseError follows Crashable {
     line: s32
-    message: ValueText<letter, 256>
+    message: ValueText<letter32, 256>
 
     routine crash_message() -> Text {
         return f"Parse error at line {me.line}: {me.message}"

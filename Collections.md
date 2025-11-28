@@ -128,7 +128,7 @@ if flags[0] { }   # Check bit value
 **RazorForge-only**. Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin Hood hashing.
 
 ```razorforge
-let cache: FixedDict<ValueText<letter, 32>, s32, 16> = FixedDict()
+let cache: FixedDict<ValueText<letter32, 32>, s32, 16> = FixedDict()
 cache.insert(ValueText("key"), 42)
 cache[ValueText("another")] = 13
 let value = cache[ValueText("key")]  # 42
@@ -264,7 +264,7 @@ let xor_result = bits1.xor(bits2)
 distances.
 
 ```razorforge
-let dict: FixedDict<ValueText<letter, 32>, s32, 32> = FixedDict()
+let dict: FixedDict<ValueText<letter32, 32>, s32, 32> = FixedDict()
 
 # Inserting
 dict.insert(ValueText("apple"), 42)
@@ -431,7 +431,7 @@ RazorForge.
 ```razorforge
 # Note: In RazorForge, Dict keys must be records
 # For text keys, use ValueText<T, N> or a custom record type
-let sorted_users = SortedDict<ValueText<letter, 64>, User>()
+let sorted_users = SortedDict<ValueText<letter32, 64>, User>()
 sorted_users[ValueText("Alice")] = user1
 for (name, user) in sorted_users.iter() {
     # Iterates alphabetically by name
@@ -571,12 +571,12 @@ Collections require explicit type parameters:
 # Entity collections
 let list = List<s32>()
 # Note: Dict keys must be records in RazorForge
-let dict = Dict<ValueText<letter, 64>, User>()
+let dict = Dict<ValueText<letter32, 64>, User>()
 let sorted = SortedSet<f64>()
 
 # Resident collections
 let fixed: FixedList<s32, 16> = FixedList()
-let cache: FixedDict<ValueText<letter, 32>, s32, 32> = FixedDict()
+let cache: FixedDict<ValueText<letter32, 32>, s32, 32> = FixedDict()
 
 # Value collections
 let buffer: ValueList<u8, 256> = [1, 2, 3]

@@ -21,15 +21,16 @@ RazorForge provides several generic text types organized by memory model:
 
 A single character value. All text types are generic over these letter types:
 
-- `letter`—32-bit character (default encoding: UTF-32)
+- `letter32`—32-bit character (default encoding: UTF-32)
 - `letter8`—8-bit character (default encoding: UTF-8, but supports other 8-bit encodings)
 - `letter16`—16-bit character (default encoding: UTF-16, but supports other 16-bit encodings)
 
-**Important**: A `letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single visible
+**Important**: A `letter32` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single 
+visible
 character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed of
-multiple `letter` values. Neither RazorForge nor Suflae support grapheme cluster separation.
+multiple `letter32` values. Neither RazorForge nor Suflae support grapheme cluster separation.
 
-Most code should use `letter` for simplicity and O(1) indexing.
+Most code should use `letter32` for simplicity and O(1) indexing.
 
 ```razorforge
 let a: letter = 'A'      # Latin letter (32-bit, UTF-32 default)
@@ -49,17 +50,17 @@ let bmp: letter16 = l16'中'     # 16-bit (UTF-16 default, can be UCS-2, etc.)
 
 ```razorforge
 # Generic syntax - explicit type parameter required
-let message: Text<letter> = "Hello, 世界!"   # 32-bit immutable text (UTF-32 default)
+let message: Text<letter32> = "Hello, 世界!"   # 32-bit immutable text (UTF-32 default)
 let utf8: Text<letter8> = "Hello"            # 8-bit immutable text (UTF-8 default)
 let utf16: Text<letter16> = "World"          # 16-bit immutable text (UTF-16 default)
 
 # Text is immutable - these operations create NEW text values
-let updated = message + "!"         # Concatenation creates new Text<letter>
-let substring = message[0 to 5]     # Slicing creates new Text<letter>
+let updated = message + "!"         # Concatenation creates new Text<letter32>
+let substring = message[0 to 5]     # Slicing creates new Text<letter32>
 # message[0] = 'h'  # ERROR: Text is immutable
 
 # Multiline support
-let multiline: Text<letter> = "This is
+let multiline: Text<letter32> = "This is
 a multiline
 text" # It supports multiline by default!
 ```
@@ -85,7 +86,7 @@ text" # It supports multiline by default!
 
 ```razorforge
 # Generic syntax - explicit type parameter required
-let buffer: TextBuffer<letter> = TextBuffer()     # 32-bit mutable buffer (UTF-32 default)
+let buffer: TextBuffer<letter32> = TextBuffer()     # 32-bit mutable buffer (UTF-32 default)
 let buffer8: TextBuffer<letter8> = TextBuffer()   # 8-bit mutable buffer (UTF-8 default)
 let buffer16: TextBuffer<letter16> = TextBuffer() # 16-bit mutable buffer (UTF-16 default)
 
@@ -126,7 +127,7 @@ copied when assigned.
 
 ```razorforge
 # Generic syntax - explicit type parameters required
-let name: ValueText<letter, 32> = "Alice"      # 32-bit, 32 chars max (UTF-32 default)
+let name: ValueText<letter32, 32> = "Alice"      # 32-bit, 32 chars max (UTF-32 default)
 let ascii: ValueText<letter8, 32> = "Hello"    # 8-bit, 32 chars max (UTF-8 default)
 let utf16: ValueText<letter16, 32> = "World"   # 16-bit, 32 chars max (UTF-16 default)
 
@@ -158,7 +159,7 @@ use `FixedTextBuffer<T, N>`.
 
 ```razorforge
 # Generic syntax - explicit type parameters required
-let message: FixedText<letter, 64> = FixedText("Hello, World!")
+let message: FixedText<letter32, 64> = FixedText("Hello, World!")
 show(message.length()) # 12
 # message.extend("!")  # ERROR: FixedText is immutable
 # Maximum 64 characters (32 bits per character, UTF-32 default)
@@ -191,7 +192,7 @@ let buffer: FixedText<letter16, 128> = FixedText("Text here")
 
 ```razorforge
 # Generic syntax - explicit type parameters required
-let message: FixedTextBuffer<letter, 64> = FixedTextBuffer()
+let message: FixedTextBuffer<letter32, 64> = FixedTextBuffer()
 message.extend("Hello")
 message.extend(", World!")
 # Maximum 64 characters (32 bits per character, UTF-32 default)
@@ -212,7 +213,7 @@ buffer.extend("Text here")
 **Reference Semantics:**
 
 ```razorforge
-let text1: FixedTextBuffer<letter, 32> = FixedTextBuffer()
+let text1: FixedTextBuffer<letter32, 32> = FixedTextBuffer()
 text1.extend("Hello")
 
 let text2 = text1  # Both reference the same buffer!
@@ -248,15 +249,15 @@ memory model.
 
 ```razorforge
 # Text literals require explicit type annotation
-let text: Text<letter> = "Hello, world!"      # Text<letter> (32-bit, UTF-32 default)
+let text: Text<letter32> = "Hello, world!"      # Text<letter32> (32-bit, UTF-32 default)
 let utf8: Text<letter8> = "ASCII only"        # Text<letter8> (8-bit, UTF-8 default)
 let utf16: Text<letter16> = "한글"            # Text<letter16> (16-bit, UTF-16 default)
 
 # Raw text (no escapes)
-let raw: Text<letter> = r"C:\Users\path"
+let raw: Text<letter32> = r"C:\Users\path"
 
 # Format text (interpolation)
-let formatted: Text<letter> = f"Value: {x}"
+let formatted: Text<letter32> = f"Value: {x}"
 
 # Character literals
 let ch: letter = 'A'                    # Single character (32-bit, UTF-32 default)
@@ -274,7 +275,7 @@ let unicode32: letter = '\u12345678'    # Unicode escape (\uXXXXXXXX for 32-bit)
 ### Text<T> Operations (Immutable)
 
 ```razorforge
-let text: Text<letter> = "Hello"
+let text: Text<letter32> = "Hello"
 
 # Indexing (read-only)
 let first = text[0]  # Get first letter
@@ -284,10 +285,10 @@ let first = text[0]  # Get first letter
 let len = text.length()
 
 # Slicing (creates new Text)
-let sub = text[1 to 4]  # "ell" (creates new Text<letter>)
+let sub = text[1 to 4]  # "ell" (creates new Text<letter32>)
 
 # Concatenation (creates new Text)
-let result = text + ", World!"  # Creates new Text<letter>
+let result = text + ", World!"  # Creates new Text<letter32>
 
 # Iteration
 for letter in text {
@@ -298,7 +299,7 @@ for letter in text {
 ### TextBuffer<T> Operations (Mutable)
 
 ```razorforge
-let buffer: TextBuffer<letter> = TextBuffer()
+let buffer: Text<letter32> = TextBuffer()
 
 # Appending
 buffer.append('H')       # Add single letter
@@ -315,7 +316,7 @@ buffer.insert(5, ',')    # Insert at position
 let len = buffer.length()
 
 # Slicing (creates new TextBuffer)
-let sub = buffer[1 to 4]   # "ell" (creates new TextBuffer<letter>)
+let sub = buffer[1 to 4]   # "ell" (creates new Text<letter32>)
 
 # Iteration
 for letter in buffer {
@@ -327,7 +328,7 @@ for letter in buffer {
 
 ```razorforge
 # Convert between character widths (creates new Text)
-let text32: Text<letter> = "Hello"
+let text32: Text<letter32> = "Hello"
 let text16 = text32.to_16bit()      # Text<letter16>
 let text8 = text32.to_8bit()        # Text<letter8>
 
@@ -337,9 +338,9 @@ let legacy = utf8_text.encode(encoding: CP949)            # Re-encode to CP949
 let shift_jis = utf8_text.encode(encoding: SHIFT_JIS)     # Re-encode to Shift-JIS
 
 # Convert between Text and TextBuffer
-let immutable: Text<letter> = "Hello"
-let mutable = immutable.to_buffer()  # TextBuffer<letter>
-let back = mutable.to_text()         # Text<letter>
+let immutable: Text<letter32> = "Hello"
+let mutable = immutable.to_buffer()  # Text<letter32>
+let back = mutable.to_text()         # Text<letter32>
 ```
 
 ### Letter Operations
@@ -372,12 +373,12 @@ buffer.extend(t8"World")
 buffer[6] = l8'U'  # Changes "World" to "Uorld"
 
 # Immutable text concatenation
-let name: Text<letter> = "Alice"
-let age_str: Text<letter> = "30"
-let message = f"User {name} is {age_str} years old"  # Creates Text<letter>
+let name: Text<letter32> = "Alice"
+let age_str: Text<letter32> = "30"
+let message = f"User {name} is {age_str} years old"  # Creates Text<letter32>
 
 # Concatenation (creates new Text)
-let result: Text<letter> = "Hello" + " " + "World"  # Creates new Text<letter>
+let result: Text<letter32> = "Hello" + " " + "World"  # Creates new Text<letter32>
 ```
 
 ### Writing Files
@@ -463,8 +464,8 @@ Suflae provides convenient aliases for the most common text types:
 |:-------------|:----------------------|:---------------------------------------|
 | `Bytes`      | `Text<letter8>`       | Immutable 8-bit text (UTF-8 default)   |
 | `ByteBuffer` | `TextBuffer<letter8>` | Mutable 8-bit text buffer              |
-| `Text`       | `Text<letter>`        | Immutable 32-bit text (UTF-32 default) |
-| `TextBuffer` | `TextBuffer<letter>`  | Mutable 32-bit text buffer             |
+| `Text`       | `Text<letter32>`        | Immutable 32-bit text (UTF-32 default) |
+| `TextBuffer` | `Text<letter32>`  | Mutable 32-bit text buffer             |
 
 ```suflae
 # Using Suflae's convenient aliases
@@ -498,7 +499,7 @@ let explicit: Text<letter16> = "Text"      # 16-bit (UTF-16 default, less common
 
 ## Performance Considerations
 
-| Operation         | `Text<letter8>` | `Text<letter16>` | `Text<letter>` |
+| Operation         | `Text<letter8>` | `Text<letter16>` | `Text<letter32>` |
 |-------------------|-----------------|------------------|----------------|
 | Memory per ASCII  | 1 byte          | 2 bytes          | 4 bytes        |
 | Memory per CJK    | 3 bytes         | 2 bytes          | 4 bytes        |

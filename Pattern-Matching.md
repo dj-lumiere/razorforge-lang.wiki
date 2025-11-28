@@ -149,7 +149,7 @@ For variant/choice types, use explicit variant patterns:
 
 ```razorforge
 variant Message {
-    Text(ValueText<letter, 256>),
+    Text(ValueText<letter32, 256>),
     Number(s32),
     Quit
 }

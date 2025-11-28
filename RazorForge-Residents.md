@@ -114,7 +114,7 @@ compile time.
 resident SystemLogger {
     var log_count: s32
 
-    routine log(message: Text<letter>) {
+    routine log(message: Text<letter32>) {
         me.log_count += 1
         # Logging logic here
     }
@@ -137,8 +137,8 @@ let p2 = p1  # Copies the entire value
 
 # Entity: Reference semantics, dynamic size, heap-allocated
 entity Document {
-    title: Text<letter>,
-    tags: List<Text<letter>>
+    title: Text<letter32>,
+    tags: List<Text<letter32>>
 }
 let doc1 = Document(title: "Hello", tags: List())
 # let doc2 = doc1  # ERROR: Must be explicit (.retain(), .share(), hijacking, etc.)
@@ -361,7 +361,7 @@ system allows it to be embedded in other contexts where it follows the container
 resident SystemLogger {
     var log_count: s32
 
-    routine log(message: Text<letter>) {
+    routine log(message: Text<letter32>) {
         me.log_count += 1
         # Logging logic here
     }

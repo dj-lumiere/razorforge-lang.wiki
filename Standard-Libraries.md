@@ -152,7 +152,7 @@ Features planned after the initial release:
 
 **Types:**
 
-- `Text<letter>` - UTF-32 (default, mutable)
+- `Text<letter32>` - UTF-32 (default, mutable)
 - `Text<letter8>` - UTF-8 (I/O boundaries)
 - `Text<letter16>` - UTF-16 (Windows interop)
 - `letter` - 32-bit Unicode codepoint

@@ -564,10 +564,10 @@ routine process_list() -> List<Node> {
 }
 
 # Reference-counted container - for multiple access
-routine retained_cache() -> Dict<Retained<Text<letter>>, Retained<Document>> {
+routine retained_cache() -> Dict<Retained<Text<letter32>>, Retained<Document>> {
     let cache = Dict()
 
-    let key: Text<letter> = "report"
+    let key: Text<letter32> = "report"
     let doc = Document()
 
     cache.insert(key.retain(), doc.retain())  # Both retained
@@ -623,8 +623,8 @@ Entities and residents maintain validity as a whole - you cannot view/hijack ind
 
 ```razorforge
 entity Person {
-    var first_name: Text<letter>
-    var last_name: Text<letter>
+    var first_name: Text<letter32>
+    var last_name: Text<letter32>
 }
 
 let p = Person("John", "Doe")

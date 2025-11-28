@@ -1284,7 +1284,7 @@ for handle in handles {
 
 ```razorforge
 entity Cache {
-    data: Dict<Text<letter>, Text<letter>>
+    data: Dict<FixedText<letter32, 32>, Text<letter32>>
 }
 
 let cache = Cache(data: Dict()).share()  # Default Mutex policy
@@ -1308,7 +1308,7 @@ seizing cache as c {
 entity Logger {
     file: File
 
-    routine log(message: Text<letter>) {
+    routine log(message: Text<letter32>) {
         me.file.write(message)
     }
 }

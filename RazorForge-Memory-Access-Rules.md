@@ -189,7 +189,7 @@ You cannot selectively view or hijack parts of an object.
 ```razorforge
 entity Config {
     setting1: s32,
-    setting2: Text<letter>
+    setting2: Text<letter32>
 }
 
 let config = Config(setting1: 42, setting2: "test")
@@ -351,7 +351,7 @@ Global residents use **direct access** - no tokens needed:
 ```razorforge
 resident Database {
     var connection_count: s32,
-    var query_cache: List<Text<letter>>
+    var query_cache: List<Text<letter32>>
 }
 
 global var db = Database(connection_count: 0, query_cache: List())
@@ -383,8 +383,8 @@ routine validate_cache_integrity(cache_size: s32) {
 
 ```razorforge
 entity Document {
-    title: Text<letter>,
-    content: Text<letter>,
+    title: Text<letter32>,
+    content: Text<letter32>,
     version: s32
 }
 
