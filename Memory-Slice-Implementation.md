@@ -109,7 +109,7 @@ All new nodes implement the visitor pattern for traversal and transformation.
 
 **Memory Slice Validation:**
 
-- Type checking for slice constructors (size must be `sysuint`)
+- Type checking for slice constructors (size must be `uaddr`)
 - Generic method validation (`read<T>!`, `write<T>!` with proper types)
 - Memory operation validation (correct argument counts and types)
 - Integration with memory model for wrapper type operations
@@ -124,7 +124,7 @@ private object? HandleMemoryModelOperation(MemoryOperationExpression node, TypeI
 
 **Safety Checks:**
 
-- Offset parameters must be `sysuint` type
+- Offset parameters must be `uaddr` type
 - Generic type arguments must match value types
 - Memory operations validate argument counts
 - Danger block tracking for unsafe operations
@@ -159,7 +159,7 @@ private string MapRazorForgeTypeToLLVM(string razorForgeType)
         "s64" => "i64",
         "f32" => "float",
         "f64" => "double",
-        "sysuint" => "i64",
+        "uaddr" => "i64",
         "DynamicSlice" or "TemporarySlice" => "ptr",
         // ... more mappings
     };
@@ -171,32 +171,32 @@ private string MapRazorForgeTypeToLLVM(string razorForgeType)
 **Core Functions:**
 
 ```c
-sysuint dynamic_alloc(sysuint bytes);        // Dynamic allocation
-sysuint temporary_alloc(sysuint bytes);      // Temporary allocation (LLVM alloca)
-void dynamic_free(sysuint address);          // Dynamic deallocation
-sysuint dynamic_realloc(sysuint address, sysuint new_bytes);  // Reallocation
-void memory_copy(sysuint src, sysuint dst, sysuint bytes); // Memory copy
+uaddr dynamic_alloc(uaddr bytes);        // Dynamic allocation
+uaddr temporary_alloc(uaddr bytes);      // Temporary allocation (LLVM alloca)
+void dynamic_free(uaddr address);          // Dynamic deallocation
+uaddr dynamic_realloc(uaddr address, uaddr new_bytes);  // Reallocation
+void memory_copy(uaddr src, uaddr dst, uaddr bytes); // Memory copy
 ```
 
 **Slice Operations:**
 
 ```c
-sysuint slice_size(void* slice);             // Get slice size
-sysuint slice_address(void* slice);          // Get slice address
+uaddr slice_size(void* slice);             // Get slice size
+uaddr slice_address(void* slice);          // Get slice address
 bool slice_is_valid(void* slice);            // Check validity
-sysuint slice_unsafe_ptr(void* slice, sysuint offset);  // Unsafe pointer
-void* slice_subslice(void* slice, sysuint offset, sysuint bytes);  // Sub-slice
+uaddr slice_unsafe_ptr(void* slice, uaddr offset);  // Unsafe pointer
+void* slice_subslice(void* slice, uaddr offset, uaddr bytes);  // Sub-slice
 ```
 
 **Danger Zone Operations:**
 
 ```c
-void read_as_bytes(sysuint address, void* output, sysuint bytes);
-void write_as_bytes(sysuint address, const void* input, sysuint bytes);
-void volatile_read_bytes(sysuint address, void* output, sysuint bytes);
-void volatile_write_bytes(sysuint address, const void* input, sysuint bytes);
-sysuint address_of(const void* object);
-void invalidate_memory(sysuint address);
+void read_as_bytes(uaddr address, void* output, uaddr bytes);
+void write_as_bytes(uaddr address, const void* input, uaddr bytes);
+void volatile_read_bytes(uaddr address, void* output, uaddr bytes);
+void volatile_write_bytes(uaddr address, const void* input, uaddr bytes);
+uaddr address_of(const void* object);
+void invalidate_memory(uaddr address);
 ```
 
 ### 4. Build System Integration

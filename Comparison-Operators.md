@@ -142,7 +142,7 @@ routine in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> Bo
 ### Finding Patterns
 
 ```razorforge
-routine find_plateau(arr: List<s32>, i: sysuint) -> bool {
+routine find_plateau(arr: List<s32>, i: uaddr) -> bool {
     if i == 0 or i >= arr.len() - 1 {
         return false
     }

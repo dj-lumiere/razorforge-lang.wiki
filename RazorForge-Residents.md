@@ -447,7 +447,7 @@ Residents provide **stable memory addresses**:
 resident HardwareBuffer {
     data: ValueList<u8, 1024>  # Fixed-size array of 1024 bytes
 
-    routine get_ptr() -> sysuint {
+    routine get_ptr() -> uaddr {
         return me.data[0].get_address()
     }
 }

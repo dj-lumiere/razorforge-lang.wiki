@@ -69,4 +69,4 @@ all fixed-width numeric types‡, SIMD, and advanced compile-time features.
 Metamorph (`eval`, code injection).
 
 † Common fixed-width types: `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`  
-‡ Includes system-dependent integer types like `syssint` and `sysuint`.
+‡ Includes system-dependent integer types like `saddr` and `uaddr`.

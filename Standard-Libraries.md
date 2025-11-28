@@ -916,7 +916,7 @@ using get_stack(256b) as ptr {
 
 # Direct memory operations (in danger! blocks)
 danger! {
-    let addr: sysuint = 0x1000
+    let addr: uaddr = 0x1000
     write_as<s32>(addr, 42)
     let value = read_as<s32>(addr)
 }
@@ -930,9 +930,9 @@ danger! {
 import C_subsystem
 
 external "C" {
-    routine malloc(size: sysuint) -> cptr<cvoid>
+    routine malloc(size: uaddr) -> cptr<cvoid>
     routine free(ptr: cptr<cvoid>)
-    routine strlen(s: cptr<cchar>) -> sysuint
+    routine strlen(s: cptr<cchar>) -> uaddr
 }
 
 # Create C-compatible functions

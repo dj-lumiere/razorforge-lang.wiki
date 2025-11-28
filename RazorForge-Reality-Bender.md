@@ -867,14 +867,14 @@ Mutants can create serious security vulnerabilities:
 danger! {
     mutant Exploit {
         safe_value: s32,
-        function_pointer: sysuint  # Pointer to function
+        function_pointer: uaddr  # Pointer to function
     }
 
     let attack = Exploit()
     mutant.set_member(attack, "safe_value", 42)
 
     # Attacker controls safe_value, reads as function pointer
-    let evil_ptr = mutant.get_member<sysuint>(attack, "function_pointer")
+    let evil_ptr = mutant.get_member<uaddr>(attack, "function_pointer")
     # Could jump to arbitrary code!
 }
 ```

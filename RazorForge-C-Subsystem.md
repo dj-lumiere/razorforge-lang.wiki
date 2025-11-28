@@ -10,7 +10,7 @@ RazorForge has comprehensive C interoperability for system programming.
 
 - `cptr<T>`—Pointer to T
 - `ccptr<T>`—Const pointer to T
-- `cvoid`—void (actually sysuint)
+- `cvoid`—void (actually uaddr)
 - `cnull`—NULL pointer
 - `cbool`—C bool
 
@@ -35,7 +35,7 @@ RazorForge has comprehensive C interoperability for system programming.
 - `carray<T>`—C array
 - `ccarray<T>`—Const C array
 
-Note: Most C types are just aliases to `sysuint` internally.
+Note: Most C types are just aliases to `uaddr` internally.
 
 #### Memory Allocation and Management
 
@@ -71,9 +71,9 @@ C-allocated memory is properly freed even if errors occur.
 
 ```razorforge
 external "C" {
-    routine malloc(size: sysuint) -> cptr<cvoid>
+    routine malloc(size: uaddr) -> cptr<cvoid>
     routine free(ptr: cptr<cvoid>)
-    routine strlen(s: cptr<cchar>) -> sysuint
+    routine strlen(s: cptr<cchar>) -> uaddr
     routine printf(fmt: ccptr<cchar>, ...) -> cint
 }
 ```

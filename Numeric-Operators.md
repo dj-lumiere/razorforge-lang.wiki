@@ -83,12 +83,12 @@ let total = price * (1.0 + tax)  # Exact decimal arithmetic, no binary rounding
 
 ```razorforge
 # System types always use wrapping arithmetic
-let addr: sysuint = 0xFFFF_FFFF_FFFF_FFFF
+let addr: uaddr = 0xFFFF_FFFF_FFFF_FFFF
 let next = addr +% 1  # Wraps to 0x0000_0000_0000_0000
 
 # Only wrapping variants are available for sys types
-let offset: syssint = -1000
-let adjusted = addr +% offset  # sysuint dominates type coercion
+let offset: saddr = -1000
+let adjusted = addr +% offset  # uaddr dominates type coercion
 ```
 
 ## Division Operations
@@ -231,17 +231,17 @@ let exact = f + d   # Decimal (Fraction promoted to Decimal)
 
 ### System Type Dominance (RazorForge Only)
 
-System types (`sysuint`, `syssint`) dominate all other numeric types in RazorForge:
+System types (`uaddr`, `saddr`) dominate all other numeric types in RazorForge:
 
 ```razorforge
 # System types win in mixed operations
 let x: u64 = 1000
-let y: sysuint = 2000
-let addr = x + y    # sysuint (system type dominates)
+let y: uaddr = 2000
+let addr = x + y    # uaddr (system type dominates)
 
 let a: s32 = 42
-let b: syssint = -100
-let offset = a + b  # syssint (system type dominates)
+let b: saddr = -100
+let offset = a + b  # saddr (system type dominates)
 ```
 
 ### Floating Point Type Matching
@@ -285,7 +285,7 @@ routine convert_with_check(value: s64) -> Maybe<s32> {
 
 # System types accept implicit conversions from other types
 let normal: u32 = 1000
-let sys: sysuint = normal  # OK: implicit conversion to system type
+let sys: uaddr = normal  # OK: implicit conversion to system type
 ```
 
 ## Advanced Examples
@@ -310,13 +310,13 @@ routine saturating_add_list(arr: List<u8>) -> u8 {
 
 ```razorforge
 # Use wrapping arithmetic for performance when overflow is acceptable
-routine hash_combine(a: sysuint, b: sysuint) -> sysuint {
+routine hash_combine(a: uaddr, b: uaddr) -> uaddr {
     # Wrapping operations are often faster (no overflow checks)
     return a +% (b *% 0x9e3779b9)  # Golden ratio hash mixing
 }
 
 # Use system types for pointer arithmetic
-routine array_offset(base: sysuint, index: sysuint, size: sysuint) -> sysuint {
+routine array_offset(base: uaddr, index: uaddr, size: uaddr) -> uaddr {
     return base +% (index *% size)  # Address calculation
 }
 ```
@@ -336,7 +336,7 @@ routine compound_interest(principal: Decimal, rate: Decimal, years: Integer) -> 
 
 1. **Default Overflow Behavior**: Most integer operations panic on overflow for safety
 2. **Euclidean Division**: Unlike C/Python, `//` and `%` use Euclidean division
-3. **System Type Dominance**: `sysuint` and `syssint` always dominate type coercion
+3. **System Type Dominance**: `uaddr` and `saddr` always dominate type coercion
 4. **No Implicit Conversions**: Binary and decimal floats require explicit conversion
 5. **Exact Rational Arithmetic**: Integer division returns `Fraction` for exact results
 6. **Performance Variants**: Use `%` suffix for maximum performance when overflow is acceptable

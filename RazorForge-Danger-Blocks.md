@@ -72,10 +72,10 @@ danger! {
     let ptr = obj.snatch!()            # Create from any object
 
     # Direct address property
-    let addr: sysuint = ptr.address    # Public field access
+    let addr: uaddr = ptr.address    # Public field access
 
     # Create from raw address
-    let raw_ptr = Snatched<Node>(address: 0xDEADBEEF_sysuint)
+    let raw_ptr = Snatched<Node>(address: 0xDEADBEEF_uaddr)
 
     # Create none pointer
     let none_ptr = snatched_none<Node>()
@@ -118,21 +118,21 @@ Type punning is done via **methods on any type**:
 danger! {
     # reveal_as<U>() - Works on ANY type
     let int_val: s32 = 42
-    let bits = int_val.reveal_as<u32>()        # Read int as uint bits
+    let bits = int_val.reveal_as<u32>()         # Read int as uint bits
 
     let float_val: f32 = 3.14
     let float_bits = float_val.reveal_as<u32>() # IEEE-754 bits
 
     # On Snatched<T>:
     let ptr = node.snatch!()
-    let raw_bytes = ptr.reveal_as<u64>()       # Read Node as u64
+    let raw_bytes = ptr.reveal_as<u64>()        # Read Node as u64
 
     # obtain_as<U>() - Cast Snatched pointer type
-    let node_ptr = node.snatch!()              # Snatched<Node>
-    let byte_ptr = node_ptr.obtain_as<u8>()   # Snatched<u8>
+    let node_ptr = node.snatch!()               # Snatched<Node>
+    let byte_ptr = node_ptr.obtain_as<u8>()     # Snatched<u8>
 
     # Now can read as bytes
-    let first_byte = byte_ptr.read()           # Read u8
+    let first_byte = byte_ptr.read()            # Read u8
 }
 ```
 
@@ -249,14 +249,14 @@ danger! {
 ```razorforge
 danger! {
     # Memory-mapped I/O
-    preset GPIO_BASE: sysuint = 0x40020000_sysuint
-    let gpio_ptr = Snatched<u32>(address: GPIO_BASE + 0x14_sysuint)
+    preset GPIO_BASE: uaddr = 0x40020000_uaddr
+    let gpio_ptr = Snatched<u32>(address: GPIO_BASE + 0x14_uaddr)
     gpio_ptr.volatile_write(0xFF_u32)  # Set GPIO pins
 
     # DMA setup
-    preset DMA_CONTROL: sysuint = 0x40026000_sysuint
-    preset DMA_SRC: sysuint = 0x20000000_sysuint
-    let dma_ptr = Snatched<sysuint>(address: DMA_CONTROL)
+    preset DMA_CONTROL: uaddr = 0x40026000_uaddr
+    preset DMA_SRC: uaddr = 0x20000000_uaddr
+    let dma_ptr = Snatched<uaddr>(address: DMA_CONTROL)
     dma_ptr.write(DMA_SRC)
 }
 ```
@@ -326,7 +326,7 @@ danger! {
 3. **Document assumptions**—Clearly state why safety checks can be bypassed
 4. **Test thoroughly**—Undefined behavior may vary across platforms
 5. **Consider alternatives**—Often there's a safe way to achieve the same goal
-6. **Use Snatched<T>**—Prefer typed pointers over raw `sysuint` addresses
+6. **Use Snatched<T>**—Prefer typed pointers over raw `uaddr` addresses
 
 ## Comparison with Other Languages
 
@@ -352,7 +352,7 @@ T.reveal_as<U>() -> U             # Type-pun read (any type)
 ### Snatched<T> Properties:
 
 ```razorforge
-.address: sysuint                 # Direct address access (public field)
+.address: uaddr                 # Direct address access (public field)
 ```
 
 ### Snatched<T> Methods:
@@ -373,7 +373,7 @@ T.reveal_as<U>() -> U             # Type-pun read (any type)
 ### Snatched<T> Constructors:
 
 ```razorforge
-Snatched<T>(address: sysuint)     # Create from raw address
+Snatched<T>(address: uaddr)     # Create from raw address
 snatched_none<T>()                # Create none pointer
 ```
 
