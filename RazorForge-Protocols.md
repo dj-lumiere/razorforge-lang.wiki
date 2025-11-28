@@ -160,7 +160,7 @@ protocol Comparable {
 # Generic function constrained by protocol
 routine find_max<T follows Comparable>(items: List<T>) -> T? {
     unless items.length() > 0 {
-        return None
+        absent
     }
 
     var max = items[0]
@@ -246,7 +246,7 @@ record Version follows Comparable {
 
 ### Crashable
 
-For custom error types (see [Error Handling](Error-Handling.md)):
+For custom error types (see [RazorForge Error Handling](RazorForge-Error-Handling.md)):
 
 ```razorforge
 protocol Crashable {
@@ -408,13 +408,13 @@ entity Document follows Saveable {
 
     routine check_save() -> Result<None> {
         check_write_file(me.path, me.content)?
-        return None
+        absent
     }
 
     routine check_load() -> Result<None> {
         let content = check_read_file(me.path)?
         me.content = content
-        return None
+        absent
     }
 }
 ```
@@ -491,7 +491,7 @@ entity BlogPost follows Identifiable, Timestamped, Taggable, Serializable {
 ## See Also
 
 - [RazorForge Generics](Generics.md) - Generic types and constraints
-- [Error Handling](Error-Handling.md) - `Crashable` protocol and `Result<T>`
+- [RazorForge Error Handling](RazorForge-Error-Handling.md) - `Crashable` protocol and `Result<T>`
 - [RazorForge Data Types](RazorForge-Data-Types.md) - Overview of the type system
 - [RazorForge Records](RazorForge-Records.md) - Value types
 - [RazorForge Entities](RazorForge-Entities.md) - Reference types

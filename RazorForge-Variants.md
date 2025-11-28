@@ -79,7 +79,7 @@ show(event.is_data_received())  # Output: true
 # Safe payload extraction
 let maybe_payload = event.try_get_data_received()
 when maybe_payload {
-    None => show("Not a DATA_RECEIVED event"),
+    None => show("Not a DATA_RECEIVED event")
     payload => process_data(payload)
 }
 
@@ -115,25 +115,24 @@ routine divide(a: f32, b: f32) -> Result<f32> {
 }
 
 routine main() {
-    let result1 = divide(10.0, 2.0)
-    let result2 = divide(10.0, 0.0)
+    let result1 = check_divide(10.0, 2.0)
+    let result2 = check_divide(10.0, 0.0)
 
     # Pattern matching with when
     when result1 {
-        is Result.OK(value) => show(f"Result: {value}"),
-        is Result.ERROR(err) => show(f"Error {err.code}: {err.message}")
+        is Crashable err => show(f"Error {err.code}: {err.message}")
+        else value => show(f"Result: {value}")
     }
     # Output: "Result: 5.0"
 
     when result2 {
-        is Result.OK(value) => show(f"Result: {value}"),
-        is Result.ERROR(err) => show(f"Error {err.code}: {err.message}")
+        is Crashable err => show(f"Error {err.code}: {err.message}")
+        else value => show(f"Result: {value}"),
     }
     # Output: "Error 1: Division by zero"
 
     # Using convenience methods
-    if result1.is_ok() {
-        let value = result1.try_get_ok()
+    if result1 is s32 value {
         show(f"Success: {value}")
     }
 }
@@ -200,8 +199,8 @@ routine main() {
     if game.is_playing() {
         let maybe_data = game.try_get_playing()
         when maybe_data {
-            None => {},
-            data => show(f"Score: {data.stats.score}")
+            is None => {}
+            else data => show(f"Score: {data.stats.score}")
         }
     }
     # Output: "Score: 10"
@@ -230,9 +229,9 @@ variant FileResult {
 
 routine handle_file_result(result: FileResult) {
     when result {
-        is FileResult.SUCCESS(data) => show(f"Content: {data.content}"),
-        is FileResult.NOT_FOUND(_) => show("File not found"),
-        is FileResult.PERMISSION_DENIED(_) => show("Permission denied"),
+        is FileResult.SUCCESS(data) => show(f"Content: {data.content}")
+        is FileResult.NOT_FOUND(_) => show("File not found")
+        is FileResult.PERMISSION_DENIED(_) => show("Permission denied")
         is FileResult.ERROR(details) => show(f"Error: {details.reason}")
     }
     # Compiler ensures all cases are handled

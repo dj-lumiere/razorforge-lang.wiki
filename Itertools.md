@@ -187,7 +187,7 @@ list.permutations(3)                # All 3-element permutations
 list.chunk(5)                       # Split into chunks of size 5
 list.chunk_by(x => x.category)      # Split when key changes
 list.partition(x => x.valid)        # Split into (matching, non-matching)
-list.batch(10)                      # Process in batches\
+list.batch(10)                      # Process in batches
 ```
 
 ## Lazy Evaluation
@@ -204,7 +204,6 @@ let query = numbers
 
 # Materialization - executes the chain
 let result = query.to_list()        # Force to list
-let array = query.to_array()        # Force to array
 let first = query.first()           # Get first (executes minimum needed)
 
 # Force immediate execution
@@ -312,7 +311,7 @@ routine batch_process(items: Hijacked<List<Item>>) {
 1. **Lazy by default** — Operations don't execute until needed
 2. **Use `force()` carefully** — Forces full evaluation
 3. **Prefer single pass** — Chain operations to avoid multiple iterations
-4. **Watch for materialization** — `to_list()`, `to_array()` trigger execution
+4. **Watch for materialization** — `to_list()` trigger execution
 5. **Consider memory** — Some operations like `group_by` may hold the entire result in memory
 
 ## Comparison with Other Languages

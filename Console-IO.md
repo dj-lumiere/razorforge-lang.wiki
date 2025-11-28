@@ -27,9 +27,9 @@ routine main() {
 # Read with validation
 let age = loop {
     when input_line("Enter your age: ").check_s32() {
-        is Error => show_line("Please enter a valid number"),
+        is Error => show_line("Please enter a valid number")
         value when value < 0 or value > 150 => show_line("Age must be between 0 and 150")
-        _ => value,
+        else value => value
     }
 }
 ```
@@ -126,8 +126,8 @@ routine show_menu() -> s32 {
     loop {
         let choice = input_line(prompt: "Enter choice (0-3): ")
         when choice.try_s32() {
-            is None => show_line("Invalid choice, please try again"),
-            n when n >= 0 and n <= 3 => return n,
+            is None => show_line("Invalid choice, please try again")
+            n when n >= 0 and n <= 3 => return n
             _ => show_line("Invalid choice, please try again")
         }
     }

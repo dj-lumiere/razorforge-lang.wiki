@@ -298,7 +298,7 @@ entity TaskQueue:
 
     routine pop() -> Option<Task>:
         if me.tasks.is_empty():
-            return None
+            absent
         return Some(me.tasks.pop())
 
 shared let queue = TaskQueue(tasks: [])

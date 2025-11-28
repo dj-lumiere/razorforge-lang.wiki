@@ -132,8 +132,8 @@ variant NetworkEvent {
 }
 
 when event {
-    is NetworkEvent.CONNECT => show("Connected!"),
-    is NetworkEvent.DATA_RECEIVED(p) => process(p),
+    is NetworkEvent.CONNECT => show("Connected!")
+    is NetworkEvent.DATA_RECEIVED(p) => process(p)
     is NetworkEvent.DISCONNECT => show("Disconnected")
 }
 ```
@@ -202,8 +202,8 @@ unless maybe_value:
 # Maybe<T> also available for compatibility
 let opt: Maybe<s32> = try_something()
 when opt {
-    None => show("Nothing"),
-    value => show(value)
+    is None => show("Nothing")
+    else value => show(value)
 }
 ```
 

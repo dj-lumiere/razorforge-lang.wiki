@@ -279,7 +279,7 @@ routine convert_with_check(value: s64) -> Maybe<s32> {
     if s64(S32_MIN) <= value <= s64(S32_MAX) {
         return s32(value)
     } else {
-        return None
+        absent
     }
 }
 

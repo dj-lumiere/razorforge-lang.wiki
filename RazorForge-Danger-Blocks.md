@@ -31,7 +31,7 @@ danger! {
 danger! {
     let x: u8 = 255
     let y = x + 1     # Wraps to 0, no crash
-    let z = 5 / 0     # Undefined behavior, no crash
+    let z = 5 // 0     # Undefined behavior, no crash
 }
 ```
 
@@ -148,9 +148,9 @@ danger! {
     let val = next_ptr.read()                  # Read from offset
 
     # Compare pointers
-    when ptr.ptr_eq(next_ptr) {
-        true => show("Same address"),
-        false => show("Different address")
+    when {
+        ptr == next_ptr => show("Same address")
+        else => show("Different address")
     }
 }
 ```
@@ -249,13 +249,13 @@ danger! {
 ```razorforge
 danger! {
     # Memory-mapped I/O
-    const GPIO_BASE: sysuint = 0x40020000_sysuint
+    preset GPIO_BASE: sysuint = 0x40020000_sysuint
     let gpio_ptr = Snatched<u32>(address: GPIO_BASE + 0x14_sysuint)
     gpio_ptr.volatile_write(0xFF_u32)  # Set GPIO pins
 
     # DMA setup
-    const DMA_CONTROL: sysuint = 0x40026000_sysuint
-    const DMA_SRC: sysuint = 0x20000000_sysuint
+    preset DMA_CONTROL: sysuint = 0x40026000_sysuint
+    preset DMA_SRC: sysuint = 0x20000000_sysuint
     let dma_ptr = Snatched<sysuint>(address: DMA_CONTROL)
     dma_ptr.write(DMA_SRC)
 }

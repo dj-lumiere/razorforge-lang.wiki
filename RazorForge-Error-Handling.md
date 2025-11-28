@@ -78,13 +78,7 @@ show(f"Result: {result}")  # result is s32, not s32?
 let value: User? = try_find(42)
 
 when value {
-    None => show("User not found"),
-    user => show(f"Found: {user.name}")  # Auto-unwrapped
-}
-
-# Alternative with is None
-when value {
-    is None => show("Not found"),
+    is None => show("Not found")
     else user => show(f"Found: {user.name}")
 }
 ```
@@ -101,20 +95,20 @@ routine process_user(id: s32) -> Text? {
 }
 
 # Equivalent to:
-routine process_user_verbose(id: s32) -> Text? {
+routine process_user_verbose!(id: s32) -> Text {
     let user = try_find_user(id)
     unless user {
-        return None
+        absent
     }
 
     let profile = try_get_profile(user)
     unless profile {
-        return None
+        absent
     }
 
     let bio = try_get_bio(profile)
     unless bio {
-        return None
+        absent
     }
 
     return bio.format()
@@ -123,7 +117,7 @@ routine process_user_verbose(id: s32) -> Text? {
 
 ### Function Naming Convention
 
-Use the `try_` prefix for functions returning `Maybe<T>`:
+Compiler uses `try_` prefix for functions returning `Maybe<T>`:
 
 ```razorforge
 routine try_find(id: s32) -> User?           # Returns User or None
@@ -159,7 +153,7 @@ let result: Text? = value
 
 ### Working with All Type Categories
 
-`Maybe<T>` works uniformly across all types:
+`Maybe<T>` works uniformly across all types except for `Maybe<T>`:
 
 ```razorforge
 # Maybe with records
@@ -172,9 +166,6 @@ let user: User? = try_find_user(id)
 routine try_get_logger() -> SystemLogger? {
     # ...
 }
-
-# Nested Maybe
-let nested: s32?? = 42  # Rarely used, but valid
 ```
 
 ## Result<T> - Error Handling
@@ -187,9 +178,12 @@ Use `Result<T>` when:
 - You need to propagate errors up the call stack
 - Errors are expected and should be handled explicitly
 
-### Key Design: Direct Returns, No Wrappers
+### Key Design: User writes `!` function, Compiler generates `check_`
 
-**Critical:** `Result<T>` has no wrapper functions. Just return the value or error type directly:
+**Critical:** Users NEVER manually write `-> Result<T>` return types. Instead:
+
+1. User writes a `!` function with `fail`
+2. Compiler automatically generates the `check_` variant returning `Result<T>`
 
 ```razorforge
 record DivisionError follows Crashable {
@@ -200,21 +194,19 @@ record DivisionError follows Crashable {
     }
 }
 
-# ✅ CORRECT - Direct returns
-routine check_divide(a: s32, b: s32) -> Result<s32> {
+# ✅ CORRECT - User writes ! function with fail
+routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
-        return DivisionError(message: "Division by zero")  # Just the error type
+        fail DivisionError(message: "Division by zero")  # Crashes on error
     }
-    return a / b  # Just the value
+    return a / b
 }
+# Compiler generates: check_divide(a: s32, b: s32) -> Result<s32>
+#                     try_divide(a: s32, b: s32) -> s32?
 
-# ❌ WRONG - No wrapper functions exist
-routine wrong_divide(a: s32, b: s32) -> Result<s32> {
-    return Ok(a / b)  # COMPILE ERROR: Ok() doesn't exist
-}
-
-routine also_wrong(a: s32, b: s32) -> Result<s32> {
-    return Error(DivisionError(...))  # COMPILE ERROR: Error() doesn't exist
+# ❌ WRONG - Never manually write Result<T> return type
+routine check_divide(a: s32, b: s32) -> Result<s32> {
+    # COMPILE ERROR: check_ functions are compiler-generated only
 }
 ```
 
@@ -229,29 +221,31 @@ protocol Crashable {
 
 # Custom error type
 record FileError follows Crashable {
-    path: Text
-    reason: Text
+    path: ValueText<letter, 256>
+    reason: ValueText<letter, 256>
 
     routine crash_message() -> Text {
         return f"File error at '{me.path}': {me.reason}"
     }
 }
 
-# Return error directly - no wrapper
-routine check_open_file(path: Text) -> Result<File> {
+# User writes ! function with fail
+routine open_file!(path: Text) -> File {
     unless File.exists(path) {
-        return FileError(path: path, reason: "Not found")  # Direct return
+        fail FileError(path: path, reason: "Not found")
     }
     return File.open(path)
 }
+# Compiler generates: check_open_file(path: Text) -> Result<File>
+#                     try_open_file(path: Text) -> File?
 ```
 
 ### Custom Error Types
 
 ```razorforge
 record ValidationError follows Crashable {
-    field_name: Text,
-    reason: Text,
+    field_name: ValueText<letter, 256>,
+    reason: ValueText<letter, 256>,
     code: s32
 
     routine crash_message() -> Text {
@@ -259,9 +253,10 @@ record ValidationError follows Crashable {
     }
 }
 
-routine check_validate_email(email: Text) -> Result<Text> {
+# User writes ! function with fail
+routine validate_email!(email: Text) -> Text {
     unless email.contains("@") {
-        return ValidationError(  # No Error() wrapper
+        fail ValidationError(
             field_name: "email",
             reason: "Missing @ symbol",
             code: 1001
@@ -269,15 +264,17 @@ routine check_validate_email(email: Text) -> Result<Text> {
     }
 
     unless email.length() > 3 {
-        return ValidationError(
+        fail ValidationError(
             field_name: "email",
             reason: "Too short",
             code: 1002
         )
     }
 
-    return email  # Direct value return
+    return email
 }
+# Compiler generates: check_validate_email(email: Text) -> Result<Text>
+#                     try_validate_email(email: Text) -> Text?
 ```
 
 ### Pattern Matching on Result
@@ -288,81 +285,76 @@ let result = check_s32("42")
 
 # Pattern match - check for Crashable types
 when result {
-    is Crashable e => show(f"Error: {e.crash_message()}"),
+    is Crashable e => show(f"Error: {e.crash_message()}")
     else value => show(f"Parsed: {value}")  # Auto-unwrapped
 }
 
 # Match specific error types
 when result {
-    is ValidationError e => show(f"Validation: {e.crash_message()}"),
-    is ParseError e => show(f"Parse error: {e.crash_message()}"),
+    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is ParseError e => show(f"Parse error: {e.crash_message()}")
     else n => show(f"Number: {n}")
 }
 ```
 
 ### Error Propagation with ?
 
-The `?` operator propagates errors up the call stack:
+The `?` operator propagates errors up the call stack when calling compiler-generated `check_` functions:
 
 ```razorforge
-routine check_process_file(path: Text) -> Result<Data> {
-    let content = check_read_file(path)?         # Returns error if fails
-    let parsed = check_JsonValue(content)?       # Constructor parses, can fail
-    let validated = check_validate(parsed)?      # Returns error if fails
-    return validated  # Direct value return
+# User writes ! function that calls other ! functions
+routine process_file!(path: Text) -> Data {
+    let content = read_file!(path)         # Crashes if fails
+    let parsed = JsonValue!(content)       # Constructor parses, can crash
+    let validated = validate!(parsed)      # Crashes if fails
+    return validated
 }
+# Compiler generates: check_process_file(path: Text) -> Result<Data>
+#                     try_process_file(path: Text) -> Data?
 
-# Equivalent verbose version:
-routine check_process_file_verbose(path: Text) -> Result<Data> {
-    let content_result = check_read_file(path)
-    when content_result {
-        is Crashable e => return e,  # Return error directly
-        else content => {
-            let parsed_result = check_JsonValue(content)  # Constructor
-            when parsed_result {
-                is Crashable e => return e,
-                else parsed => {
-                    let validated_result = check_validate(parsed)
-                    when validated_result {
-                        is Crashable e => return e,
-                        else validated => return validated
-                    }
-                }
-            }
-        }
-    }
+# Using the compiler-generated check_ functions with ? operator:
+let result = check_process_file("data.json")
+when result {
+    is Crashable e => show(f"Error: {e.crash_message()}")
+    else data => process(data)
 }
 ```
 
 ### Function Naming Convention
 
-Use the `check_` prefix for functions returning `Result<T>`:
+**User writes `!` functions, compiler generates prefixed variants:**
 
 ```razorforge
-routine check_divide(a: s32, b: s32) -> Result<s32>
-routine check_connect(url: Text) -> Result<Connection>
-routine check_write_file(path: Text, data: Text) -> Result<None>
+# User writes:
+routine divide!(a: s32, b: s32) -> s32          # with fail
+routine connect!(url: Text) -> Connection        # with fail
+routine write_file!(path: Text, data: Text)      # with fail
 
-# Constructors that can fail use check_ prefix (no plain Type() form)
-let number = check_s32("42")           # Returns Result<s32>
-let json = check_JsonValue(text)       # Returns Result<JsonValue>
+# Compiler generates:
+# check_divide(a: s32, b: s32) -> Result<s32>
+# check_connect(url: Text) -> Result<Connection>
+# check_write_file(path: Text, data: Text) -> Result<None>
+# try_divide(a: s32, b: s32) -> s32?
+# try_connect(url: Text) -> Connection?
+# try_write_file(path: Text, data: Text) -> None?
 
-# Crashing constructors use ! suffix
-let number = s32!("42")                # Crashes on invalid input
-let json = JsonValue!(text)            # Crashes on parse error
+# Type constructors follow the same pattern:
+# User writes: s32.__create__!(text: Text) -> s32   # with fail
+# Compiler generates: check_s32(text) -> Result<s32>
+#                     try_s32(text) -> s32?
 
-# Maybe constructors use try_ prefix
-let number = try_s32("42")             # Returns s32?
-let json = try_JsonValue(text)         # Returns JsonValue?
+# Usage:
+let number = s32!("42")            # Crashes on invalid input (user-written)
+let number = check_s32("42")       # Returns Result<s32> (compiler-generated)
+let number = try_s32("42")         # Returns s32? (compiler-generated)
 
 # Plain constructor only exists if it CANNOT fail
-let point = Point(x: 1.0, y: 2.0)      # Always succeeds
-# s32("42") DOES NOT EXIST - parsing can fail
+let point = Point(x: 1.0, y: 2.0)  # Always succeeds
 ```
 
 ### Using `fail` for Crashing
 
-Use `fail` with the `!` suffix when you want to **crash the program** on error:
+Use `fail` for returning and the `!` suffix for function name when you want to **crash the program** on error:
 
 ```razorforge
 # ! suffix means this can crash
@@ -370,7 +362,7 @@ routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
         fail DivisionError(message: "Division by zero")  # Crashes program
     }
-    return a / b
+    return a // b
 }
 
 # Calling code
@@ -381,17 +373,17 @@ let result = divide!(10, 0)  # Program crashes with DivisionError
 
 ```razorforge
 record MyError follows Crashable {
-    message: Text
+    message: ValueText<letter, 256>
 
-    routine crash_message() -> Text {
-        return me.message
+    routine crash_message() -> Text<letter32> {
+        return me.message.to_text()
     }
 }
 
 # Return error - caller handles it
 routine check_operation() -> Result<s32> {
     return MyError(message: "Failed")  # Returns error, doesn't crash
-}
+} # Compiler generated
 
 # Fail - program crashes
 routine crash_operation!() -> s32 {
@@ -401,7 +393,7 @@ routine crash_operation!() -> s32 {
 # Usage
 let result1 = check_operation()  # Gets Result<s32>, can handle error
 when result1 {
-    is MyError e => show("Handled error"),
+    is MyError e => show("Handled error")
     else value => show(f"Value: {value}")
 }
 
@@ -415,7 +407,7 @@ Because all errors implement `Crashable`, you can return different error types:
 ```razorforge
 record NetworkError follows Crashable {
     code: s32
-    message: Text
+    message: ValueText<letter, 256>
 
     routine crash_message() -> Text {
         return f"Network error {me.code}: {me.message}"
@@ -425,7 +417,7 @@ record NetworkError follows Crashable {
 record ParseError follows Crashable {
     line: s32
     column: s32
-    reason: Text
+    reason: ValueText<letter, 256>
 
     routine crash_message() -> Text {
         return f"Parse error at {me.line}:{me.column} - {me.reason}"
@@ -465,7 +457,7 @@ if result.is_valid() {
 
 # Check if error
 when result {
-    is Crashable => show("Is error"),
+    is Crashable => show("Is error")
     else => show("Is value")
 }
 
@@ -476,33 +468,14 @@ let value = result.or(0)
 let doubled: Result<s32> = result.select((x) => x * 2)
 
 # Transform error
-let mapped_error: Result<s32> = result.select_error((e) => {
+let mapped_error: Result<s32> = result.select((e) => {
     return CustomError(message: e.crash_message())
 })
 ```
 
 ### Combining Maybe and Result
 
-```razorforge
-# Result can contain Maybe
-routine check_find_optional_user(id: s32) -> Result<User?> {
-    let db = check_connect_db()?
-    let user = db.try_find(id)  # Returns User? (Maybe)
-    return user  # Result<User?>
-}
-
-# Using it
-let result = check_find_optional_user(42)
-when result {
-    is Crashable e => show(f"Database error: {e.crash_message()}"),
-    else maybe_user => {
-        when maybe_user {
-            None => show("User not found"),
-            user => show(f"Found: {user.name}")
-        }
-    }
-}
-```
+It is not possible.
 
 ## Lookup<T> - Three-Way Results
 
@@ -546,15 +519,34 @@ routine get_user!(id: u64) -> User {
 
 **Users write the `!` suffix function, and the compiler generates the safe variants:**
 
+| `fail` | `absent` | Generated variants                                         |
+|--------|----------|------------------------------------------------------------|
+| no     | no       | Compile Error - `!` functions must have `fail` or `absent` |
+| no     | yes      | `try_` only                                                |
+| yes    | no       | `try_`, `check_`                                           |
+| yes    | yes      | `try_`, `find_`                                            |
+
 ```razorforge
 # Rule 1: No fail, no absent
-# → No variants generated
-routine calculate(a: s32, b: s32) -> s32 {
-    return a + b
+# → Compile Error (! functions must have fail or absent)
+routine calculate!(a: s32, b: s32) -> s32 {
+    return a + b  # ERROR: No fail or absent in ! function
 }
-# Only calculate() exists
 
-# Rule 2: User writes ! function with fail but NO absent
+# Rule 2: User writes ! function with absent but NO fail
+# → Compiler generates: try_ only
+routine get_item!(id: u64) -> Item {
+    unless storage.has(id) {
+        absent  # Only absent, no fail
+    }
+    return storage.get(id)
+}
+# Compiler generates:
+#   try_get_item() -> Item?
+# User wrote:
+#   get_item!() -> Item (crashes on absent with AbsentValueError)
+
+# Rule 3: User writes ! function with fail but NO absent
 # → Compiler generates: try_, check_
 routine process_data!(input: Text) -> Data {
     if input.is_empty() {
@@ -568,15 +560,15 @@ routine process_data!(input: Text) -> Data {
 # User wrote:
 #   process_data!() -> Data (crashes on fail)
 
-# Rule 3: User writes ! function with absent (may also have fail)
-# → Compiler generates: try_, find_  (NO check_)
+# Rule 4: User writes ! function with BOTH fail AND absent
+# → Compiler generates: try_, find_
 routine get_user!(id: u64) -> User {
     if id == 0 {
         fail ValidationError(message: "Invalid ID")
     }
 
     unless database.has(id) {
-        absent  # Triggers Lookup<T> generation
+        absent  # Has both fail and absent → generates find_
     }
 
     return database.get(id)
@@ -597,16 +589,17 @@ let result = find_get_user(42)
 
 # Three-way pattern match
 when result {
-    is Crashable e => show(f"Error: {e.crash_message()}"),  # From fail
-    is None => show("User not found"),                       # From absent keyword
-    else user => show(f"Found: {user.name}")                 # From return - auto-unwrapped
+    is Crashable e => show(f"Error: {e.crash_message()}")  # From fail
+    is None => show("User not found")                      # From absent keyword
+    else user => show(f"Found: {user.name}")               # From return - auto-unwrapped
 }
 
 # Match specific error types
 when result {
-    is DatabaseError e => show(f"DB error: {e.crash_message()}"),
-    is ValidationError e => show(f"Validation: {e.crash_message()}"),
-    is None => show("Not found"),  # Pattern matches the absent case
+    is DatabaseError e => show(f"DB error: {e.crash_message()}")
+    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is Crashable e => unreachable!()
+    is None => show("Not found")  # Pattern matches the absent case
     else user => show(f"User: {user.name}")
 }
 ```
@@ -649,7 +642,7 @@ let name: Lookup<Text> = result.select((u) => u.name)
 let maybe: User? = result.to_maybe()
 
 # Convert to Result (treats None as error)
-let as_result: Result<User> = result.to_result(NotFoundError(message: "User not found"))
+let as_result: Result<User> = result.to_result(UserNotFoundError(message: "User not found"))
 ```
 
 ### How Compiler Generation Works
@@ -676,16 +669,16 @@ routine get_from_cache!(key: Text) -> Value {
 # Generated automatically from get_from_cache!
 let maybe: Value? = try_get_from_cache("key")
 when maybe {
-    None => show("Either error or not found"),
-    value => show(f"Found: {value}")
+    is None => show("Either error or not found")
+    else value => show(f"Found: {value}")
 }
 
 # 2. find_ variant - Lookup (distinguishes errors from absent)
 # Generated automatically from get_from_cache!
 let lookup: Lookup<Value> = find_get_from_cache("key")
 when lookup {
-    is Crashable e => show(f"Error: {e.crash_message()}"),
-    is None => show("Not found"),  # Pattern matches absent
+    is Crashable e => show(f"Error: {e.crash_message()}")
+    is None => show("Not found")  # Pattern matches absent
     else value => show(f"Found: {value}")
 }
 
@@ -743,7 +736,7 @@ routine get_logger!(name: Text) -> SystemLogger {
 
 ```razorforge
 record CacheError follows Crashable {
-    message: Text
+    message: ValueText<letter, 256>
 
     routine crash_message() -> Text {
         return f"Cache error: {me.message}"
@@ -751,11 +744,11 @@ record CacheError follows Crashable {
 }
 
 record Cache {
-    items: Dict<Text, Value>,
+    items: Dict<ValueText<letter, 256>, Value>,
     connected: bool
 
     # User writes the ! function with absent keyword
-    routine get!(key: Text) -> Value {
+    routine get!(key: ValueText<letter, 256>) -> Value {
         unless me.connected {
             fail CacheError(message: "Cache disconnected")
         }
@@ -773,7 +766,7 @@ record Cache {
 # - find_get(key) -> Lookup<Value>
 
 # Usage
-let cache = Cache(items: Dict<Text, Value>(), connected: true)
+let cache = Cache(items: Dict<ValueText<letter, 256>, Value>(), connected: true)
 
 # Use find_ for three-way handling (compiler-generated)
 let result = cache.find_get("user_42")
@@ -781,11 +774,12 @@ when result {
     is CacheError e => {
         show("Cache error, try database")
         fallback_to_database()
-    },
+    }
+    is Crashable e => unreachable!()
     is None => {  # Pattern matches absent keyword
         show("Not in cache, fetch from database")
         fetch_and_cache("user_42")
-    },
+    }
     else value => {
         show(f"Cache hit: {value}")
         use(value)
@@ -807,27 +801,27 @@ show(f"Value: {value}")
 
 ## Comparison: Maybe vs Result vs Lookup vs fail
 
-| Aspect                 | `Maybe<T>` (T?)               | `Result<T>`                         | `Lookup<T>`                             | `fail` (with `!`)              |
-|------------------------|-------------------------------|-------------------------------------|-----------------------------------------|--------------------------------|
-| **Purpose**            | Represent absence of value    | Represent success or error          | Represent error, absence, or value      | Crash program immediately      |
-| **Return values**      | Value or `None`               | Value or error type                 | Value, error type, or `None`            | Never returns (crashes)        |
-| **Naming**             | `try_` prefix                 | `check_` prefix                     | `find_` prefix                          | `!` suffix                     |
-| **User writes**        | `T?` in fields/variables      | `routine foo!()` with `fail`        | `routine foo!()` with `absent`          | `routine foo!()` (crashable)   |
-| **Compiler generates** | Nothing (user-written)        | `try_foo()`, `check_foo()`          | `try_foo()`, `find_foo()`               | Nothing (user provides `!`)    |
-| **Trigger**            | User writes `T?` manually     | `fail` in `!` function              | `absent` in `!` function                | `fail` or `absent` in function |
-| **Error info**         | No error information          | Rich error via `Crashable` protocol | Rich error via `Crashable` protocol     | Crash with error info          |
-| **Pattern match**      | `None` or value               | `is Crashable e` or `else value`    | `is Crashable e` / `is None` / `else v` | N/A (program terminates)       |
-| **Use case**           | Optional data, simple lookups | Expected failures                   | Queries, caches, complex lookups        | Unrecoverable errors           |
-| **Propagation**        | `?` returns None              | `?` propagates error                | `?` propagates error or None            | Propagates up stack, crashes   |
-| **Auto-unwrap**        | After `unless` check          | In `else` branch                    | In `else` branch                        | N/A                            |
-| **Multiple errors**    | N/A                           | Via different `Crashable` types     | Via different `Crashable` types         | Any `Crashable` type           |
+| Aspect                 | `Maybe<T>` (T?)                                              | `Result<T>`                            | `Lookup<T>`                               | `fail` (with `!`)              |
+|------------------------|--------------------------------------------------------------|----------------------------------------|-------------------------------------------|--------------------------------|
+| **Purpose**            | Represent absence of value                                   | Represent success or error             | Represent error, absence, or value        | Crash program immediately      |
+| **Return values**      | Value or `None`                                              | Value or error type                    | Value, error type, or `None`              | Never returns (crashes)        |
+| **Naming**             | `try_` prefix                                                | `check_` prefix                        | `find_` prefix                            | `!` suffix                     |
+| **User writes**        | `T?` in fields/variables/`routine foo!()` with `absent` only | `routine foo!()` with <br/>`fail` only | `routine foo!()` with `fail` AND `absent` | `routine foo!()` (crashable)   |
+| **Compiler generates** | `try_` only (if only `absent`)                               | `try_foo()`, `check_foo()`             | `try_foo()`, `find_foo()`                 | Nothing (user provides `!`)    |
+| **Trigger**            | `absent` only in `!` function                                | `fail` only in `!` function            | `fail` AND `absent` in `!` function       | `fail` or `absent` in function |
+| **Error info**         | No error information                                         | Rich error via `Crashable` protocol    | Rich error via `Crashable` protocol       | Crash with error info          |
+| **Pattern match**      | `None` or value                                              | `is Crashable e` or `else value`       | `is Crashable e` / `is None` / `else v`   | N/A (program terminates)       |
+| **Use case**           | Optional data, simple lookups                                | Expected failures                      | Queries, caches, complex lookups          | Unrecoverable errors           |
+| **Propagation**        | `?` returns None                                             | `?` propagates error                   | `?` propagates error or None              | Propagates up stack, crashes   |
+| **Auto-unwrap**        | After `unless` check                                         | In `else` branch                       | In `else` branch                          | N/A                            |
+| **Multiple errors**    | N/A                                                          | Via different `Crashable` types        | Via different `Crashable` types           | Any `Crashable` type           |
 
 ## Complete Example: File Processing
 
 ```razorforge
 record FileError follows Crashable {
-    path: Text
-    reason: Text
+    path: ValueText<letter, 256>
+    reason: ValueText<letter, 256>
 
     routine crash_message() -> Text {
         return f"File error at '{me.path}': {me.reason}"
@@ -836,7 +830,7 @@ record FileError follows Crashable {
 
 record ParseError follows Crashable {
     line: s32
-    message: Text
+    message: ValueText<letter, 256>
 
     routine crash_message() -> Text {
         return f"Parse error at line {me.line}: {me.message}"
@@ -983,7 +977,7 @@ show(x + 1)  # OK: x is narrowed to s32
 
 ## See Also
 
-- [Error Handling](Error-Handling.md) - Overview of error handling patterns
+- [Suflae Error Handling](Suflae-Error-Handling.md) - Error handling in Suflae
 - [RazorForge Protocols](RazorForge-Protocols.md) - The `Crashable` protocol
 - [Pattern Matching](Pattern-Matching.md) - Using `when` with Maybe/Result
 - [RazorForge Data Types](RazorForge-Data-Types.md) - Type system overview

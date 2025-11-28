@@ -896,11 +896,11 @@ when shared.check_seize(timeout: 1000ms) {
         seized.reset_to_defaults()
 
         log_info("Lock recovered successfully")
-        return None
+        absent
     },
     else seized => {
         seized.process()
-        return None
+        absent
     }
 }
 ```

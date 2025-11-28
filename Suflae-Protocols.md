@@ -146,7 +146,7 @@ protocol Comparable:
 # Generic function constrained by protocol
 routine find_max<T follows Comparable>(items: List<T>) -> T?:
     unless items.length() > 0:
-        return None
+        absent
 
     var max = items[0]
     for item in items:
@@ -218,7 +218,7 @@ record Version follows Comparable:
 
 ### Crashable
 
-For custom error types (see [Error Handling](Error-Handling.md)):
+For custom error types (see [Suflae Error Handling](Suflae-Error-Handling.md)):
 
 ```suflae
 protocol Crashable:
@@ -355,12 +355,12 @@ entity Document follows Saveable:
 
     routine check_save() -> Result<None>:
         check_write_file(me.path, me.content)?
-        return None
+        absent
 
     routine check_load() -> Result<None>:
         let content = check_read_file(me.path)?
         me.content = content
-        return None
+        absent
 ```
 
 ### Protocols on Shared Entities (Actor Model)
@@ -445,7 +445,7 @@ shared entity WorkQueue follows TaskQueue:
 
     public routine dequeue() -> Task?:
         unless me.tasks.length() > 0:
-            return None
+            absent
         return me.tasks.pop(0)
 
     public routine size() -> Integer:
@@ -461,7 +461,7 @@ let next_task = queue.dequeue()  # Blocking call, waits for response
 ## See Also
 
 - [Suflae Generics](Generics.md) - Generic types and constraints
-- [Error Handling](Error-Handling.md) - `Crashable` protocol and `Result<T>`
+- [Suflae Error Handling](Suflae-Error-Handling.md) - `Crashable` protocol and `Result<T>`
 - [Suflae Concurrency Model](Suflae-Concurrency-Model.md) - Actor model and message passing
 - [Suflae Data Types](Suflae-Data-Types.md) - Overview of the type system
 - [Suflae Records](Suflae-Records.md) - Value types

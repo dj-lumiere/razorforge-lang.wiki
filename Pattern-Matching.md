@@ -77,7 +77,7 @@ error handling.
 when check_s32("42") {
     is Error err => {
         show(f"Parse failed: {err}")
-        return None
+        absent
     },
     else value => {
         # value is type s32 (the success value)
@@ -209,8 +209,8 @@ when data {
 The underscore `_` matches anything and discards the value:
 
 ```razorforge
-when check_operation() {
-    is Error _ => return None,  # Don't care about error details
+when operation!() {
+    is Error _ => absent  # Don't care about error details
     else value => value
 }
 
@@ -300,7 +300,7 @@ routine process(data: Data?):
 routine divide(a: Integer, b: Integer) -> Fraction?:
     unless b != 0:
         show("Cannot divide by zero")
-        return None
+        absent
 
     return a / b
 ```
@@ -373,7 +373,7 @@ routine process_file(path: Text) -> Maybe<Data> {
     when check_read_file(path) {
         is Error err => {
             log_error(err)
-            return None
+            absent
         },
         else contents => {
             return parse(contents)
