@@ -374,8 +374,8 @@ import http/client
 # Simple API
 let response = waitfor http.get("https://api.example.com/users")
 when response:
-    is Error e => show("Request failed: {e}")
-    resp => show("Status: {resp.status}, Body: {resp.body}")
+    is Crashable e => show("Request failed: {e}")
+    else resp => show("Status: {resp.status}, Body: {resp.body}")
 
 # POST with body
 let result = waitfor http.post("https://api.example.com/users", 

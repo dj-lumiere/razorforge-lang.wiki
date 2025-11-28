@@ -182,7 +182,7 @@ Use `Result<T>` when:
 
 **Critical:** Users NEVER manually write `-> Result<T>` return types. Instead:
 
-1. User writes a `!` function with `fail`
+1. User writes a `!` function with `throw`
 2. Compiler automatically generates the `check_` variant returning `Result<T>`
 
 ```razorforge
@@ -194,10 +194,10 @@ record DivisionError follows Crashable {
     }
 }
 
-# ✅ CORRECT - User writes ! function with fail
+# ✅ CORRECT - User writes ! function with throw
 routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
-        fail DivisionError(message: "Division by zero")  # Crashes on error
+        throw DivisionError(message: "Division by zero")  # Crashes on error
     }
     return a / b
 }
@@ -229,10 +229,10 @@ record FileError follows Crashable {
     }
 }
 
-# User writes ! function with fail
+# User writes ! function with throw
 routine open_file!(path: Text) -> File {
     unless File.exists(path) {
-        fail FileError(path: path, reason: "Not found")
+        throw FileError(path: path, reason: "Not found")
     }
     return File.open(path)
 }
@@ -253,10 +253,10 @@ record ValidationError follows Crashable {
     }
 }
 
-# User writes ! function with fail
+# User writes ! function with throw
 routine validate_email!(email: Text) -> Text {
     unless email.contains("@") {
-        fail ValidationError(
+        throw ValidationError(
             field_name: "email",
             reason: "Missing @ symbol",
             code: 1001
@@ -264,7 +264,7 @@ routine validate_email!(email: Text) -> Text {
     }
 
     unless email.length() > 3 {
-        fail ValidationError(
+        throw ValidationError(
             field_name: "email",
             reason: "Too short",
             code: 1002
@@ -352,15 +352,15 @@ let number = try_s32("42")         # Returns s32? (compiler-generated)
 let point = Point(x: 1.0, y: 2.0)  # Always succeeds
 ```
 
-### Using `fail` for Crashing
+### Using `throw` for Crashing
 
-Use `fail` for returning and the `!` suffix for function name when you want to **crash the program** on error:
+Use `throw` for returning and the `!` suffix for function name when you want to **crash the program** on error:
 
 ```razorforge
 # ! suffix means this can crash
 routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
-        fail DivisionError(message: "Division by zero")  # Crashes program
+        throw DivisionError(message: "Division by zero")  # Crashes program
     }
     return a // b
 }
@@ -369,7 +369,7 @@ routine divide!(a: s32, b: s32) -> s32 {
 let result = divide!(10, 0)  # Program crashes with DivisionError
 ```
 
-### Difference: `return` vs `fail`
+### Difference: `return` vs `throw`
 
 ```razorforge
 record MyError follows Crashable {
@@ -387,7 +387,7 @@ routine check_operation() -> Result<s32> {
 
 # Fail - program crashes
 routine crash_operation!() -> s32 {
-    fail MyError(message: "Failed")  # Crashes immediately
+    throw MyError(message: "Failed")  # Crashes immediately
 }
 
 # Usage
@@ -497,7 +497,7 @@ Use `Lookup<T>` when:
 routine get_user!(id: u64) -> User {
     let db = connect_database()
     unless db.is_connected() {
-        fail DatabaseError(message: "Cannot connect to database")
+        throw DatabaseError(message: "Cannot connect to database")
     }
 
     unless db.has_user(id) {
@@ -519,25 +519,25 @@ routine get_user!(id: u64) -> User {
 
 **Users write the `!` suffix function, and the compiler generates the safe variants:**
 
-| `fail` | `absent` | Generated variants                                         |
-|--------|----------|------------------------------------------------------------|
-| no     | no       | Compile Error - `!` functions must have `fail` or `absent` |
-| no     | yes      | `try_` only                                                |
-| yes    | no       | `try_`, `check_`                                           |
-| yes    | yes      | `try_`, `find_`                                            |
+| `throw` | `absent` | Generated variants                                          |
+|---------|----------|-------------------------------------------------------------|
+| no      | no       | Compile Error - `!` functions must have `throw` or `absent` |
+| no      | yes      | `try_` only                                                 |
+| yes     | no       | `try_`, `check_`                                            |
+| yes     | yes      | `try_`, `find_`                                             |
 
 ```razorforge
-# Rule 1: No fail, no absent
-# → Compile Error (! functions must have fail or absent)
+# Rule 1: No throw, no absent
+# → Compile Error (! functions must have throw or absent)
 routine calculate!(a: s32, b: s32) -> s32 {
-    return a + b  # ERROR: No fail or absent in ! function
+    return a + b  # ERROR: No throw or absent in ! function
 }
 
-# Rule 2: User writes ! function with absent but NO fail
+# Rule 2: User writes ! function with absent but NO throw
 # → Compiler generates: try_ only
 routine get_item!(id: u64) -> Item {
     unless storage.has(id) {
-        absent  # Only absent, no fail
+        absent  # Only absent, no throw
     }
     return storage.get(id)
 }
@@ -550,7 +550,7 @@ routine get_item!(id: u64) -> Item {
 # → Compiler generates: try_, check_
 routine process_data!(input: Text) -> Data {
     if input.is_empty() {
-        fail ValidationError(message: "Empty input")
+        throw ValidationError(message: "Empty input")
     }
     return Data(input)
 }
@@ -560,11 +560,11 @@ routine process_data!(input: Text) -> Data {
 # User wrote:
 #   process_data!() -> Data (crashes on fail)
 
-# Rule 4: User writes ! function with BOTH fail AND absent
+# Rule 4: User writes ! function with BOTH throw AND absent
 # → Compiler generates: try_, find_
 routine get_user!(id: u64) -> User {
     if id == 0 {
-        fail ValidationError(message: "Invalid ID")
+        throw ValidationError(message: "Invalid ID")
     }
 
     unless database.has(id) {
@@ -653,7 +653,7 @@ When you write a `!` function with `absent`, the compiler generates safe variant
 # User writes the ! function
 routine get_from_cache!(key: Text) -> Value {
     unless cache.is_connected() {
-        fail CacheError(message: "Cache unavailable")
+        throw CacheError(message: "Cache unavailable")
     }
 
     unless cache.has(key) {
@@ -695,7 +695,7 @@ let value: Value = get_from_cache!("key")
 # Lookup with records - User writes ! function
 routine get_point!(id: u64) -> Point {
     unless database.connected() {
-        fail DatabaseError(message: "Not connected")
+        throw DatabaseError(message: "Not connected")
     }
     unless database.has_point(id) {
         absent  # Triggers Lookup<T> generation
@@ -708,7 +708,7 @@ routine get_point!(id: u64) -> Point {
 # Lookup with entities - User writes ! function
 routine get_session!(token: Text) -> Session {
     unless validate_token(token) {
-        fail InvalidTokenError(token: token)
+        throw InvalidTokenError(token: token)
     }
     unless session_exists(token) {
         absent  # Triggers Lookup<T> generation
@@ -721,7 +721,7 @@ routine get_session!(token: Text) -> Session {
 # Lookup with residents - User writes ! function
 routine get_logger!(name: Text) -> SystemLogger {
     unless logging_enabled() {
-        fail LoggingDisabledError()
+        throw LoggingDisabledError()
     }
     unless has_logger(name) {
         absent  # Triggers Lookup<T> generation
@@ -750,7 +750,7 @@ record Cache {
     # User writes the ! function with absent keyword
     routine get!(key: ValueText<letter32, 256>) -> Value {
         unless me.connected {
-            fail CacheError(message: "Cache disconnected")
+            throw CacheError(message: "Cache disconnected")
         }
     
         unless me.items.has(key) {
@@ -801,14 +801,14 @@ show(f"Value: {value}")
 
 ## Comparison: Maybe vs Result vs Lookup vs fail
 
-| Aspect                 | `Maybe<T>` (T?)                                              | `Result<T>`                            | `Lookup<T>`                               | `fail` (with `!`)              |
+| Aspect                 | `Maybe<T>` (T?)                                              | `Result<T>`                            | `Lookup<T>`                               | `throw` (with `!`)             |
 |------------------------|--------------------------------------------------------------|----------------------------------------|-------------------------------------------|--------------------------------|
 | **Purpose**            | Represent absence of value                                   | Represent success or error             | Represent error, absence, or value        | Crash program immediately      |
 | **Return values**      | Value or `None`                                              | Value or error type                    | Value, error type, or `None`              | Never returns (crashes)        |
 | **Naming**             | `try_` prefix                                                | `check_` prefix                        | `find_` prefix                            | `!` suffix                     |
-| **User writes**        | `T?` in fields/variables/`routine foo!()` with `absent` only | `routine foo!()` with <br/>`fail` only | `routine foo!()` with `fail` AND `absent` | `routine foo!()` (crashable)   |
+| **User writes**        | `T?` in fields/variables/`routine foo!()` with `absent` only | `routine foo!()` with <br/>`throw` only | `routine foo!()` with `throw` AND `absent` | `routine foo!()` (crashable)   |
 | **Compiler generates** | `try_` only (if only `absent`)                               | `try_foo()`, `check_foo()`             | `try_foo()`, `find_foo()`                 | Nothing (user provides `!`)    |
-| **Trigger**            | `absent` only in `!` function                                | `fail` only in `!` function            | `fail` AND `absent` in `!` function       | `fail` or `absent` in function |
+| **Trigger**            | `absent` only in `!` function                                | `throw` only in `!` function            | `throw` AND `absent` in `!` function       | `throw` or `absent` in function |
 | **Error info**         | No error information                                         | Rich error via `Crashable` protocol    | Rich error via `Crashable` protocol       | Crash with error info          |
 | **Pattern match**      | `None` or value                                              | `is Crashable e` or `else value`       | `is Crashable e` / `is None` / `else v`   | N/A (program terminates)       |
 | **Use case**           | Optional data, simple lookups                                | Expected failures                      | Queries, caches, complex lookups          | Unrecoverable errors           |

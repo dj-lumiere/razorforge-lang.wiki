@@ -792,7 +792,7 @@ seizing shared as s {
 
 # TIER 2: Simple fallible - binary success/fail
 when shared.try_seize(timeout: 1000ms) {
-    is None => return,  # Any failure
+    is None => return  # Any failure
     else s => {
         s.value = 100
     }
@@ -825,7 +825,7 @@ when shared.try_seize(timeout: 1000ms) {
         # Lock NOT held - acquisition failed
         do_fallback_work()
         return
-    },
+    }
     else seized => {
         # ← Lock ACQUIRED here (start of else block)
         seized.value = 100

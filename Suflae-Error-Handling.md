@@ -154,10 +154,10 @@ record DivisionError follows Crashable:
     routine crash_message() -> Text:
         return me.message
 
-# ✅ CORRECT - User writes ! function with fail
+# ✅ CORRECT - User writes ! function with throw
 routine divide!(a: Integer, b: Integer) -> Integer:
     if b == 0:
-        fail DivisionError(message: "Division by zero")  # Crashes on error
+        throw DivisionError(message: "Division by zero")  # Crashes on error
     return a // b
 # Compiler generates: check_divide(a: Integer, b: Integer) -> Result<Integer>
 #                     try_divide(a: Integer, b: Integer) -> Integer?
@@ -183,10 +183,10 @@ record FileError follows Crashable:
     routine crash_message() -> Text:
         return f"File error at '{me.path}': {me.reason}"
 
-# User writes ! function with fail
+# User writes ! function with throw
 routine open_file!(path: Text) -> File:
     unless File.exists(path):
-        fail FileError(path: path, reason: "Not found")
+        throw FileError(path: path, reason: "Not found")
     return File.open(path)
 # Compiler generates: check_open_file(path: Text) -> Result<File>
 #                     try_open_file(path: Text) -> File?
@@ -203,17 +203,17 @@ record ValidationError follows Crashable:
     routine crash_message() -> Text:
         return f"Validation failed for {me.field_name}: {me.reason} (code: {me.code})"
 
-# User writes ! function with fail
+# User writes ! function with throw
 routine validate_email!(email: Text) -> Text:
     unless email.contains("@"):
-        fail ValidationError(
+        throw ValidationError(
             field_name: "email",
             reason: "Missing @ symbol",
             code: 1001
         )
 
     unless email.length() > 3:
-        fail ValidationError(
+        throw ValidationError(
             field_name: "email",
             reason: "Too short",
             code: 1002
@@ -269,9 +269,9 @@ when result:
 
 ```suflae
 # User writes:
-routine divide!(a: Integer, b: Integer) -> Integer      # with fail
-routine connect!(url: Text) -> Connection               # with fail
-routine write_file!(path: Text, data: Text)             # with fail
+routine divide!(a: Integer, b: Integer) -> Integer      # with throw
+routine connect!(url: Text) -> Connection               # with throw
+routine write_file!(path: Text, data: Text)             # with throw
 
 # Compiler generates:
 # check_divide(a: Integer, b: Integer) -> Result<Integer>
@@ -282,7 +282,7 @@ routine write_file!(path: Text, data: Text)             # with fail
 # try_write_file(path: Text, data: Text) -> None?
 
 # Type constructors follow the same pattern:
-# User writes: Integer.__create__!(text: Text) -> Integer   # with fail
+# User writes: Integer.__create__!(text: Text) -> Integer   # with throw
 # Compiler generates: check_Integer(text) -> Result<Integer>
 #                     try_Integer(text) -> Integer?
 
@@ -324,15 +324,15 @@ finally:
     show("Cleanup always runs")
 ```
 
-### Using `fail` for Exceptions
+### Using `throw` for Exceptions
 
-Use `fail` with error types (no wrapper):
+Use `throw` with error types (no wrapper):
 
 ```suflae
 # ! suffix means this can fail with exceptions
 routine divide!(a: Integer, b: Integer) -> Integer:
     if b == 0:
-        fail DivisionByZeroError(message: "Cannot divide by zero")  # No wrapper
+        throw DivisionByZeroError(message: "Cannot divide by zero")  # No wrapper
     return a / b
 
 # Raise custom exception
@@ -345,13 +345,13 @@ record InvalidConfigError follows Crashable:
 
 routine load_config!(path: Text) -> Config:
     unless File.exists(path):
-        fail FileNotFoundError(path: path, reason: "Config not found")
+        throw FileNotFoundError(path: path, reason: "Config not found")
 
     let content = File.read!(path)
     let config = parse_config(content)
 
     unless config.is_valid():
-        fail InvalidConfigError(
+        throw InvalidConfigError(
             key: config.invalid_key,
             reason: "Missing required value"
         )
@@ -370,7 +370,7 @@ routine parse_json!(text: Text) -> JsonValue
 routine connect!(url: Text) -> Connection
 ```
 
-### Difference: `return` vs `fail`
+### Difference: `return` vs `throw`
 
 ```suflae
 record MyError follows Crashable:
@@ -385,7 +385,7 @@ routine check_operation() -> Result<Integer>:
 
 # Raise error - exception propagates
 routine crash_operation!() -> Integer:
-    fail MyError(message: "Failed")  # Raises exception
+    throw MyError(message: "Failed")  # Raises exception
 
 # Usage
 let result1 = check_operation()  # Gets Result<Integer>, can handle error
@@ -448,7 +448,7 @@ try:
     dangerous_operation()
 catch Crashable e:
     log_error(e)
-    fail e  # Re-fail the same exception
+    throw e  # Re-fail the same exception
 ```
 
 ### Exception Hierarchy
@@ -496,7 +496,7 @@ Use `Lookup<T>` when:
 routine get_user(id: Integer) -> User:
     let db = connect_database()
     unless db.is_connected():
-        fail DatabaseError(message: "Cannot connect to database")
+        throw DatabaseError(message: "Cannot connect to database")
 
     unless db.has_user(id):
         absent  # Keyword: indicates "value not found"
@@ -513,9 +513,9 @@ routine get_user(id: Integer) -> User:
 
 ### Compiler Generation Rules
 
-The presence of `fail` and `absent` determines which variants are generated:
+The presence of `throw` and `absent` determines which variants are generated:
 
-| `fail` | `absent` | Generated variants                                         |
+| `throw` | `absent` | Generated variants                                         |
 |--------|----------|------------------------------------------------------------|
 | no     | no       | Compile Error - `!` functions must have `fail` or `absent` |
 | no     | yes      | `try_` only                                                |
@@ -523,40 +523,40 @@ The presence of `fail` and `absent` determines which variants are generated:
 | yes    | yes      | `try_`, `find_`                                            |
 
 ```suflae
-# Rule 1: No fail, no absent
-# → Compile Error (! functions must have fail or absent)
+# Rule 1: No throw, no absent
+# → Compile Error (! functions must have throw or absent)
 routine calculate!(a: Integer, b: Integer) -> Integer:
-    return a + b  # ERROR: No fail or absent in ! function
+    return a + b  # ERROR: No throw or absent in ! function
 
-# Rule 2: Has absent but NO fail
+# Rule 2: Has absent but NO throw
 # → Generates: try_ only
 routine get_item!(id: Integer) -> Item:
     unless storage.has(id):
-        absent  # Only absent, no fail
+        absent  # Only absent, no throw
     return storage.get(id)
 
 # Generated: try_get_item() -> Item?
 # User wrote: get_item!() -> Item (crashes on absent with AbsentValueError)
 
-# Rule 3: Has fail but NO absent
+# Rule 3: Has throw but NO absent
 # → Generates: try_, check_
 routine process_data!(input: Text) -> Data:
     if input.is_empty():
-        fail ValidationError(message: "Empty input")
+        throw ValidationError(message: "Empty input")
     return Data(input)
 
 # Generated: try_process_data() -> Data?
 #            check_process_data() -> Result<Data>
 # User wrote: process_data!() -> Data (crashes on fail)
 
-# Rule 4: Has BOTH fail AND absent
+# Rule 4: Has BOTH throw AND absent
 # → Generates: try_, find_
 routine get_user!(id: Integer) -> User:
     if id == 0:
-        fail ValidationError(message: "Invalid ID")
+        throw ValidationError(message: "Invalid ID")
 
     unless database.has(id):
-        absent  # Has both fail and absent → generates find_
+        absent  # Has both throw and absent → generates find_
 
     return database.get(id)
 
@@ -574,7 +574,7 @@ let result = find_get_user(42)
 
 # Three-way pattern match
 when result:
-    is Crashable e => show(f"Error: {e.crash_message()}"),   # From fail keyword
+    is Crashable e => show(f"Error: {e.crash_message()}"),   # From throw keyword
     is None => show("User not found"),                       # From absent keyword
     else user => show(f"Found: {user.name}")                 # From return - auto-unwrapped
 
@@ -588,13 +588,13 @@ when result:
 
 ### Function Naming Convention
 
-**User writes `!` functions with `fail` AND `absent`, compiler generates `find_` variants:**
+**User writes `!` functions with `throw` AND `absent`, compiler generates `find_` variants:**
 
 ```suflae
-# User writes ! function with both fail and absent:
-routine get_user!(id: Integer) -> User      # with fail AND absent
-routine get_cache_entry!(key: Text) -> Value    # with fail AND absent
-routine get_config!(name: Text) -> Config       # with fail AND absent
+# User writes ! function with both throw and absent:
+routine get_user!(id: Integer) -> User      # with throw AND absent
+routine get_cache_entry!(key: Text) -> Value    # with throw AND absent
+routine get_config!(name: Text) -> Config       # with throw AND absent
 
 # Compiler generates:
 # find_get_user(id: Integer) -> Lookup<User>
@@ -641,7 +641,7 @@ When you have `absent`, the compiler generates `try_` and `find_` but NOT `check
 # The base function with absent keyword
 routine get_from_cache(key: Text) -> Value:
     unless cache.is_connected():
-        fail CacheError(message: "Cache unavailable")
+        throw CacheError(message: "Cache unavailable")
 
     unless cache.has(key):
         absent  # Triggers Lookup<T> generation
@@ -680,7 +680,7 @@ let value: Value = get_from_cache("key")
 # Lookup with records
 routine get_point(id: Integer) -> Point:
     unless database.connected():
-        fail DatabaseError(message: "Not connected")
+        throw DatabaseError(message: "Not connected")
     unless database.has_point(id):
         absent  # Triggers find_get_point()
     return database.get_point(id)
@@ -690,7 +690,7 @@ routine get_point(id: Integer) -> Point:
 # Lookup with entities
 routine get_session(token: Text) -> Session:
     unless validate_token(token):
-        fail InvalidTokenError(token: token)
+        throw InvalidTokenError(token: token)
     unless session_exists(token):
         absent  # Triggers find_get_session()
     return fetch_session(token)
@@ -714,7 +714,7 @@ record Cache:
     # Base function with absent keyword
     routine get(key: Text) -> Value:
         unless me.connected:
-            fail CacheError(message: "Cache disconnected")
+            throw CacheError(message: "Cache disconnected")
 
         unless me.items.has(key):
             absent  # Triggers Lookup<T> generation
@@ -787,16 +787,16 @@ routine try_get_config_path() -> Text?:
         return None
     return env_path
 
-# Result: User writes ! function with fail, compiler generates check_
+# Result: User writes ! function with throw, compiler generates check_
 routine validate_config!(config: Config) -> Config:
     unless config.has_required_fields():
-        fail ValidationError(
+        throw ValidationError(
             field_name: "required_fields",
             reason: "Missing required fields"
         )
 
     unless config.port > 0:
-        fail ValidationError(
+        throw ValidationError(
             field_name: "port",
             reason: "Invalid port number"
         )
@@ -862,13 +862,13 @@ shared entity Worker:
             # Exception caught within actor
             show(f"Parse failed: {e.message}")
             me.task_count -= 1  # Rollback
-            fail e  # Re-fail to caller
+            throw e  # Re-fail to caller
 
         catch Crashable e:
             # Unexpected error
             show(f"Task failed: {e.crash_message()}")
             me.task_count -= 1
-            fail e
+            throw e
 
 # Usage
 let worker = Worker()
@@ -888,16 +888,16 @@ catch Crashable e:
 | **Purpose**            | Represent absence of value    | Represent success or error          | Represent error, absence, or value      | Handle unexpected errors            |
 | **Return values**      | Value or `None`               | Value or error type                 | Value, error type, or `None`            | Raises to caller                    |
 | **Naming**             | `try_` prefix                 | `check_` prefix                     | `find_` prefix                          | `!` suffix (user-written)           |
-| **Trigger**            | `absent` only in `!` function | `fail` only in `!` function         | `fail` AND `absent` in `!` function     | Function uses `fail`                |
+| **Trigger**            | `absent` only in `!` function | `throw` only in `!` function         | `throw` AND `absent` in `!` function     | Function uses `throw`                |
 | **Error info**         | No error information          | Rich error via `Crashable` protocol | Rich error via `Crashable` protocol     | Rich error via `Crashable` protocol |
 | **Pattern match**      | `None` or value               | `is Crashable e` or `else value`    | `is Crashable e` / `is None` / `else v` | `catch ErrorType e`                 |
 | **Use case**           | Optional data, simple lookups | Expected failures                   | Queries, caches, complex lookups        | Unexpected failures                 |
 | **Propagation**        | `?` returns None              | `?` propagates error                | `?` propagates error or None            | Automatic (raises up stack)         |
 | **Auto-unwrap**        | After `unless` check          | In `else` branch                    | In `else` branch                        | N/A                                 |
 | **Multiple errors**    | N/A                           | Via different `Crashable` types     | Via different `Crashable` types         | Multiple catch blocks               |
-| **User writes**        | `foo!()` with `absent` only   | `foo!()` with `fail` only           | `foo!()` with `fail` AND `absent`       | `!` suffix for crashable version    |
+| **User writes**        | `foo!()` with `absent` only   | `foo!()` with `throw` only           | `foo!()` with `throw` AND `absent`       | `!` suffix for crashable version    |
 | **Compiler generates** | `try_` only                   | `try_`, `check_`                    | `try_`, `find_`                         | Nothing (user writes `!`)           |
-| **Base raises?**       | Yes (with `AbsentValueError`) | Yes (on `fail`)                     | Yes (with `AbsentValueError` or error)  | Yes (user-defined `!` functions)    |
+| **Base raises?**       | Yes (with `AbsentValueError`) | Yes (on `throw`)                     | Yes (with `AbsentValueError` or error)  | Yes (user-defined `!` functions)    |
 | **Cleanup**            | N/A                           | Manual                              | Manual                                  | `finally` block                     |
 
 ## Best Practices
@@ -913,7 +913,7 @@ routine try_find_user(id: Integer) -> User?:
 routine find_user!(id: Integer) -> User:
     let user = database.try_get(id)
     unless user:
-        fail UserNotFoundError()  # Too heavy for expected case
+        throw UserNotFoundError()  # Too heavy for expected case
     return user
 ```
 
@@ -929,7 +929,7 @@ routine check_validate(data: Text) -> Result<Data>:
 # ❌ Avoid - Exception for expected validation failure
 routine validate!(data: Text) -> Data:
     if data.is_empty():
-        fail ValidationError()  # Should use Result instead
+        throw ValidationError()  # Should use Result instead
     return parse(data)
 ```
 
