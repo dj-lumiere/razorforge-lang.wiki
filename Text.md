@@ -25,7 +25,7 @@ A single character value. All text types are generic over these letter types:
 - `letter8`—8-bit character (default encoding: UTF-8, but supports other 8-bit encodings)
 - `letter16`—16-bit character (default encoding: UTF-16, but supports other 16-bit encodings)
 
-**Important**: A `letter32` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single 
+**Important**: A `letter32` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single
 visible
 character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed of
 multiple `letter32` values. Neither RazorForge nor Suflae support grapheme cluster separation.
@@ -464,8 +464,8 @@ Suflae provides convenient aliases for the most common text types:
 |:-------------|:----------------------|:---------------------------------------|
 | `Bytes`      | `Text<letter8>`       | Immutable 8-bit text (UTF-8 default)   |
 | `ByteBuffer` | `TextBuffer<letter8>` | Mutable 8-bit text buffer              |
-| `Text`       | `Text<letter32>`        | Immutable 32-bit text (UTF-32 default) |
-| `TextBuffer` | `Text<letter32>`  | Mutable 32-bit text buffer             |
+| `Text`       | `Text<letter32>`      | Immutable 32-bit text (UTF-32 default) |
+| `TextBuffer` | `Text<letter32>`      | Mutable 32-bit text buffer             |
 
 ```suflae
 # Using Suflae's convenient aliases
@@ -500,13 +500,13 @@ let explicit: Text<letter16> = "Text"      # 16-bit (UTF-16 default, less common
 ## Performance Considerations
 
 | Operation         | `Text<letter8>` | `Text<letter16>` | `Text<letter32>` |
-|-------------------|-----------------|------------------|----------------|
-| Memory per ASCII  | 1 byte          | 2 bytes          | 4 bytes        |
-| Memory per CJK    | 3 bytes         | 2 bytes          | 4 bytes        |
-| Indexing          | O(1)            | O(1)             | O(1)           |
-| Modification      | N/A (immut.)    | N/A (immut.)     | N/A (immut.)   |
-| Iteration         | O(n)            | O(n)             | O(n)           |
-| Web compatibility | Native          | Convert          | Convert        |
+|-------------------|-----------------|------------------|------------------|
+| Memory per ASCII  | 1 byte          | 2 bytes          | 4 bytes          |
+| Memory per CJK    | 3 bytes         | 2 bytes          | 4 bytes          |
+| Indexing          | O(1)            | O(1)             | O(1)             |
+| Modification      | N/A (immut.)    | N/A (immut.)     | N/A (immut.)     |
+| Iteration         | O(n)            | O(n)             | O(n)             |
+| Web compatibility | Native          | Convert          | Convert          |
 
 **TextBuffer<T>** has the same performance characteristics but supports O(1) modification operations.
 

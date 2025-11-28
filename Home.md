@@ -54,8 +54,10 @@ Features shared by both Suflae and RazorForge:
 
 - **[Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)**—Powerful pattern
   matching with `when`
-- **[RazorForge Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Error-Handling)**—Maybe, Result, Lookup types and error propagation in RazorForge
-- **[Suflae Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Error-Handling)**—Maybe, Result, Lookup types and error propagation in Suflae
+- **[RazorForge Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Error-Handling)**—Maybe,
+  Result, Lookup types and error propagation in RazorForge
+- **[Suflae Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Error-Handling)**—Maybe, Result,
+  Lookup types and error propagation in Suflae
 - **[Generics](https://github.com/dj-lumiere/razorforge-lang/wiki/Generics)**—Generic programming and type parameters
 - **[Itertools](https://github.com/dj-lumiere/razorforge-lang/wiki/Itertools)**—Functional iteration utilities
 

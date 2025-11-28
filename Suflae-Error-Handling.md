@@ -144,6 +144,7 @@ Use `Result<T>` when:
 ### Key Design: User writes `!` function, Compiler generates `check_`
 
 **Critical:** Users NEVER manually write `-> Result<T>` return types. Instead:
+
 1. User writes a `!` function with `fail`
 2. Compiler automatically generates the `check_` variant returning `Result<T>`
 
@@ -516,11 +517,11 @@ routine get_user(id: Integer) -> User:
 The presence of `throw` and `absent` determines which variants are generated:
 
 | `throw` | `absent` | Generated variants                                         |
-|--------|----------|------------------------------------------------------------|
-| no     | no       | Compile Error - `!` functions must have `fail` or `absent` |
-| no     | yes      | `try_` only                                                |
-| yes    | no       | `try_`, `check_`                                           |
-| yes    | yes      | `try_`, `find_`                                            |
+|---------|----------|------------------------------------------------------------|
+| no      | no       | Compile Error - `!` functions must have `fail` or `absent` |
+| no      | yes      | `try_` only                                                |
+| yes     | no       | `try_`, `check_`                                           |
+| yes     | yes      | `try_`, `find_`                                            |
 
 ```suflae
 # Rule 1: No throw, no absent
@@ -888,16 +889,16 @@ catch Crashable e:
 | **Purpose**            | Represent absence of value    | Represent success or error          | Represent error, absence, or value      | Handle unexpected errors            |
 | **Return values**      | Value or `None`               | Value or error type                 | Value, error type, or `None`            | Raises to caller                    |
 | **Naming**             | `try_` prefix                 | `check_` prefix                     | `find_` prefix                          | `!` suffix (user-written)           |
-| **Trigger**            | `absent` only in `!` function | `throw` only in `!` function         | `throw` AND `absent` in `!` function     | Function uses `throw`                |
+| **Trigger**            | `absent` only in `!` function | `throw` only in `!` function        | `throw` AND `absent` in `!` function    | Function uses `throw`               |
 | **Error info**         | No error information          | Rich error via `Crashable` protocol | Rich error via `Crashable` protocol     | Rich error via `Crashable` protocol |
 | **Pattern match**      | `None` or value               | `is Crashable e` or `else value`    | `is Crashable e` / `is None` / `else v` | `catch ErrorType e`                 |
 | **Use case**           | Optional data, simple lookups | Expected failures                   | Queries, caches, complex lookups        | Unexpected failures                 |
 | **Propagation**        | `?` returns None              | `?` propagates error                | `?` propagates error or None            | Automatic (raises up stack)         |
 | **Auto-unwrap**        | After `unless` check          | In `else` branch                    | In `else` branch                        | N/A                                 |
 | **Multiple errors**    | N/A                           | Via different `Crashable` types     | Via different `Crashable` types         | Multiple catch blocks               |
-| **User writes**        | `foo!()` with `absent` only   | `foo!()` with `throw` only           | `foo!()` with `throw` AND `absent`       | `!` suffix for crashable version    |
+| **User writes**        | `foo!()` with `absent` only   | `foo!()` with `throw` only          | `foo!()` with `throw` AND `absent`      | `!` suffix for crashable version    |
 | **Compiler generates** | `try_` only                   | `try_`, `check_`                    | `try_`, `find_`                         | Nothing (user writes `!`)           |
-| **Base raises?**       | Yes (with `AbsentValueError`) | Yes (on `throw`)                     | Yes (with `AbsentValueError` or error)  | Yes (user-defined `!` functions)    |
+| **Base raises?**       | Yes (with `AbsentValueError`) | Yes (on `throw`)                    | Yes (with `AbsentValueError` or error)  | Yes (user-defined `!` functions)    |
 | **Cleanup**            | N/A                           | Manual                              | Manual                                  | `finally` block                     |
 
 ## Best Practices

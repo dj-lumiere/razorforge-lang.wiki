@@ -81,7 +81,8 @@ entity Database {
 
 ### Temporary Access with `.view()` and `.hijack()`
 
-Entities support **inline access methods** for safe, temporary access. These tokens are **inline-only** and cannot be stored in variables.
+Entities support **inline access methods** for safe, temporary access. These tokens are **inline-only** and cannot be
+stored in variables.
 
 **`.view()`** - Inline read-only access
 

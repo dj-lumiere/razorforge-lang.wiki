@@ -801,20 +801,20 @@ show(f"Value: {value}")
 
 ## Comparison: Maybe vs Result vs Lookup vs fail
 
-| Aspect                 | `Maybe<T>` (T?)                                              | `Result<T>`                            | `Lookup<T>`                               | `throw` (with `!`)             |
-|------------------------|--------------------------------------------------------------|----------------------------------------|-------------------------------------------|--------------------------------|
-| **Purpose**            | Represent absence of value                                   | Represent success or error             | Represent error, absence, or value        | Crash program immediately      |
-| **Return values**      | Value or `None`                                              | Value or error type                    | Value, error type, or `None`              | Never returns (crashes)        |
-| **Naming**             | `try_` prefix                                                | `check_` prefix                        | `find_` prefix                            | `!` suffix                     |
-| **User writes**        | `T?` in fields/variables/`routine foo!()` with `absent` only | `routine foo!()` with <br/>`throw` only | `routine foo!()` with `throw` AND `absent` | `routine foo!()` (crashable)   |
-| **Compiler generates** | `try_` only (if only `absent`)                               | `try_foo()`, `check_foo()`             | `try_foo()`, `find_foo()`                 | Nothing (user provides `!`)    |
+| Aspect                 | `Maybe<T>` (T?)                                              | `Result<T>`                             | `Lookup<T>`                                | `throw` (with `!`)              |
+|------------------------|--------------------------------------------------------------|-----------------------------------------|--------------------------------------------|---------------------------------|
+| **Purpose**            | Represent absence of value                                   | Represent success or error              | Represent error, absence, or value         | Crash program immediately       |
+| **Return values**      | Value or `None`                                              | Value or error type                     | Value, error type, or `None`               | Never returns (crashes)         |
+| **Naming**             | `try_` prefix                                                | `check_` prefix                         | `find_` prefix                             | `!` suffix                      |
+| **User writes**        | `T?` in fields/variables/`routine foo!()` with `absent` only | `routine foo!()` with <br/>`throw` only | `routine foo!()` with `throw` AND `absent` | `routine foo!()` (crashable)    |
+| **Compiler generates** | `try_` only (if only `absent`)                               | `try_foo()`, `check_foo()`              | `try_foo()`, `find_foo()`                  | Nothing (user provides `!`)     |
 | **Trigger**            | `absent` only in `!` function                                | `throw` only in `!` function            | `throw` AND `absent` in `!` function       | `throw` or `absent` in function |
-| **Error info**         | No error information                                         | Rich error via `Crashable` protocol    | Rich error via `Crashable` protocol       | Crash with error info          |
-| **Pattern match**      | `None` or value                                              | `is Crashable e` or `else value`       | `is Crashable e` / `is None` / `else v`   | N/A (program terminates)       |
-| **Use case**           | Optional data, simple lookups                                | Expected failures                      | Queries, caches, complex lookups          | Unrecoverable errors           |
-| **Propagation**        | `?` returns None                                             | `?` propagates error                   | `?` propagates error or None              | Propagates up stack, crashes   |
-| **Auto-unwrap**        | After `unless` check                                         | In `else` branch                       | In `else` branch                          | N/A                            |
-| **Multiple errors**    | N/A                                                          | Via different `Crashable` types        | Via different `Crashable` types           | Any `Crashable` type           |
+| **Error info**         | No error information                                         | Rich error via `Crashable` protocol     | Rich error via `Crashable` protocol        | Crash with error info           |
+| **Pattern match**      | `None` or value                                              | `is Crashable e` or `else value`        | `is Crashable e` / `is None` / `else v`    | N/A (program terminates)        |
+| **Use case**           | Optional data, simple lookups                                | Expected failures                       | Queries, caches, complex lookups           | Unrecoverable errors            |
+| **Propagation**        | `?` returns None                                             | `?` propagates error                    | `?` propagates error or None               | Propagates up stack, crashes    |
+| **Auto-unwrap**        | After `unless` check                                         | In `else` branch                        | In `else` branch                           | N/A                             |
+| **Multiple errors**    | N/A                                                          | Via different `Crashable` types         | Via different `Crashable` types            | Any `Crashable` type            |
 
 ## Complete Example: File Processing
 

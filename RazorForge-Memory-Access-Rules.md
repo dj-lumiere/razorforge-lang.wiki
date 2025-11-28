@@ -32,14 +32,14 @@ These access controls prevent data races and ensure memory safety for:
 
 ## The Access Patterns
 
-| Method/Syntax   | Purpose          | Storable?              | Token Produced  |
-|:----------------|:-----------------|:-----------------------|:----------------|
-| **`.view()`**   | Read-only access | **No** - inline only   | `Viewed<T>`     |
-| **`.hijack()`** | Exclusive access | **No** - inline only   | `Hijacked<T>`   |
-| **`viewing`**   | Read-only block  | Yes - within block     | `Viewed<T>`     |
-| **`hijacking`** | Exclusive block  | Yes - within block     | `Hijacked<T>`   |
-| **`observing`** | Read-only lock   | Yes - within block     | `Observed<T>`   |
-| **`seizing`**   | Exclusive lock   | Yes - within block     | `Seized<T>`     |
+| Method/Syntax   | Purpose          | Storable?            | Token Produced |
+|:----------------|:-----------------|:---------------------|:---------------|
+| **`.view()`**   | Read-only access | **No** - inline only | `Viewed<T>`    |
+| **`.hijack()`** | Exclusive access | **No** - inline only | `Hijacked<T>`  |
+| **`viewing`**   | Read-only block  | Yes - within block   | `Viewed<T>`    |
+| **`hijacking`** | Exclusive block  | Yes - within block   | `Hijacked<T>`  |
+| **`observing`** | Read-only lock   | Yes - within block   | `Observed<T>`  |
+| **`seizing`**   | Exclusive lock   | Yes - within block   | `Seized<T>`    |
 
 ---
 
@@ -269,7 +269,8 @@ viewing config as v {
 }
 ```
 
-**Why?** `Viewed<T>` and `Hijacked<T>` are temporary tokens. Promoting them would allow them to escape and create dangling references.
+**Why?** `Viewed<T>` and `Hijacked<T>` are temporary tokens. Promoting them would allow them to escape and create
+dangling references.
 
 ---
 

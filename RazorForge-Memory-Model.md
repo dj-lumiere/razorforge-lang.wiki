@@ -28,6 +28,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 - **`Snatched<T>`** - Raw memory access (from `.snatch!()` in `danger!` blocks)
 
 **Key rules:**
+
 - `Viewed<T>` and `Hijacked<T>` tokens **cannot be returned** from routines (no lifetime annotations needed)
 - `.view()`/`.hijack()` **preserve the source** - entity is usable again when token dies
 - `.consume()` **kills the source** - entity becomes deadref permanently
@@ -239,17 +240,20 @@ routine with_node(node: Node, action: (Hijacked<Node>) -> void) {
 ```
 
 **Why this works:**
+
 - Rust allows returning borrowed references → requires lifetime annotations (`'a`, `'b`, etc.)
 - RazorForge forbids returning borrowed tokens → no lifetime annotations needed
 - Same memory safety, simpler language
 
 **What CAN be returned:**
+
 - Owned entities (`Node`)
 - Long-lived tokens (`Retained<T>`, `Tracked<T>`)
 - Copied data (records, primitives)
 - Containers (`List<T>`, etc.)
 
 **What CANNOT be returned:**
+
 - `Viewed<T>` (temporary read access)
 - `Hijacked<T>` (temporary write access)
 
@@ -331,14 +335,14 @@ These bypass all safety mechanisms:
 
 **Key Differences:**
 
-| Aspect           | Temporary Tokens                   | Long-Lived Tokens                         | Unsafe Raw             |
-|------------------|------------------------------------|-------------------------------------------|------------------------|
-| **Creation**     | `.view()`/`.hijack()` on entity    | `.retain()` → Retained, `.track()` → Tracked | `.snatch()` in `danger` |
-| **Lifetime**     | Cannot be returned                 | Can be stored/returned                    | Manual                 |
-| **Checking**     | Compile-time                       | Reference counted (RC for Retained, Weak) | None                   |
-| **Invalidation** | No (temporary borrow)              | Yes (source becomes deadref)              | N/A                    |
-| **Safety**       | ✅ Always safe                      | ✅ Safe (RC/Weak)                          | ⚠️ Unsafe              |
-| **Use Case**     | Temporary access to entities       | Persistent references, cycle prevention   | FFI, low-level         |
+| Aspect           | Temporary Tokens                | Long-Lived Tokens                            | Unsafe Raw              |
+|------------------|---------------------------------|----------------------------------------------|-------------------------|
+| **Creation**     | `.view()`/`.hijack()` on entity | `.retain()` → Retained, `.track()` → Tracked | `.snatch()` in `danger` |
+| **Lifetime**     | Cannot be returned              | Can be stored/returned                       | Manual                  |
+| **Checking**     | Compile-time                    | Reference counted (RC for Retained, Weak)    | None                    |
+| **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)                 | N/A                     |
+| **Safety**       | ✅ Always safe                   | ✅ Safe (RC/Weak)                             | ⚠️ Unsafe               |
+| **Use Case**     | Temporary access to entities    | Persistent references, cycle prevention      | FFI, low-level          |
 
 ## The Invalidation Principle
 
@@ -413,6 +417,7 @@ let dict: Dict<Retained<User>, Data> = Dict()  # COMPILER ERROR
 ```
 
 **Why records only?**
+
 - Records have value semantics (equality based on contents)
 - Entities have identity semantics (two entities with same data are different)
 - Using entity as key would break lookup when entity is modified
