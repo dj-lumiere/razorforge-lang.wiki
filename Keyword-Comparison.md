@@ -24,6 +24,7 @@
 | `internal`          | `public(module)`  | Module access modifier               |
 | `alias`/`typedef`   | `define`          | Type alias                           |
 | `static_assert`     | `requires`        | Compile-time assertion               |
+| `assert`            | `verify`          | Runtime assertion                    |
 | `yield`             | `generate`        | Generator/iterator yield             |
 | `async`             | `suspended`       | Asynchronous function                |
 | `await`             | `waitfor`         | Wait for async result                |

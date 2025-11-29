@@ -75,6 +75,16 @@ divide!(a, b)        # Can crash on divide by zero
 
 ## Code Organization
 
+### Entry Point
+
+The `main` routine returns `Blank` (nothing) - no return type or return statement needed:
+
+```razorforge
+routine main() {
+    Console.show_line("Hello, RazorForge!")
+}
+```
+
 ### Module Structure
 
 Use `/` for module paths and `.` for namespaces:

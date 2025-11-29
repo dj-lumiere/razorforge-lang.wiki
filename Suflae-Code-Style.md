@@ -41,6 +41,15 @@ record Point:
     y: Decimal
 ```
 
+### Entry Point
+
+The `main` routine returns `Blank` (nothing) - no return type or return statement needed:
+
+```suflae
+routine main():
+    Console.show_line("Hello, Suflae!")
+```
+
 ### Initialization
 
 Use `__create__` routine for constructors:
@@ -326,8 +335,7 @@ shared entity GoodActor:
 
 ## Design Rationale
 
-1. **No top-level statements**: Unless there are no routine/record/entity/choice declaration, you should
-   provide a entry point called main.
+1. **Entry point returns `Blank`**: The `main` routine has no return type and needs no return statement.
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions
 4. **79 character limit**: Enforces readable, concise code; encourages refactoring long expressions
