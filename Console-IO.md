@@ -13,11 +13,11 @@ This separation provides clear distinction between user input, program output, a
 ### Reading User Input
 
 ```razorforge
-import console/input_line
+import Console/get_line
 
 routine main() {
     # Read a line from stdin
-    let name = input_line()
+    let name = Console.get_line()
 }
 ```
 
@@ -26,8 +26,8 @@ routine main() {
 ```razorforge
 # Read with validation
 let age = loop {
-    when input_line("Enter your age: ").check_s32() {
-        is Error => show_line("Please enter a valid number")
+    when check_s32(Console.get_line()) {
+        is Crashable => show_line("Please enter a valid number")
         value when value < 0 or value > 150 => show_line("Age must be between 0 and 150")
         else value => value
     }
@@ -98,11 +98,12 @@ when DEBUG {
 In Suflae, console I/O uses the same three routines:
 
 ```suflae
-import Console/{input_line, show, show_line, alert}
+import Console/{get_line, show, show_line, alert}
 
 routine main():
     # Input
-    let name = input_line(prompt: "What's your name? ")
+    Console.show("What's your name? ")
+    let name = Console.get_line()
 
     # Output
     show_line(f"Hello, {name}!")
@@ -113,22 +114,23 @@ routine main():
 
 ## Interactive Applications
 
-### Kind Systems
+### Menu Systems
 
 ```razorforge
 routine show_menu() -> s32 {
-    show_line("Choose an option:")
-    show_line("1. Create file")
-    show_line("2. Read file")
-    show_line("3. Delete file")
-    show_line("0. Exit")
+    Console.show_line("Choose an option:")
+    Console.show_line("1. Create file")
+    Console.show_line("2. Read file")
+    Console.show_line("3. Delete file")
+    Console.show_line("0. Exit")
 
     loop {
-        let choice = input_line(prompt: "Enter choice (0-3): ")
-        when choice.try_s32() {
-            is None => show_line("Invalid choice, please try again")
+        Console.show("Enter choice (0-3): ")
+        let choice = Console.get_line()
+        when check_s32(choice) {
+            is Crashable => Console.show_line("Invalid choice, please try again")
             n when 0 <= n <= 3 => return n
-            _ => show_line("Invalid choice, please try again")
+            _ => Console.show_line("Invalid choice, please try again")
         }
     }
 }
@@ -163,13 +165,14 @@ for i in 0 to 100 {
 ### Graceful Input Handling
 
 ```razorforge
-routine safe_input<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Result<T>>) -> T {
+routine safe_get<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Result<T>>) -> T {
     loop {
-        let input_text = input.read_line(prompt)
-        when input_text.parser() {
-            is Error error => {
-                debug.error(f"Parse error: {error}")
-                show.write_line("Invalid input, please try again")
+        Console.show(prompt)
+        let text = Console.get_line()
+        when parser(text) {
+            is Crashable c => {
+                Console.alert_line("Parse error: {c}")
+                Console.show_line("Invalid input, please try again")
             }
             value => return value
         }
@@ -177,7 +180,7 @@ routine safe_input<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), R
 }
 
 # Usage
-let age = safe_input("Enter age: ", s => check_s32(s))
+let age = safe_get("Enter age: ", s => check_s32(s))
 ```
 
 ## Stream Redirection
@@ -201,7 +204,7 @@ Console I/O respects standard Unix stream redirection:
 ## Best Practices
 
 1. **Use appropriate streams**:
-    - `input` for user interaction
+    - `get` for user interaction
     - `show` for program output
     - `alert` for diagnostics and errors
 
@@ -215,11 +218,11 @@ Console I/O respects standard Unix stream redirection:
 
 ## Performance Considerations
 
-| Operation      | Performance | Buffering     | Notes                |
-|----------------|-------------|---------------|----------------------|
-| `input_line()` | Slow        | Line buffered | Waits for user input |
-| `show()`       | Fast        | Buffered      | Batched output       |
-| `show_line()`  | Fast        | Line buffered | Flushes on newline   |
-| `alert()`      | Fast        | Unbuffered    | Immediate output     |
+| Operation     | Performance | Buffering     | Notes                |
+|---------------|-------------|---------------|----------------------|
+| `get_line()`  | Slow        | Line buffered | Waits for user input |
+| `show()`      | Fast        | Buffered      | Batched output       |
+| `show_line()` | Fast        | Line buffered | Flushes on newline   |
+| `alert()`     | Fast        | Unbuffered    | Immediate output     |
 
 For high-performance applications, batch show output and minimize alert output in release builds.
