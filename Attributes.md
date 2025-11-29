@@ -66,6 +66,35 @@ routine internal_divide!(a: s32, b: s32) -> s32 {
 
 Use `@crash_only` for internal operations where you don't want to expose safe variants to callers.
 
+#### Implicit `@crash_only` Behavior
+
+Routines that contain calls to unrecoverable intrinsics are implicitly treated as `@crash_only`:
+
+| Intrinsic | Purpose | Error Type |
+|-----------|---------|------------|
+| `stop!(message?)` | User-initiated termination | `UserTerminationError` |
+| `breach!(message?)` | Logic breach (unreachable code) | `LogicBreachedError` |
+| `verify!(condition, message?)` | Assertion/verification failure | `VerificationFailedError` |
+
+These intrinsics represent unrecoverable errors that cannot be safely wrapped in `try_`/`check_`/`find_` variants:
+
+```razorforge
+# No need for @crash_only - implicitly applied due to breach!()
+routine unreachable_code!(value: s32) -> s32 {
+    when value {
+        0 => return 0
+        1 => return 1
+        _ => breach!("unexpected value")
+    }
+}
+
+# No need for @crash_only - implicitly applied due to verify!()
+routine must_be_positive!(value: s32) -> s32 {
+    verify!(value > 0, "value must be positive")
+    return value
+}
+```
+
 ---
 
 ## Conditional Compilation

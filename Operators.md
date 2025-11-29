@@ -515,7 +515,7 @@ let v5 = -v1            # Vector2(x: -1.0, y: -2.0)
 | Ordering        | `<`, `<=`, `>`, `>=`                 | Yes          |
 | Logical         | `and`, `or`, `not`                   | No           |
 | Bitwise         | `&`, `\|`, `^`, `~`                  | Yes          |
-| Shift           | `<<`, `>>`, `<<<`, `>>>`             | Yes          |
+| Shift           | `<<`, `<<?`, `>>`, `<<<`, `>>>`      | Yes          |
 | Assignment      | `=`, `+=`, `-=`, `*=`, `/=`, etc.    | No           |
 | Range           | `to`, `downto`, `by`                 | No           |
 | Type            | `is`                                 | No           |

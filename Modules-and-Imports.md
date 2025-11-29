@@ -140,7 +140,9 @@ stdlib/
 │   ├── s8.rf - s128.rf  # Signed integers
 │   ├── u8.rf - u128.rf  # Unsigned integers
 │   ├── f16.rf - f128.rf # Floating point
-│   └── uaddr.rf         # Address-sized integer
+│   ├── d32.rf - d128.rf # Decimal Floating point
+│   ├── saddr.rf         # Address-sized signed integer
+│   └── uaddr.rf         # Address-sized unsigned integer
 ├── Decimal.rf           # Arbitrary precision decimal
 ├── Integer.rf           # Arbitrary precision integer
 └── Fraction.rf          # Fraction type
