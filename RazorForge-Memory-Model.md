@@ -9,29 +9,29 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 **Entities (local/heap):**
 
-- **`.view()`** → `Viewed<T>` - Read-only temporary access (source preserved)
-- **`.hijack()`** → `Hijacked<T>` - Exclusive temporary access (source preserved)
-- **`.consume()`** - Ownership transfer (source becomes deadref)
+- **`.view()`** → `Viewed<T>` – Read-only temporary access (source preserved)
+- **`.hijack()`** → `Hijacked<T>` – Exclusive temporary access (source preserved)
+- **`.consume()`** – Ownership transfer (source becomes deadref)
 
 **Residents (global only):**
 
-- **Direct access** - No tokens needed for single-threaded access
+- **Direct access** – No tokens needed for single-threaded access
 - For multi-threaded: wrap in `Shared<T, Policy>` and use `observing`/`seizing`
 
 **Long-lived references (entities only):**
 
-- **`Retained<T>`** - Reference counted ownership (Rc, from `.retain()`) - direct access allowed
-- **`Tracked<Retained<T>>`** - Weak references to Retained (from `.track()` on Retained)
+- **`Retained<T>`** – Reference counted ownership (Rc, from `.retain()`) - direct access allowed
+- **`Tracked<Retained<T>>`** – Weak references to Retained (from `.track()` on Retained)
 
 **Unsafe raw access:**
 
-- **`Snatched<T>`** - Raw memory access (from `.snatch!()` in `danger!` blocks)
+- **`Snatched<T>`** – Raw memory access (from `.snatch!()` in `danger!` blocks)
 
 **Key rules:**
 
 - `Viewed<T>` and `Hijacked<T>` tokens **cannot be returned** from routines (no lifetime annotations needed)
-- `.view()`/`.hijack()` **preserve the source** - entity is usable again when token dies
-- `.consume()` **kills the source** - entity becomes deadref permanently
+- `.view()`/`.hijack()` **preserve the source** – entity is usable again when token dies
+- `.consume()` **kills the source** – entity becomes deadref permanently
 
 For multi-threaded concurrency (`Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `Observed<T>`, `Seized<T>` via
 `observing`/`seizing` scoped syntax),
@@ -106,7 +106,7 @@ process(node.view())        # ✅ Direct function argument
 **Properties:**
 
 - ✅ Read-only access
-- ✅ **Inline only** - cannot be stored in a variable
+- ✅ **Inline only** – cannot be stored in a variable
 - ✅ Can be used multiple times (e.g., `f(v.view(), v.view())` is allowed)
 - ✅ Multiple viewers can coexist
 
@@ -125,7 +125,7 @@ process(node.hijack())      # ✅ Direct function argument
 **Properties:**
 
 - ✅ Exclusive write access (single-threaded only)
-- ✅ **Inline only** - cannot be stored in a variable
+- ✅ **Inline only** – cannot be stored in a variable
 - ❌ Cannot be used twice in same expression (e.g., `f(h.hijack(), h.hijack())` is error)
 
 **Returns:** `Hijacked<T>` token (inline only)
@@ -175,7 +175,7 @@ list.push(node.consume())  # Explicit ownership transfer
 2. **Scoped tokens** – Use `viewing`/`hijacking` blocks for multiple operations
 3. **Uniqueness** – `Hijacked<T>` cannot be used twice in same expression
 4. **No return** – Tokens cannot be returned from routines
-5. **Whole object access** – Must access entire object, not individual fields
+5. **Whole object access** – Must access the entire object, not individual fields
 6. **Downgrade allowed** – Can call `.view()` within `hijacking` block
 7. **No promotion** – Cannot convert temporary tokens to `Retained` or `Shared`
 8. **Explicit ownership** – Use `.consume()` for ownership transfer (no implicit moves)
@@ -234,7 +234,7 @@ routine get_value(node: Node) -> s32 {
 }
 
 # ✅ ALLOWED - Use callbacks for borrowed access
-routine with_node(node: Node, action: (Hijacked<Node>) -> void) {
+routine with_node(node: Node, action: Routine<(Hijacked<Node>), Blank>) {
     action(node.hijack())
 }
 ```
@@ -263,7 +263,7 @@ routine with_node(node: Node, action: (Hijacked<Node>) -> void) {
 
 RazorForge provides **three categories** of single-threaded access tokens:
 
-### Temporary Tokens (Cannot Be Returned) - Entities Only
+### Temporary Tokens (Cannot Be Returned) – Entities Only
 
 These are created by `.view()`/`.hijack()` methods on entities and cannot be stored or returned:
 
@@ -272,13 +272,13 @@ These are created by `.view()`/`.hijack()` methods on entities and cannot be sto
 
 **Properties:**
 
-- ✅ **Source preserved** - entity usable again when token goes out of scope
+- ✅ **Source preserved** – entity usable again when token goes out of scope
 - ✅ Cannot be returned from routines
 - ✅ Cannot be stored in fields
 - ✅ Compile-time enforced
 - ✅ Zero runtime overhead
 
-**Note:** Global residents use **direct access** instead - no tokens needed.
+**Note:** Global residents use **direct access** instead – no tokens needed.
 
 ### Long-Lived Tokens (Can Be Stored/Returned)
 
@@ -295,7 +295,7 @@ These are created by token methods and invalidate the source:
 - ✅ Direct field access (for Retained)
 - ⚠️ Invalidates source
 
-**Note:** `Retained<T>` allows direct field mutation - no scoped access needed:
+**Note:** `Retained<T>` allows direct field mutation – no scoped access needed:
 
 ```razorforge
 let retained = node.retain()
@@ -321,10 +321,8 @@ when weak.try_recover() {
 
 These bypass all safety mechanisms:
 
-- ⚠️ **`Snatched<T>`** (from `.snatch()` in `danger!` blocks) - Raw reference with no safety checks, use
-  `reveal_as<T>()
-` to
-  access
+- ⚠️ **`Snatched<T>`** (from `.snatch()` in `danger!` blocks) – Raw reference with no safety checks, use 
+  `reveal_as<T>()` to access
 
 **Properties:**
 
@@ -357,7 +355,7 @@ let r = obj.retain()       # obj becomes deadref
 # obj.value = 42            # ERROR: obj is invalidated!
 ```
 
-This prevents bypassing the memory safety system - you can't have both direct access and wrapped access simultaneously.
+This prevents bypassing the memory safety system – you can't have both direct access and wrapped access simultaneously.
 
 ## Container Semantics
 
@@ -458,8 +456,8 @@ when weak.try_recover() {
 
 # Container operations
 let list: List<Node> = List()
-list.push(node)                 # node moved in, becomes deadref
-let out = list.pop()            # moved back out
+list.push(node)                  # node moved in, becomes deadref
+let out = list.pop!()            # moved back out
 ```
 
 ## Wrapper Types
@@ -569,13 +567,13 @@ routine process_list() -> List<Node> {
 }
 
 # Reference-counted container - for multiple access
-routine retained_cache() -> Dict<Retained<Text<letter32>>, Retained<Document>> {
+routine retained_cache() -> Dict<ValueText<letter32, 64>, Retained<Document>> {
     let cache = Dict()
 
-    let key: Text<letter32> = "report"
+    let key: ValueText<letter32, 64> = "report"
     let doc = Document()
 
-    cache.insert(key.retain(), doc.retain())  # Both retained
+    cache.insert(key, doc.retain())  # Both retained
     # key and doc are now deadref, access through cache
 
     return cache
@@ -595,8 +593,8 @@ routine print_data(d: Hijacked<Data>) {
 let data = Data(value: 42)
 
 # ❌ FORBIDDEN - No auto-borrow or & operator
-print_data(&data)       # ERROR: No such syntax
-print_data(borrow(data)) # ERROR: No such function
+print_data(&data)          # ERROR: No such syntax
+print_data(borrow(data))   # ERROR: No such function
 
 # ✅ CORRECT - Use .hijack() method
 print_data(data.hijack())  # Explicit borrow
@@ -624,7 +622,7 @@ show(list.view()[0].value)
 
 ## No Partial Access
 
-Entities and residents maintain validity as a whole - you cannot view/hijack individual fields:
+Entities and residents maintain validity as a whole – you cannot view/hijack individual fields:
 
 ```razorforge
 entity Person {
@@ -694,9 +692,9 @@ Containers are just another form of ownership:
 
 Every operation is dramatic and visible:
 
-- **steal!** - Taking back what's yours
-- **retain** - Keeping your reference
-- **track** - Following from a distance
+- **steal!** — Taking back what's yours
+- **retain** — Keeping your reference
+- **track** — Following from a distance
 
 ### Clear Mental Model
 
@@ -923,20 +921,20 @@ This explicit space model makes allocation behavior predictable.
 
 RazorForge's single-threaded memory model provides:
 
-✅ **Complete** - 5 types covering all access patterns:
+✅ **Complete** — 5 types covering all access patterns:
 
 - **Temporary access**: `Viewed<T>`, `Hijacked<T>` (via `.view()`/`.hijack()` methods, cannot be returned)
 - **Long-lived**: `Retained<T>` (direct access), `Tracked<Retained<T>>` (weak refs)
 - **Unsafe**: `Snatched<T>` (raw pointer from `.snatch!()` in `danger!`)
 
-✅ **Explicit** - Every memory operation is visible (`.view()`, `.hijack()`, `.consume()`, `.retain()`)
-✅ **No lifetimes** - Tokens cannot be returned, eliminating lifetime annotations entirely
-✅ **Automatic cleanup** - Tokens go out of scope, source becomes usable again
-✅ **Clear semantics** - Invalidation principle prevents confusion
-✅ **Direct access for Retained** - No view/hijack needed for `Retained<T>`
-✅ **Escape hatch** - Raw pointers available when needed
+✅ **Explicit** — Every memory operation is visible (`.view()`, `.hijack()`, `.consume()`, `.retain()`)
+✅ **No lifetimes** — Tokens cannot be returned, eliminating lifetime annotations entirely
+✅ **Automatic cleanup** — Tokens go out of scope, source becomes usable again
+✅ **Clear semantics** — Invalidation principle prevents confusion
+✅ **Direct access for Retained** — No view/hijack needed for `Retained<T>`
+✅ **Escape hatch** — Raw pointers available when needed
 
-**The Heist Theme**: Memory management as a coordinated heist - view the target, hijack control, retain your share,
+**The Heist Theme**: Memory management as a coordinated heist — view the target, hijack control, retain your share,
 track the loot, or just snatch it raw!
 
 **For multi-threaded programming** with `Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `observing`/`seizing` syntax,

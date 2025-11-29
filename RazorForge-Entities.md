@@ -101,7 +101,7 @@ doc.hijack().title = "Updated"
 doc.hijack().version += 1
 ```
 
-**Scoped access** - For multiple operations
+**Scoped access** – For multiple operations
 
 ```razorforge
 hijacking doc as h {
@@ -142,7 +142,7 @@ list.push(node.consume())  # Explicit: node becomes deadref
 | `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                     |
 | `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                        |
 | `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
-| `==`              | Operator        | Value equality - compares entities by their content. `Document("Title") == Document("Title")` returns `true`. More intuitive default.       |
+| `==`              | Operator        | Value equality: compares entities by their content. More intuitive default for equality checks.                                             |
 | `is`              | Operator        | Type check - verifies if a value is of a specific entity type.                                                                              |
 | `===`             | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.               |
 

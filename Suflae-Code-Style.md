@@ -23,6 +23,10 @@ routine calculate_total(items: List<Item>) -> Integer:
     # Calculate sum
 ```
 
+#### Routine name rules
+1. **NEVER USE "`try_`", "`check_`", "`find_`" prefix for your routines name, as they will be used for error handling
+   functions.**
+
 ### Types and Entities
 
 Use PascalCase:

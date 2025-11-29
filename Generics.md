@@ -31,8 +31,7 @@ Type constraints are specified using the `@type_requirement` attribute:
 Require type to inherit from a parent entity:
 
 ```razorforge
-@type_requirement(T => T from Animal)
-record Zoo<T> {
+record Zoo<T> where T: T from Animal {
     animals: List<T>
 }
 
@@ -46,26 +45,13 @@ let car_zoo = Zoo<Car>()      # ERROR: Car not from Animal
 Require type to implement features/traits:
 
 ```razorforge
-@type_requirement(T => T follows Comparable)
-routine sort<T>(list: List<T>) {
+routine sort<T>(list: List<T>) where T: T follows Comparable {
     # Can use Comparable methods on T
 }
 
 # Multiple features
-@type_requirement(T => T follows Hashable, Comparable, Serializable)
-record IndexedSet<T> {
+record IndexedSet<T> where T: T follows Hashable, Comparable, Serializable{
     items: Dict<s32, T>
-}
-```
-
-### Exact Type Constraints (is)
-
-Require type to be a specific type:
-
-```razorforge
-@type_requirement(T => T is s32)
-record IntegerContainer<T> {
-    value: T  # Must be s32
 }
 ```
 
@@ -74,8 +60,9 @@ record IntegerContainer<T> {
 Multiple requirements can be combined:
 
 ```razorforge
-@type_requirement(T => T from Widget, T => T follows Drawable, Clickable)
-record InteractiveWidget<T> {
+record InteractiveWidget<T>
+    where T: T from Widget follows Drawable, Clickable 
+{
     component: T
 }
 ```
@@ -116,8 +103,9 @@ routine feed_animals(animals: List<Animal>) {
 Generic types can have dependent/associated types:
 
 ```razorforge
-@type_requirement(T => T follows Container)
-record Processor<T> {
+record Processor<T>
+ where T: T follows Container
+{
     # T.Element is an associated type from Container
     routine process(container: T) -> T.Element {
         return container.first()
@@ -132,7 +120,9 @@ Methods can have their own type parameters:
 ```razorforge
 record DataStore {
     @type_requirement(T => T follows Serializable)
-    routine save<T>(item: T) {
+    routine save<T>(item: T)
+        where T: T follows Serializable
+    {
         # Serialize and save
     }
     
@@ -163,7 +153,7 @@ let result = identity(5)  # T inferred as s32
 In Suflae, the syntax is similar but follows Suflae conventions:
 
 ```suflae
-@type_requirement(T => T from SuflaeObject, T => T follows Comparable)
+@type_requirement(T => T from SuflaeObject follows Comparable)
 entity SortedContainer<T>:
     items: List<T>
     

@@ -29,7 +29,7 @@ Collections are organized by memory model:
 
 Value types use record semantics—they're copied by value and are immutable after creation.
 
-###            * ValueList<T, N>
+###             * ValueList<T, N>
 
 **RazorForge-only**. Fixed-size list with value semantics. Elements are copied when the list is copied.
 
@@ -38,7 +38,7 @@ let coords: ValueList<f64, 3> = [1.0, 2.0, 3.0]
 let copy = coords  # Copies all elements
 ```
 
-###            * ValueBitList<N>
+###             * ValueBitList<N>
 
 **RazorForge-only**. Fixed-size bit array with value semantics.
 
@@ -57,7 +57,7 @@ let point: ValueTuple<s32, s32, f64> = (10, 20, 5.5)
 let x = point[0]  # 10
 ```
 
-###            * Slice<T>
+###             * Slice<T>
 
 **RazorForge-only**. A view into a contiguous sequence of elements. Does not own the data.
 
@@ -65,22 +65,6 @@ let x = point[0]  # 10
 let list = List<s32>()
 let view: Slice<s32> = list.as_slice()
 ```
-
-### ValueText<N>, * ValueText8<N>, * ValueText16<N>
-
-Fixed-size text types with value semantics. Available encodings:
-
-- `ValueText<N>`—32-bit per character (both Suflae and RazorForge)
-- `ValueText8<N>`—8-bit per character (RazorForge-only)
-- `ValueText16<N>`—16-bit per character (RazorForge-only)
-
-```razorforge
-let name: ValueText<32> = "Alice"
-let ascii: ValueText8<32> = "Hello"
-let utf16: ValueText16<32> = "World"
-```
-
-**See [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text) for comprehensive text handling documentation.**
 
 ---
 
@@ -98,7 +82,7 @@ semantics, internal mutability).
 - **Memory location**—Prefers `persistent` space for globals, `dynamic` space for locals
 - **Requires persistent space** enabled in freestanding mode
 
-###            * FixedList<T, N>
+###             * FixedList<T, N>
 
 **RazorForge-only**. Fixed-capacity list that can grow up to N elements. Optimized for small sizes (typically ≤64
 elements).
@@ -111,7 +95,7 @@ let first = buffer[0]
 # buffer.push(...)  # Panics if capacity exceeded
 ```
 
-###            * FixedBitList<N>
+###             * FixedBitList<N>
 
 **RazorForge-only**. Fixed-size bit array with N bits. Optimized for small sizes (≤512 bits).
 
@@ -123,7 +107,7 @@ flags.clear(10)   # Set bit 10 to false
 if flags[0] { }   # Check bit value
 ```
 
-###            * FixedDict<K, V, N>
+###             * FixedDict<K, V, N>
 
 **RazorForge-only**. Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin Hood hashing.
 
@@ -135,7 +119,7 @@ let value = cache[ValueText("key")]  # 42
 if cache.is_full() { }    # Check capacity
 ```
 
-###            * FixedSet<T, N>
+###             * FixedSet<T, N>
 
 **RazorForge-only**. Fixed-capacity hash set with maximum N unique elements. Uses open addressing with Robin Hood
 hashing.
@@ -147,7 +131,7 @@ active.insert(5)  # No effect - already present
 if active.contains(5) { }
 ```
 
-###            * FixedDeque<T, N>
+###             * FixedDeque<T, N>
 
 **RazorForge-only**. Fixed-capacity double-ended queue implemented as circular buffer. O(1) operations at both ends.
 
@@ -158,22 +142,6 @@ queue.push_back(task2)   # O(1)
 let front = queue.pop_front()  # O(1)
 let back = queue.pop_back()    # O(1)
 ```
-
-###            * FixedText<N>, * FixedText8<N>, * FixedText16<N>
-
-**RazorForge-only**. Fixed-capacity text buffers with different character encodings. Can grow up to N characters.
-
-- `FixedText<N>`—32-bit per character
-- `FixedText8<N>`—8-bit per character
-- `FixedText16<N>`—16-bit per character
-
-```razorforge
-let name: FixedText<64> = FixedText()
-name.push_str("Hello")
-name.push_str(", World!")
-```
-
-**See [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text) for comprehensive text handling documentation.**
 
 ### Reference Semantics Example
 
@@ -190,12 +158,9 @@ list2.push(3)      # Modifies the shared list
 write!(list1.len())  # Prints: 3 (not 2!)
 ```
 
-*
-
-*
-
-See [RazorForge Resident and Fixed Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections)
-** for detailed documentation on resident types, memory spaces, and the `ValueList<T, N>` type.
+See **[RazorForge Resident and Fixed Collections](https://github.
+com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident-and-Fixed-Collections)** for detailed documentation on resident
+types, memory spaces, and the `ValueList<T, N>` type.
 
 ### Fixed Collections Overview
 
@@ -221,7 +186,8 @@ list.insert(0, 13)  # O(n) - insert at index
 
 # Accessing elements
 let first = list[0]
-let last = list[list.len() - 1]
+let last = list[list.count() - 1]
+let last = list[^1]
 
 # Removing elements
 let popped = list.pop()      # O(1) - remove from end
@@ -230,7 +196,7 @@ let removed = list.remove(2) # O(n) - remove at index
 # Queries
 if list.is_empty() { }
 if list.is_full() { }
-let count = list.len()      # Current length
+let count = list.count()      # Current length
 let max = list.capacity()   # Always N
 
 # Clearing
@@ -486,22 +452,6 @@ let mixed: Tuple<s32, Text, List<s32>> = (42, "hello", List())
 let first = mixed[0]   # 42
 let second = mixed[1]  # "hello"
 ```
-
-### Text, * Text8, * Text16
-
-Dynamic text types implemented as `List<letter>`. Heap-allocated, growable.
-
-- `Text`—32-bit per character (both Suflae and RazorForge)
-- `Text8`—8-bit per character (RazorForge-only)
-- `Text16`—16-bit per character (RazorForge-only)
-
-```razorforge
-let message = Text("Hello, World!")
-message.push_str(" More text")
-```
-
-**See [Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text) for comprehensive text handling documentation,
-including encoding details, operations, and internationalization.**
 
 ---
 

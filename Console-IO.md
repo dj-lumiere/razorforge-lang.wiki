@@ -127,7 +127,7 @@ routine show_menu() -> s32 {
         let choice = input_line(prompt: "Enter choice (0-3): ")
         when choice.try_s32() {
             is None => show_line("Invalid choice, please try again")
-            n when n >= 0 and n <= 3 => return n
+            n when 0 <= n <= 3 => return n
             _ => show_line("Invalid choice, please try again")
         }
     }
@@ -138,12 +138,12 @@ routine show_menu() -> s32 {
 
 ```razorforge
 # Simple progress bar
-routine show_progress(current: int, total: int) {
-    let percent = (current * 100) / total
+routine show_progress(current: s32, total: s32) {
+    let percent = (current * 100) // total
     let bar_length = 50
-    let filled = (current * bar_length) / total
+    let filled = (current * bar_length) // total
     
-    let bar = "=".repeat(filled) + " ".repeat(bar_length - filled)
+    let bar = "=" * filled + " " * (bar_length - filled)
     show(f"\r[{bar}] {percent}%")
     
     if current == total {
@@ -163,7 +163,7 @@ for i in 0 to 100 {
 ### Graceful Input Handling
 
 ```razorforge
-routine safe_input<T>(prompt: Text, parser: Hijacked<routine<(Hijacked<Text>), Result<T>>) -> T {
+routine safe_input<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Result<T>>) -> T {
     loop {
         let input_text = input.read_line(prompt)
         when input_text.parser() {

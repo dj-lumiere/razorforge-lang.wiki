@@ -206,7 +206,7 @@ let correct = s32(x) + y  # OK: explicit conversion
 let u: u32 = 100
 let s: s32 = 200
 # let error = u + s    # Compile error: u32 and s32 are incompatible
-let correct = s32(u) + s  # OK: explicit conversion (check range first!)
+let correct = s32!(u) + s  # OK: explicit conversion (check range first!)
 ```
 
 ### Arbitrary Precision Type Promotions (Suflae Only)
@@ -275,7 +275,7 @@ routine convert_safely(value: s8) -> s32 {
     return s32(value)  # Sign extension is safe
 }
 
-routine convert_with_check(value: s64) -> Maybe<s32> {
+routine convert_with_check!(value: s64) -> s32 {
     if s64(S32_MIN) <= value <= s64(S32_MAX) {
         return s32(value)
     } else {

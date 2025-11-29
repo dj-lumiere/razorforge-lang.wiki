@@ -56,7 +56,7 @@
 | `with`                | Context/with statement              |
 | `where`               | Constraint clause                   |
 | `in`                  | Containment                         |
-| `to`/`step`           | Range/iteration operators           |
+| `to`/`downto`/`by`    | Range/iteration operators           |
 | `and`/`or`/`not`      | Logical operators                   |
 | `is`/`isnot`          | Type checking                       |
 | `true`/`false`/`none` | Boolean/null literals               |

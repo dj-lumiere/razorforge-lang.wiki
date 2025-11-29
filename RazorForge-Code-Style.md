@@ -11,7 +11,7 @@ let x = 42  # Inline comment
 
 ## Naming Conventions
 
-### Variables and Functions
+### Variables and Routines
 
 Use snake_case:
 
@@ -23,6 +23,10 @@ routine calculate_total(items: List<Item>) -> s32 {
     # Calculate sum
 }
 ```
+
+#### Routine name rules
+1. **NEVER USE "`try_`", "`check_`", "`find_`" prefix for your routine name, as they will be used for error handling 
+   functions.**
 
 ### Types and Records
 

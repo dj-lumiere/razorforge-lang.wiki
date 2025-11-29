@@ -6,15 +6,15 @@ RazorForge provides **two access patterns** for safe memory interaction:
 
 **Inline methods (entities only):**
 
-- `entity.view()` → `Viewed<T>` - Read-only, **inline only** (cannot be stored)
-- `entity.hijack()` → `Hijacked<T>` - Exclusive, **inline only** (cannot be stored)
+- `entity.view()` → `Viewed<T>` — Read-only, **inline only** (cannot be stored)
+- `entity.hijack()` → `Hijacked<T>` — Exclusive, **inline only** (cannot be stored)
 
 **Scoped blocks (entities, for multiple operations):**
 
-- `viewing entity as v { ... }` → `Viewed<T>` - Storable within block
-- `hijacking entity as h { ... }` → `Hijacked<T>` - Storable within block
+- `viewing entity as v { ... }` → `Viewed<T>` — Storable within block
+- `hijacking entity as h { ... }` → `Hijacked<T>` — Storable within block
 
-**Global residents:** Direct access - no tokens needed
+**Global residents:** Direct access — no tokens needed
 
 **Thread-safe (on `Shared<T, Policy>`):**
 
@@ -23,10 +23,10 @@ RazorForge provides **two access patterns** for safe memory interaction:
 
 These access controls prevent data races and ensure memory safety for:
 
-- **`entity`** - Dynamic runtime objects (inline or scoped access)
-- **`resident`** - Permanent global objects (direct access)
-- **`Retained<T>`** - Single-threaded shared ownership (direct access allowed)
-- **`Shared<T, Policy>`** - Multi-threaded shared ownership (scoped syntax required)
+- **`entity`** — Dynamic runtime objects (inline or scoped access)
+- **`resident`** — Permanent global objects (direct access)
+- **`Retained<T>`** — Single-threaded shared ownership (direct access allowed)
+- **`Shared<T, Policy>`** — Multi-threaded shared ownership (scoped syntax required)
 
 ---
 
@@ -47,7 +47,7 @@ These access controls prevent data races and ensure memory safety for:
 
 **`.view()` and `.hijack()` produce inline-only tokens - they cannot be assigned to variables.**
 
-### ✅ Correct - Inline Use:
+### ✅ Correct — Inline Use:
 
 ```razorforge
 # Direct field access
@@ -63,7 +63,7 @@ process(node.hijack())
 node.hijack().child.hijack().value = 42
 ```
 
-### ❌ Incorrect - Cannot Store:
+### ❌ Incorrect — Cannot Store:
 
 ```razorforge
 # ERROR: Cannot store inline tokens
@@ -72,7 +72,7 @@ let h = node.hijack()  # COMPILER ERROR
 var x = node.view()    # COMPILER ERROR
 ```
 
-### ✅ For Multiple Operations - Use Scoped Syntax:
+### ✅ For Multiple Operations — Use Scoped Syntax:
 
 ```razorforge
 hijacking node as h {
@@ -120,7 +120,7 @@ routine get_value(node: Node) -> s32 {
 }
 
 # Use callbacks for borrowed access
-routine with_node(node: Node, action: (Hijacked<Node>) -> void) {
+routine with_node(node: Node, action: Routine<(Hijacked<Node>), Blank>) {
     hijacking node as h {
         action(h)
     }
@@ -137,7 +137,7 @@ routine with_node(node: Node, action: (Hijacked<Node>) -> void) {
 
 The `Hijacked<T>` handle represents unique, exclusive access. Passing it multiple times would violate exclusivity.
 
-### ✅ Allowed - Sequential Use:
+### ✅ Allowed — Sequential Use:
 
 ```razorforge
 hijacking logger as h {
@@ -146,7 +146,7 @@ hijacking logger as h {
 }
 ```
 
-### ❌ Not Allowed - Same Call:
+### ❌ Not Allowed — Same Call:
 
 ```razorforge
 hijacking logger as h {
@@ -347,7 +347,7 @@ use(value)  # Fine: value is a copy
 
 ## Complete Example: Safe Access with Global Residents
 
-Global residents use **direct access** - no tokens needed:
+Global residents use **direct access** — no tokens needed:
 
 ```razorforge
 resident Database {
@@ -437,17 +437,17 @@ routine validate_document(d: Viewed<Document>) {
 
 ## Summary
 
-1. **Inline-only tokens** - `.view()`/`.hijack()` cannot be stored in variables
-2. **Scoped syntax** - Use `viewing`/`hijacking` blocks for multiple operations
-3. **No-return rule** - Tokens cannot be returned from routines (eliminates lifetime annotations)
-4. **Unique exclusive access** - `Hijacked<T>` cannot be passed twice in same call
-5. **Copyable read-only access** - `Viewed<T>` CAN be passed multiple times
-6. **Whole object access** - Must view/hijack entire object, not fields
-7. **Downgrade allowed** - Can `.view()` from `Hijacked<T>`, but cannot upgrade from `Viewed<T>`
-8. **No promotion** - Cannot convert temporary tokens to `Retained`/`Shared`
-9. **No double hijack** - Exclusive access handles cannot be re-hijacked
-10. **Explicit ownership** - Use `.consume()` for ownership transfer (no implicit moves)
-11. **No scope escape** - Scoped tokens cannot escape their block
+1. **Inline-only tokens** — `.view()`/`.hijack()` cannot be stored in variables
+2. **Scoped syntax** — Use `viewing`/`hijacking` blocks for multiple operations
+3. **No-return rule** — Tokens cannot be returned from routines (eliminates lifetime annotations)
+4. **Unique exclusive access** — `Hijacked<T>` cannot be passed twice in same call
+5. **Copyable read-only access** — `Viewed<T>` CAN be passed multiple times
+6. **Whole object access** — Must view/hijack an entire object, not fields
+7. **Downgrade allowed** — Can `.view()` from `Hijacked<T>`, but cannot upgrade from `Viewed<T>`
+8. **No promotion** — Cannot convert temporary tokens to `Retained`/`Shared`
+9. **No double hijack** — Exclusive access handles cannot be re-hijacked
+10. **Explicit ownership** — Use `.consume()` for ownership transfer (no implicit moves)
+11. **No scope escape** — Scoped tokens cannot escape their block
 
 **Token types:**
 
@@ -462,7 +462,7 @@ These rules ensure **memory safety** without lifetime annotations while providin
 
 ## See Also
 
-- [RazorForge Residents](RazorForge-Residents) - Resident type documentation
-- [RazorForge Entities](RazorForge-Entities) - Dynamic reference types
-- [RazorForge Data Types](RazorForge-Data-Types) - Type system overview
-- [RazorForge Concurrency Model](RazorForge-Concurrency-Model) - Thread-safe access with `observing`/`seizing`
+- [RazorForge Residents](RazorForge-Residents) — Resident type documentation
+- [RazorForge Entities](RazorForge-Entities) — Dynamic reference types
+- [RazorForge Data Types](RazorForge-Data-Types) — Type system overview
+- [RazorForge Concurrency Model](RazorForge-Concurrency-Model) — Thread-safe access with `observing`/`seizing`

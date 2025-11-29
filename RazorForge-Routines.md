@@ -1,0 +1,486 @@
+# Routines in RazorForge
+
+## Overview
+
+Routines are the primary unit of computation in RazorForge. They encapsulate behavior and can be defined as standalone
+functions, methods on types, or lambdas.
+
+---
+
+## Basic Routine Syntax
+
+```razorforge
+routine name(param1: Type1, param2: Type2) -> ReturnType {
+    # body
+    return value
+}
+```
+
+### No Return Value
+
+Use `-> Blank` or omit the return type:
+
+```razorforge
+routine log_message(msg: Text) -> Blank {
+    Console.show_line(msg)
+}
+
+# Or omit return type (defaults to Blank)
+routine log_message(msg: Text) {
+    Console.show_line(msg)
+}
+```
+
+---
+
+## Methods
+
+Methods are routines associated with a type. Use `Type.method_name` syntax:
+
+```razorforge
+record Point {
+    x: s32
+    y: s32
+}
+
+routine Point.distance_to(other: Point) -> f64 {
+    let dx = f64(me.x - other.x)
+    let dy = f64(me.y - other.y)
+    return (dx * dx + dy * dy).sqrt()
+}
+
+routine Point.move_by(dx: s32, dy: s32) {
+    me.x = me.x + dx
+    me.y = me.y + dy
+}
+```
+
+### The `me` Keyword
+
+Inside a method, `me` refers to the instance the method is called on:
+
+```razorforge
+routine Point.is_origin() -> bool {
+    return me.x == 0 and me.y == 0
+}
+
+# Usage
+let p = Point(x: 0, y: 0)
+p.is_origin()  # true
+```
+
+---
+
+## Routine Variants
+
+### Regular Routine
+
+Standard routine declaration:
+
+```razorforge
+routine calculate(a: s32, b: s32) -> s32 {
+    return a + b
+}
+```
+
+### Common Routine (Entity-level Static)
+
+`common routine` defines a routine at the entity level (like static methods):
+
+```razorforge
+entity Counter {
+    var count: s32 = 0
+}
+
+common routine Counter.create() -> Counter {
+    return Counter { count: 0 }
+}
+
+common routine Counter.from_value(initial: s32) -> Counter {
+    return Counter { count: initial }
+}
+
+# Usage
+let c = Counter.create()  # Called on type, not instance
+```
+
+### Suspended Routine (Async)
+
+`suspended routine` marks an asynchronous routine:
+
+```razorforge
+suspended routine fetch_data(url: Text) -> Text {
+    let response = waitfor http.get(url)
+    return response.body
+}
+
+suspended routine main() {
+    let data = waitfor fetch_data("https://api.example.com")
+    show(data)
+}
+```
+
+---
+
+## Crashable Routines (`!` Suffix)
+
+The `!` suffix indicates a routine that has the potential to crash. This opens the `throw` and `absent` keywords:
+
+```razorforge
+routine divide!(a: s32, b: s32) -> s32 {
+    if b == 0 {
+        throw DivisionByZeroError()
+    }
+    return a // b
+}
+
+routine get_user!(id: u64) -> User {
+    unless database.has(id) {
+        absent  # Value not found
+    }
+    return database.get(id)
+}
+```
+
+### Compiler-Generated Variants
+
+Based on what keywords a `!` routine uses, the compiler generates safe variants:
+
+| Contains             | Generated Variants                |
+|----------------------|-----------------------------------|
+| `absent` only        | `try_` (Maybe)                    |
+| `throw` only         | `try_` (Maybe), `check_` (Result) |
+| `throw` AND `absent` | `try_` (Maybe), `find_` (Lookup)  |
+
+```razorforge
+# User writes:
+routine divide!(a: s32, b: s32) -> s32 {
+    if b == 0 {
+        throw DivisionByZeroError()
+    }
+    return a // b
+}
+
+# Compiler generates:
+# - try_divide(a, b) -> Maybe<s32>
+# - check_divide(a, b) -> Result<s32>
+```
+
+### `@crash_only` Attribute
+
+Use `@crash_only` to prevent the compiler from generating safe variants:
+
+```razorforge
+@crash_only
+routine internal_divide!(a: s32, b: s32) -> s32 {
+    if b == 0 {
+        throw DivisionByZeroError()
+    }
+    return a // b
+}
+# No try_/check_/find_ variants generated
+```
+
+This is useful for internal operations where you don't want to expose safe variants.
+
+---
+
+## Parameters
+
+### Required Parameters
+
+```razorforge
+routine greet(name: Text, age: s32) {
+    show(f"Hello {name}, you are {age}")
+}
+```
+
+### Default Parameters
+
+```razorforge
+routine greet(name: Text, greeting: Text = "Hello") {
+    show(f"{greeting}, {name}!")
+}
+
+# Usage
+greet("Alice")                    # "Hello, Alice!"
+greet("Bob", greeting: "Hi")      # "Hi, Bob!"
+```
+
+### Named Arguments
+
+Use `name: value` syntax to pass arguments by name:
+
+```razorforge
+routine create_rect(width: s32, height: s32, x: s32 = 0, y: s32 = 0) -> Rect {
+    return Rect { width, height, x, y }
+}
+
+# Usage with named arguments
+let r = create_rect(width: 100, height: 50, y: 10)
+```
+
+---
+
+## Generic Routines
+
+### Basic Generics
+
+```razorforge
+routine identity<T>(value: T) -> T {
+    return value
+}
+
+routine swap<T>(a: T, b: T) -> (T, T) {
+    return (b, a)
+}
+
+# Usage
+let x = identity<s32>(42)
+let (a, b) = swap<Text>("first", "second")
+```
+
+### Generic Constraints
+
+Use `where` clause to constrain generic types:
+
+```razorforge
+routine max<T>(a: T, b: T) -> T where T follows Comparable {
+    return if a > b then a else b
+}
+
+routine process<T>(data: T) where T: record {
+    # T must be a record type
+}
+
+routine convert<T, U>(value: T) -> U where T from U {
+    # T must inherit from U
+}
+```
+
+### Constraint Types
+
+| Constraint  | Syntax                    | Meaning               |
+|-------------|---------------------------|-----------------------|
+| Protocol    | `T follows Protocol`      | T implements Protocol |
+| Kind        | `T: record` / `T: entity` | T is a specific kind  |
+| Inheritance | `T from Base`             | T inherits from Base  |
+
+---
+
+## Lambda Expressions
+
+### Arrow Syntax
+
+```razorforge
+# Single parameter (no parens needed)
+let double = x => x * 2
+
+# Parenthesized single parameter
+let square = (x) => x * x
+
+# Multiple parameters
+let add = (a, b) => a + b
+
+# No parameters
+let get_value = () => 42
+```
+
+### Lambda with Type Annotations
+
+```razorforge
+let typed_add: Routine<(s32, s32), s32> = (a, b) => a + b
+```
+
+### Multi-line Lambdas
+
+```razorforge
+let process = (data) => {
+    let result = transform(data)
+    validate(result)
+    result  # Last expression is return value
+}
+```
+
+### Lambdas as Parameters
+
+```razorforge
+routine Iterator<T>.select<T, U>(transform: Routine<(T), U>) -> Iterator<U> {
+    # implementation
+}
+
+# Usage
+let numbers = [1, 2, 3, 4, 5]
+let doubled = numbers.select((x) => 2 * x)
+```
+
+---
+
+## External Routines (FFI)
+
+Declare external routines to link with C or other foreign code:
+
+### Basic External
+
+```razorforge
+external routine strlen(s: uaddr) -> uaddr
+```
+
+### With Calling Convention
+
+```razorforge
+external("C") routine malloc(size: u64) -> pointer
+external("C") routine free(ptr: pointer) -> void
+```
+
+### Generic External
+
+```razorforge
+external("C") routine generic_alloc<T>(size: u64) -> pointer where T: record
+external routine generic_free<T>(ptr: pointer) -> void where T: record
+```
+
+---
+
+## Special Routines
+
+### Constructor (`__create__`)
+
+Custom constructors for types:
+
+```razorforge
+routine Point.__create__(x: s32, y: s32) -> Point {
+    return Point { x, y }
+}
+
+# Failable constructor
+routine s64.__create__!(from_text: Text) -> s64 {
+    danger! {
+        return @parse_s64(from_text)
+    }
+}
+```
+
+### Destructor (`__destroy__`)
+
+Cleanup when entity is destroyed:
+
+```razorforge
+routine Buffer.__destroy__() {
+    danger! {
+        @free(me.data)
+    }
+}
+```
+
+### Copy (`copy`)
+
+Custom copy behavior:
+
+```razorforge
+routine Buffer.copy(other: Buffer) -> Buffer {
+    let new_buffer = Buffer.__create__(other.size)
+    # Copy data...
+    return new_buffer
+}
+```
+
+### Operator Overloads
+
+```razorforge
+routine Point.__add__(other: Point) -> Point {
+    return Point(x: me.x + other.x, y: me.y + other.y)
+}
+
+routine Point.__eq__(other: Point) -> bool {
+    return me.x == other.x and me.y == other.y
+}
+
+routine Point.__neg__() -> Point {
+    return Point(x: -me.x, y: -me.y)
+}
+```
+
+---
+
+## Routine Attributes
+
+### `@crash_only`
+
+Prevents generation of safe variants for `!` routines:
+
+```razorforge
+@crash_only
+routine internal_op!(value: s32) -> s32 {
+    if value < 0 {
+        throw ValueError("negative")
+    }
+    return value
+}
+```
+
+---
+
+## Return Statements
+
+### Explicit Return
+
+```razorforge
+routine add(a: s32, b: s32) -> s32 {
+    return a + b
+}
+```
+
+### Early Return
+
+```razorforge
+routine get_index(items: List<s32>, target: s32) -> s32 {
+    for (index, item) in items.enumerate() {
+        if item == target {
+            return index
+        }
+    }
+    absent
+}
+```
+
+### `absent` Return
+
+In `!` routines, use `absent` to indicate "not found":
+
+```razorforge
+routine get_item!(index: s32) -> Item {
+    unless 0 <= index < me.length {
+        absent
+    }
+    return me.items[index]
+}
+```
+
+---
+
+## Summary
+
+| Feature           | Syntax                       | Purpose               |
+|-------------------|------------------------------|-----------------------|
+| Basic routine     | `routine name() -> T`        | Standard function     |
+| Method            | `routine Type.name()`        | Instance method       |
+| `me` keyword      | `me.field`                   | Reference to instance |
+| Common routine    | `common routine Type.name()` | Entity-level static   |
+| Suspended routine | `suspended routine name()`   | Async function        |
+| Crashable         | `routine name!()`            | Can throw/absent      |
+| Generic           | `routine name<T>()`          | Type parameter        |
+| Constraint        | `where T follows P`          | Generic constraint    |
+| Lambda            | `x => x * 2`                 | Anonymous function    |
+| External          | `external routine name()`    | FFI declaration       |
+| Constructor       | `__create__`                 | Custom construction   |
+| Destructor        | `__destroy__`                | Cleanup on destroy    |
+| Operator          | `__add__`, `__eq__`, etc.    | Operator overload     |
+
+## See Also
+
+- [Pattern Matching](Pattern-Matching.md) - `!` routines and error handling patterns
+- [RazorForge Error Handling](RazorForge-Error-Handling.md) - Maybe, Result, Lookup types
+- [Generics](Generics.md) - Generic programming in depth
+- [RazorForge Protocols](RazorForge-Protocols.md) - Protocol definitions
+- [Suflae Routines](Suflae-Routines.md) - Suflae syntax comparison

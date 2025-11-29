@@ -1,0 +1,498 @@
+# Routines in Suflae
+
+## Overview
+
+Routines are the primary unit of computation in Suflae. They follow Python-like syntax with colons and indentation
+instead of braces. This document covers Suflae-specific syntax; the semantics are largely shared with RazorForge.
+
+For RazorForge routine syntax, see [RazorForge Routines](RazorForge-Routines.md).
+
+---
+
+## Basic Routine Syntax
+
+```suflae
+routine name(param1: Type1, param2: Type2) -> ReturnType:
+    # body
+    return value
+```
+
+### No Return Value
+
+Omit the return type or use `-> Blank`:
+
+```suflae
+routine log_message(msg: Text) -> Blank:
+    Console.show_line(msg)
+
+# Or omit return type (defaults to Blank)
+routine log_message(msg: Text):
+    Console.show_line(msg)
+```
+
+---
+
+## Methods
+
+Methods are routines associated with a type. Use `Type.method_name` syntax:
+
+```suflae
+record Point:
+    x: s32
+    y: s32
+
+routine Point.distance_to(other: Point) -> f64:
+    let dx = f64(me.x - other.x)
+    let dy = f64(me.y - other.y)
+    return (dx * dx + dy * dy).sqrt()
+
+routine Point.move_by(dx: s32, dy: s32):
+    me.x = me.x + dx
+    me.y = me.y + dy
+```
+
+### The `me` Keyword
+
+Inside a method, `me` refers to the instance the method is called on:
+
+```suflae
+routine Point.is_origin() -> bool:
+    return me.x == 0 and me.y == 0
+
+# Usage
+let p = Point(x: 0, y: 0)
+p.is_origin()  # true
+```
+
+---
+
+## Routine Variants
+
+### Regular Routine
+
+Standard routine declaration:
+
+```suflae
+routine calculate(a: s32, b: s32) -> s32:
+    return a + b
+```
+
+### Common Routine (Entity-level Static)
+
+`common routine` defines a routine at the entity level (like static methods):
+
+```suflae
+entity Counter:
+    var count: s32 = 0
+
+common routine Counter.create() -> Counter:
+    return Counter(count: 0)
+
+common routine Counter.from_value(initial: s32) -> Counter:
+    return Counter(count: initial)
+
+# Usage
+let c = Counter.create()  # Called on type, not instance
+```
+
+### Suspended Routine (Async)
+
+`suspended routine` marks an asynchronous routine:
+
+```suflae
+suspended routine fetch_data(url: Text) -> Text:
+    let response = waitfor http.get(url)
+    return response.body
+
+suspended routine main():
+    let data = waitfor fetch_data("https://api.example.com")
+    show(data)
+```
+
+---
+
+## Crashable Routines (`!` Suffix)
+
+The `!` suffix indicates a routine that has the potential to crash. This opens the `throw` and `absent` keywords:
+
+```suflae
+routine divide!(a: s32, b: s32) -> s32:
+    if b == 0:
+        throw DivisionByZeroError()
+    return a // b
+
+routine get_user!(id: u64) -> User:
+    unless database.has(id):
+        absent  # Value not found
+    return database.get(id)
+```
+
+### Compiler-Generated Variants
+
+Based on what keywords a `!` routine uses, the compiler generates safe variants:
+
+| Contains             | Generated Variants                |
+|----------------------|-----------------------------------|
+| `throw` only         | `try_` (Maybe), `check_` (Result) |
+| `absent` only        | `try_` (Maybe)                    |
+| `throw` AND `absent` | `try_` (Maybe), `find_` (Lookup)  |
+
+```suflae
+# User writes:
+routine divide!(a: s32, b: s32) -> s32:
+    if b == 0:
+        throw DivisionByZeroError()
+    return a // b
+
+# Compiler generates:
+# - try_divide(a, b) -> Maybe<s32>
+# - check_divide(a, b) -> Result<s32>
+```
+
+### `@crash_only` Attribute
+
+Use `@crash_only` to prevent the compiler from generating safe variants:
+
+```suflae
+@crash_only
+routine internal_divide!(a: s32, b: s32) -> s32:
+    if b == 0:
+        throw DivisionByZeroError()
+    return a // b
+# No try_/check_/find_ variants generated
+```
+
+---
+
+## Parameters
+
+### Required Parameters
+
+```suflae
+routine greet(name: Text, age: s32):
+    show(f"Hello {name}, you are {age}")
+```
+
+### Default Parameters
+
+```suflae
+routine greet(name: Text, greeting: Text = "Hello"):
+    show(f"{greeting}, {name}!")
+
+# Usage
+greet("Alice")                    # "Hello, Alice!"
+greet("Bob", greeting: "Hi")      # "Hi, Bob!"
+```
+
+### Named Arguments
+
+Use `name: value` syntax to pass arguments by name:
+
+```suflae
+routine create_rect(width: s32, height: s32, x: s32 = 0, y: s32 = 0) -> Rect:
+    return Rect { width, height, x, y }
+
+# Usage with named arguments
+let r = create_rect(width: 100, height: 50, y: 10)
+```
+
+---
+
+## Generic Routines
+
+### Basic Generics
+
+```suflae
+routine identity<T>(value: T) -> T:
+    return value
+
+routine swap<T>(a: T, b: T) -> (T, T):
+    return (b, a)
+
+# Usage
+let x = identity<s32>(42)
+let (a, b) = swap<Text>("first", "second")
+```
+
+### Generic Constraints
+
+Use `where` clause to constrain generic types:
+
+```suflae
+routine max<T>(a: T, b: T) -> T where T follows Comparable:
+    return if a > b then a else b
+
+routine process<T>(data: T) where T: record:
+    # T must be a record type
+
+routine convert<T, U>(value: T) -> U where T from U:
+    # T must inherit from U
+```
+
+### Constraint Types
+
+| Constraint       | Syntax                    | Meaning              |
+|------------------|---------------------------|----------------------|
+| Protocol/Feature | `T follows Feature`       | T implements Feature |
+| Kind             | `T: record` / `T: entity` | T is a specific kind |
+| Inheritance      | `T from Base`             | T inherits from Base |
+
+---
+
+## Lambda Expressions
+
+### Arrow Syntax
+
+```suflae
+# Single parameter (no parens needed)
+let double = x => x * 2
+
+# Parenthesized single parameter
+let square = (x) => x * x
+
+# Multiple parameters
+let add = (a, b) => a + b
+
+# No parameters
+let get_value = () => 42
+```
+
+### Lambda with Type Annotations
+
+```suflae
+let typed_add = (a: s32, b: s32) -> s32 => a + b
+```
+
+### Multi-line Lambdas
+
+```suflae
+let process = (data) =>:
+    let result = transform(data)
+    validate(result)
+    result  # Last expression is return value
+```
+
+### Lambdas as Parameters
+
+```suflae
+routine Iterator<T>.select<T, U>(transform: Routine<(T), U>) -> Iterator<U>:
+    # implementation
+
+# Usage
+let numbers = [1, 2, 3, 4, 5]
+let doubled = numbers.select(x => x * 2)
+```
+
+---
+
+## External Routines (FFI)
+
+Declare external routines to link with C or other foreign code:
+
+### Basic External
+
+```suflae
+external routine strlen(s: uaddr) -> uaddr
+```
+
+### With Calling Convention
+
+```suflae
+external("C") routine malloc(size: u64) -> pointer
+external("C") routine free(ptr: pointer) -> void
+```
+
+### Generic External
+
+```suflae
+external("C") routine generic_alloc<T>(size: u64) -> pointer where T: record
+external routine generic_free<T>(ptr: pointer) -> void where T: record
+```
+
+---
+
+## Special Routines
+
+### Constructor (`__create__`)
+
+Custom constructors for types:
+
+```suflae
+routine Point.__create__(x: s32, y: s32) -> Point:
+    return Point(x, y)
+
+public routine Animal.__create__(name: Text, species: Text) -> Animal:
+    me.name = name
+    me.species = species
+    return me
+```
+
+### Destructor (`__destroy__`)
+
+Cleanup when entity is destroyed:
+
+```suflae
+routine Buffer.__destroy__():
+    danger!:
+        @free(me.data)
+```
+
+### Copy (`__copy__`)
+
+Custom copy behavior:
+
+```suflae
+routine Buffer.__copy__(other: Buffer) -> Buffer:
+    let new_buffer = Buffer.__create__(other.size)
+    # Copy data...
+    return new_buffer
+```
+
+### Operator Overloads
+
+```suflae
+routine Point.__add__(other: Point) -> Point:
+    return Point(x: me.x + other.x, y: me.y + other.y)
+
+routine Point.__eq__(other: Point) -> bool:
+    return me.x == other.x and me.y == other.y
+
+routine Point.__neg__() -> Point:
+    return Point(x: -me.x, y: -me.y)
+```
+
+---
+
+## Visibility Modifiers
+
+Suflae uses visibility modifiers before routines:
+
+```suflae
+entity Animal:
+    var name: Text
+
+    # Public method
+    public routine speak() -> Text:
+        return f"{me.name} makes a sound"
+
+    # Private helper
+    private routine internal_process():
+        # ...
+
+    # Family-visible (subclasses)
+    public(family) routine protected_method():
+        # ...
+```
+
+---
+
+## Routine Attributes
+
+### `@crash_only`
+
+Prevents generation of safe variants for `!` routines:
+
+```suflae
+@crash_only
+routine internal_op!(value: s32) -> s32:
+    if value < 0:
+        throw ValueError("negative")
+    return value
+```
+
+---
+
+## Return Statements
+
+### Explicit Return
+
+```suflae
+routine add(a: s32, b: s32) -> s32:
+    return a + b
+```
+
+### Early Return
+
+```suflae
+routine get_index!(items: List<s32>, target: s32) -> s32:
+    for (index, item) in items.enumerate():
+        if item == target:
+            return index
+    absent
+```
+
+### `absent` Return
+
+In `!` routines, use `absent` to indicate "not found":
+
+```suflae
+routine get_item!(index: s32) -> Item:
+    unless index >= 0 and index < me.length:
+        absent
+    return me.items[index]
+```
+
+---
+
+## Exception Handling in Routines
+
+Suflae supports `try`/`catch`/`finally` for exception handling:
+
+```suflae
+routine safe_divide(a: s32, b: s32) -> s32:
+    try:
+        return a // b
+    catch DivisionByZeroError as e:
+        show(f"Error: {e.message}")
+        return 0
+
+routine process_file(path: Text) -> Text:
+    try:
+        let file = open(path)
+        return file.read_all()
+    catch FileNotFoundError:
+        return "File not found"
+    finally:
+        # Cleanup code
+        pass
+```
+
+---
+
+## Comparison with RazorForge
+
+| Feature            | Suflae                       | RazorForge        |
+|--------------------|------------------------------|-------------------|
+| Block delimiter    | Colon + indentation          | Braces `{}`       |
+| No return type     | `-> None` or omit            | `-> void` or omit |
+| Else-if            | `elif`                       | `elseif`          |
+| Exception handling | `try`/`catch`/`finally`      | Result-based      |
+| Visibility         | `public`, `private` keywords | Same              |
+
+---
+
+## Summary
+
+| Feature           | Syntax                        | Purpose               |
+|-------------------|-------------------------------|-----------------------|
+| Basic routine     | `routine name() -> T:`        | Standard function     |
+| Method            | `routine Type.name():`        | Instance method       |
+| `me` keyword      | `me.field`                    | Reference to instance |
+| Common routine    | `common routine Type.name():` | Entity-level static   |
+| Suspended routine | `suspended routine name():`   | Async function        |
+| Crashable         | `routine name!():`            | Can throw/absent      |
+| Generic           | `routine name<T>():`          | Type parameter        |
+| Constraint        | `where T follows P`           | Generic constraint    |
+| Lambda            | `x => x * 2`                  | Anonymous function    |
+| External          | `external routine name()`     | FFI declaration       |
+| Constructor       | `__create__`                  | Custom construction   |
+| Destructor        | `__destroy__`                 | Cleanup on destroy    |
+| Operator          | `__add__`, `__eq__`, etc.     | Operator overload     |
+
+## See Also
+
+- [RazorForge Routines](RazorForge-Routines.md) - RazorForge syntax comparison
+- [Pattern Matching](Pattern-Matching.md) - `!` routines and error handling patterns
+- [Suflae Error Handling](Suflae-Error-Handling.md) - Exception handling
+- [Generics](Generics.md) - Generic programming in depth
+- [Suflae Control Flow](Suflae-Control-Flow.md) - Control flow statements
