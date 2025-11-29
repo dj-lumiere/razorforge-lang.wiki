@@ -2,7 +2,7 @@
 
 Console I/O operations use three distinct routines for the three standard streams:
 
-- `input()`—Get from console input, stdin equivalent
+- `get_*()`—Get from console input, stdin equivalent
 - `show()`—Show into the console window, stdout equivalent
 - `alert()`—Alert into the console window, stderr equivalent
 
