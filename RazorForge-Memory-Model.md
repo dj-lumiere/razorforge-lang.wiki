@@ -321,7 +321,7 @@ when weak.try_recover() {
 
 These bypass all safety mechanisms:
 
-- ⚠️ **`Snatched<T>`** (from `.snatch()` in `danger!` blocks) – Raw reference with no safety checks, use 
+- ⚠️ **`Snatched<T>`** (from `.snatch()` in `danger!` blocks) – Raw reference with no safety checks, use
   `reveal_as<T>()` to access
 
 **Properties:**

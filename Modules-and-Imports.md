@@ -71,14 +71,14 @@ import namespace/TypeName
 
 Examples:
 
-| Import Path                 | Description                          |
-|-----------------------------|--------------------------------------|
-| `Collections/List`          | List collection                      |
-| `Text/Text`                 | Text type                            |
-| `memory/DynamicSlice`       | Dynamic slice from memory namespace  |
-| `ErrorHandling/Maybe`       | Maybe type from error handling       |
-| `ErrorHandling/Result`      | Result type from error handling      |
-| `core/Integral`             | Integral protocol                    |
+| Import Path            | Description                         |
+|------------------------|-------------------------------------|
+| `Collections/List`     | List collection                     |
+| `Text/Text`            | Text type                           |
+| `memory/DynamicSlice`  | Dynamic slice from memory namespace |
+| `ErrorHandling/Maybe`  | Maybe type from error handling      |
+| `ErrorHandling/Result` | Result type from error handling     |
+| `core/Integral`        | Integral protocol                   |
 
 ---
 
@@ -102,7 +102,8 @@ routine RuntimeError.crash_message() -> Text {
 
 ### Namespace vs Folder Structure
 
-By default, the folder structure determines the namespace. However, a `namespace` declaration **overrides** the folder path:
+By default, the folder structure determines the namespace. However, a `namespace` declaration **overrides** the folder
+path:
 
 ```razorforge
 # File: builtin/Collections/List.rf
@@ -119,6 +120,7 @@ namespace Collections    # Override! Import as Collections/OldList, NOT internal
 ### Key Rule
 
 The **namespace declaration takes priority**. If a file declares `namespace Foo`, then:
+
 - Import path is `Foo/TypeName`
 - The physical file location doesn't matter for imports
 - The original folder path (`internal/helpers/OldList`) becomes inaccessible
@@ -285,13 +287,13 @@ For import "Collections/List":
 
 Each `.rf` (RazorForge) or `.sf` (Suflae) file typically corresponds to one module:
 
-| File Path                      | Namespace Declaration | Import Path          |
-|--------------------------------|-----------------------|----------------------|
-| `builtin/Collections/List.rf`  | (none)                | `Collections/List`   |
-| `builtin/Collections/List.rf`  | `namespace Collections` | `Collections/List` |
-| `builtin/internal/OldList.rf`  | `namespace Collections` | `Collections/OldList` |
-| `src/MyModule.rf`              | (none)                | `MyModule`           |
-| `src/Utils/Helper.rf`          | `namespace Utils`     | `Utils/Helper`       |
+| File Path                     | Namespace Declaration   | Import Path           |
+|-------------------------------|-------------------------|-----------------------|
+| `builtin/Collections/List.rf` | (none)                  | `Collections/List`    |
+| `builtin/Collections/List.rf` | `namespace Collections` | `Collections/List`    |
+| `builtin/internal/OldList.rf` | `namespace Collections` | `Collections/OldList` |
+| `src/MyModule.rf`             | (none)                  | `MyModule`            |
+| `src/Utils/Helper.rf`         | `namespace Utils`       | `Utils/Helper`        |
 
 ---
 
@@ -424,16 +426,16 @@ routine main() {
 
 ## Summary
 
-| Feature              | Syntax                           | Purpose                            |
-|----------------------|----------------------------------|------------------------------------|
-| Basic import         | `import Namespace/Type`          | Import a type                      |
-| Import with alias    | `import Namespace/Type as Alias` | Import under different name        |
-| Selective imports    | `import Namespace/{A, B, C}`     | Import multiple types              |
-| Namespace            | `namespace Name`                 | Declare file's namespace           |
-| Qualified name       | `Namespace.routine()`            | Define/call namespaced routine     |
-| Type alias           | `define A as B`                  | Create type alias                  |
-| Public export        | `public`                         | Make item accessible to importers  |
-| Private              | `private`                        | Restrict to current file           |
+| Feature           | Syntax                           | Purpose                           |
+|-------------------|----------------------------------|-----------------------------------|
+| Basic import      | `import Namespace/Type`          | Import a type                     |
+| Import with alias | `import Namespace/Type as Alias` | Import under different name       |
+| Selective imports | `import Namespace/{A, B, C}`     | Import multiple types             |
+| Namespace         | `namespace Name`                 | Declare file's namespace          |
+| Qualified name    | `Namespace.routine()`            | Define/call namespaced routine    |
+| Type alias        | `define A as B`                  | Create type alias                 |
+| Public export     | `public`                         | Make item accessible to importers |
+| Private           | `private`                        | Restrict to current file          |
 
 ## Key Rules
 

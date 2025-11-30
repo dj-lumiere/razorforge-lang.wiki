@@ -148,7 +148,8 @@ when event {
 }
 ```
 
-For detailed pattern matching with `Maybe<T>`, `Result<T>`, and `Lookup<T>`, see [Pattern Matching](Pattern-Matching.md).
+For detailed pattern matching with `Maybe<T>`, `Result<T>`, and `Lookup<T>`,
+see [Pattern Matching](Pattern-Matching.md).
 
 ---
 

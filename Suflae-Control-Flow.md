@@ -142,7 +142,8 @@ let result = when value:
     else => default()
 ```
 
-For detailed pattern matching with `Maybe<T>`, `Result<T>`, and `Lookup<T>`, see [Pattern Matching](Pattern-Matching.md).
+For detailed pattern matching with `Maybe<T>`, `Result<T>`, and `Lookup<T>`,
+see [Pattern Matching](Pattern-Matching.md).
 
 ---
 
@@ -288,7 +289,8 @@ routine get_user!(id: Integer) -> User:
 # - If also has throw: find_get_user(id) -> Lookup<User>
 ```
 
-When `absent` is used in a `!` function, it triggers compiler generation of `try_` (and `find_` if `throw` is also present). See [Suflae Error Handling](Suflae-Error-Handling.md) for details.
+When `absent` is used in a `!` function, it triggers compiler generation of `try_` (and `find_` if `throw` is also
+present). See [Suflae Error Handling](Suflae-Error-Handling.md) for details.
 
 ### `crash!`
 
@@ -431,7 +433,8 @@ routine validate_input():
     pass
 ```
 
-**Note:** Users write `!` functions with `throw` and/or `absent`. The compiler generates the prefixed variants automatically. See [Suflae Error Handling](Suflae-Error-Handling.md) for details.
+**Note:** Users write `!` functions with `throw` and/or `absent`. The compiler generates the prefixed variants
+automatically. See [Suflae Error Handling](Suflae-Error-Handling.md) for details.
 
 ---
 
@@ -523,40 +526,40 @@ suspended routine process_file(path: Text):
 
 ## Summary
 
-| Construct          | Purpose                     | Notes                       |
-|--------------------|-----------------------------|-----------------------------|
-| `if`/`elseif`/`else`  | Conditional execution    | Uses colons and indentation |
-| `unless`           | Inverted conditional        | Supports `else`             |
-| `when`             | Pattern matching            | Exhaustive by default       |
-| `loop`             | Infinite loop               | Use `break` to exit         |
-| `while`            | Conditional loop            | Checks before each iter     |
-| `for`              | Iteration                   | `to` exclusive, `through` inclusive |
-| `break`/`continue` | Loop control                | No labeled loops            |
-| `else` on loops    | Runs if no break            | Python-style                |
-| `return`           | Exit routine with value     |                             |
-| `absent`           | Exit routine with None      | Value not found             |
-| `stop!`            | Terminate with error        | Unrecoverable crash         |
-| `verify!`          | Assert condition            | Crashes if false            |
-| `breach!`          | Mark unreachable code       | Crashes if reached          |
-| `try`/`catch`      | Exception handling          | Suflae-only                 |
-| `finally`          | Cleanup after try           | Always runs                 |
-| `raise`            | Throw exception             | Suflae-only                 |
-| `using`            | Resource management         | Only cleanup mechanism      |
-| `suspended`        | Async routine               | Use with `waitfor`          |
-| `waitfor`          | Await async operation       | Blocks until complete       |
+| Construct            | Purpose                 | Notes                               |
+|----------------------|-------------------------|-------------------------------------|
+| `if`/`elseif`/`else` | Conditional execution   | Uses colons and indentation         |
+| `unless`             | Inverted conditional    | Supports `else`                     |
+| `when`               | Pattern matching        | Exhaustive by default               |
+| `loop`               | Infinite loop           | Use `break` to exit                 |
+| `while`              | Conditional loop        | Checks before each iter             |
+| `for`                | Iteration               | `to` exclusive, `through` inclusive |
+| `break`/`continue`   | Loop control            | No labeled loops                    |
+| `else` on loops      | Runs if no break        | Python-style                        |
+| `return`             | Exit routine with value |                                     |
+| `absent`             | Exit routine with None  | Value not found                     |
+| `stop!`              | Terminate with error    | Unrecoverable crash                 |
+| `verify!`            | Assert condition        | Crashes if false                    |
+| `breach!`            | Mark unreachable code   | Crashes if reached                  |
+| `try`/`catch`        | Exception handling      | Suflae-only                         |
+| `finally`            | Cleanup after try       | Always runs                         |
+| `raise`              | Throw exception         | Suflae-only                         |
+| `using`              | Resource management     | Only cleanup mechanism              |
+| `suspended`          | Async routine           | Use with `waitfor`                  |
+| `waitfor`            | Await async operation   | Blocks until complete               |
 
 ## Comparison with RazorForge
 
-| Feature                | Suflae                   | RazorForge                      |
-|------------------------|--------------------------|---------------------------------|
-| Error handling         | `try`/`catch`/`finally`  | `Result<T>` + `?` operator      |
-| Memory management      | Automatic (GC-assisted)  | Explicit (Theatrical Model)     |
-| Syntax style           | Python-like (colons)     | C-like (braces)                 |
-| Else-if keyword        | `elseif`                 | `elseif`                        |
-| Async                  | `suspended` + `waitfor`  | Threads + `seizing`/`observing` |
-| Concurrency            | Green threads + channels | OS threads + explicit locks     |
-| Labeled loops          | No                       | No                              |
-| Resource cleanup       | `using` only             | `using` only                    |
+| Feature           | Suflae                   | RazorForge                      |
+|-------------------|--------------------------|---------------------------------|
+| Error handling    | `try`/`catch`/`finally`  | `Result<T>` + `?` operator      |
+| Memory management | Automatic (GC-assisted)  | Explicit (Theatrical Model)     |
+| Syntax style      | Python-like (colons)     | C-like (braces)                 |
+| Else-if keyword   | `elseif`                 | `elseif`                        |
+| Async             | `suspended` + `waitfor`  | Threads + `seizing`/`observing` |
+| Concurrency       | Green threads + channels | OS threads + explicit locks     |
+| Labeled loops     | No                       | No                              |
+| Resource cleanup  | `using` only             | `using` only                    |
 
 ## See Also
 

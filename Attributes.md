@@ -70,11 +70,11 @@ Use `@crash_only` for internal operations where you don't want to expose safe va
 
 Routines that contain calls to unrecoverable intrinsics are implicitly treated as `@crash_only`:
 
-| Intrinsic | Purpose | Error Type |
-|-----------|---------|------------|
-| `stop!(message?)` | User-initiated termination | `UserTerminationError` |
-| `breach!(message?)` | Logic breach (unreachable code) | `LogicBreachedError` |
-| `verify!(condition, message?)` | Assertion/verification failure | `VerificationFailedError` |
+| Intrinsic                      | Purpose                         | Error Type                |
+|--------------------------------|---------------------------------|---------------------------|
+| `stop!(message?)`              | User-initiated termination      | `UserTerminationError`    |
+| `breach!(message?)`            | Logic breach (unreachable code) | `LogicBreachedError`      |
+| `verify!(condition, message?)` | Assertion/verification failure  | `VerificationFailedError` |
 
 These intrinsics represent unrecoverable errors that cannot be safely wrapped in `try_`/`check_`/`find_` variants:
 
