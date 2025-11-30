@@ -164,7 +164,7 @@ entity Person {
     }
 }
 
-let person = Person("Alice", 30)
+let person = Person(name: "Alice", age: 30)
 ```
 
 ### Destruction
@@ -176,11 +176,11 @@ entity FileHandle {
     fd: cint
     
     routine __create__(path: Text) {
-        self.fd = open(path.as_cstr())
+        me.fd = open(path.as_cstr())
     }
-    
+
     private routine __destroy__() {
-        close(self.fd)
+        close(me.fd)
     }
 }
 
@@ -245,7 +245,7 @@ Use `###` for documentation:
 ### Example:
 ###   factorial(5)  # Returns 120
 routine factorial(n: s32) -> s32 {
-    when n <= 0 {
+    if n <= 0 {
         # n <= 0 is true, the value is always 1
         return 1
     }
@@ -514,6 +514,156 @@ items.select((x) => x * 2)
 ### Exceptions
 
 - Single-parameter routines
+
+## Error Handling Style
+
+### Use Prefixed Functions
+
+The compiler automatically generates `try_`, `check_`, and `find_` versions of `!` routines. Never manually create these:
+
+```razorforge
+# ❌ WRONG - Don't manually create prefixed versions
+routine divide!(a: s32, b: s32) -> s32 { ... }
+routine try_divide(a: s32, b: s32) -> Maybe<s32> { ... }  # DON'T DO THIS
+
+# ✅ RIGHT - Just define the ! routine, compiler generates the rest
+routine divide!(a: s32, b: s32) -> s32 {
+    if b == 0 {
+        throw DivisionByZero()
+    }
+    return a // b
+}
+
+# Compiler automatically generates:
+# - try_divide(a: s32, b: s32) -> Maybe<s32>
+# - check_divide(a: s32, b: s32) -> Result<s32> (if only throw keyword is present)
+# - find_divide(a: s32, b: s32) -> Lookup<s32> (if both throw and absent keywords are present)
+```
+
+### Pattern Match Unhappy Path First (Enforced)
+
+The compiler enforces unhappy-path-first ordering for `Result<T>` and `Lookup<T>`. The required order is:
+
+**Specific Errors → Crashable → None → Value**
+
+#### Result<T> Ordering
+
+```razorforge
+# ✅ Correct - specific errors, then Crashable, then value
+when check_parse(input) {
+    is ParseError e => handle_parse(e)
+    is ValidationError e => handle_validation(e)
+    is Crashable e => handle_any(e)    # Catch-all error must be last error branch
+    else v => process(v)               # Value must be last
+}
+
+# ✅ Correct - simple case
+when check_parse(input) {
+    is Crashable e => return handle_error(e)
+    else value => process(value)
+}
+
+# ❌ Compile Error - value before error
+when check_parse(input) {
+    is s32 value => process(value)
+    is Crashable e => handle_error(e)  # Error: errors must come before value
+}
+
+# ❌ Compile Error - Crashable before specific error (unreachable code)
+when check_parse(input) {
+    is Crashable e => handle_any(e)    # Error: Crashable must be last error branch
+    is ParseError e => handle_parse(e) # This would be unreachable!
+    else v => process(v)
+}
+```
+
+#### Lookup<T> Ordering
+
+```razorforge
+# ✅ Correct - errors, then None, then value
+when find_user(id) {
+    is DatabaseError e => handle_db_error(e)
+    is Crashable e => handle_error(e)  # Catch-all error
+    is None => handle_not_found()      # Absent case
+    else u => process(u)               # Value must be last
+}
+
+# ❌ Compile Error - None after value
+when find_user(id) {
+    is Crashable e => handle_error(e)
+    else u => process(u)
+    is None => handle_not_found()      # Error: None must come before value
+}
+
+# ❌ Compile Error - value before None
+when find_user(id) {
+    is Crashable e => handle_error(e)
+    is User u => process(u)            # Error: value must come after None
+    is None => handle_not_found()
+}
+```
+
+#### Maybe<T> - No Enforcement
+
+`Maybe<T>` has only two branches (`None | T`), so ordering is not enforced:
+
+```razorforge
+# Both are acceptable for Maybe<T>
+when try_get(key) {
+    is None => handle_missing()
+    else v => process(v)
+}
+```
+
+### Name `!` Routines Clearly
+
+The `!` suffix should describe what can go wrong:
+
+```razorforge
+# ✅ GOOD - Clear what can crash
+routine get_item!(index: s32) -> Item { ... }      # Out of bounds
+routine parse!(text: Text) -> s32 { ... }          # Invalid format
+routine open!(path: Text) -> File { ... }          # File not found
+
+# ❌ BAD - Unclear failure mode
+routine do_thing!() -> Result { ... }              # What fails?
+```
+
+## Scoped Access Style
+
+### Avoid Scoped Access for Inlinable Operations
+
+Don't use `viewing`/`hijacking` for simple, one-line operations:
+
+```razorforge
+# ❌ WRONG - Overkill for simple read
+viewing data as d {
+    return d.count
+}
+
+# ✅ RIGHT - Just access directly if inlinable
+return data.count
+
+# ❌ WRONG - Overkill for simple write
+hijacking buffer as b {
+    b.clear()
+}
+
+# ✅ RIGHT - Direct call
+buffer.clear()
+```
+
+### Use Scoped Access for Multi-Step Operations
+
+```razorforge
+# ✅ RIGHT - Multiple operations need scoped access
+hijacking buffer as b {
+    b.clear()
+    b.append(header)
+    b.append(body)
+    b.finalize()
+}
+```
 
 ## Design Rationale
 

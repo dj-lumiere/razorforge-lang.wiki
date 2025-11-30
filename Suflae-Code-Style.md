@@ -29,6 +29,30 @@ routine calculate_total(items: List<Item>) -> Integer:
 1. **NEVER USE "`try_`", "`check_`", "`find_`" prefix for your routines name, as they will be used for error handling
    functions.**
 
+### Constants
+
+Use SCREAMING_SNAKE_CASE for `preset` (compile-time constants):
+
+```suflae
+preset MAX_CONNECTIONS = 100
+preset DEFAULT_TIMEOUT = 30s  # Duration literal
+preset PI = 3.14159265359     # May be precalculated at compile time
+```
+
+**`preset` vs `let`:**
+
+- `preset` - Compile-time constant (may be precalculated), immutable
+- `let` - Runtime/compile-time binding, prevents rebinding
+
+### Global Variables
+
+Use SCREAMING_SNAKE_CASE for globals:
+
+```suflae
+global let SYSTEM_LOGGER = SystemLogger(log_count: 0)
+global let HARDWARE_CONFIG = HardwareConfig()
+```
+
 ### Types and Entities
 
 Use PascalCase:
@@ -115,7 +139,7 @@ entity Person:
         me.name = name
         me.age = age
 
-let person = Person("Alice", 30)
+let person = Person(name: "Alice", age: 30)
 ```
 
 ## routine Documentation
@@ -181,14 +205,14 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 ```suflae
 # Allowed for pattern matching ONLY
 when value:
-    is None => show("Nothing"),
-    is Integer i => show(f"Number: {i}"),
-    is Text t => show(f"Text: {t}"),
-    else => show("Unknown")
+    is None => Console.show("Nothing")
+    is Integer i => Console.show(f"Number: {i}")
+    is Text t => Console.show(f"Text: {t}")
+    else => Console.show("Unknown")
 
-# Or with match
+# Or with result handling
 when result:
-    is Error e => handle_error(e),
+    is Error e => handle_error(e)
     else s => process(s)
 ```
 
@@ -199,20 +223,20 @@ Single-line pattern matching is **disallowed** if it exceeds 79 characters per l
 ```suflae
 # ❌ WRONG - Line too long (exceeds 79 chars)
 when value:
-    is VeryLongTypeName x => process_with_very_long_function_name(x, additional_parameter),
-    else => show("Unknown")
+    is VeryLongTypeName x => process_with_very_long_function_name(x: x, param: additional_parameter)
+    else => Console.show("Unknown")
 
 # ✅ RIGHT - Use multi-line syntax for long expressions
 when value:
     is VeryLongTypeName x:
-        process_with_very_long_function_name(x, additional_parameter)
+        process_with_very_long_function_name(x: x, param: additional_parameter)
     else:
-        show("Unknown")
+        Console.show("Unknown")
 
 # ✅ ALSO RIGHT - Break into helper function
 when value:
-    is VeryLongTypeName x => process_value(x),
-    else => show("Unknown")
+    is VeryLongTypeName x => process_value(x)
+    else => Console.show("Unknown")
 ```
 
 **Rule**: If a single-line pattern exceeds 79 characters, use block syntax (`:` with indentation).
@@ -227,7 +251,7 @@ when data:
         let combined = merge(processed, c)
         return combined
     
-    is SimpleType s => return s * 2  # Can mix styles
+    is SimpleType s => return s * 2
 ```
 
 ### Method Chaining for Conversions
@@ -238,7 +262,7 @@ Single-argument methods can be chained:
 let data = List<Integer>()
 let shared = data.push(123)
 let text = "42"
-let num = text.Integer()        # Parse to Integer
+let num = text.Integer!()       # Parse to Integer (can crash)
 ```
 
 Multi-argument methods with `forward` parameter:
@@ -248,7 +272,7 @@ routine Integer(forward a: Text, base: Integer) -> Integer:
     # Parse with base
     return @native.parse_int(text: a, base: base)
 
-"42".Integer(base: 16) # "42" goes first due to 'forward'
+"42".Integer!(base: 16) # "42" goes first due to 'forward'
 ```
 
 ## Method Chaining
@@ -259,13 +283,13 @@ Method chaining should have **no more than one method call per line**:
 
 ```suflae
 # ❌ WRONG - Multiple methods on one line
-result = data.where(predicate).select(transform).accumulate(start: 0, with: (acc, x) => acc + x)
+result = data.where(predicate).select(transform).accumulate(start: 0, with: combine)
 
 # ✅ RIGHT - One method per line with leading dot
 result = data
     .where(predicate)
     .select(transform)
-    .accumulate(combine)
+    .accumulate(start: 0, with: combine)
 
 # ✅ ALSO RIGHT - Short chains (2 methods) can stay on one line if under 79 chars
 result = data.where(is_valid)
@@ -424,8 +448,6 @@ entity Worker:
 shared let worker = Worker()  # Used as actor
 
 # ✅ GOOD - Delegate blocking work
-
-
 entity Worker:
     routine task():
         let result = expensive_blocking_call()
@@ -461,6 +483,116 @@ entity GoodActor:
         me.count += 1
 
 shared let good = GoodActor(count: 0)  # State protected by message passing
+```
+
+## Error Handling Style
+
+### Use Prefixed Functions
+
+The compiler automatically generates `try_`, `check_`, and `find_` versions of `!` routines. Never manually create these:
+
+```suflae
+# ❌ WRONG - Don't manually create prefixed versions
+routine divide!(divisor: Integer, dividend: Integer) -> Integer:
+    ...
+routine try_divide(divisor: Integer, dividend: Integer) -> Integer?:  # DON'T DO THIS
+    ...
+
+# ✅ RIGHT - Just define the ! routine, compiler generates the rest
+routine divide!(divisor: Integer, dividend: Integer) -> Integer:
+    if dividend == 0:
+        throw DivisionByZero()
+    return divisor // dividend
+
+# Compiler automatically generates:
+# - try_divide(divisor: Integer, dividend: Integer) -> Integer?
+# - check_divide(divisor: Integer, dividend: Integer) -> Result<Integer> (if only throw is present)
+# - find_divide(divisor: Integer, dividend: Integer) -> Lookup<Integer> (if both throw and absent are present)
+```
+
+### Pattern Match Unhappy Path First (Enforced)
+
+The compiler enforces unhappy-path-first ordering for `Result<T>` and `Lookup<T>`. The required order is:
+
+**Specific Errors → Crashable → None → Value**
+
+#### Result<T> Ordering
+
+```suflae
+# ✅ Correct - specific errors, then Crashable, then value
+when check_parse(input):
+    is ParseError e => handle_parse(e)
+    is ValidationError e => handle_validation(e)
+    is Crashable e => handle_any(e)    # Catch-all error must be last error branch
+    else v => process(v)               # Value must be last
+
+# ✅ Correct - simple case
+when check_parse(input):
+    is Crashable e => return handle_error(e)
+    else value => process(value)
+
+# ❌ Compile Error - value before error
+when check_parse(input):
+    is Integer value => process(value)
+    is Crashable e => handle_error(e)  # Error: errors must come before value
+
+# ❌ Compile Error - Crashable before specific error (unreachable code)
+when check_parse(input):
+    is Crashable e => handle_any(e)    # Error: Crashable must be last error branch
+    is ParseError e => handle_parse(e) # This would be unreachable!
+    else v => process(v)
+```
+
+#### Lookup<T> Ordering
+
+```suflae
+# ✅ Correct - errors, then None, then value
+when find_user(id):
+    is DatabaseError e => handle_db_error(e)
+    is Crashable e => handle_error(e)  # Catch-all error
+    is None => handle_not_found()      # Absent case
+    else u => process(u)               # Value must be last
+
+# ❌ Compile Error - None after value
+when find_user(id):
+    is Crashable e => handle_error(e)
+    else u => process(u)
+    is None => handle_not_found()      # Error: None must come before value
+
+# ❌ Compile Error - value before None
+when find_user(id):
+    is Crashable e => handle_error(e)
+    is User u => process(u)            # Error: value must come after None
+    is None => handle_not_found()
+```
+
+#### Maybe<T> - No Enforcement
+
+`Maybe<T>` has only two branches (`None | T`), so ordering is not enforced:
+
+```suflae
+# Both are acceptable for Maybe<T>
+when try_get(key):
+    is None => handle_missing()
+    else v => process(v)
+```
+
+### Name `!` Routines Clearly
+
+The `!` suffix should describe what can go wrong:
+
+```suflae
+# ✅ GOOD - Clear what can crash
+routine get_item!(index: Integer) -> Item:
+    ...
+routine parse!(text: Text) -> Integer:
+    ...
+routine open!(path: Text) -> File:
+    ...
+
+# ❌ BAD - Unclear failure mode
+routine do_thing!() -> Result:
+    ...
 ```
 
 ## Design Rationale
