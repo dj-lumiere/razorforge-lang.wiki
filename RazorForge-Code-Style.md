@@ -21,6 +21,7 @@ let total_count = 42
 
 routine calculate_total(items: List<Item>) -> s32 {
     # Calculate sum
+    return items.sum(by: x => x.value)
 }
 ```
 
@@ -75,7 +76,7 @@ Use `!` for operations that can crash:
 ```razorforge
 list.get_item!(index)     # Can crash if out of bounds
 file.read!()         # Can crash on I/O error
-divide!(a, b)        # Can crash on divide by zero
+divide!(divisor: a, dividend: b)        # Can crash on divide by zero
 ```
 
 ## Type Conversions
@@ -90,6 +91,9 @@ let value = me.byte_value as u32
 
 # Right - Constructor form
 let value = u32(me.byte_value)
+
+# If the constructor can crash, just add ! to the routine name.
+let value2 = u32!(123u64)
 ```
 
 ### Record and Entity Constructors
@@ -188,13 +192,17 @@ let file = FileHandle("data.txt")  # Calls FileHandle.__create__
 
 ### No Single-Line Branches
 
-Always use blocks for branches:
+Always use braces with proper block syntax:
 
 ```razorforge
-# Wrong
+# ❌ WRONG - No braces (not allowed, unlike C/C++/Rust)
+if condition
+    do_something()
+
+# ❌ WRONG - Single line
 if condition { do_something() }
 
-# Right
+# ✅ RIGHT - Braces with block
 if condition {
     do_something()
 }
@@ -208,7 +216,7 @@ Single-argument methods can be chained:
 let data = List<s32>()
 let retained = data.retain()  # Convert to Retained<List<s32>>
 let text = "42"
-let num = text.s32()            # Parse to s32
+let num = text.s32!()         # Parse to s32
 ```
 
 Multi-argument methods with `forward` parameter:
@@ -216,8 +224,9 @@ Multi-argument methods with `forward` parameter:
 ```razorforge
 common routine s32(forward a: Text, base: s32) -> s32 {
     # Parse with base
+    return @native.parse_int(text: a, base: base)
 }
-let hex = "FF".s32(base: 16)  # "FF" goes first due to 'forward'
+let hex = "FF".s32!(base: 16)  # "FF" goes first due to 'forward'
 ```
 
 ## routine Documentation
@@ -237,7 +246,8 @@ Use `###` for documentation:
 ###   factorial(5)  # Returns 120
 routine factorial(n: s32) -> s32 {
     when n <= 0 {
-        is true => return 1
+        # n <= 0 is true, the value is always 1
+        return 1
     }
     return n * factorial(n - 1)
 }
@@ -286,15 +296,15 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 ```razorforge
 # Allowed for pattern matching ONLY
 when value {
-    is None => show("Nothing"),
-    is s32 i => show("Number: {i}"),
-    is Text t => show("Text: {t}"),
+    is None => show("Nothing")
+    is s32 i => show("Number: {i}")
+    is Text t => show("Text: {t}")
     else => show("Unknown")
 }
 
 # Or with result handling
 when result {
-    is Error e => handle_error(e),
+    is Error e => handle_error(e)
     else s => process(s)
 }
 ```
@@ -308,7 +318,7 @@ when data {
         let processed = transform(a, b)
         let combined = merge(processed, c)
         return combined
-    },
+    }
     is SimpleType s => return s * 2  # Can mix styles
 }
 ```
@@ -361,8 +371,6 @@ viewing a as av {
         }
     }
 }
-
-# Note: Use this sparingly - usually better to nest for clarity
 ```
 
 ### When to Use Each Pattern
@@ -390,17 +398,14 @@ viewing a as av {
 
 # Prefer extracting to helper routines
 routine process_inner(c: Viewed<C>, d: Shared<D, Mutex>) {
-    viewing c as cv {
-        seizing d as ds {
-            # Logic here
-        }
+    viewing c as cv, seizing d as ds {
+        # Logic here
     }
 }
 
-viewing a as av {
-    hijacking b as bh {
-        process_inner(c, d)  # Better
-    }
+# Even better, you can line them up!
+viewing a as av, hijacking b as bh {
+    process_inner(c, d)  # Better
 }
 ```
 
@@ -426,6 +431,89 @@ danger! {
     write_to_hardware(ptr.reveal_as<u8>())
 }
 ```
+
+## Lambda Expressions
+
+### Single-Expression Only
+
+Lambdas must be **single-expression only**. Multiline lambdas are not supported:
+
+```razorforge
+# ✅ RIGHT - Single expression lambda
+let double = (x) => x * 2
+items.select((x) => x + 1)
+items.where((x) => x > 0)
+
+# ❌ WRONG - Multiline lambda (NOT SUPPORTED)
+let process = (x) => {
+    let temp = x * 2
+    return temp + 1
+}
+```
+
+### Why No Multiline Lambdas?
+
+1. **Trailing brace problem** – Creates ugly, hard-to-read code
+2. **Named arguments** – RazorForge strongly recommends named arguments for multi-parameter routines, which makes inline multiline lambdas even more hideous
+3. **Readability** – Complex logic deserves a named function with proper documentation
+
+### Use Named Functions Instead
+
+```razorforge
+# ❌ BAD - Complex inline lambda (if it were allowed)
+# Together with named argument enforcement, it looks really ugly!
+process_data(
+    source: get_data(),
+    transformer: (item) => {
+        let cleaned = item.trim()
+        return cleaned.to_upper()
+    },
+    error_handler: (err) => {
+        Console.write_line(err)
+    }
+)
+
+# ✅ GOOD - Named functions
+routine transform(item: Text) -> Text {
+    let cleaned = item.trim()
+    return cleaned.to_upper()
+}
+
+routine handle_error(err: Error) {
+    Console.show_line(err)
+}
+
+process_data(source: get_data(), transformer: transform, error_handler: handle_error)
+```
+
+## Named Arguments
+
+### Strong Recommendation for 2+ Parameters
+
+For routines with 2 or more parameters, **always use named arguments**:
+
+```razorforge
+# ❌ BAD - Positional arguments
+create_user("Alice", 30, true, "admin")
+
+# ✅ GOOD - Named arguments
+create_user(name: "Alice", age: 30, active: true, role: "admin")
+
+# OK - Single parameter doesn't need naming
+show("Hello")
+items.select((x) => x * 2)
+```
+
+### Why Named Arguments?
+
+1. **Self-documenting** – Clear what each argument means
+2. **Refactoring-safe** – Parameter order changes don't break call sites
+3. **Prevents bugs** – Can't accidentally swap arguments of same type
+4. **IDE support** – Better autocomplete and documentation
+
+### Exceptions
+
+- Single-parameter routines
 
 ## Design Rationale
 

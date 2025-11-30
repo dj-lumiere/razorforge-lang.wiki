@@ -84,31 +84,32 @@ list.skip_while(x => x < 0)         # Skip while predicate is true
 ### Ordering
 
 ```razorforge
-list.order_by(x => x.value)         # Sort ascending by key
-list.order_by_desc(x => x.value)    # Sort descending by key
-list.then_by(x => x.name)           # Secondary sort (after order_by)
-list.then_by_desc(x => x.priority)  # Secondary sort descending
-list.reverse()                      # Reverse order
+list.order_by(key: x => x.value)         # Sort ascending by key
+list.order_by_desc(key: x => x.value)    # Sort descending by key
+list.then_by(key: x => x.name)           # Secondary sort (after order_by)
+list.then_by_desc(key: x => x.priority)  # Secondary sort descending
+list.reverse()                           # Reverse order
 ```
 
 ### Grouping and Aggregation
 
 ```razorforge
 # Grouping
-list.group_by(x => x.category)      # Group by key selector
-list.group_by(x => x.type, v => v.value)  # Group with value selector
+list.group_by(key: x => x.category)      # Group by key selector
+list.group_by(key: x => x.type, value: v => v.value)  # Group with value selector
 
-# Aggregation
-list.count(x => x.active)           # Count matching elements
-list.sum(x => x.value)              # Sum values
-list.average(x => x.score)          # Average values
-list.min(x => x.price)              # Minimum value
-list.max(x => x.price)              # Maximum value
+# Accumulation
+list.accumulate(start: 0, with: (acc, x) => acc + x)
+list.count(where: x => x.active)    # Count matching elements
+list.sum(by: x => x.value)          # Sum values
+list.average(by: x => x.score)      # Average values
+list.min(by: x => x.price)          # Minimum value
+list.max(by: x => x.price)          # Maximum value
 
 # Boolean checks
-list.any(x => x.valid)              # True if any match
-list.all(x => x.valid)              # True if all match
-list.none(x => x.error)             # True if none match
+list.any(where: x => x.valid)       # True if any match
+list.all(where: x => x.valid)       # True if all match
+list.none(where: x => x.error)      # True if none match
 ```
 
 ### Element Access
@@ -116,20 +117,21 @@ list.none(x => x.error)             # True if none match
 ```razorforge
 list.first()                        # First element (crashes if empty)
 list.first_or_default()             # First element or default value
-list.first(x => x.active)           # First matching element
+list.first(where: x => x.active)    # First matching element
 list.last()                         # Last element
 list.last_or_default()              # Last element or default
+list.last(where: x => x.active)     # Last matching element
 ```
 
 ### Set Operations
 
 ```razorforge
-list1.union(list2)                  # Combine unique elements
-list1.intersect(list2)              # Common elements
-list1.except(list2)                 # Elements in list1 not in list2
-list1.extend(list2)                 # Concatenate (keeps duplicates)
+list1.union(with: list2)            # Combine unique elements
+list1.intersect(with: list2)        # Common elements
+list1.except(with: list2)           # Elements in list1 not in list2
+list1.extend(with: list2)           # Concatenate (keeps duplicates)
 list.distinct()                     # Remove duplicates
-list.distinct_by(x => x.id)         # Remove duplicates by key
+list.distinct_by(key: x => x.id)    # Remove duplicates by key
 ```
 
 ## Iterator Manipulation
@@ -150,17 +152,17 @@ iter.position()                     # Current position
 
 ```razorforge
 # Zip operations
-iter1.zip(iter2)                    # Combine parallel elements into tuples
-iter1.zip_longest(iter2, default)   # Zip with default for shorter sequence
-iter1.zip_with(iter2, (a, b) => a + b)  # Zip with combiner routine
+iter1.zip(with: iter2)              # Combine parallel elements into tuples
+iter1.zip_longest(with: iter2, fill: default)   # Zip with default for shorter sequence
+iter1.zip_with(with: iter2, by: (a, b) => a + b)  # Zip with combiner routine
 
 # Cartesian product
-iter1.product(iter2)                # All combinations (a1,b1), (a1,b2), ...
-iter1.product(iter2, iter3)         # Three-way product
+iter1.product(with: iter2)          # All combinations (a1,b1), (a1,b2), ...
+iter1.product(with: iter2, with: iter3)  # Three-way product
 
 # Window operations
-list.windowed(3)                    # Sliding window of size 3
-list.windowed(3, 2)                 # Window size 3, step 2
+list.windowed(count: 3)             # Sliding window of size 3
+list.windowed(count: 3, step: 2)    # Window size 3, step 2
 list.pairwise()                     # Adjacent pairs (windowed(2))
 ```
 
@@ -168,26 +170,26 @@ list.pairwise()                     # Adjacent pairs (windowed(2))
 
 ```razorforge
 # Combinations - order doesn't matter
-list.combinations(2)                # All 2-element combinations
-list.combinations_with_replacement(2)  # Combinations allowing duplicates
+list.combinations(pick: 2)                # All 2-element combinations
+list.combinations_with_replacement(pick: 2)  # Combinations allowing duplicates
 
 # Permutations - order matters
 list.permutations()                 # All permutations of full list
-list.permutations(3)                # All 3-element permutations
+list.permutations(pick: 3)                # All 3-element permutations
 
 # Examples
-[1,2,3].combinations(2)             # [(1,2), (1,3), (2,3)]
-[1,2,3].permutations(2)             # [(1,2), (2,1), (1,3), (3,1), (2,3), (3,2)]
-[1,2].combinations_with_replacement(2)  # [(1,1), (1,2), (2,2)]
+[1,2,3].combinations(pick: 2)             # [(1,2), (1,3), (2,3)]
+[1,2,3].permutations(pick: 2)             # [(1,2), (2,1), (1,3), (3,1), (2,3), (3,2)]
+[1,2].combinations_with_replacement(pick: 2)  # [(1,1), (1,2), (2,2)]
 ```
 
 ## Partitioning and Chunking
 
 ```razorforge
-list.chunk(5)                       # Split into chunks of size 5
-list.chunk_by(x => x.category)      # Split when key changes
-list.partition(x => x.valid)        # Split into (matching, non-matching)
-list.batch(10)                      # Process in batches
+list.chunk(size: 5)                 # Split into chunks of size 5
+list.chunk_by(key: x => x.category) # Split when key changes
+list.partition(by: x => x.valid)    # Split into (matching, non-matching)
+list.batch(size: 10)                # Process in batches
 ```
 
 ## Lazy Evaluation
@@ -239,41 +241,21 @@ routine process_hijacked(items: Hijacked<List<s32>>) {
 }
 ```
 
-## Lambda Restrictions
-
-Remember: Lambdas are pure and cannot capture outer variables:
-
-```razorforge
-let threshold = 100
-
-# ❌ ERROR: Cannot capture threshold
-list.where(x => x > threshold)
-
-# ✅ OK: Use named routine
-routine above_100(x: s32) -> bool {
-    x > 100
-}
-list.where(above_100)
-
-# ✅ OK: Use method that takes parameter
-list.where_greater_than(100)
-```
-
 ## Common Patterns
 
 ### Pipeline Processing
 
 ```razorforge
 routine process_records(records: Referred<List<Record>>) -> List<Summary> {
-    records
+    return records
         .where(r => r.valid)
-        .group_by(r => r.category)
+        .group_by(key: r => r.category)
         .select(g => Summary(
             category: g.key,
-            total: g.sum(r => r.value),
+            total: g.sum(by: r => r.value),
             count: g.count()
         ))
-        .order_by_desc(s => s.total)
+        .order_by_desc(key: s => s.total)
         .to_list()
 }
 ```
@@ -281,16 +263,16 @@ routine process_records(records: Referred<List<Record>>) -> List<Summary> {
 ### Data Analysis
 
 ```razorforge
-routine analyze_data(data: Referred<List<DataPoint>>) {
-    let stats = {
-        mean: data.average(d => d.value),
-        min: data.min(d => d.value),
-        max: data.max(d => d.value),
-        std_dev: calculate_std_dev(data),
+routine analyze_data(data: Referred<List<DataPoint>>) -> Stats {
+    return Stats(
+        mean: data.average(by: d => d.value),
+        min: data.min(by: d => d.value),
+        max: data.max(by: d => d.value),
+        std_dev: calculate_std_dev(data: data),
         quartiles: data
-            .order_by(d => d.value)
-            .percentiles([25, 50, 75])
-    }
+            .order_by(key: d => d.value)
+            .percentiles(at: [25, 50, 75])
+    )
 }
 ```
 
@@ -299,9 +281,9 @@ routine analyze_data(data: Referred<List<DataPoint>>) {
 ```razorforge
 routine batch_process(items: Hijacked<List<Item>>) {
     items
-        .chunk(100)                 # Process in batches of 100
-        .for_each_parallel(batch => {
-            batch.for_each(item => item.process!())
+        .chunk(size: 100)           # Process in batches of 100
+        .for_each_parallel(action: batch => {
+            batch.for_each(action: item => item.process!())
         })
 }
 ```
@@ -316,11 +298,12 @@ routine batch_process(items: Hijacked<List<Item>>) {
 
 ## Comparison with Other Languages
 
-| Operation | RazorForge    | C# LINQ       | Python                | Rust          | JavaScript |
-|-----------|---------------|---------------|-----------------------|---------------|------------|
-| Filter    | `where`       | `Where`       | `filter`              | `filter`      | `filter`   |
-| Transform | `select`      | `Select`      | `map`                 | `map`         | `map`      |
-| Sort      | `order_by`    | `OrderBy`     | `sorted`              | `sort_by`     | `sort`     |
-| Group     | `group_by`    | `GroupBy`     | `groupby`             | `group_by`    | `groupBy`  |
-| Aggregate | `sum`/`count` | `Sum`/`Count` | `sum`/`len`           | `sum`/`count` | `reduce`   |
-| Lazy eval | ✅ Default     | ✅ Default     | ❌ Must use generators | ✅ Default     | ❌ Not lazy |
+| Operation  | RazorForge    | C# LINQ       | Python                | Rust          | JavaScript |
+|------------|---------------|---------------|-----------------------|---------------|------------|
+| Filter     | `where`       | `Where`       | `filter`              | `filter`      | `filter`   |
+| Transform  | `select`      | `Select`      | `map`                 | `map`         | `map`      |
+| Sort       | `order_by`    | `OrderBy`     | `sorted`              | `sort_by`     | `sort`     |
+| Group      | `group_by`    | `GroupBy`     | `groupby`             | `group_by`    | `groupBy`  |
+| Reduce     | `accumulate`  | `Aggregate`   | `reduce`/`functools`  | `fold`        | `reduce`   |
+| Sum/Count  | `sum`/`count` | `Sum`/`Count` | `sum`/`len`           | `sum`/`count` | N/A        |
+| Lazy eval  | ✅ Default     | ✅ Default     | ❌ Must use generators | ✅ Default     | ❌ Not lazy |

@@ -21,6 +21,7 @@ let total_count = 42
 
 routine calculate_total(items: List<Item>) -> Integer:
     # Calculate sum
+    return items.sum(by: x => x.value)
 ```
 
 #### Routine name rules
@@ -58,6 +59,9 @@ let value = me.byte_value as Integer
 
 # Right - Constructor form
 let value = Integer(me.byte_value)
+
+# If the constructor can crash, just add ! to the routine name.
+let value2 = u32!(123u64)
 ```
 
 ### Record and Entity Constructors
@@ -153,13 +157,17 @@ routine example():
 
 ### No Single-Line Branches
 
-Always use proper indentation:
+Always use proper indentation with colon:
 
 ```suflae
-# Wrong
+# ❌ WRONG - No colon
+if condition
+    do_something()
+
+# ❌ WRONG - Single line
 if condition: do_something()
 
-# Right
+# ✅ RIGHT - Colon and indented block
 if condition:
     do_something()
 ```
@@ -238,6 +246,8 @@ Multi-argument methods with `forward` parameter:
 ```suflae
 routine Integer(forward a: Text, base: Integer) -> Integer:
     # Parse with base
+    return @native.parse_int(text: a, base: base)
+
 "42".Integer(base: 16) # "42" goes first due to 'forward'
 ```
 
@@ -249,16 +259,16 @@ Method chaining should have **no more than one method call per line**:
 
 ```suflae
 # ❌ WRONG - Multiple methods on one line
-result = data.filter(predicate).map(transform).reduce(combine)
+result = data.where(predicate).select(transform).accumulate(start: 0, with: (acc, x) => acc + x)
 
 # ✅ RIGHT - One method per line with leading dot
 result = data
-    .filter(predicate)
-    .map(transform)
-    .reduce(combine)
+    .where(predicate)
+    .select(transform)
+    .accumulate(combine)
 
 # ✅ ALSO RIGHT - Short chains (2 methods) can stay on one line if under 79 chars
-result = data.filter(is_valid)
+result = data.where(is_valid)
 ```
 
 **Rules:**
@@ -267,24 +277,81 @@ result = data.filter(is_valid)
 - Leading dot (`.`) on continuation lines
 - Short chains (2 methods) OK on one line if under 79 characters
 
-### Multi-Line Lambda in Method Chains
+### Lambda Expressions - Single-Expression Only
 
-Use block syntax for complex lambdas:
+Lambdas must be **single-expression only**. Multiline lambdas are not supported:
 
 ```suflae
-# ❌ WRONG - Lambda too complex for single line
-result = data
-    .map(lambda x: transform(x) if x.is_valid() else default_value(x))
+# ✅ RIGHT - Single expression lambda
+let double = x => x * 2
+items.select(x => x + 1)
+items.where(x => x > 0)
 
-# ✅ RIGHT - Use block lambda
-result = data
-    .map(lambda x:
-        if x.is_valid():
-            return transform(x)
-        else:
-            return default_value(x)
-    )
+# ❌ WRONG - Multiline lambda (NOT SUPPORTED)
+let process = x =>:
+    let temp = x * 2
+    temp + 1
 ```
+
+### Why No Multiline Lambdas?
+
+1. **Indentation chaos** – Multiline lambdas inside expressions break visual flow
+2. **Named arguments** – Suflae strongly recommends named arguments, making inline multiline lambdas unreadable
+3. **Readability** – Complex logic belongs in named routines
+
+### Use Named Routines Instead
+
+```suflae
+# ❌ BAD - Complex inline lambda (if it were allowed)
+process_data(
+    source: get_data(),
+    transformer: item =>:
+        let cleaned = item.trim()
+        return cleaned.to_upper(),  # comma after indented block?!
+    error_handler: err =>:
+        Console.write_line(err)
+        none
+)
+
+# ✅ GOOD - Named routines
+routine transform(item: Text) -> Text:
+    let cleaned = item.trim()
+    return cleaned.to_upper()
+
+routine handle_error(err: Error):
+    Console.write_line(err)
+
+process_data(source: get_data(), transformer: transform, error_handler: handle_error)
+```
+
+## Named Arguments
+
+### Strong Recommendation for 2+ Parameters
+
+For routines with 2 or more parameters, **always use named arguments**:
+
+```suflae
+# ❌ BAD - Positional arguments
+create_user("Alice", 30, true, "admin")
+
+# ✅ GOOD - Named arguments
+create_user(name: "Alice", age: 30, active: true, role: "admin")
+
+# OK - Single parameter doesn't need naming
+show("Hello")
+items.select(x => x * 2)
+```
+
+### Why Named Arguments?
+
+1. **Self-documenting** - Clear what each argument means
+2. **Refactoring-safe** - Parameter order changes don't break call sites
+3. **Prevents bugs** - Can't accidentally swap arguments of same type
+4. **IDE support** - Better autocomplete and documentation
+
+### Exceptions
+
+- Single-parameter routines
 
 ## Indentation Amount
 
@@ -326,7 +393,7 @@ Suflae uses automatic message passing for `shared` entities (actor model). Follo
 
 ```suflae
 # ✅ GOOD - Message passing (actor model)
-shared entity Counter:
+entity Counter:
     count: Integer
 
     routine increment():
@@ -335,43 +402,56 @@ shared entity Counter:
     routine get_count() -> Integer:
         return me.count
 
-# Automatic message passing
+# Automatic message passing - shared at instantiation level
+shared let counter = Counter(count: 0)
 counter.increment()  # Sends message
 value = counter.get_count()  # Sends message, waits for response
+
+# Same entity can also be used locally
+let local_counter = Counter(count: 0)  # Regular, no message passing
 ```
 
 ### Avoid Blocking Operations in Actors
 
 ```suflae
 # ❌ BAD - Blocking in actor
-shared entity Worker:
+entity Worker:
     routine do_work():
         # This blocks the actor's message queue!
         let result = expensive_blocking_call()
         process(result)
 
+shared let worker = Worker()  # Used as actor
+
 # ✅ GOOD - Delegate blocking work
-shared entity Worker:
+
+
+entity Worker:
+    routine task():
+        let result = expensive_blocking_call()
+        me.process_result(result: result)  # Send result back as message
+    
     routine do_work():
         # Spawn separate task for blocking work
-        spawn_task(lambda:
-            let result = expensive_blocking_call()
-            me.process_result(result)  # Send result back as message
-        )
+        spawn_task(task)
 
     routine process_result(result: Data):
         process(result)
+
+shared let worker = Worker()
 ```
 
 ### Keep Actor State Private
 
 ```suflae
 # ❌ BAD - Public mutable state
-shared entity BadActor:
+entity BadActor:
     public count: Integer  # Breaks actor encapsulation!
 
+shared let bad = BadActor()  # Public state accessible across threads!
+
 # ✅ GOOD - Private state, public accessors
-shared entity GoodActor:
+entity GoodActor:
     private count: Integer
 
     public routine get_count() -> Integer:
@@ -379,6 +459,8 @@ shared entity GoodActor:
 
     public routine increment():
         me.count += 1
+
+shared let good = GoodActor(count: 0)  # State protected by message passing
 ```
 
 ## Design Rationale
