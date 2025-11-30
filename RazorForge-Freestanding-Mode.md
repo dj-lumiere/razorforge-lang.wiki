@@ -367,7 +367,7 @@ routine initialize() {
 @[dynamic_allocator]
 routine my_allocator(size: uaddr, align: uaddr) -> cptr<u8> {
     if next_free + size > dynamic_end {
-        return cnull  # Out of memory
+        return cnullptr  # Out of memory
     }
     let current_addr = next_free
     next_free += size

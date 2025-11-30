@@ -20,7 +20,7 @@ danger! {
 
 ```razorforge
 danger! {
-    let ptr: cptr<s32> = cnull
+    let ptr: cptr<s32> = cnullptr
     let value = ptr.reveal_as<s32>()  # No check, undefined behavior
 }
 ```
