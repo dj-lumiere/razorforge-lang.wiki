@@ -418,7 +418,6 @@ process_data(
         return cleaned.to_upper(),  # comma after indented block?!
     error_handler: err =>:
         Console.write_line(err)
-        none
 )
 
 # ✅ GOOD - Named routines

@@ -79,7 +79,7 @@ import std/collections/List
 
 # Add a new method to List<T> - no special keyword needed
 routine List<T>.second!(me: List<T>) -> T {
-    return me.get!(1)
+    return me[1]
 }
 
 # Now you can use it
@@ -89,7 +89,7 @@ items.push(20)
 let val = items.second!()  # Returns 20
 ```
 
-This works because there's no distinction between "internal" and "extension" methods - all methods are declared the same way with `Type.method_name()`.
+This works because there's no distinction between "internal" and "extension" methods – all methods are declared the same way with `Type.method_name()`.
 
 **Note**: You cannot access private fields of a type from an extension method defined outside the type's module.
 
@@ -117,11 +117,7 @@ entity Counter {
 }
 
 common routine Counter.create() -> Counter {
-    return Counter { count: 0 }
-}
-
-common routine Counter.from_value(initial: s32) -> Counter {
-    return Counter { count: initial }
+    return Counter(count: 0)
 }
 
 # Usage
@@ -237,7 +233,7 @@ Use `name: value` syntax to pass arguments by name:
 
 ```razorforge
 routine create_rect(width: s32, height: s32, x: s32 = 0, y: s32 = 0) -> Rect {
-    return Rect { width, height, x, y }
+    return Rect(width, height, x, y)
 }
 
 # Usage with named arguments

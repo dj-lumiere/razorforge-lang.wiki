@@ -12,19 +12,20 @@ RazorForge has comprehensive C interoperability for system programming.
 | **`void*`**              | **`Snatched<cvoid>`** | Generic Raw Pointer                                |
 | **`NULL`**               | **`cnullptr`**        | Null Pointer Constant                              |
 | **`_Bool`**              | **`bool`**            | Standard Boolean (1 byte)                          |
-| **`char`**               | **`letter8`**         | 8-bit Character (Text unit)                        |
-| **`signed char`**        | **`s8`**              | 8-bit Signed Integer                               |
-| **`unsigned char`**      | **`u8`**              | 8-bit Unsigned Integer (Byte)                      |
-| **`short`**              | **`s16`**             | 16-bit Signed Integer                              |
-| **`unsigned short`**     | **`u16`**             | 16-bit Unsigned Integer                            |
-| **`int`**                | **`s32`**             | 32-bit Signed Integer                              |
-| **`unsigned int`**       | **`u32`**             | 32-bit Unsigned Integer                            |
+| **`char`**               | **`cchar`**           | 8-bit Character (Text unit)                        |
+| **`wchar_t`**            | **`cwchar`**          | Wide Character (Text unit)                         |
+| **`signed char`**        | **`cschar`**          | 8-bit Signed Integer                               |
+| **`unsigned char`**      | **`cuchar`**          | 8-bit Unsigned Integer (Byte)                      |
+| **`short`**              | **`cshort`**          | 16-bit Signed Integer                              |
+| **`unsigned short`**     | **`cushort`**         | 16-bit Unsigned Integer                            |
+| **`int`**                | **`cint`**            | 32-bit Signed Integer                              |
+| **`unsigned int`**       | **`cuint`**           | 32-bit Unsigned Integer                            |
 | **`long`**               | **`clong`**           | **Platform Varies:** 32-bit (Win) / 64-bit (Linux) |
 | **`unsigned long`**      | **`culong`**          | **Platform Varies:** 32-bit (Win) / 64-bit (Linux) |
-| **`long long`**          | **`s64`**             | 64-bit Signed Integer                              |
-| **`unsigned long long`** | **`u64`**             | 64-bit Unsigned Integer                            |
-| **`float`**              | **`f32`**             | 32-bit IEEE Float                                  |
-| **`double`**             | **`f64`**             | 64-bit IEEE Float                                  |
+| **`long long`**          | **`clonglong`**       | 64-bit Signed Integer                              |
+| **`unsigned long long`** | **`culonglong`**      | 64-bit Unsigned Integer                            |
+| **`float`**              | **`cfloat`**          | 32-bit IEEE Float                                  |
+| **`double`**             | **`cdouble`**         | 64-bit IEEE Float                                  |
 | **`T*`**                 | **`Snatched<T>`**     | **Raw Pointer** (Unsafe/Unmanaged)                 |
 | **`intptr_t`**           | **`saddr`**           | Signed Pointer-Sized Integer                       |
 | **`uintptr_t`**          | **`uaddr`**           | Unsigned Pointer-Sized Integer                     |
@@ -63,10 +64,10 @@ C-allocated memory is properly freed even if errors occur.
 
 ```razorforge
 external "C" {
-    routine malloc(size: uaddr) -> cptr<cvoid>
-    routine free(ptr: cptr<cvoid>)
+    routine malloc(size: uaddr) -> Snatched<cvoid>
+    routine free(ptr: Snatched<cvoid>)
     routine strlen(s: cstr) -> uaddr
-    routine printf(fmt: cptr<letter8>, ...) -> cint
+    routine printf(fmt: cstr, ...) -> cint
 }
 ```
 

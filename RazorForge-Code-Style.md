@@ -626,7 +626,7 @@ process_data(
         return cleaned.to_upper()
     },
     error_handler: (err) => {
-        Console.write_line(err)
+        show_line(err)
     }
 )
 
