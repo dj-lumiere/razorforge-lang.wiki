@@ -17,7 +17,7 @@ The standard library leverages battle-tested external libraries via FFI:
 - **Crypto**: OpenSSL or libsodium
 - **HTTP**: libcurl (client), libevent (server)
 - **Database**: libsqlite3
-- **Numeric**: MPFR/libbf (arbitrary precision), Intel DFP (decimal float)
+- **Numeric**: MPFR/libtommath (arbitrary precision), Intel DFP (decimal float)
 - **GC**: Boehm GC (Suflae cycle detection)
 - **Async I/O**: libuv
 - **Coroutines**: libco
