@@ -1,5 +1,40 @@
 # RazorForge Code Style Guide
 
+## Table of Contents
+
+- [Comments](#comments)
+- [Naming Conventions](#naming-conventions)
+    - [Variables and Routines](#variables-and-routines)
+    - [Types and Records](#types-and-records)
+    - [Constants](#constants)
+    - [Global Variables](#global-variables)
+    - [Function Suffixes](#function-suffixes)
+- [Type Conversions](#type-conversions)
+- [Code Organization](#code-organization)
+    - [Entry Point](#entry-point)
+    - [Module Structure](#module-structure)
+    - [Initialization](#initialization)
+    - [Destruction](#destruction)
+    - [No Single-Line Branches](#no-single-line-branches)
+    - [Method Chaining for Conversions](#method-chaining-for-conversions)
+- [Routine Documentation](#routine-documentation)
+- [Indentation](#indentation)
+- [Pattern Matching](#pattern-matching)
+- [Scoped Access Patterns](#scoped-access-patterns)
+- [Danger Zone](#danger-zone)
+- [Lambda Expressions](#lambda-expressions)
+- [Named Arguments](#named-arguments)
+- [Error Handling Style](#error-handling-style)
+- [Scoped Access Style](#scoped-access-style)
+- [Text Formatting](#text-formatting)
+    - [Masking Specifiers](#masking-specifiers)
+    - [Debug vs Display Formatting](#debug-vs-display-formatting)
+- [Attribute Placement](#attribute-placement)
+- [Empty Blocks](#empty-blocks)
+- [Design Rationale](#design-rationale)
+
+---
+
 ## Comments
 
 Use `#` for comments:
@@ -25,10 +60,41 @@ routine calculate_total(items: List<Item>) -> s32 {
 }
 ```
 
-#### Routine name rules
+#### Routine Naming Rules (Compiler Enforced)
 
-1. **NEVER USE "`try_`", "`check_`", "`find_`" prefix for your routine name, as they will be used for error handling
-   functions.**
+These rules are **enforced by the compiler** and will result in compile errors if violated.
+
+| Rule                          | Description                                         | Error |
+|-------------------------------|-----------------------------------------------------|-------|
+| Crashing routines require `!` | Routines with `throw`/`absent` must have `!` suffix | CE    |
+| Reserved prefixes             | `try_`, `check_`, `find_` prefixes are reserved     | CE    |
+| Reserved dunder               | `__xxx__` names are reserved                        | CE    |
+
+```razorforge
+# ✅ Valid
+routine divide!(a: s32, b: s32) -> s32 {
+    if b == 0 {
+        throw DivisionByZeroError()
+    }
+    return a // b
+}
+
+# ❌ CE: Missing ! suffix
+routine divide(a: s32, b: s32) -> s32 {
+    if b == 0 {
+        throw DivisionByZeroError()
+    }  # Error!
+    return a // b
+}
+
+# ❌ CE: Reserved prefix
+routine try_parse(text: Text) -> Maybe<s32> { ... }   # Error!
+routine check_bounds(i: s32) -> Result<s32> { ... }   # Error!
+routine find_item(list: List<T>) -> Lookup<T> { ... } # Error!
+
+# ❌ CE: Reserved dunder
+routine __custom__() { ... }  # Error!
+```
 
 ### Types and Records
 
@@ -135,7 +201,7 @@ The `main` routine returns `Blank` (nothing) - no return type or return statemen
 
 ```razorforge
 routine main() {
-    Console.show_line("Hello, RazorForge!")
+    show_line("Hello, RazorForge!")
 }
 ```
 
@@ -454,7 +520,8 @@ let process = (x) => {
 ### Why No Multiline Lambdas?
 
 1. **Trailing brace problem** – Creates ugly, hard-to-read code
-2. **Named arguments** – RazorForge strongly recommends named arguments for multi-parameter routines, which makes inline multiline lambdas even more hideous
+2. **Named arguments** – RazorForge strongly recommends named arguments for multi-parameter routines, which makes inline
+   multiline lambdas even more hideous
 3. **Readability** – Complex logic deserves a named function with proper documentation
 
 ### Use Named Functions Instead
@@ -480,7 +547,7 @@ routine transform(item: Text) -> Text {
 }
 
 routine handle_error(err: Error) {
-    Console.show_line(err)
+    show_line(err)
 }
 
 process_data(source: get_data(), transformer: transform, error_handler: handle_error)
@@ -519,7 +586,8 @@ items.select((x) => x * 2)
 
 ### Use Prefixed Functions
 
-The compiler automatically generates `try_`, `check_`, and `find_` versions of `!` routines. Never manually create these:
+The compiler automatically generates `try_`, `check_`, and `find_` versions of `!` routines. Never manually create
+these:
 
 ```razorforge
 # ❌ WRONG - Don't manually create prefixed versions
@@ -708,3 +776,264 @@ When creating tokens (`.retain()`, `.share()`), the source is invalidated to:
 - **Compile-time safety** – Compiler enforces single owner
 
 Exception: Scoped access doesn't invalidate because tokens are temporary and can't escape.
+
+## Text Formatting
+
+### Masking Specifiers
+
+Built-in masking support for sensitive data in format strings:
+
+| Specifier | Meaning               | Example          | Output                           |
+|-----------|-----------------------|------------------|----------------------------------|
+| `*`       | Mask with same length | `f"{secret:*}"`  | `"*****"` (if secret is 5 chars) |
+| `*n`      | Mask with n asterisks | `f"{secret:*6}"` | `"******"`                       |
+
+#### Examples
+
+```razorforge
+let password = "hunter2"
+let ssn = "123-45-6789"
+let pin = 9876
+
+f"{password:*}"         # "*******" (7 chars)
+f"{ssn:*}"              # "***********" (11 chars)
+f"{pin:*}"              # "****" (4 digits)
+
+f"{password:*3}"        # "***"
+f"{ssn:*8}"             # "********"
+```
+
+#### Combining with Other Specifiers
+
+```razorforge
+# Mask + variable name
+f"{password:*|=}"       # "password=*******"
+f"{pin:*4|=}"           # "pin=****"
+
+# Mask + alignment
+f"{secret:*| >10}"      # "     *****" (if secret is 5 chars)
+```
+
+#### Use Cases
+
+```razorforge
+# Logging sensitive data
+log(f"User login: {username:=} {password:*|=}")
+# "User login: username=alice password=*******"
+
+# Debug with partial masking
+routine to_debug() -> Text {
+    return f"User(name: {me.name}, password: {me.password:*})"
+}
+# "User(name: Alice, password: ********)"
+
+# Fixed-width masking for consistent output
+f"SSN: {ssn:*4}"        # "SSN: ****"
+f"PIN: {pin:*4}"        # "PIN: ****"
+```
+
+#### Complete Specifier Table
+
+| Category       | Specifier | Meaning               | Example        | Output                  |
+|----------------|-----------|-----------------------|----------------|-------------------------|
+| **Decimal**    | `Dn`      | n digits after point  | `f"{pi:D2}"`   | `"3.14"`                |
+| **Scientific** | `En`      | Scientific, n digits  | `f"{big:E3}"`  | `"1.234e+10"`           |
+|                | `EX`      | Exact scientific      | `f"{val:EX}"`  | `"1.23456789e+05"`      |
+| **Hex Power**  | `HP`      | Hex power (fN/dN)     | `f"{val:HP}"`  | `"0x1.921fb54p+1"`      |
+| **Base**       | `b`       | Binary                | `f"{255:b}"`   | `"11111111"`            |
+|                | `o`       | Octal                 | `f"{255:o}"`   | `"377"`                 |
+|                | `h`       | Hex lowercase         | `f"{255:h}"`   | `"ff"`                  |
+|                | `H`       | Hex uppercase         | `f"{255:H}"`   | `"FF"`                  |
+| **Align**      | `c>n`     | Right justify         | `f"{42: >5}"`  | `"   42"`               |
+|                | `c<n`     | Left justify          | `f"{42: <5}"`  | `"42   "`               |
+|                | `c^n`     | Center                | `f"{42: ^5}"`  | `" 42  "`               |
+| **Sign**       | `+`       | Always show sign      | `f"{42:+}"`    | `"+42"`                 |
+| **Mask**       | `*`       | Mask with same length | `f"{pwd:*}"`   | `"*****"`               |
+|                | `*n`      | Mask with n asterisks | `f"{pwd:*6}"`  | `"******"`              |
+| **Debug**      | `!d`      | Debug print           | `f"{obj:!d}"`  | `"Point(x: 10, y: 20)"` |
+| **Name**       | `=`       | Variable name + value | `f"{count:=}"` | `"count=42"`            |
+
+### Debug vs Display Formatting
+
+Debug format uses constructor-style syntax, consistent with RazorForge's constructor conventions:
+
+```razorforge
+# Debug format uses constructor syntax
+Point(x: 10, y: 20)
+
+# NOT Rust-style struct literals
+# Point { x: 10, y: 20 }  # Wrong
+```
+
+#### Default `to_text` vs `to_debug`
+
+| Method     | Default Visibility                              | Shows           |
+|------------|-------------------------------------------------|-----------------|
+| `to_text`  | public, public(module), public(family)          | "Public" fields |
+| `to_debug` | public, public(module), public(family), private | All fields      |
+
+```razorforge
+entity User {
+    public name: Text
+    public(family) age: s32
+    private password_hash: Text
+}
+
+let user = User(name: "Alice", age: 30, password_hash: "abc123")
+
+f"{user}"       # to_text: "User(name: Alice, age: 30)"
+f"{user:!d}"    # to_debug: "User(name: Alice, age: 30, password_hash: abc123)"
+```
+
+#### Custom Override
+
+```razorforge
+entity User {
+    public name: Text
+    private password_hash: Text
+
+    # Custom to_text - show only what you want
+    routine to_text() -> Text {
+        return f"User({me.name})"
+    }
+
+    # Custom to_debug - maybe mask sensitive data
+    routine to_debug() -> Text {
+        return f"User(name: {me.name}, password_hash: [REDACTED])"
+    }
+}
+
+let user = User(name: "Alice", password_hash: "abc123")
+
+f"{user}"       # "User(Alice)"
+f"{user:!d}"    # "User(name: Alice, password_hash: [REDACTED])"
+```
+
+#### Summary
+
+| Aspect         | `to_text`                              | `to_debug`                    |
+|----------------|----------------------------------------|-------------------------------|
+| Used by        | `f"{value}"`                           | `f"{value:!d}"`               |
+| Default fields | public, public(module), public(family) | All including private         |
+| Format         | `Typename(field: value, ...)`          | `Typename(field: value, ...)` |
+| Customizable   | Yes                                    | Yes                           |
+
+## Attribute Placement
+
+Attributes should be on their own line, above the element they modify. This is a **style recommendation**, not enforced
+by the compiler.
+
+| Element   | Recommended Style                            |
+|-----------|----------------------------------------------|
+| Routine   | Attribute on line above                      |
+| Parameter | Multiline, attribute on line above parameter |
+| Field     | Attribute on line above field                |
+
+### Routines
+
+```razorforge
+# ✅ Recommended
+@crash_only
+routine internal_op!(value: s32) -> s32 {
+    ...
+}
+
+# ⚠️ Valid but not recommended
+@crash_only routine internal_op!(value: s32) -> s32 { ... }
+```
+
+### Parameters
+
+```razorforge
+# ✅ Recommended
+routine process(
+    @erased
+    handler: Callable,
+    config: Config
+) {
+    ...
+}
+
+# ✅ Multiple attributed parameters
+routine dispatch(
+    @erased
+    source: Handler,
+    @erased
+    target: Handler,
+    options: Options
+) {
+    ...
+}
+
+# ⚠️ Valid but not recommended
+routine process(@erased handler: Callable, config: Config) { ... }
+```
+
+### Fields
+
+```razorforge
+# ✅ Recommended
+record Config {
+    @deprecated("Use 'timeout_ms' instead")
+    timeout: s32,
+
+    @[public get, private set]
+    timeout_ms: s64
+}
+
+# ⚠️ Valid but not recommended
+record Config {
+    @deprecated("Use 'timeout_ms' instead") timeout: s32,
+    @[public get, private set] timeout_ms: s64
+}
+```
+
+## Empty Blocks
+
+Empty blocks are **compile errors** in RazorForge. Use `pass` for intentionally empty blocks.
+
+| Code                     | Result          |
+|--------------------------|-----------------|
+| `routine foo() { }`      | CE: Empty block |
+| `routine foo() { pass }` | Valid           |
+| `if cond { }`            | CE: Empty block |
+| `if cond { pass }`       | Valid           |
+| `while cond { }`         | CE: Empty block |
+| `while cond { pass }`    | Valid           |
+| `else value => {}`       | CE: Empty block |
+| `else value => pass`     | Valid           |
+
+### Examples
+
+```razorforge
+# ❌ CE: Empty block
+routine placeholder() { }
+if condition { }
+while waiting { }
+else value => {}
+
+# ✅ Use pass
+routine placeholder() {
+    pass
+}
+if condition {
+    pass
+}
+while waiting {
+    pass
+}
+else value => pass
+```
+
+This forces intentionality — no accidental empty blocks, no "TODO" code that silently does nothing.
+
+### Style Summary
+
+| Situation                               | Recommendation                   | Enforced? |
+|-----------------------------------------|----------------------------------|-----------|
+| Routine has attribute                   | Attribute on line above          | Style     |
+| Parameter has attribute                 | Multiline, attribute above param | Style     |
+| Parameters > 3                          | One per line                     | Style     |
+| Empty block                             | Use `pass`                       | **CE**    |
+| `else` not last in pattern              | Bad order                        | **CE**    |
+| Missing `is Crashable` in Result/Lookup | Incomplete match                 | **CE**    |

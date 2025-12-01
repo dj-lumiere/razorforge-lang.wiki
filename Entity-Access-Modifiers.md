@@ -5,7 +5,7 @@
 Suflae/RazorForge uses descriptive access modifiers that clearly express intent for entity members. This document covers
 all access control mechanisms available for entities.
 
-## Property Access Control
+## Field Access Control
 
 You can specify different access levels for getters and setters using attributes:
 

@@ -12,6 +12,7 @@
 | `union`             | `mutant`          | Untagged union (danger zone only)    |
 | `interface`/`trait` | `protocol`        | Interface/trait definition           |
 | `self`/`this`       | `me`              | Current instance reference           |
+| `Self` (Rust/Swift) | `MyType`          | Type of current instance             |
 | `super`/`base`      | `parent`          | Parent class reference               |
 | `extends`           | `from`            | Inheritance                          |
 | `implements`        | `follows`         | Protocol implementation              |

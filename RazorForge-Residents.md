@@ -347,9 +347,9 @@ system allows it to be embedded in other contexts where it follows the container
 | `to_debug()`      | Instance Method | Returns a detailed debug string showing the resident's internal state and identity.                                             |
 | `memory_size()`   | Instance Method | Returns the size of the resident in bytes. Must be fixed at compile time.                                                       |
 | `id()`            | Instance Method | Returns the resident's unique identity. Essential since residents have stable addresses and identities.                         |
-| `==`              | Operator        | Value equality - compares residents by their content. Two residents are equal if all their fields are equal.                    |
-| `is`              | Operator        | Type check - verifies if a value is of a specific resident type.                                                                |
-| `===`             | Operator        | Reference equality - checks if two variables point to the exact same resident instance. Essential for explicit identity checks. |
+| `==`, `!=`        | Operator        | Value equality - compares residents by their content. Two residents are equal if all their fields are equal.                    |
+| `is`, `isnot`     | Operator        | Type check - verifies if a value is of a specific resident type.                                                                |
+| `===`, `!==`      | Operator        | Reference equality - checks if two variables point to the exact same resident instance. Essential for explicit identity checks. |
 
 ---
 

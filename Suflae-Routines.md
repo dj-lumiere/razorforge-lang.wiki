@@ -23,11 +23,11 @@ Omit the return type or use `-> Blank`:
 
 ```suflae
 routine log_message(msg: Text) -> Blank:
-    Console.show_line(msg)
+    show_line(msg)
 
 # Or omit return type (defaults to Blank)
 routine log_message(msg: Text):
-    Console.show_line(msg)
+    show_line(msg)
 ```
 
 ---

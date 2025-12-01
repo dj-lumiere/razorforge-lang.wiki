@@ -57,6 +57,45 @@ record Circle follows Drawable {
 * Protocols work with **user-defined types**: `record`, `entity`, `resident`
 * **`choice` and `variant` do NOT implement protocols** - they have compiler-provided built-in methods instead
 
+## `me` vs `MyType`
+
+RazorForge distinguishes between the instance and its type:
+
+| Keyword | Meaning | Usage |
+|---------|---------|-------|
+| `me` | The current instance (like `this`/`self`) | Accessing fields: `me.name` |
+| `MyType` | The type of `me` (like `Self` in Rust/Swift) | Type signatures: `-> MyType` |
+
+```razorforge
+protocol Clonable {
+    # MyType refers to the implementing type
+    routine clone() -> MyType
+}
+
+protocol Comparable {
+    # MyType in parameter means "same type as me"
+    routine compare_to(other: MyType) -> s32
+}
+
+record Point follows Clonable, Comparable {
+    x: f32, y: f32
+
+    # MyType becomes Point when implemented
+    routine clone() -> Point {
+        return Point(x: me.x, y: me.y)
+    }
+
+    routine compare_to(other: Point) -> s32 {
+        # Compare by distance from origin
+        let my_dist = me.x * me.x + me.y * me.y
+        let other_dist = other.x * other.x + other.y * other.y
+        return s32(my_dist - other_dist)
+    }
+}
+```
+
+**Important:** Use `MyType` in protocol signatures where the implementing type should appear. The compiler substitutes the actual type when a concrete type implements the protocol.
+
 ## Protocol Methods
 
 ### Instance Methods

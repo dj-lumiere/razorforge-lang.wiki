@@ -66,6 +66,38 @@ routine internal_divide!(a: s32, b: s32) -> s32 {
 
 Use `@crash_only` for internal operations where you don't want to expose safe variants to callers.
 
+### `@prelude`
+
+Marks a routine or type as part of the prelude - automatically available everywhere without import or qualification.
+
+```razorforge
+# In stdlib/Console.rf
+@prelude
+routine Console.show(value: Text) { ... }
+
+@prelude
+routine Console.get_line() -> Text { ... }
+
+@prelude
+routine Console.get_word() -> Text { ... }
+
+# Not in prelude - requires qualification or import
+routine Console.set_color(color: Color) { ... }
+```
+
+```razorforge
+# In user code - @prelude routines are always available
+routine main() {
+    show("Hello!")              # Works - @prelude
+    let name = get_line()       # Works - @prelude
+    let word = get_word()       # Works - @prelude
+
+    Console.set_color(Red)      # Requires qualification or import
+}
+```
+
+Use `@prelude` for fundamental operations that should be universally accessible, like I/O primitives.
+
 #### Implicit `@crash_only` Behavior
 
 Routines that contain calls to unrecoverable intrinsics are implicitly treated as `@crash_only`:
@@ -133,7 +165,7 @@ routine get_config_path() -> Text {
 ```razorforge
 @config(feature: "debug")
 routine debug_log(msg: Text) {
-    Console.show_line(f"[DEBUG] {msg}")
+    show_line(f"[DEBUG] {msg}")
 }
 
 @config(feature: "metrics")
@@ -156,7 +188,7 @@ record Person {
 }
 ```
 
-### Compound Visibility for Properties
+### Compound Visibility for Fields
 
 ```razorforge
 entity Account {

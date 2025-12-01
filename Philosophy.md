@@ -246,18 +246,17 @@ let doc: Document = ...      # Guaranteed: never None
 **No hidden control flow:**
 
 ```razorforge
-# In 0.2+ with Result<T>
-routine divide(a: s32, b: s32) -> Result<s32, Text> {
+routine divide!(a: s32, b: s32) -> s32 {
     if b == 0:
-        return error("division by zero")
+        throw
     return ok(a / b)
 }
 
 # Error handling is visible
-let result = divide(10, 0)
+let result = check_divide(dividend: 10, divisor: 0)
 when result:
-    is Ok value => show(value)
-    is Error msg => show(msg)
+    is Crashable e => show(e.message)
+    else value => show(value)
 ```
 
 ## Language Design Philosophy

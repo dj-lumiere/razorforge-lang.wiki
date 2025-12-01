@@ -102,7 +102,7 @@ import Console/{get_line, show, show_line, alert}
 
 routine main():
     # Input
-    Console.show("What's your name? ")
+    show("What's your name? ")
     let name = Console.get_line()
 
     # Output
@@ -118,19 +118,19 @@ routine main():
 
 ```razorforge
 routine show_menu() -> s32 {
-    Console.show_line("Choose an option:")
-    Console.show_line("1. Create file")
-    Console.show_line("2. Read file")
-    Console.show_line("3. Delete file")
-    Console.show_line("0. Exit")
+    show_line("Choose an option:")
+    show_line("1. Create file")
+    show_line("2. Read file")
+    show_line("3. Delete file")
+    show_line("0. Exit")
 
     loop {
-        Console.show("Enter choice (0-3): ")
+        show("Enter choice (0-3): ")
         let choice = Console.get_line()
         when check_s32(choice) {
-            is Crashable => Console.show_line("Invalid choice, please try again")
+            is Crashable => show_line("Invalid choice, please try again")
             n when 0 <= n <= 3 => return n
-            _ => Console.show_line("Invalid choice, please try again")
+            _ => show_line("Invalid choice, please try again")
         }
     }
 }
@@ -167,12 +167,12 @@ for i in 0 to 100 {
 ```razorforge
 routine safe_get<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Result<T>>) -> T {
     loop {
-        Console.show(prompt)
+        show(prompt)
         let text = Console.get_line()
         when parser(text) {
             is Crashable c => {
                 Console.alert_line("Parse error: {c}")
-                Console.show_line("Invalid input, please try again")
+                show_line("Invalid input, please try again")
             }
             value => return value
         }

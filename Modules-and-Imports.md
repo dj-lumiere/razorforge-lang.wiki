@@ -357,7 +357,7 @@ routine main() {
     items.push!(3)
 
     for item in items {
-        Console.show_line("Item: {item}")
+        show_line("Item: {item}")
     }
 }
 ```

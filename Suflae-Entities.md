@@ -119,12 +119,13 @@ thread_safe_counter.increment()
 |-------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `to_text()`       | Instance Method | Returns a string representation of the entity's state. Essential for showing objects.                                                              |
 | `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                                  |
+| `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                            |
 | `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities have unique identities.                                                             |
 | `hash()`          | Instance Method | (Optional) Returns a hash value based on the entity's stable `id()`. <br/>Allows entities to be used in `Set` or as `Dict` keys by identity. <br/> |
 | `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content.        |
-| `==`              | Operator        | Value equality: compares entities by their content. More intuitive default for equality checks.                                                    |
-| `===`             | Operator        | Reference equality: checks if two variables point to the exact same object instance. Essential for explicit identity checks.                       |
-| `is`              | Operator        | Type check: verifies if a value is of a specific entity type.                                                                                      |
+| `==`, `!=`        | Operator        | Value equality: compares entities by their content. More intuitive default for equality checks.                                                    |
+| `===`, `!==`      | Operator        | Reference equality: checks if two variables point to the exact same object instance. Essential for explicit identity checks.                       |
+| `is`, `isnot`     | Operator        | Type check: verifies if a value is of a specific entity type.                                                                                      |
 
 ## Key Rules
 
@@ -192,6 +193,107 @@ let r2 = r1  # Copy
 r2.name = "Bob"
 show(r1.name)  # Output: "Alice"
 ```
+
+## Inheritance and Extension
+
+### Entities are Open by Default
+
+Entities can be inherited (subclassed) without any special modifier. Use `@sealed` to prevent inheritance.
+
+```suflae
+# Base entity - can be inherited
+entity Animal:
+    name: Text
+
+    routine speak():
+        show("...")
+
+# Derived entity
+entity Dog from Animal:
+    breed: Text
+
+    @override
+    routine speak():
+        show("Woof!")
+
+# Sealed entity - cannot be inherited
+@sealed
+entity FinalClass:
+    value: Integer
+
+# ❌ CE: Cannot inherit from sealed entity
+# entity Derived from FinalClass:
+#     pass
+
+let dog = Dog(name: "Buddy", breed: "Labrador")
+dog.speak()  # Output: "Woof!"
+```
+
+### Routines are Final by Default
+
+Routines (methods) cannot be overridden unless marked with `@open` in the parent. Use `@override` to explicitly override.
+
+```suflae
+entity Vehicle:
+    @open
+    routine start():
+        show("Starting vehicle")
+
+    routine stop():  # Final - cannot be overridden
+        show("Stopping vehicle")
+
+entity Car from Vehicle:
+    @override
+    routine start():
+        show("Starting car engine")
+
+    # ❌ CE: Cannot override final routine
+    # @override
+    # routine stop():
+    #     pass
+```
+
+### Inheritance Attributes
+
+| Attribute | Target | Effect |
+|-----------|--------|--------|
+| `@sealed` | Entity | Prevents inheritance (makes entity final) |
+| `@open` | Routine | Allows routine to be overridden in subclasses |
+| `@override` | Routine | Explicitly marks routine as overriding parent |
+
+### Extension Methods
+
+You can add methods to any type from anywhere using extension syntax. This allows extending types you don't own.
+
+```suflae
+# Extend Integer with a new method
+extension Integer:
+    routine is_even() -> bool:
+        return me % 2 == 0
+
+    routine squared() -> Integer:
+        return me * me
+
+# Use the extension methods
+let x = 42
+show(x.is_even())   # Output: true
+show(x.squared())   # Output: 1764
+
+# Extend an entity
+extension List<T>:
+    routine second() -> T?:
+        if me.length() < 2:
+            return None
+        return me[1]
+```
+
+### Summary
+
+| Aspect | Default | Modifier |
+|--------|---------|----------|
+| Entity inheritance | Open | `@sealed` to prevent |
+| Routine override | Final | `@open` to allow, `@override` to override |
+| Extension methods | Anywhere | Can extend any type from any file |
 
 ## See Also
 

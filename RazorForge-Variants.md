@@ -52,9 +52,10 @@ let event = NetworkEvent.DATA_RECEIVED(...)
 | Method / Operator  | Type              | Description                                                                                                                                                                              |
 |--------------------|-------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `==`, `!=`         | Operator          | Checks if two variants are the same case and their data payloads are equal by value.                                                                                                     |
+| `is`, `isnot`      | Operator          | Type check - verifies if a value is of a specific variant type.                                                                                                                          |
 | `to_debug()`       | Instance Method   | Returns a debug string showing both the case and its payload data (e.g., `"DATA_RECEIVED(payload: [...])"`).                                                                             |
 | `hash()`           | Instance Method   | Provides a hash value if all contained records are hashable, making the variant usable as a dictionary key.                                                                              |
-| `is_<case>()`      | Instance Property | A boolean convenience property for each case. For a `NetworkEvent` with a `CONNECT` case, you would get `my_event.is_connect()`.                                                         |
+| `is_<case>()`      | Instance Method   | A boolean convenience method for each case. For a `NetworkEvent` with a `CONNECT` case, you would get `my_event.is_connect()`.                                                           |
 | `try_get_<case>()` | Instance Method   | A safe way to get the payload. For a `DATA_RECEIVED(payload)` case, `my_event.try_get_data_received()` would return the payload record if the case matches, otherwise it returns `None`. |
 
 ## Example Usage
@@ -72,7 +73,7 @@ let event = NetworkEvent.DATA_RECEIVED(some_payload)
 show(event.to_debug())  # Output: "DATA_RECEIVED(payload: [...])"
 show(event.hash())      # Output: (some hash value)
 
-# Using convenience properties
+# Using convenience methods
 show(event.is_connect())        # Output: false
 show(event.is_data_received())  # Output: true
 

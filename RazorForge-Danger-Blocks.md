@@ -43,7 +43,7 @@ danger! {
     let ptr = node.snatch!()           # Get Snatched<Node> pointer
 
     # Direct address access
-    let addr = ptr.address             # Direct property access
+    let addr = ptr.address             # Direct field access
 
     # Type-safe operations
     let value = ptr.read()             # Read Node
@@ -71,7 +71,7 @@ danger! {
     let obj = Node(value: 42)
     let ptr = obj.snatch!()            # Create from any object
 
-    # Direct address property
+    # Direct address field
     let addr: uaddr = ptr.address    # Public field access
 
     # Create from raw address

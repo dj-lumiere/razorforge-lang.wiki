@@ -56,8 +56,10 @@ show(p1.x)  # Output: 10
 |-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------|
 | `to_text()`       | Instance Method | Returns a string representation of the record's content. Essential for displaying the record.                       |
 | `to_debug()`      | Instance Method | Returns a detailed debug string showing the record's internal structure and values.                                 |
+| `memory_size()`   | Instance Method | Returns the size of the record in bytes. Useful for memory-conscious systems programming.                           |
 | `hash()`          | Instance Method | Returns a content-based hash value. Essential for using records as dictionary keys since they are immutable values. |
-| `==`              | Operator        | Value equality: compares records by their content. Returns `true` if all fields are equal.                          |
+| `==`, `!=`        | Operator        | Value equality: compares records by their content. Returns `true` if all fields are equal.                          |
+| `is`, `isnot`     | Operator        | Type check - verifies if a value is of a specific record type.                                                      |
 
 ## The `with` Statement
 

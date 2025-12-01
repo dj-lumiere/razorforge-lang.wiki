@@ -10,8 +10,8 @@ efficient way to represent intervals, slices, and sequences.
 
 Ranges are implemented as records for performance, containing:
 
-- `start`: The beginning value of the range (record)
-- `end`: The ending value of the range (record)
+- `first`: The beginning value of the range (record)
+- `last`: The ending value of the range (record)
 
 ## Syntax
 
@@ -38,17 +38,17 @@ var slice = numbers[2 to 7]  # [3, 4, 5, 6, 7, 8]
 
 ```razorforge
 for i in 0 to 10 {
-    Console.show_line(i)
+    show_line(i)
 }
 
 # With step
 for i in 0 to 20 by 2 {
-    Console.show_line(i)  # Prints 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20
+    show_line(i)  # Prints 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20
 }
 
 # Reverse iteration
 for i in 10 to 0 by -1 {
-    Console.show_line(i)  # Prints 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0
+    show_line(i)  # Prints 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0
 }
 ```
 
@@ -74,11 +74,11 @@ var stepped = 0 to 10 by 2  # [0, 2, 4, 6, 8, 10]
 
 ### Step Values
 
-Step can be positive or negative:
+Step can be positive for to keyword:
 
 ```razorforge
 var forward = 0 to 10 by 2    # [0, 2, 4, 6, 8, 10]
-var backward = 10 downto 0 by -1  # [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+var backward = 10 downto 0    # [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
 var skip_three = 0 to 15 by 3 # [0, 3, 6, 9, 12, 15]
 ```
 
@@ -101,15 +101,15 @@ Ranges integrate seamlessly with:
 ## Memory Layout
 
 ```razorforge
-record Range<T> {
-    T start
-    T end
+record Range<T>: IndexableIterable {
+    T first
+    T last
     T step  # Optional, defaults to 1
     T current
 }
 ```
 
-All fields (`start`, `end`, and `step`) are also records, ensuring the entire range object remains on the stack.
+All fields (`first`, `last`, and `step`) are also records, ensuring the entire range object remains on the stack.
 
 ## Iterator Interfaces
 
@@ -119,7 +119,7 @@ Ranges implement various iterator interfaces for flexible traversal:
 
 Basic forward iteration support.
 
-**Computed Properties:**
+**Fields:**
 
 - `first`: Starting position of iteration
 - `last`: Ending position of iteration
@@ -133,11 +133,18 @@ Basic forward iteration support.
 - `skip(n)`: Skip forward n elements
 
 ```razorforge
-var range = 0 to 10
+var range = 0 to 5
 while not range.is_end() {
-    show(range.current)
+    show_line(range.current)
     range.next()
 }
+# result:
+# 0
+# 1
+# 2
+# 3
+# 4
+# 5
 ```
 
 ### ReverseIterable

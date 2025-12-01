@@ -25,18 +25,16 @@ corresponding dunder methods (`__add__`, `__eq__`, etc.).
 **Note:** Standard arithmetic on integers can crash on overflow or division by zero. Use variant arithmetic for explicit
 error handling.
 
-### Wrapping Arithmetic (`+%`, `-%`, `*%`, `//%`, `%%`, `**%`)
+### Wrapping Arithmetic (`+%`, `-%`, `*%`, `**%`)
 
 Wrapping arithmetic wraps around on overflow (modular arithmetic):
 
-| Operator | Name                    | Method              | Example   |
-|----------|-------------------------|---------------------|-----------|
-| `+%`     | Wrapping Add            | `__add_wrap__`      | `a +% b`  |
-| `-%`     | Wrapping Subtract       | `__sub_wrap__`      | `a -% b`  |
-| `*%`     | Wrapping Multiply       | `__mul_wrap__`      | `a *% b`  |
-| `//%`    | Wrapping Floor Division | `__floordiv_wrap__` | `a //% b` |
-| `%%`     | Wrapping Remainder      | `__mod_wrap__`      | `a %% b`  |
-| `**%`    | Wrapping Power          | `__pow_wrap__`      | `a **% b` |
+| Operator | Name              | Method         | Example   |
+|----------|-------------------|----------------|-----------|
+| `+%`     | Wrapping Add      | `__add_wrap__` | `a +% b`  |
+| `-%`     | Wrapping Subtract | `__sub_wrap__` | `a -% b`  |
+| `*%`     | Wrapping Multiply | `__mul_wrap__` | `a *% b`  |
+| `**%`    | Wrapping Power    | `__pow_wrap__` | `a **% b` |
 
 ```razorforge
 let a: u8 = 250
@@ -44,18 +42,16 @@ let b: u8 = 10
 let result = a +% b  # 4 (wraps around: 260 % 256)
 ```
 
-### Saturating Arithmetic (`+^`, `-^`, `*^`, `//^`, `%^`, `**^`)
+### Saturating Arithmetic (`+^`, `-^`, `*^`, `**^`)
 
 Saturating arithmetic clamps to min/max on overflow:
 
-| Operator | Name                      | Method             | Example   |
-|----------|---------------------------|--------------------|-----------|
-| `+^`     | Saturating Add            | `__add_sat__`      | `a +^ b`  |
-| `-^`     | Saturating Subtract       | `__sub_sat__`      | `a -^ b`  |
-| `*^`     | Saturating Multiply       | `__mul_sat__`      | `a *^ b`  |
-| `//^`    | Saturating Floor Division | `__floordiv_sat__` | `a //^ b` |
-| `%^`     | Saturating Remainder      | `__mod_sat__`      | `a %^ b`  |
-| `**^`    | Saturating Power          | `__pow_sat__`      | `a **^ b` |
+| Operator | Name                | Method        | Example   |
+|----------|---------------------|---------------|-----------|
+| `+^`     | Saturating Add      | `__add_sat__` | `a +^ b`  |
+| `-^`     | Saturating Subtract | `__sub_sat__` | `a -^ b`  |
+| `*^`     | Saturating Multiply | `__mul_sat__` | `a *^ b`  |
+| `**^`    | Saturating Power    | `__pow_sat__` | `a **^ b` |
 
 ```razorforge
 let a: u8 = 250
@@ -136,9 +132,10 @@ a === c  # true (same instance)
 **Behavior by type:**
 
 - **Entity**: `==` compares field values, `===` checks same instance
-- **Record**: `==` and `===` behave the same (value types have no identity beyond their values)
+- **Record, Choice, Variant**: Only `==` is present
 - **Resident**: `==` compares field values, `===` checks same instance
 
+(`Variant` and `Resident` is razorforge only)
 **Note:** For custom equality logic, use named methods like `.equals()` or `.matches()`.
 
 ### Chained Comparisons
@@ -154,6 +151,9 @@ if min <= value <= max {
     # In range
 }
 ```
+
+Look at the [Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators) for more
+info.
 
 ---
 
@@ -331,13 +331,16 @@ for i in 10 downto 0 {
 }
 ```
 
+If you use `a to b`, b should not be smaller than a, and for `a downto b`, b should not be larger than a. It is
+**enforced by compiler**.
+
 ---
 
 ## Type Operators
 
-| Operator | Name       | Description                        |
-|----------|------------|------------------------------------|
-| `is`     | Type Check | Check if value is of specific type |
+| Operator      | Name       | Description                        |
+|---------------|------------|------------------------------------|
+| `is`, `isnot` | Type Check | Check if value is of specific type |
 
 ### `is` Operator
 
@@ -404,7 +407,7 @@ From highest to lowest precedence:
 | 2     | `-` (unary), `~`, `not`          | Right         |
 | 3     | `*`, `/`, `//`, `%`              | Left          |
 | 4     | `+`, `-`                         | Left          |
-| 5     | `<<`, `>>`                       | Left          |
+| 5     | `<<`, `>>`, `<<<`, `>>>`         | Left          |
 | 6     | `&`                              | Left          |
 | 7     | `^`                              | Left          |
 | 8     | `\|`                             | Left          |
@@ -440,10 +443,6 @@ routine Vector2.__mul__(scalar: f64) -> Vector2 {
 
 routine Vector2.__neg__() -> Vector2 {
     return Vector2(x: -me.x, y: -me.y)
-}
-
-routine Vector2.__eq__(other: Vector2) -> bool {
-    return me.x == other.x and me.y == other.y
 }
 
 # Usage
@@ -499,6 +498,7 @@ let v5 = -v1            # Vector2(x: -1.0, y: -2.0)
 |            | `__lshr__`             | `>>>`       |
 | Index      | `__getitem__`          | `[]` (get)  |
 |            | `__setitem__`          | `[]` (set)  |
+| Unwrap     | `__unwrap__`           | `??`        |
 
 ---
 

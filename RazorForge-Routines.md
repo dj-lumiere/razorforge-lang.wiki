@@ -22,12 +22,12 @@ Use `-> Blank` or omit the return type:
 
 ```razorforge
 routine log_message(msg: Text) -> Blank {
-    Console.show_line(msg)
+    show_line(msg)
 }
 
 # Or omit return type (defaults to Blank)
 routine log_message(msg: Text) {
-    Console.show_line(msg)
+    show_line(msg)
 }
 ```
 
@@ -392,10 +392,6 @@ routine Point.__add__(other: Point) -> Point {
     return Point(x: me.x + other.x, y: me.y + other.y)
 }
 
-routine Point.__eq__(other: Point) -> bool {
-    return me.x == other.x and me.y == other.y
-}
-
 routine Point.__neg__() -> Point {
     return Point(x: -me.x, y: -me.y)
 }
@@ -418,6 +414,37 @@ routine internal_op!(value: s32) -> s32 {
     return value
 }
 ```
+
+### `@erased`
+
+Enables dynamic dispatch for a routine. By default, RazorForge uses static dispatch (monomorphization) for all generic
+routines. The `@erased` attribute opts into type erasure and dynamic dispatch via vtables:
+
+```razorforge
+routine process<T>(@erased item: T) where T follows Printable {
+    item.print()
+}
+
+# Can be called with different types at runtime via function pointer
+let items: List<Printable> = [TextItem("hello"), NumberItem(42)]
+for item in items {
+    process(item)  # Dynamic dispatch
+}
+```
+
+**When to use `@erased`:**
+
+- Heterogeneous collections (`List<Protocol>`)
+- Plugin systems where types aren't known at compile time
+- Reducing binary size by avoiding monomorphization bloat
+
+**Trade-offs:**
+
+| Aspect      | Static (default)            | Dynamic (`@erased`)      |
+|-------------|-----------------------------|--------------------------|
+| Performance | Faster (inlined)            | Slower (vtable lookup)   |
+| Binary size | Larger (copies per type)    | Smaller (single impl)    |
+| Flexibility | Types known at compile time | Runtime type flexibility |
 
 ---
 

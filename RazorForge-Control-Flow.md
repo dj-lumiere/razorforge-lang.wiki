@@ -265,7 +265,7 @@ routine log_message!(msg: Text) {
     if msg.is_empty() {
         absent  # Early exit, returns None
     }
-    Console.show_line(msg)
+    show_line(msg)
     return  # Explicit return, returns Blank (which is normal return.)
 }
 ```
@@ -406,7 +406,7 @@ routine get_config_path() -> Text {
 
 @config(feature: "debug")
 routine debug_log(msg: Text) {
-    Console.show_line(f"[DEBUG] {msg}")
+    show_line(f"[DEBUG] {msg}")
 }
 ```
 

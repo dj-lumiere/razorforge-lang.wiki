@@ -49,10 +49,11 @@ let mode = FileAccess.READ
 | Method / Operator | Type            | Description                                                                                                                |
 |-------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------|
 | `==`, `!=`        | Operator        | Checks for equality between two cases.                                                                                     |
+| `is`, `isnot`     | Operator        | Type check - verifies if a value is of a specific choice type.                                                             |
 | `to_text()`       | Instance Method | Returns the name of the case as a string (e.g., `"READ"`).                                                                 |
 | `hash()`          | Instance Method | Provides a hash value, making choice usable as a dictionary key.                                                           |
 | `to_integer()`    | Instance Method | Returns the zero-based integer value of the case (e.g., `READ -> 0`).                                                      |
-| `all_cases`       | Common Property | Returns a list of all possible cases of the choice, allowing for iteration.                                                |
+| `all_cases()`     | Common Method   | Returns a list of all possible cases of the choice, allowing for iteration.                                                |
 | `from_text(Text)` | Common Method   | Parses a string into a choice case (e.g., `"READ" -> FileAccess.READ`). Returns `None` if the string doesn't match a case. |
 
 ## Example Usage

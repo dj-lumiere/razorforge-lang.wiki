@@ -1,5 +1,35 @@
 # Suflae Code Style Guide
 
+## Table of Contents
+
+- [Comments](#comments)
+- [Naming Conventions](#naming-conventions)
+    - [Variables and Functions (routines)](#variables-and-functions-routines)
+    - [Constants](#constants)
+    - [Global Variables](#global-variables)
+    - [Types and Entities](#types-and-entities)
+- [Type Conversions](#type-conversions)
+- [Entry Point](#entry-point)
+- [Initialization](#initialization)
+- [Routine Documentation](#routine-documentation)
+- [Indentation-Based Blocks](#indentation-based-blocks)
+- [Pattern Matching Exception](#pattern-matching-exception)
+- [Method Chaining](#method-chaining)
+- [Lambda Expressions](#lambda-expressions)
+- [Named Arguments](#named-arguments)
+- [Indentation Amount](#indentation-amount)
+- [Consistency Rules](#consistency-rules)
+- [Actor Model Best Practices](#actor-model-best-practices)
+- [Error Handling Style](#error-handling-style)
+- [Text Formatting](#text-formatting)
+    - [Masking Specifiers](#masking-specifiers)
+    - [Debug vs Display Formatting](#debug-vs-display-formatting)
+- [Attribute Placement](#attribute-placement)
+- [Empty Blocks](#empty-blocks)
+- [Design Rationale](#design-rationale)
+
+---
+
 ## Comments
 
 Use `#` for comments:
@@ -24,10 +54,41 @@ routine calculate_total(items: List<Item>) -> Integer:
     return items.sum(by: x => x.value)
 ```
 
-#### Routine name rules
+#### Routine Naming Rules (Compiler Enforced)
 
-1. **NEVER USE "`try_`", "`check_`", "`find_`" prefix for your routines name, as they will be used for error handling
-   functions.**
+These rules are **enforced by the compiler** and will result in compile errors if violated.
+
+| Rule                          | Description                                     | Error |
+|-------------------------------|-------------------------------------------------|-------|
+| Crashing routines require `!` | Routines with `throw` must have `!` suffix      | CE    |
+| Reserved prefixes             | `try_`, `check_`, `find_` prefixes are reserved | CE    |
+| Reserved dunder               | `__xxx__` names are reserved                    | CE    |
+
+```suflae
+# ✅ Valid
+routine divide!(a: Integer, b: Integer) -> Integer:
+    if b == 0:
+        throw DivisionByZeroError()
+    return a // b
+
+# ❌ CE: Missing ! suffix
+routine divide(a: Integer, b: Integer) -> Integer:
+    if b == 0:
+        throw DivisionByZeroError()  # Error!
+    return a // b
+
+# ❌ CE: Reserved prefix
+routine try_parse(text: Text) -> Maybe<Integer>:  # Error!
+    ...
+routine check_bounds(i: Integer) -> Result<Integer>:  # Error!
+    ...
+routine find_item(list: List<T>) -> Lookup<T>:  # Error!
+    ...
+
+# ❌ CE: Reserved dunder
+routine __custom__():  # Error!
+    ...
+```
 
 ### Constants
 
@@ -123,7 +184,7 @@ The `main` routine returns `Blank` (nothing) - no return type or return statemen
 
 ```suflae
 routine main():
-    Console.show_line("Hello, Suflae!")
+    show_line("Hello, Suflae!")
 ```
 
 ### Initialization
@@ -205,10 +266,10 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 ```suflae
 # Allowed for pattern matching ONLY
 when value:
-    is None => Console.show("Nothing")
-    is Integer i => Console.show(f"Number: {i}")
-    is Text t => Console.show(f"Text: {t}")
-    else => Console.show("Unknown")
+    is None => show("Nothing")
+    is Integer i => show(f"Number: {i}")
+    is Text t => show(f"Text: {t}")
+    else => show("Unknown")
 
 # Or with result handling
 when result:
@@ -224,19 +285,19 @@ Single-line pattern matching is **disallowed** if it exceeds 79 characters per l
 # ❌ WRONG - Line too long (exceeds 79 chars)
 when value:
     is VeryLongTypeName x => process_with_very_long_function_name(x: x, param: additional_parameter)
-    else => Console.show("Unknown")
+    else => show("Unknown")
 
 # ✅ RIGHT - Use multi-line syntax for long expressions
 when value:
     is VeryLongTypeName x:
         process_with_very_long_function_name(x: x, param: additional_parameter)
     else:
-        Console.show("Unknown")
+        show("Unknown")
 
 # ✅ ALSO RIGHT - Break into helper function
 when value:
     is VeryLongTypeName x => process_value(x)
-    else => Console.show("Unknown")
+    else => show("Unknown")
 ```
 
 **Rule**: If a single-line pattern exceeds 79 characters, use block syntax (`:` with indentation).
@@ -489,7 +550,8 @@ shared let good = GoodActor(count: 0)  # State protected by message passing
 
 ### Use Prefixed Functions
 
-The compiler automatically generates `try_`, `check_`, and `find_` versions of `!` routines. Never manually create these:
+The compiler automatically generates `try_`, `check_`, and `find_` versions of `!` routines. Never manually create
+these:
 
 ```suflae
 # ❌ WRONG - Don't manually create prefixed versions
@@ -594,6 +656,260 @@ routine open!(path: Text) -> File:
 routine do_thing!() -> Result:
     ...
 ```
+
+## Text Formatting
+
+### Masking Specifiers
+
+Built-in masking support for sensitive data in format strings:
+
+| Specifier | Meaning               | Example          | Output                           |
+|-----------|-----------------------|------------------|----------------------------------|
+| `*`       | Mask with same length | `f"{secret:*}"`  | `"*****"` (if secret is 5 chars) |
+| `*n`      | Mask with n asterisks | `f"{secret:*6}"` | `"******"`                       |
+
+#### Examples
+
+```suflae
+let password = "hunter2"
+let ssn = "123-45-6789"
+let pin = 9876
+
+f"{password:*}"         # "*******" (7 chars)
+f"{ssn:*}"              # "***********" (11 chars)
+f"{pin:*}"              # "****" (4 digits)
+
+f"{password:*3}"        # "***"
+f"{ssn:*8}"             # "********"
+```
+
+#### Combining with Other Specifiers
+
+```suflae
+# Mask + variable name
+f"{password:*|=}"       # "password=*******"
+f"{pin:*4|=}"           # "pin=****"
+
+# Mask + alignment
+f"{secret:*| >10}"      # "     *****" (if secret is 5 chars)
+```
+
+#### Use Cases
+
+```suflae
+# Logging sensitive data
+log(f"User login: {username:=} {password:*|=}")
+# "User login: username=alice password=*******"
+
+# Debug with partial masking
+routine to_debug() -> Text:
+    return f"User(name: {me.name}, password: {me.password:*})"
+# "User(name: Alice, password: ********)"
+
+# Fixed-width masking for consistent output
+f"SSN: {ssn:*4}"        # "SSN: ****"
+f"PIN: {pin:*4}"        # "PIN: ****"
+```
+
+#### Complete Specifier Table
+
+| Category       | Specifier | Meaning               | Example        | Output                  |
+|----------------|-----------|-----------------------|----------------|-------------------------|
+| **Decimal**    | `Dn`      | n digits after point  | `f"{pi:D2}"`   | `"3.14"`                |
+| **Scientific** | `En`      | Scientific, n digits  | `f"{big:E3}"`  | `"1.234e+10"`           |
+|                | `EX`      | Exact scientific      | `f"{val:EX}"`  | `"1.23456789e+05"`      |
+| **Hex Power**  | `HP`      | Hex power (fN/dN)     | `f"{val:HP}"`  | `"0x1.921fb54p+1"`      |
+| **Base**       | `b`       | Binary                | `f"{255:b}"`   | `"11111111"`            |
+|                | `o`       | Octal                 | `f"{255:o}"`   | `"377"`                 |
+|                | `h`       | Hex lowercase         | `f"{255:h}"`   | `"ff"`                  |
+|                | `H`       | Hex uppercase         | `f"{255:H}"`   | `"FF"`                  |
+| **Align**      | `c>n`     | Right justify         | `f"{42: >5}"`  | `"   42"`               |
+|                | `c<n`     | Left justify          | `f"{42: <5}"`  | `"42   "`               |
+|                | `c^n`     | Center                | `f"{42: ^5}"`  | `" 42  "`               |
+| **Sign**       | `+`       | Always show sign      | `f"{42:+}"`    | `"+42"`                 |
+| **Mask**       | `*`       | Mask with same length | `f"{pwd:*}"`   | `"*****"`               |
+|                | `*n`      | Mask with n asterisks | `f"{pwd:*6}"`  | `"******"`              |
+| **Debug**      | `!d`      | Debug print           | `f"{obj:!d}"`  | `"Point(x: 10, y: 20)"` |
+| **Name**       | `=`       | Variable name + value | `f"{count:=}"` | `"count=42"`            |
+
+### Debug vs Display Formatting
+
+Debug format uses constructor-style syntax, consistent with Suflae's constructor conventions:
+
+```suflae
+# Debug format uses constructor syntax
+Point(x: 10, y: 20)
+
+# NOT Rust-style struct literals
+# Point { x: 10, y: 20 }  # Wrong
+```
+
+#### Default `to_text` vs `to_debug`
+
+| Method     | Default Visibility                              | Shows           |
+|------------|-------------------------------------------------|-----------------|
+| `to_text`  | public, public(module), public(family)          | "Public" fields |
+| `to_debug` | public, public(module), public(family), private | All fields      |
+
+```suflae
+entity User:
+    public name: Text
+    public(family) age: Integer
+    private password_hash: Text
+
+let user = User(name: "Alice", age: 30, password_hash: "abc123")
+
+f"{user}"       # to_text: "User(name: Alice, age: 30)"
+f"{user:!d}"    # to_debug: "User(name: Alice, age: 30, password_hash: abc123)"
+```
+
+#### Custom Override
+
+```suflae
+entity User:
+    public name: Text
+    private password_hash: Text
+
+    # Custom to_text - show only what you want
+    routine to_text() -> Text:
+        return f"User({me.name})"
+
+    # Custom to_debug - maybe mask sensitive data
+    routine to_debug() -> Text:
+        return f"User(name: {me.name}, password_hash: [REDACTED])"
+
+let user = User(name: "Alice", password_hash: "abc123")
+
+f"{user}"       # "User(Alice)"
+f"{user:!d}"    # "User(name: Alice, password_hash: [REDACTED])"
+```
+
+#### Summary
+
+| Aspect         | `to_text`                              | `to_debug`                    |
+|----------------|----------------------------------------|-------------------------------|
+| Used by        | `f"{value}"`                           | `f"{value:!d}"`               |
+| Default fields | public, public(module), public(family) | All including private         |
+| Format         | `Typename(field: value, ...)`          | `Typename(field: value, ...)` |
+| Customizable   | Yes                                    | Yes                           |
+
+## Attribute Placement
+
+Attributes should be on their own line, above the element they modify. This is a **style recommendation**, not enforced
+by the compiler.
+
+| Element   | Recommended Style                            |
+|-----------|----------------------------------------------|
+| Routine   | Attribute on line above                      |
+| Parameter | Multiline, attribute on line above parameter |
+| Field     | Attribute on line above field                |
+
+### Routines
+
+```suflae
+# ✅ Recommended
+@crash_only
+routine internal_op!(value: Integer) -> Integer:
+    ...
+
+# ⚠️ Valid but not recommended
+@crash_only routine internal_op!(value: Integer) -> Integer:
+    ...
+```
+
+### Parameters
+
+```suflae
+# ✅ Recommended
+routine process(
+    @erased
+    handler: Callable,
+    config: Config
+):
+    ...
+
+# ✅ Multiple attributed parameters
+routine dispatch(
+    @erased
+    source: Handler,
+    @erased
+    target: Handler,
+    options: Options
+):
+    ...
+
+# ⚠️ Valid but not recommended
+routine process(@erased handler: Callable, config: Config):
+    ...
+```
+
+### Fields
+
+```suflae
+# ✅ Recommended
+record Config:
+    @deprecated("Use 'timeout_ms' instead")
+    timeout: Integer
+
+    @[public get, private set]
+    timeout_ms: Integer
+
+# ⚠️ Valid but not recommended
+record Config:
+    @deprecated("Use 'timeout_ms' instead") timeout: Integer
+    @[public get, private set] timeout_ms: Integer
+```
+
+## Empty Blocks
+
+Empty blocks are **compile errors** in Suflae. Use `pass` for intentionally empty blocks.
+
+| Code                     | Result          |
+|--------------------------|-----------------|
+| `routine foo():` (empty) | CE: Empty block |
+| `routine foo(): pass`    | Valid           |
+| `if cond:` (empty)       | CE: Empty block |
+| `if cond: pass`          | Valid           |
+| `while cond:` (empty)    | CE: Empty block |
+| `while cond: pass`       | Valid           |
+| `else value =>` (empty)  | CE: Empty block |
+| `else value => pass`     | Valid           |
+
+### Examples
+
+```suflae
+# ❌ CE: Empty block
+routine placeholder():
+
+if condition:
+
+while waiting:
+
+# ✅ Use pass
+routine placeholder():
+    pass
+
+if condition:
+    pass
+
+while waiting:
+    pass
+
+else value => pass
+```
+
+This forces intentionality — no accidental empty blocks, no "TODO" code that silently does nothing.
+
+### Style Summary
+
+| Situation                               | Recommendation                   | Enforced? |
+|-----------------------------------------|----------------------------------|-----------|
+| Routine has attribute                   | Attribute on line above          | Style     |
+| Parameter has attribute                 | Multiline, attribute above param | Style     |
+| Parameters > 3                          | One per line                     | Style     |
+| Empty block                             | Use `pass`                       | **CE**    |
+| `else` not last in pattern              | Bad order                        | **CE**    |
+| Missing `is Crashable` in Result/Lookup | Incomplete match                 | **CE**    |
 
 ## Design Rationale
 
