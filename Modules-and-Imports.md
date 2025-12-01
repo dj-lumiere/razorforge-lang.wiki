@@ -150,10 +150,10 @@ routine Math.add(a: s32, b: s32) -> s32 {
     return a + b
 }
 
-routine main() -> s32 {
+routine main() {
     Console.print(42)
     let result = Math.add(10, 20)
-    return result
+    exit!(42)
 }
 ```
 

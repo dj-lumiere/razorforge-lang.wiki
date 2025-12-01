@@ -313,7 +313,7 @@ Document return value:
 
 ```razorforge
 ### @return Exit code (0 for success)
-routine main() -> s32 {
+routine open_file!(file_dir: Text<letter32>) -> s32 {
     return 0
 }
 ```
