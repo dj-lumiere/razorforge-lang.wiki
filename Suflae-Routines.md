@@ -64,6 +64,29 @@ let p = Point(x: 0, y: 0)
 p.is_origin()  # true
 ```
 
+### Extension Methods
+
+In Suflae, most types (entity, resident, record) are **open by default**, meaning you can add methods to any type from anywhere using the same `Type.method_name` syntax:
+
+```suflae
+# In your own module, extend a type from another module
+import std/collections/List
+
+# Add a new method to List<T> - no special keyword needed
+routine List<T>.second!(me: List<T>) -> T:
+    return me.get!(1)
+
+# Now you can use it
+let items = List<Integer>()
+items.push(10)
+items.push(20)
+let val = items.second!()  # Returns 20
+```
+
+This works because there's no distinction between "internal" and "extension" methods - all methods are declared the same way with `Type.method_name()`.
+
+**Note**: You cannot access private fields of a type from an extension method defined outside the type's module.
+
 ---
 
 ## Routine Variants
@@ -544,6 +567,7 @@ routine process_file(path: Text) -> Text:
 |-------------------|-------------------------------|----------------------------|
 | Basic routine     | `routine name() -> T:`        | Standard function          |
 | Method            | `routine Type.name():`        | Instance method            |
+| Extension method  | `routine Type.name():`        | Add method to any type     |
 | `me` keyword      | `me.field`                    | Reference to instance      |
 | Common routine    | `common routine Type.name():` | Entity-level static        |
 | Suspended routine | `suspended routine name():`   | Async function             |
