@@ -17,6 +17,8 @@
     - [Destruction](#destruction)
     - [No Single-Line Branches](#no-single-line-branches)
     - [Method Chaining for Conversions](#method-chaining-for-conversions)
+    - [Method Chain Indentation](#method-chain-indentation)
+    - [When to Break Chains](#when-to-break-chains)
 - [Routine Documentation](#routine-documentation)
 - [Indentation](#indentation)
 - [Pattern Matching](#pattern-matching)
@@ -276,24 +278,112 @@ if condition {
 
 ### Method Chaining for Conversions
 
-Single-argument methods can be chained:
+Single-argument constructors can be called using method-chain syntax:
 
 ```razorforge
 let data = List<s32>()
 let retained = data.retain()  # Convert to Retained<List<s32>>
 let text = "42"
-let num = text.s32!()         # Parse to s32
+let num = text.s32!()         # Parse to s32 (method-chain style)
+let num2 = s32!("42")         # Traditional style (equivalent)
 ```
 
-Multi-argument methods with `forward` parameter:
+Multi-argument constructors with `forward` parameter enable method-chain syntax:
 
 ```razorforge
-common routine s32(forward a: Text, base: s32) -> s32 {
-    # Parse with base
-    return @native.parse_int(text: a, base: base)
+# Constructor declaration with forward keyword
+routine s32.__create__!(forward from_text: Text<letter32>, base: s32 = 10) -> s32 {
+    # Parse with specified base
+    danger! {
+        return @native.parse_int(text: from_text, base: base)
+    }
 }
-let hex = "FF".s32!(base: 16)  # "FF" goes first due to 'forward'
+
+# Method-chain style - "FF" is forwarded as first argument
+let hex = "FF".s32!(base: 16)
+
+# Traditional style (equivalent)
+let hex2 = s32!("FF", base: 16)
 ```
+
+Fluent conversion chains:
+
+```razorforge
+# Chain with multiple elements - each on its own line
+let result = "42"
+    .s32!()
+    .f64!()
+```
+
+### Method Chain Indentation
+
+For longer chains, break after the initial expression and indent subsequent chain elements by one level. Field access (`.field`) counts as part of the chain:
+
+```razorforge
+# ✅ GOOD - Each chain element on its own line, one indent deeper
+me.tree_max_level = me
+    .member_count
+    .f64()
+    .log2!()
+    .ceil()
+    .u64()
+
+# ✅ GOOD - Starting from a variable
+let normalized = raw_input
+    .trim()
+    .to_lower()
+    .replace(old: " ", new: "_")
+
+# ✅ GOOD - Field access is part of the chain
+let score = player
+    .stats
+    .current_level
+    .experience_points
+    .f64()
+    .sqrt()
+
+# ❌ BAD - No indentation
+let result = value
+.method1()
+.method2()
+
+# ❌ BAD - Inconsistent indentation
+let result = value
+    .method1()
+        .method2()
+    .method3()
+
+# ❌ BAD - Too deep indentation
+let result = value
+        .method1()
+        .method2()
+```
+
+### When to Break Chains
+
+If a chain has more than one element, put each element on its own line:
+
+```razorforge
+# ✅ GOOD - Chain length > 1, each on its own line
+let doubled = value
+    .abs()
+    .f64()
+
+# ✅ GOOD - Single element, no need to break
+let absolute = value.abs()
+
+# ❌ BAD - Multiple chain elements on one line
+let doubled = value.abs().f64()
+
+# ✅ GOOD - Longer chains
+let processed = data
+    .filter(x => x > 0)
+    .select(x => x * 2)
+    .take(count: 10)
+    .to_list()
+```
+
+See [RazorForge Routines - Method-Chain Style Constructors](RazorForge-Routines.md#method-chain-style-constructors) for more details.
 
 ## routine Documentation
 

@@ -15,6 +15,7 @@
 - [Indentation-Based Blocks](#indentation-based-blocks)
 - [Pattern Matching Exception](#pattern-matching-exception)
 - [Method Chaining](#method-chaining)
+    - [One Element Per Line](#one-element-per-line)
 - [Lambda Expressions](#lambda-expressions)
 - [Named Arguments](#named-arguments)
 - [Indentation Amount](#indentation-amount)
@@ -338,29 +339,51 @@ routine Integer(forward a: Text, base: Integer) -> Integer:
 
 ## Method Chaining
 
-### One Method Per Line
+### One Element Per Line
 
-Method chaining should have **no more than one method call per line**:
+If a chain has more than one element, put each element on its own line. Field access (`.field`) counts as part of the chain:
 
 ```suflae
-# ❌ WRONG - Multiple methods on one line
-result = data.where(predicate).select(transform).accumulate(start: 0, with: combine)
+# ✅ GOOD - Each chain element on its own line, one indent deeper
+me.tree_max_level = me
+    .member_count
+    .Decimal()
+    .log2!()
+    .ceil()
+    .Integer()
 
-# ✅ RIGHT - One method per line with leading dot
-result = data
-    .where(predicate)
-    .select(transform)
-    .accumulate(start: 0, with: combine)
+# ✅ GOOD - Field access is part of the chain
+let score = player
+    .stats
+    .current_level
+    .experience_points
+    .Decimal()
+    .sqrt()
 
-# ✅ ALSO RIGHT - Short chains (2 methods) can stay on one line if under 79 chars
-result = data.where(is_valid)
+# ✅ GOOD - Single element, no need to break
+let absolute = value.abs()
+
+# ❌ BAD - Multiple chain elements on one line
+let doubled = value.abs().Decimal()
+
+# ❌ BAD - No indentation
+let result = value
+.method1()
+.method2()
+
+# ❌ BAD - Inconsistent indentation
+let result = value
+    .method1()
+        .method2()
+    .method3()
 ```
 
 **Rules:**
 
-- No more than one method call per line for chains of 3+ methods
-- Leading dot (`.`) on continuation lines
-- Short chains (2 methods) OK on one line if under 79 characters
+- Chain length > 1 → each element on its own line
+- Indent subsequent chain elements by one level (4 spaces)
+- Field access (`.field`) counts as a chain element
+- Single element chains can stay on one line
 
 ### Lambda Expressions - Single-Expression Only
 
@@ -917,6 +940,6 @@ This forces intentionality — no accidental empty blocks, no "TODO" code that s
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions
 4. **79 character limit**: Enforces readable, concise code; encourages refactoring long expressions
-5. **One method per line chaining**: Improves readability and git diffs
+5. **One element per line chaining**: Chain length > 1 means each element on its own line; improves readability and git diffs
 6. **Actor model patterns**: Automatic message passing requires specific patterns for best performance
 7. **Flexible tabs/spaces**: Respects team preferences while enforcing consistency

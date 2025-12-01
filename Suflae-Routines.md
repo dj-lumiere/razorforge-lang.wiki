@@ -363,6 +363,73 @@ routine Point.__neg__() -> Point:
 
 ---
 
+## Method-Chain Style Constructors
+
+Constructors can be called using method-chain syntax when they have a single argument or use the `forward` keyword for the first parameter. This enables more fluent, readable type conversions.
+
+### Single-Argument Constructors
+
+When a constructor has exactly one argument, it can be called as a method on that argument:
+
+```suflae
+# Constructor declaration
+routine s32.__create__!(from_text: Text<letter32>) -> s32:
+    # parse text to s32
+
+# Traditional call syntax
+let x = s32!("42")
+
+# Method-chain syntax (equivalent)
+let x = "42".s32!()
+```
+
+### Using `forward` Keyword
+
+For constructors with multiple parameters, use `forward` on the first parameter to enable method-chain syntax:
+
+```suflae
+# Constructor with forward keyword
+routine s32.__create__!(forward from_text: Text<letter32>, base: s32 = 10) -> s32:
+    # parse text to s32 with specified base
+
+# Traditional call syntax
+let hex = s32!(from_text: "FF", base: 16)
+
+# Method-chain syntax (equivalent)
+let hex = "FF".s32!(base: 16)
+```
+
+### Fluent Conversion Chains
+
+Method-chain constructors enable fluent conversion pipelines. Remember: chain length > 1 means each element on its own line:
+
+```suflae
+# Chain multiple conversions - each on its own line
+let result = "42"
+    .s32!()
+    .f64!()
+
+# Complex transformation chain
+let processed = raw_input
+    .trim()
+    .s32!()
+    .abs()
+    .f64!()
+
+# Single element - no need to break
+let parsed = "42".s32!()
+```
+
+### Benefits
+
+- **Readability**: `value.TargetType!()` reads more naturally than `TargetType!(value)`
+- **Chainability**: Enables fluent conversion pipelines
+- **Consistency**: Aligns with other method-chain operations in Suflae
+
+See [Suflae Code Style - Method Chaining](Suflae-Code-Style.md#method-chaining) for full chaining guidelines.
+
+---
+
 ## Visibility Modifiers
 
 Suflae uses visibility modifiers before routines:
@@ -473,21 +540,23 @@ routine process_file(path: Text) -> Text:
 
 ## Summary
 
-| Feature           | Syntax                        | Purpose               |
-|-------------------|-------------------------------|-----------------------|
-| Basic routine     | `routine name() -> T:`        | Standard function     |
-| Method            | `routine Type.name():`        | Instance method       |
-| `me` keyword      | `me.field`                    | Reference to instance |
-| Common routine    | `common routine Type.name():` | Entity-level static   |
-| Suspended routine | `suspended routine name():`   | Async function        |
-| Crashable         | `routine name!():`            | Can throw/absent      |
-| Generic           | `routine name<T>():`          | Type parameter        |
-| Constraint        | `where T follows P`           | Generic constraint    |
-| Lambda            | `x => x * 2`                  | Anonymous function    |
-| External          | `external routine name()`     | FFI declaration       |
-| Constructor       | `__create__`                  | Custom construction   |
-| Destructor        | `__destroy__`                 | Cleanup on destroy    |
-| Operator          | `__add__`, `__eq__`, etc.     | Operator overload     |
+| Feature           | Syntax                        | Purpose                    |
+|-------------------|-------------------------------|----------------------------|
+| Basic routine     | `routine name() -> T:`        | Standard function          |
+| Method            | `routine Type.name():`        | Instance method            |
+| `me` keyword      | `me.field`                    | Reference to instance      |
+| Common routine    | `common routine Type.name():` | Entity-level static        |
+| Suspended routine | `suspended routine name():`   | Async function             |
+| Crashable         | `routine name!():`            | Can throw/absent           |
+| Generic           | `routine name<T>():`          | Type parameter             |
+| Constraint        | `where T follows P`           | Generic constraint         |
+| Lambda            | `x => x * 2`                  | Anonymous function         |
+| External          | `external routine name()`     | FFI declaration            |
+| Constructor       | `__create__`                  | Custom construction        |
+| Method-chain ctor | `"42".s32!()`                 | Fluent constructor call    |
+| `forward` param   | `forward param: T`            | Enable method-chain syntax |
+| Destructor        | `__destroy__`                 | Cleanup on destroy         |
+| Operator          | `__add__`, `__eq__`, etc.     | Operator overload          |
 
 ## See Also
 
