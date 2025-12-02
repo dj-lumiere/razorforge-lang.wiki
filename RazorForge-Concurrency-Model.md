@@ -13,7 +13,7 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 
 **Thread-safe runtime locks:**
 
-- **`Observed<T>`**: Thread-safe shared read access (from `observing` on `Shared<T, Policy>`)
+- **`Inspected<T>`**: Thread-safe shared read access (from `inspecting` on `Shared<T, Policy>`)
 - **`Seized<T>`**: Thread-safe exclusive access (from `seizing` on `Shared<T, Policy>`)
 
 **Weak references:**
@@ -24,7 +24,7 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 
 - **`Atomic<T>`**: Lock-free atomic operations
 
-**Parser syntax**: `observing`, `seizing`
+**Parser syntax**: `inspecting`, `seizing`
 
 **Locking Policies:**
 
@@ -49,7 +49,7 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 - [Fallible Lock Acquisition](#fallible-lock-acquisition)
 - [Thread Safety Primitives](#thread-safety-primitives)
 - [Weak References: Tracked](#weak-references-trackedt)
-- [Downgrading Seized to Observed](#downgrading-seized-to-observed)
+- [Downgrading Seized to Inspected](#downgrading-seized-to-inspected)
 - [Atomic Operations](#atomic-operations)
 - [Channels (Message Passing)](#channels-message-passing)
 - [Spawning Threads](#spawning-threads)
@@ -89,7 +89,7 @@ more than one writer OR multiple coordinated readers** can access data simultane
 **Primitives:**
 
 - `Shared<T, Mutex>` with `seizing` (exclusive access)
-- `Shared<T, MultiReadLock>` with `seizing` (write) and `observing` (read)
+- `Shared<T, MultiReadLock>` with `seizing` (write) and `inspecting` (read)
 
 **How it prevents data races:**
 
@@ -104,11 +104,11 @@ more than one writer OR multiple coordinated readers** can access data simultane
 let shared = counter.share(policy: MultiReadLock)
 
 # Multiple readers can access concurrently
-observing shared as r1 {
+inspecting shared as r1 {
     show(r1.value)  # Safe: read-only
 }
 
-observing shared as r2 {
+inspecting shared as r2 {
     show(r2.value)  # Safe: concurrent reads allowed
 }
 
@@ -243,14 +243,14 @@ seizing queue as q {
 
 ---
 
-### Understanding Seized vs Observed
+### Understanding Seized vs Inspected
 
 **The naming parallels single-threaded memory management:**
 
 | Single-threaded | Multi-threaded | Aliasing            | Mutability  |
 |-----------------|----------------|---------------------|-------------|
 | `Hijacked<T>`   | `Seized<T>`    | ❌ Unique (no alias) | ✅ Mutable   |
-| `Viewed<T>`     | `Observed<T>`  | ✅ Copyable (alias)  | ❌ Read-only |
+| `Viewed<T>`     | `Inspected<T>` | ✅ Copyable (alias)  | ❌ Read-only |
 
 **`Seized<T>` is unique and cannot be aliased:**
 
@@ -270,12 +270,12 @@ seizing shared as ts {
 You've "seized" exclusive access—no one else can read or write while you hold this token. The token is unique (
 non-copyable) because mutable access cannot be aliased.
 
-**`Observed<T>` is copyable and allows aliasing:**
+**`Inspected<T>` is copyable and allows aliasing:**
 
 ```razorforge
 let shared = data.share(policy: MultiReadLock)
 
-observing shared as tw {
+inspecting shared as tw {
     # The token 'tw' is copyable - you can pass it to functions or alias it
     let tw2 = tw  # ✅ Alias the token
     compare(tw, tw)  # ✅ Pass the same token multiple times
@@ -283,7 +283,7 @@ observing shared as tw {
 }
 ```
 
-**Why this works:** The `Observed<T>` token is just a read-only view that can be copied. Since it only allows
+**Why this works:** The `Inspected<T>` token is just a read-only view that can be copied. Since it only allows
 immutable access, aliasing is safe—you're just creating multiple read-only references to the same data.
 
 **Multiple threads can also acquire read locks concurrently:**
@@ -293,10 +293,10 @@ let shared = data.share(policy: MultiReadLock)
 
 # Multiple threads can hold read locks simultaneously
 # Thread 1
-observing shared as r1 { show(r1.value) }
+inspecting shared as r1 { show(r1.value) }
 
 # Thread 2 (concurrent!)
-observing shared as r2 { show(r2.value) }
+inspecting shared as r2 { show(r2.value) }
 ```
 
 The RwLock allows multiple readers to hold locks at the same time, preventing writers from accessing the data.
@@ -337,12 +337,12 @@ let value = counter.load()  # No lock needed
 
 **Trade-offs:**
 
-- **`observing`**: True shared access, token is copyable/aliasable within the lock scope, lock overhead (~10-20ns
+- **`inspecting`**: True shared access, token is copyable/aliasable within the lock scope, lock overhead (~10-20ns
   per acquisition)
 - **Message passing**: No locks, but creates data copies
 - **Atomics**: Lock-free, but only for simple types
 
-**Key insight:** The `Observed<T>` token doesn't need special "reading tokens" because the token itself is
+**Key insight:** The `Inspected<T>` token doesn't need special "reading tokens" because the token itself is
 already
 copyable. You can pass it around, alias it, and use it multiple times within the same lock scope—it's just a read-only
 reference, so aliasing is inherently safe.
@@ -360,7 +360,7 @@ seizing ts as s { s.value = 100 }       # Seized<T> - exclusive only
 # Core - Multi-threaded with MultiReadLock (RwLock)
 let tsr = data.share(policy: MultiReadLock) # Shared<T, MultiReadLock>
 seizing tsr as s { s.value = 100 }            # Seized<T> - exclusive (write)
-observing tsr as w { show(w.value) }          # Observed<T> - shared (read)
+inspecting tsr as w { show(w.value) }         # Inspected<T> - shared (read)
 
 # Core - Multi-threaded immutable (RejectEdit)
 let immut = config.share(policy: RejectEdit)  # Shared<T, RejectEdit>
@@ -479,33 +479,33 @@ seizing tsr as c {
 
 **Type:** `Seized<T>` - exclusive mutable access
 
-### `observing` — Shared Read Lock (MultiReadLock only)
+### `inspecting` — Shared Read Lock (MultiReadLock only)
 
-**Syntax:** `observing <shared> as <handle> { ... }`
+**Syntax:** `inspecting <shared> as <handle> { ... }`
 
 **Only works with MultiReadLock policy:**
 
 ```razorforge
 # ✅ WORKS - MultiReadLock policy
 let tsr = counter.share(policy: MultiReadLock)
-observing tsr as r {
+inspecting tsr as r {
     show(r.value)
     let copy = r.value
 }  # Read lock released
 
-# ❌ ERROR - Mutex policy doesn't support observing
+# ❌ ERROR - Mutex policy doesn't support inspecting
 let ts = counter.share(policy: Mutex)
-observing ts as r { ... }  # COMPILE ERROR
+inspecting ts as r { ... }  # COMPILE ERROR
 ```
 
 **What happens:**
 
 1. Acquires **read lock** (shared — multiple concurrent readers allowed)
-2. `r` is an `Observed<Counter>` token with read-only access
+2. `r` is an `Inspected<Counter>` token with read-only access
 3. Lock is held for the entire block
 4. Lock is **automatically released** at scope end
 
-**Type:** `Observed<T>` - shared read-only access
+**Type:** `Inspected<T>` - shared read-only access
 
 **Key benefit:** Multiple threads can hold read locks simultaneously!
 
@@ -513,12 +513,12 @@ observing ts as r { ... }  # COMPILE ERROR
 let shared = data.share(policy: MultiReadLock)
 
 # Thread 1
-observing shared as r1 {
+inspecting shared as r1 {
     show(r1.value)  # Can read
 }
 
 # Thread 2 (concurrent!)
-observing shared as r2 {
+inspecting shared as r2 {
     show(r2.value)  # Can also read at the same time!
 }
 ```
@@ -560,12 +560,12 @@ show(config.value)  # Direct field access, no locks!
 **With MultiReadLock policy:**
 
 - **`seizing`**: Exclusive write access
-- **`observing`**: Shared read access (multiple threads can read concurrently)
+- **`inspecting`**: Shared read access (multiple threads can read concurrently)
 
 **With RejectEdit policy:**
 
 - **`viewing`** or **direct access**: Immutable, no locks, zero overhead
-- ❌ Cannot use `seizing` or `observing` (compile error - immutable!)
+- ❌ Cannot use `seizing` or `inspecting` (compile error - immutable!)
 
 **Works on:**
 
@@ -579,7 +579,7 @@ show(config.value)  # Direct field access, no locks!
 
 ## Fallible Lock Acquisition
 
-While `seizing` and `observing` syntax blocks until the lock is acquired (and panics on poison), RazorForge provides *
+While `seizing` and `inspecting` syntax blocks until the lock is acquired (and panics on poison), RazorForge provides *
 *fallible lock acquisition methods** for scenarios where you need more control over timeouts, non-blocking attempts, or
 explicit poison handling.
 
@@ -587,18 +587,18 @@ explicit poison handling.
 
 RazorForge provides a three-tier API for lock acquisition, offering progressive complexity:
 
-| Method                              | Return Type                                 | Behavior                                                          | Use Case                      |
-|-------------------------------------|---------------------------------------------|-------------------------------------------------------------------|-------------------------------|
-| `seizing` / `observing`             | Direct scope                                | Blocks until acquired, panics on poison                           | Happy path, expect success    |
-| `try_seize()` / `try_observe()`     | `Maybe<Seized<T>>` / `Maybe<Observed<T>>`   | Non-blocking with optional timeout, returns `None` on ANY failure | Quick availability check      |
-| `check_seize()` / `check_observe()` | `Result<Seized<T>>` / `Result<Observed<T>>` | Non-blocking with optional timeout, discriminates error types     | Full control, poison recovery |
+| Method                              | Return Type                                  | Behavior                                                          | Use Case                      |
+|-------------------------------------|----------------------------------------------|-------------------------------------------------------------------|-------------------------------|
+| `seizing` / `inspecting`            | Direct scope                                 | Blocks until acquired, panics on poison                           | Happy path, expect success    |
+| `try_seize()` / `try_inspect()`     | `Maybe<Seized<T>>` / `Maybe<Inspected<T>>`   | Non-blocking with optional timeout, returns `None` on ANY failure | Quick availability check      |
+| `check_seize()` / `check_inspect()` | `Result<Seized<T>>` / `Result<Inspected<T>>` | Non-blocking with optional timeout, discriminates error types     | Full control, poison recovery |
 
 All three methods produce **scope-bound tokens** that cannot escape their scope, ensuring locks are released
 automatically.
 
-### `try_seize()` / `try_observe()` — Simple Fallible Acquisition
+### `try_seize()` / `try_inspect()` — Simple Fallible Acquisition
 
-**Returns:** `Maybe<Seized<T>>` or `Maybe<Observed<T>>`
+**Returns:** `Maybe<Seized<T>>` or `Maybe<Inspected<T>>`
 
 **Behavior:**
 
@@ -632,11 +632,11 @@ when shared.try_seize(timeout: 1000ms) {
     }  # Lock released
 }
 
-# Same for try_observe (MultiReadLock only)
-when shared.try_observe(timeout: 500ms) {
+# Same for try_inspect (MultiReadLock only)
+when shared.try_inspect(timeout: 500ms) {
     is None => return,
-    else observed => {
-        show(observed.value)
+    else inspected => {
+        show(inspected.value)
     }  # Read lock released
 }
 ```
@@ -644,7 +644,7 @@ when shared.try_observe(timeout: 500ms) {
 **Properties:**
 
 - ✅ **Idiomatic unhappy-path-first** - Check for `None` before `else`
-- ✅ **Scope-bound token** - `seized`/`observed` cannot escape the `else` block
+- ✅ **Scope-bound token** - `seized`/`inspected` cannot escape the `else` block
 - ✅ **Automatic unlock** - Lock released when block ends
 - ✅ **Simple error handling** - All failures become `None`
 - ⚠️ **No poison discrimination** - Cannot distinguish between busy and poisoned
@@ -656,9 +656,9 @@ when shared.try_observe(timeout: 500ms) {
 - Want simple binary success/failure handling
 - Implementing retry loops or fallback logic
 
-### `check_seize()` / `check_observe()` — Full Error Control
+### `check_seize()` / `check_inspect()` — Full Error Control
 
-**Returns:** `Result<Seized<T>>` or `Result<Observed<T>>`
+**Returns:** `Result<Seized<T>>` or `Result<Inspected<T>>`
 
 **Behavior:**
 
@@ -723,14 +723,14 @@ when shared.check_seize() {
     }
 }
 
-# Same for check_observe (MultiReadLock only)
-when shared.check_observe(timeout: 500ms) {
+# Same for check_inspect (MultiReadLock only)
+when shared.check_inspect(timeout: 500ms) {
     is Error err => {
         show("Cannot read: {err}")
         return
     },
-    else observed => {
-        show(observed.value)
+    else inspected => {
+        show(inspected.value)
     }
 }
 ```
@@ -752,7 +752,7 @@ when shared.check_observe(timeout: 500ms) {
 
 ### Scope-Bound Semantics
 
-**Critical:** `Seized<T>` and `Observed<T>` are **scope-bound tokens** just like `Hijacked<T>` and `Viewed<T>` in
+**Critical:** `Seized<T>` and `Inspected<T>` are **scope-bound tokens** just like `Hijacked<T>` and `Viewed<T>` in
 single-threaded code.
 
 ```razorforge
@@ -1002,7 +1002,7 @@ seizing cache as c {
 let config = Config().share(policy: MultiReadLock)
 
 # Many concurrent readers
-observing config as r {
+inspecting config as r {
     show(r.setting)
 }
 
@@ -1091,7 +1091,7 @@ when weak2.try_recover() {
 **Key insight**: `Tracked` wraps the strong reference type (`Retained` or `Shared`), not the inner data.
 This makes recovery semantics crystal clear - you get back the exact strong reference type you tracked.
 
-## Downgrading Seized to Observed
+## Downgrading Seized to Inspected
 
 You can create a read-only view from a unique seized reference (same as single-threaded `Hijacked` → `Viewed`):
 
@@ -1113,7 +1113,7 @@ seizing shared as s {
 
 **Why this is useful**:
 
-- Convert unique mutable access (`Seized`) to copyable read-only access (`Observed`)
+- Convert unique mutable access (`Seized`) to copyable read-only access (`Inspected`)
 - Pass read-only views to functions that shouldn't mutate
 - Maintain type safety—the type system prevents mutation through `v`
 - Mirrors single-threaded `Hijacked<T>` → `Viewed<T>` downgrading
@@ -1421,20 +1421,20 @@ scenarios where you need fine-grained control over waiting and signaling.
 
 ## Performance Considerations
 
-| Operation                 | Cost                 | Notes         |
-|---------------------------|----------------------|---------------|
-| `share()`                 | Arc allocation       | One-time cost |
-| Clone Arc                 | Atomic increment     | ~5ns          |
-| `observing` (uncontended) | Read lock            | ~10-20ns      |
-| `seizing` (uncontended)   | Write lock           | ~20-35ns      |
-| `seizing` (contended)     | Block + context swap | Microseconds+ |
-| `atomic.fetch_add()`      | Lock-free            | ~5-10 cycles  |
-| Channel send (unbuffered) | Synchronization      | ~100ns        |
-| Channel send (buffered)   | Queue operation      | ~20-50ns      |
+| Operation                  | Cost                 | Notes         |
+|----------------------------|----------------------|---------------|
+| `share()`                  | Arc allocation       | One-time cost |
+| Clone Arc                  | Atomic increment     | ~5ns          |
+| `inspecting` (uncontended) | Read lock            | ~10-20ns      |
+| `seizing` (uncontended)    | Write lock           | ~20-35ns      |
+| `seizing` (contended)      | Block + context swap | Microseconds+ |
+| `atomic.fetch_add()`       | Lock-free            | ~5-10 cycles  |
+| Channel send (unbuffered)  | Synchronization      | ~100ns        |
+| Channel send (buffered)    | Queue operation      | ~20-50ns      |
 
 **Optimization tips:**
 
-1. **Use `observing` for read-heavy workloads**—Multiple readers can access concurrently
+1. **Use `inspecting` for read-heavy workloads**—Multiple readers can access concurrently
 2. **Batch operations** in single `seizing` block
 3. **Keep critical sections short**—Release locks quickly
 4. **Use atomics for simple counters**—Lock-free is faster
@@ -1516,9 +1516,9 @@ RazorForge's concurrency model is split between core and stdlib:
     - `RejectEdit` policy → `Arc<T>` (no locks, immutable)
 - **Tracked<Shared<T, Policy>>** - Weak references to Shared (explicit wrapping)
 - **Seized<T>** - Thread-safe exclusive access (from `seizing`)
-- **Observed<T>** - Thread-safe shared read access (from `observing`, MultiReadLock only)
+- **Inspected<T>** - Thread-safe shared read access (from `inspecting`, MultiReadLock only)
 - **Atomic<T>** - Lock-free operations
-- **Parser syntax:** `observing`, `seizing`
+- **Parser syntax:** `inspecting`, `seizing`
 
 **Standard library (2 types):**
 
@@ -1531,13 +1531,13 @@ RazorForge's concurrency model is split between core and stdlib:
 ✅ **Flexible**—One `Shared<T, Policy>` type with 3 policies
 ✅ **Choice at creation**—Pick `Mutex`, `MultiReadLock`, or `RejectEdit` based on workload
 ✅ **Zero-overhead immutability**—`RejectEdit` policy for lock-free read-only data
-✅ **Explicit control**—Lock scope is always visible (`seizing`, `observing`)
+✅ **Explicit control**—Lock scope is always visible (`seizing`, `inspecting`)
 ✅ **Scoped safety**—Automatic unlock prevents leaks (via core syntax)
 ✅ **Concurrent reads**—Multiple threads can read simultaneously with `MultiReadLock` policy
-✅ **Type safety**—`observing` only compiles with `MultiReadLock` policy
+✅ **Type safety**—`inspecting` only compiles with `MultiReadLock` policy
 ✅ **Unified weak refs**—`Tracked` wraps both `Retained` and `Shared` with explicit types
 ✅ **Predictable**—No hidden overhead or surprises
-✅ **Thread-safety explicit**—Syntax distinguishes single vs multi-threaded (`viewing`/`hijacking` vs `observing`/
+✅ **Thread-safety explicit**—Syntax distinguishes single vs multi-threaded (`viewing`/`hijacking` vs `inspecting`/
 `seizing`)
 ✅ **Data race prevention**—Four complementary strategies ensure thread safety
 ✅ **Heist-themed consistency**—Naming parallels single-threaded memory model
@@ -1555,7 +1555,7 @@ seizing shared as s {
     s.mutate()
 }
 
-observing rwshared as w {  # Concurrent reads
+inspecting rwshared as w {  # Concurrent reads
     show(w.value)
 }
 
@@ -1568,9 +1568,9 @@ show(immutable.value)  # Direct access, no locks!
 
 - **Core language:** All memory management (single & multi-threaded) + atomics
     - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Retained<T>`, `Tracked<Retained<T>>`
-    - Multi-threaded: `Shared<T, Policy>`, `Observed<T>`, `Seized<T>`, `Tracked<Shared<T, Policy>>`
+    - Multi-threaded: `Shared<T, Policy>`, `Inspected<T>`, `Seized<T>`, `Tracked<Shared<T, Policy>>`
     - Lock-free: `Atomic<T>`
-    - Parser syntax: `viewing`, `hijacking` (single-threaded), `observing`, `seizing` (multi-threaded)
+    - Parser syntax: `viewing`, `hijacking` (single-threaded), `inspecting`, `seizing` (multi-threaded)
 - **Standard library:** Communication and synchronization
     - Message passing: `Channel<T>`
     - Synchronization: `SignalCaster`
@@ -1587,10 +1587,10 @@ between:
 - **`MultiReadLock`** - Reader-writer lock (`Arc<RwLock<T>>`) for read-heavy workloads with concurrent reads
 - **`RejectEdit`** - Immutable (`Arc<T>`) for truly read-only data with zero lock overhead
 
-Choose the policy at creation based on your access pattern. The type system enforces correct usage — `observing`
+Choose the policy at creation based on your access pattern. The type system enforces correct usage — `inspecting`
 only compiles with `MultiReadLock` policy, and mutation is rejected for `RejectEdit`!
 
-**The Heist Theme:** Concurrency as a coordinated multi-crew heist – seize exclusive control, observe from multiple
+**The Heist Theme:** Concurrency as a coordinated multi-crew heist – seize exclusive control, inspect from multiple
 vantage points, track the progress, share the loot!
 
 **For single-threaded programming**, see [RazorForge Memory Model](RazorForge-Memory-Model).

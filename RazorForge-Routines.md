@@ -71,7 +71,8 @@ p.is_origin()  # true
 
 ### Extension Methods
 
-In RazorForge, most types (entity, resident, record) are **open by default**, meaning you can add methods to any type from anywhere using the same `Type.method_name` syntax:
+In RazorForge, most types (entity, resident, record) are **open by default**, meaning you can add methods to any type
+from anywhere using the same `Type.method_name` syntax:
 
 ```razorforge
 # In your own module, extend a type from another module
@@ -89,7 +90,8 @@ items.push(20)
 let val = items.second!()  # Returns 20
 ```
 
-This works because there's no distinction between "internal" and "extension" methods – all methods are declared the same way with `Type.method_name()`.
+This works because there's no distinction between "internal" and "extension" methods – all methods are declared the same
+way with `Type.method_name()`.
 
 **Note**: You cannot access private fields of a type from an extension method defined outside the type's module.
 
@@ -421,7 +423,8 @@ routine Point.__neg__() -> Point {
 
 ## Method-Chain Style Constructors
 
-Constructors can be called using method-chain syntax when they have a single argument or use the `forward` keyword for the first parameter. This enables more fluent, readable type conversions.
+Constructors can be called using method-chain syntax when they have a single argument or use the `forward` keyword for
+the first parameter. This enables more fluent, readable type conversions.
 
 ### Single-Argument Constructors
 
@@ -459,7 +462,8 @@ let hex = "FF".s32!(base: 16)
 
 ### Fluent Conversion Chains
 
-Method-chain constructors enable fluent conversion pipelines. Remember: chain length > 1 means each element on its own line:
+Method-chain constructors enable fluent conversion pipelines. Remember: chain length > 1 means each element on its own
+line:
 
 ```razorforge
 # Chain multiple conversions - each on its own line
@@ -484,7 +488,8 @@ let parsed = "42".s32!()
 - **Chainability**: Enables fluent conversion pipelines
 - **Consistency**: Aligns with other method-chain operations in RazorForge
 
-See [RazorForge Code Style - Method Chain Indentation](RazorForge-Code-Style.md#method-chain-indentation) for full chaining guidelines.
+See [RazorForge Code Style - Method Chain Indentation](RazorForge-Code-Style.md#method-chain-indentation) for full
+chaining guidelines.
 
 ---
 

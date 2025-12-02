@@ -198,7 +198,7 @@ show(r1.name)  # Output: "Alice"
 
 ### Entities are Open by Default
 
-Entities can be inherited (subclassed) without any special modifier. Use `@sealed` to prevent inheritance.
+Entities can be inherited (subclassed) without any special modifier. Use `sealed` keyword to prevent inheritance.
 
 ```suflae
 # Base entity - can be inherited
@@ -212,13 +212,11 @@ entity Animal:
 entity Dog from Animal:
     breed: Text
 
-    @override
-    routine speak():
+    override routine speak():
         show("Woof!")
 
 # Sealed entity - cannot be inherited
-@sealed
-entity FinalClass:
+sealed entity FinalClass:
     value: Integer
 
 # ❌ CE: Cannot inherit from sealed entity
@@ -231,35 +229,33 @@ dog.speak()  # Output: "Woof!"
 
 ### Routines are Final by Default
 
-Routines (methods) cannot be overridden unless marked with `@open` in the parent. Use `@override` to explicitly override.
+Routines (methods) cannot be overridden unless marked with `open` keyword in the parent. Use `override` keyword to
+explicitly override.
 
 ```suflae
 entity Vehicle:
-    @open
-    routine start():
+    open routine start():
         show("Starting vehicle")
 
     routine stop():  # Final - cannot be overridden
         show("Stopping vehicle")
 
 entity Car from Vehicle:
-    @override
-    routine start():
+    override routine start():
         show("Starting car engine")
 
     # ❌ CE: Cannot override final routine
-    # @override
-    # routine stop():
+    # override routine stop():
     #     pass
 ```
 
-### Inheritance Attributes
+### Inheritance Keywords
 
-| Attribute | Target | Effect |
-|-----------|--------|--------|
-| `@sealed` | Entity | Prevents inheritance (makes entity final) |
-| `@open` | Routine | Allows routine to be overridden in subclasses |
-| `@override` | Routine | Explicitly marks routine as overriding parent |
+| Keyword    | Target  | Effect                                        |
+|------------|---------|-----------------------------------------------|
+| `sealed`   | Entity  | Prevents inheritance (makes entity final)     |
+| `open`     | Routine | Allows routine to be overridden in subclasses |
+| `override` | Routine | Explicitly marks routine as overriding parent |
 
 ### Extension Methods
 
@@ -289,11 +285,11 @@ extension List<T>:
 
 ### Summary
 
-| Aspect | Default | Modifier |
-|--------|---------|----------|
-| Entity inheritance | Open | `@sealed` to prevent |
-| Routine override | Final | `@open` to allow, `@override` to override |
-| Extension methods | Anywhere | Can extend any type from any file |
+| Aspect             | Default  | Modifier                                |
+|--------------------|----------|-----------------------------------------|
+| Entity inheritance | Open     | `sealed` to prevent                     |
+| Routine override   | Final    | `open` to allow, `override` to override |
+| Extension methods  | Anywhere | Can extend any type from any file       |
 
 ## See Also
 

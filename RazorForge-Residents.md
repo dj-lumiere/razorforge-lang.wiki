@@ -76,7 +76,7 @@ routine example() {
 }
 ```
 
-**For multi-threaded access**, wrap in `Shared<T, Policy>` and use `observing`/`seizing` scoped syntax.
+**For multi-threaded access**, wrap in `Shared<T, Policy>` and use `inspecting`/`seizing` scoped syntax.
 
 **[See Memory Model documentation →](RazorForge-Memory-Model)** for complete details.
 
@@ -215,7 +215,7 @@ seizing mt_logger as s {
     s.log_count += 1
 }
 
-observing mt_logger as o {  # Only if using MultiReadLock policy
+inspecting mt_logger as o {  # Only if using MultiReadLock policy
     show(o.log_count)
 }
 ```
@@ -264,13 +264,13 @@ global var logger = SystemLogger(log_count: 0)
 # Option B: Multi-threaded (wrapped at initialization)
 global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)
 # Type: Shared<SystemLogger, Mutex>
-# Access: seizing/observing
+# Access: seizing/inspecting
 ```
 
 **Summary of access patterns:**
 
 - **Direct access**: Global residents allow direct field access and method calls (single-threaded)
-- **Scoped multi-threaded (`observing`/`seizing`)**: Only for `Shared<Resident, Policy>`, requires dynamic space
+- **Scoped multi-threaded (`inspecting`/`seizing`)**: Only for `Shared<Resident, Policy>`, requires dynamic space
 - **Token creation (`.retain()`, `.share()`)**: Always blocked after initialization
 - **Initialization wrapping (`.share()`)**: Allowed at global initialization if dynamic space exists
 

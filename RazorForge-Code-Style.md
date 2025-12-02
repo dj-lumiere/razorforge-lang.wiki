@@ -317,7 +317,8 @@ let result = "42"
 
 ### Method Chain Indentation
 
-For longer chains, break after the initial expression and indent subsequent chain elements by one level. Field access (`.field`) counts as part of the chain:
+For longer chains, break after the initial expression and indent subsequent chain elements by one level. Field access (
+`.field`) counts as part of the chain:
 
 ```razorforge
 # ✅ GOOD - Each chain element on its own line, one indent deeper
@@ -383,7 +384,8 @@ let processed = data
     .to_list()
 ```
 
-See [RazorForge Routines - Method-Chain Style Constructors](RazorForge-Routines.md#method-chain-style-constructors) for more details.
+See [RazorForge Routines - Method-Chain Style Constructors](RazorForge-Routines.md#method-chain-style-constructors) for
+more details.
 
 ## routine Documentation
 
@@ -499,7 +501,7 @@ seizing shared as s {
     s.value = 100
 }
 
-observing shared as o {
+inspecting shared as o {
     show(o.value)
 }
 
@@ -533,7 +535,7 @@ viewing a as av {
 
 - **`viewing`** - Read-only access, token can be copied/aliased
 - **`hijacking`** - Exclusive write access, unique token (cannot be copied)
-- **`observing`** - Multi-threaded read-only (requires `Shared<T, MultiReadLock>`)
+- **`inspecting`** - Multi-threaded read-only (requires `Shared<T, MultiReadLock>`)
 - **`seizing`** - Multi-threaded exclusive write (requires `Shared<T, Policy>`)
 
 ### Nesting Scopes
@@ -836,7 +838,7 @@ RazorForge targets **high-performance applications** and **hardware-constrained 
 
 ### Why Scoped Access Patterns?
 
-Scoped access (`viewing`/`hijacking`/`observing`/`seizing`) exists to:
+Scoped access (`viewing`/`hijacking`/`inspecting`/`seizing`) exists to:
 
 - **Remove lifetime annotations** – No need for Rust-style `'a` lifetimes
 - **Prevent token leaks** – Tokens are scope-bound and cannot escape

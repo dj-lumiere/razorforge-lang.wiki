@@ -550,16 +550,16 @@ suspended routine process_file(path: Text):
 
 ## Comparison with RazorForge
 
-| Feature           | Suflae                   | RazorForge                      |
-|-------------------|--------------------------|---------------------------------|
-| Error handling    | `try`/`catch`/`finally`  | `Result<T>` + `?` operator      |
-| Memory management | Automatic (GC-assisted)  | Explicit (Theatrical Model)     |
-| Syntax style      | Python-like (colons)     | C-like (braces)                 |
-| Else-if keyword   | `elseif`                 | `elseif`                        |
-| Async             | `suspended` + `waitfor`  | Threads + `seizing`/`observing` |
-| Concurrency       | Green threads + channels | OS threads + explicit locks     |
-| Labeled loops     | No                       | No                              |
-| Resource cleanup  | `using` only             | `using` only                    |
+| Feature           | Suflae                   | RazorForge                       |
+|-------------------|--------------------------|----------------------------------|
+| Error handling    | `try`/`catch`/`finally`  | `Result<T>` + `?` operator       |
+| Memory management | Automatic (GC-assisted)  | Explicit (Theatrical Model)      |
+| Syntax style      | Python-like (colons)     | C-like (braces)                  |
+| Else-if keyword   | `elseif`                 | `elseif`                         |
+| Async             | `suspended` + `waitfor`  | Threads + `seizing`/`inspecting` |
+| Concurrency       | Green threads + channels | OS threads + explicit locks      |
+| Labeled loops     | No                       | No                               |
+| Resource cleanup  | `using` only             | `using` only                     |
 
 ## See Also
 

@@ -61,9 +61,9 @@ record Circle follows Drawable {
 
 RazorForge distinguishes between the instance and its type:
 
-| Keyword | Meaning | Usage |
-|---------|---------|-------|
-| `me` | The current instance (like `this`/`self`) | Accessing fields: `me.name` |
+| Keyword  | Meaning                                      | Usage                        |
+|----------|----------------------------------------------|------------------------------|
+| `me`     | The current instance (like `this`/`self`)    | Accessing fields: `me.name`  |
 | `MyType` | The type of `me` (like `Self` in Rust/Swift) | Type signatures: `-> MyType` |
 
 ```razorforge
@@ -94,7 +94,8 @@ record Point follows Clonable, Comparable {
 }
 ```
 
-**Important:** Use `MyType` in protocol signatures where the implementing type should appear. The compiler substitutes the actual type when a concrete type implements the protocol.
+**Important:** Use `MyType` in protocol signatures where the implementing type should appear. The compiler substitutes
+the actual type when a concrete type implements the protocol.
 
 ## Protocol Methods
 

@@ -16,7 +16,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 **Residents (global only):**
 
 - **Direct access** – No tokens needed for single-threaded access
-- For multi-threaded: wrap in `Shared<T, Policy>` and use `observing`/`seizing`
+- For multi-threaded: wrap in `Shared<T, Policy>` and use `inspecting`/`seizing`
 
 **Long-lived references (entities only):**
 
@@ -33,8 +33,8 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 - `.view()`/`.hijack()` **preserve the source** – entity is usable again when token dies
 - `.consume()` **kills the source** – entity becomes deadref permanently
 
-For multi-threaded concurrency (`Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `Observed<T>`, `Seized<T>` via
-`observing`/`seizing` scoped syntax),
+For multi-threaded concurrency (`Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `Inspected<T>`, `Seized<T>` via
+`inspecting`/`seizing` scoped syntax),
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 ---
@@ -937,5 +937,6 @@ RazorForge's single-threaded memory model provides:
 **The Heist Theme**: Memory management as a coordinated heist — view the target, hijack control, retain your share,
 track the loot, or just snatch it raw!
 
-**For multi-threaded programming** with `Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `observing`/`seizing` syntax,
+**For multi-threaded programming** with `Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `inspecting`/`seizing`
+syntax,
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).

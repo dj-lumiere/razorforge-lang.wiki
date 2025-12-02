@@ -298,12 +298,12 @@ routine batch_process(items: Hijacked<List<Item>>) {
 
 ## Comparison with Other Languages
 
-| Operation  | RazorForge    | C# LINQ       | Python                | Rust          | JavaScript |
-|------------|---------------|---------------|-----------------------|---------------|------------|
-| Filter     | `where`       | `Where`       | `filter`              | `filter`      | `filter`   |
-| Transform  | `select`      | `Select`      | `map`                 | `map`         | `map`      |
-| Sort       | `order_by`    | `OrderBy`     | `sorted`              | `sort_by`     | `sort`     |
-| Group      | `group_by`    | `GroupBy`     | `groupby`             | `group_by`    | `groupBy`  |
-| Reduce     | `accumulate`  | `Aggregate`   | `reduce`/`functools`  | `fold`        | `reduce`   |
-| Sum/Count  | `sum`/`count` | `Sum`/`Count` | `sum`/`len`           | `sum`/`count` | N/A        |
-| Lazy eval  | ✅ Default     | ✅ Default     | ❌ Must use generators | ✅ Default     | ❌ Not lazy |
+| Operation | RazorForge    | C# LINQ       | Python                | Rust          | JavaScript |
+|-----------|---------------|---------------|-----------------------|---------------|------------|
+| Filter    | `where`       | `Where`       | `filter`              | `filter`      | `filter`   |
+| Transform | `select`      | `Select`      | `map`                 | `map`         | `map`      |
+| Sort      | `order_by`    | `OrderBy`     | `sorted`              | `sort_by`     | `sort`     |
+| Group     | `group_by`    | `GroupBy`     | `groupby`             | `group_by`    | `groupBy`  |
+| Reduce    | `accumulate`  | `Aggregate`   | `reduce`/`functools`  | `fold`        | `reduce`   |
+| Sum/Count | `sum`/`count` | `Sum`/`Count` | `sum`/`len`           | `sum`/`count` | N/A        |
+| Lazy eval | ✅ Default     | ✅ Default     | ❌ Must use generators | ✅ Default     | ❌ Not lazy |

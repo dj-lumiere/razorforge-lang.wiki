@@ -341,7 +341,8 @@ routine Integer(forward a: Text, base: Integer) -> Integer:
 
 ### One Element Per Line
 
-If a chain has more than one element, put each element on its own line. Field access (`.field`) counts as part of the chain:
+If a chain has more than one element, put each element on its own line. Field access (`.field`) counts as part of the
+chain:
 
 ```suflae
 # ✅ GOOD - Each chain element on its own line, one indent deeper
@@ -939,6 +940,7 @@ This forces intentionality — no accidental empty blocks, no "TODO" code that s
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions
 4. **79 character limit**: Enforces readable, concise code; encourages refactoring long expressions
-5. **One element per line chaining**: Chain length > 1 means each element on its own line; improves readability and git diffs
+5. **One element per line chaining**: Chain length > 1 means each element on its own line; improves readability and git
+   diffs
 6. **Actor model patterns**: Automatic message passing requires specific patterns for best performance
 7. **Flexible tabs/spaces**: Respects team preferences while enforcing consistency

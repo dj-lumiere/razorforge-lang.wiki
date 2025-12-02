@@ -18,7 +18,7 @@ RazorForge provides **two access patterns** for safe memory interaction:
 
 **Thread-safe (on `Shared<T, Policy>`):**
 
-- `observing shared as o { ... }` → `Observed<T>` (RwLock::read)
+- `inspecting shared as o { ... }` → `Inspected<T>` (RwLock::read)
 - `seizing shared as s { ... }` → `Seized<T>` (Mutex/RwLock::write)
 
 These access controls prevent data races and ensure memory safety for:
@@ -32,14 +32,14 @@ These access controls prevent data races and ensure memory safety for:
 
 ## The Access Patterns
 
-| Method/Syntax   | Purpose          | Storable?            | Token Produced |
-|:----------------|:-----------------|:---------------------|:---------------|
-| **`.view()`**   | Read-only access | **No** - inline only | `Viewed<T>`    |
-| **`.hijack()`** | Exclusive access | **No** - inline only | `Hijacked<T>`  |
-| **`viewing`**   | Read-only block  | Yes - within block   | `Viewed<T>`    |
-| **`hijacking`** | Exclusive block  | Yes - within block   | `Hijacked<T>`  |
-| **`observing`** | Read-only lock   | Yes - within block   | `Observed<T>`  |
-| **`seizing`**   | Exclusive lock   | Yes - within block   | `Seized<T>`    |
+| Method/Syntax    | Purpose          | Storable?            | Token Produced |
+|:-----------------|:-----------------|:---------------------|:---------------|
+| **`.view()`**    | Read-only access | **No** - inline only | `Viewed<T>`    |
+| **`.hijack()`**  | Exclusive access | **No** - inline only | `Hijacked<T>`  |
+| **`viewing`**    | Read-only block  | Yes - within block   | `Viewed<T>`    |
+| **`hijacking`**  | Exclusive block  | Yes - within block   | `Hijacked<T>`  |
+| **`inspecting`** | Read-only lock   | Yes - within block   | `Inspected<T>` |
+| **`seizing`**    | Exclusive lock   | Yes - within block   | `Seized<T>`    |
 
 ---
 
@@ -454,7 +454,7 @@ routine validate_document(d: Viewed<Document>) {
 - Direct entity → `Viewed<T>` / `Hijacked<T>` (inline or scoped, cannot escape)
 - Global resident → Direct access (no tokens needed)
 - `Retained<T>` → Direct access allowed (no view/hijack needed)
-- `Shared<T, Policy>` → `Observed<T>` / `Seized<T>` (scoped syntax with `observing`/`seizing`)
+- `Shared<T, Policy>` → `Inspected<T>` / `Seized<T>` (scoped syntax with `inspecting`/`seizing`)
 
 These rules ensure **memory safety** without lifetime annotations while providing flexible access patterns.
 
@@ -465,4 +465,4 @@ These rules ensure **memory safety** without lifetime annotations while providin
 - [RazorForge Residents](RazorForge-Residents) — Resident type documentation
 - [RazorForge Entities](RazorForge-Entities) — Dynamic reference types
 - [RazorForge Data Types](RazorForge-Data-Types) — Type system overview
-- [RazorForge Concurrency Model](RazorForge-Concurrency-Model) — Thread-safe access with `observing`/`seizing`
+- [RazorForge Concurrency Model](RazorForge-Concurrency-Model) — Thread-safe access with `inspecting`/`seizing`

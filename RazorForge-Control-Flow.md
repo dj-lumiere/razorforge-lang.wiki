@@ -283,6 +283,8 @@ routine divide!(a: s32, b: s32) -> s32 {
 }
 ```
 
+Note: This is for prototyping, and it is ALWAYS recommended to generate PROPER error record and use that in the code.
+
 ### `verify!`
 
 Assert a condition - crashes if the condition is false:
@@ -343,12 +345,12 @@ hijacking data as h {
 }
 ```
 
-### `observing` / `seizing` (Multi-threaded)
+### `inspecting` / `seizing` (Multi-threaded)
 
 ```razorforge
 let shared = data.share(policy: MultiReadLock)
 
-observing shared as r {
+inspecting shared as r {
     # Shared read access (multiple readers allowed)
     show(r.value)
 }
@@ -414,28 +416,28 @@ routine debug_log(msg: Text) {
 
 ## Summary
 
-| Construct             | Purpose                         | Notes                        |
-|-----------------------|---------------------------------|------------------------------|
-| `if`/`elseif`/`else`  | Conditional execution           | Braces required              |
-| `unless`              | Inverted conditional            | Good for guards              |
-| `when`                | Pattern matching                | Exhaustive by default        |
-| `loop`                | Infinite loop                   | Use `break` to exit          |
-| `while`               | Conditional loop                | Checks before each iteration |
-| `for`                 | Iteration                       | Ranges and collections       |
-| `break`/`continue`    | Loop control                    | No labeled loops             |
-| `return`              | Exit routine with value         |                              |
-| `absent`              | Value not found                 | Only in `!` routines         |
-| `throw`               | Throw error                     | Only in `!` routines         |
-| `stop!`               | Terminate with message          | Unrecoverable crash          |
-| `verify!`             | Assert condition                | Crashes if false             |
-| `breach!`             | Mark unreachable code           | Crashes if reached           |
-| `viewing`/`hijacking` | Scoped access (single-threaded) | Memory model                 |
-| `observing`/`seizing` | Scoped access (multi-threaded)  | Thread-safe                  |
-| `using`               | Resource management             | Only cleanup mechanism       |
+| Construct              | Purpose                         | Notes                        |
+|------------------------|---------------------------------|------------------------------|
+| `if`/`elseif`/`else`   | Conditional execution           | Braces required              |
+| `unless`               | Inverted conditional            | Good for guards              |
+| `when`                 | Pattern matching                | Exhaustive by default        |
+| `loop`                 | Infinite loop                   | Use `break` to exit          |
+| `while`                | Conditional loop                | Checks before each iteration |
+| `for`                  | Iteration                       | Ranges and collections       |
+| `break`/`continue`     | Loop control                    | No labeled loops             |
+| `return`               | Exit routine with value         |                              |
+| `absent`               | Value not found                 | Only in `!` routines         |
+| `throw`                | Throw error                     | Only in `!` routines         |
+| `stop!`                | Terminate with message          | Unrecoverable crash          |
+| `verify!`              | Assert condition                | Crashes if false             |
+| `breach!`              | Mark unreachable code           | Crashes if reached           |
+| `viewing`/`hijacking`  | Scoped access (single-threaded) | Memory model                 |
+| `inspecting`/`seizing` | Scoped access (multi-threaded)  | Thread-safe                  |
+| `using`                | Resource management             | Only cleanup mechanism       |
 
 ## See Also
 
-- [Pattern Matching](Pattern-Matching.md) - `when`/`is` patterns, Maybe/Result/Lookup matching
-- [RazorForge Error Handling](RazorForge-Error-Handling.md) - Maybe, Result, Lookup types
-- [RazorForge Memory Model](RazorForge-Memory-Model.md) - Scoped access patterns
-- [RazorForge Concurrency Model](RazorForge-Concurrency-Model.md) - Multi-threaded access
+- [Pattern Matching](Pattern-Matching.md) – `when`/`is` patterns, Maybe/Result/Lookup matching
+- [RazorForge Error Handling](RazorForge-Error-Handling.md) – Maybe, Result, Lookup types
+- [RazorForge Memory Model](RazorForge-Memory-Model.md) – Scoped access patterns
+- [RazorForge Concurrency Model](RazorForge-Concurrency-Model.md) – Multi-threaded access
