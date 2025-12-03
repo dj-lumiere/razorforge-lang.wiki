@@ -1,18 +1,18 @@
-# Text Handling
+# Text Handling in RazorForge
 
 ## Core Types
 
 RazorForge provides several generic text types organized by memory model:
 
-| Type                    | Memory Model       | Capacity        | Mutability | Availability |
-|:------------------------|:-------------------|:----------------|:-----------|:-------------|
-| `Text<T>`               | Entity (dynamic)   | Growable        | Immutable  | Both         |
-| `TextBuffer<T>`         | Entity (dynamic)   | Growable        | Mutable    | Both         |
-| `ValueText<T, N>`       | Record (value)     | Fixed `N` chars | Immutable  | Both         |
-| `FixedText<T, N>`       | Resident (bounded) | Up to `N` chars | Immutable  | RazorForge   |
-| `FixedTextBuffer<T, N>` | Resident (bounded) | Up to `N` chars | Mutable    | RazorForge   |
+| Type                    | Memory Model       | Capacity        | In-place mod. |
+|:------------------------|:-------------------|:----------------|:--------------|
+| `ValueText<T, N>`       | Record (value)     | Fixed `N` chars | Disallowed    |
+| `FixedText<T, N>`       | Resident (bounded) | Up to `N` chars | Disallowed    |
+| `FixedTextBuffer<T, N>` | Resident (bounded) | Up to `N` chars | Allowed       |
+| `Text<T>`               | Entity (dynamic)   | Growable        | Disallowed    |
+| `TextBuffer<T>`         | Entity (dynamic)   | Growable        | Allowed       |
 
-**Type Parameter `T`**: Can be `letter` (32-bit, UTF-32 default), `letter8` (8-bit, UTF-8 default), or `letter16` (
+**Type Parameter `T`**: Can be `letter32` (32-bit, UTF-32 default), `letter8` (8-bit, UTF-8 default), or `letter16` (
 16-bit, UTF-16 default)
 
 ## Type Hierarchy
@@ -21,21 +21,20 @@ RazorForge provides several generic text types organized by memory model:
 
 A single character value. All text types are generic over these letter types:
 
-- `letter32`—32-bit character (default encoding: UTF-32)
-- `letter8`—8-bit character (default encoding: UTF-8, but supports other 8-bit encodings)
-- `letter16`—16-bit character (default encoding: UTF-16, but supports other 16-bit encodings)
+- `letter8`—8-bit character (encoding: UTF-8)
+- `letter16`—16-bit character (encoding: UTF-16)
+- `letter32`—32-bit character (encoding: UTF-32)
 
 **Important**: A `letter32` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single
-visible
-character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed of
-multiple `letter32` values. Neither RazorForge nor Suflae support grapheme cluster separation.
+visible character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed
+of multiple `letter32` values. RazorForge does not support grapheme cluster separation.
 
 Most code should use `letter32` for simplicity and O(1) indexing.
 
 ```razorforge
-let a: letter = 'A'      # Latin letter (32-bit, UTF-32 default)
-let emoji: letter = '😀'  # Emoji (single codepoint)
-let cjk: letter = '中'   # CJK character
+let a: letter32 = 'A'      # Latin letter (32-bit, UTF-32 default)
+let emoji: letter32 = '😀'  # Emoji (single codepoint)
+let cjk: letter32 = '中'   # CJK character
 
 # Different character widths
 let ascii: letter8 = l8'A'      # 8-bit (UTF-8 default, can be ASCII, Latin-1, etc.)
@@ -46,7 +45,7 @@ let bmp: letter16 = l16'中'     # 16-bit (UTF-16 default, can be UCS-2, etc.)
 
 #### Entity Text<T> (Immutable)
 
-**Text<T>** is a generic immutable string type where `T` can be any letter type (`letter`, `letter8`, or `letter16`).
+**Text<T>** is a generic immutable string type where `T` can be any letter type (`letter32`, `letter8`, or `letter16`).
 
 ```razorforge
 # Generic syntax - explicit type parameter required
@@ -77,12 +76,12 @@ text" # It supports multiline by default!
 - **Entity semantics**: Shared references (use `share()`, `copy!()`)
 - **Dynamic capacity**: Size determined at creation
 - **Immutable**: Cannot be modified after creation
-- **Generic**: Works with any letter type (`letter`, `letter8`, `letter16`)
+- **Generic**: Works with any letter type (`letter8`, `letter16`, `letter32`)
 
 #### Entity TextBuffer<T> (Mutable)
 
-**TextBuffer<T>** is a generic mutable text buffer where `T` can be any letter type (`letter`, `letter8`, or
-`letter16`).
+**TextBuffer<T>** is a generic mutable text buffer where `T` can be any letter type (`letter8`, `letter16`, or
+`letter32`).
 
 ```razorforge
 # Generic syntax - explicit type parameter required
@@ -118,7 +117,7 @@ buffer8[0] = l8'h'  # Modify in place
 
 ---
 
-## Fixed-Size Text Types (RazorForge)
+## Fixed-Size Text Types
 
 ### ValueText<T, N> (Record Type—Immutable)
 
@@ -154,8 +153,8 @@ let copy8 = ascii # Full copy, 32 characters * 8 bits
 
 ### FixedText<T, N> (Resident Type—Immutable)
 
-**RazorForge-only**. Generic fixed-capacity immutable text with **resident semantics**. For mutable fixed-capacity text,
-use `FixedTextBuffer<T, N>`.
+Generic fixed-capacity immutable text with **resident semantics**. For mutable fixed-capacity text, use
+`FixedTextBuffer<T, N>`.
 
 ```razorforge
 # Generic syntax - explicit type parameters required
@@ -188,7 +187,7 @@ let buffer: FixedText<letter16, 128> = FixedText("Text here")
 
 ### FixedTextBuffer<T, N> (Resident Type—Mutable)
 
-**RazorForge-only**. Generic fixed-capacity mutable text buffer with **resident semantics**.
+Generic fixed-capacity mutable text buffer with **resident semantics**.
 
 ```razorforge
 # Generic syntax - explicit type parameters required
@@ -260,14 +259,14 @@ let raw: Text<letter32> = r"C:\Users\path"
 let formatted: Text<letter32> = f"Value: {x}"
 
 # Character literals
-let ch: letter = 'A'                    # Single character (32-bit, UTF-32 default)
+let ch: letter32 = 'A'                  # Single character (32-bit, UTF-32 default)
 let ch8: letter8 = l8'A'                # 8-bit character (UTF-8 default, but can be any 8-bit encoding)
 let ch16: letter16 = l16'中'            # 16-bit character (UTF-16 default, but can be any 16-bit encoding)
 
 # Unicode escapes
 let unicode8: letter8 = l8'\uFF'        # Unicode escape (\uXX for 8-bit)
 let unicode16: letter16 = l16'\u1234'   # Unicode escape (\uXXXX for 16-bit)
-let unicode32: letter = '\u12345678'    # Unicode escape (\uXXXXXXXX for 32-bit)
+let unicode32: letter32 = '\u12345678'  # Unicode escape (\uXXXXXXXX for 32-bit)
 ```
 
 ## Common Operations
@@ -299,7 +298,7 @@ for letter in text {
 ### TextBuffer<T> Operations (Mutable)
 
 ```razorforge
-let buffer: Text<letter32> = TextBuffer()
+let buffer: TextBuffer<letter32> = TextBuffer()
 
 # Appending
 buffer.append('H')       # Add single letter
@@ -315,7 +314,7 @@ buffer.insert(5, ',')    # Insert at position
 # Length
 let len = buffer.length()
 
-# Slicing (creates new TextBuffer)
+# Slicing (creates new Text)
 let sub = buffer[1 to 4]   # "ell" (creates new Text<letter32>)
 
 # Iteration
@@ -339,14 +338,14 @@ let shift_jis = utf8_text.encode(encoding: SHIFT_JIS)     # Re-encode to Shift-J
 
 # Convert between Text and TextBuffer
 let immutable: Text<letter32> = "Hello"
-let mutable = immutable.to_buffer()  # Text<letter32>
+let mutable = immutable.to_buffer()  # TextBuffer<letter32>
 let back = mutable.to_text()         # Text<letter32>
 ```
 
 ### Letter Operations
 
 ```razorforge
-let ch: letter = 'A'
+let ch: letter32 = 'A'
 
 # Don't allow arithmetic (prevents bugs)
 # ch + 1  # ERROR: Can't add to letters
@@ -357,7 +356,7 @@ let prev = ch.rewind(1)    # '@'
 
 # Or work with codepoints
 let code = ch.codepoint()           # 65u32
-let new_letter = letter(code + 1)   # Explicit
+let new_letter = letter32(code + 1)   # Explicit
 ```
 
 ### Text Building and Manipulation
@@ -365,9 +364,9 @@ let new_letter = letter(code + 1)   # Explicit
 ```razorforge
 # Building mutable text with TextBuffer
 var buffer: TextBuffer<letter8> = TextBuffer()
-buffer.extend(t8"Hello")    # Append all letters from "Hello"
+buffer.extend("Hello")    # Append all letters from "Hello"
 buffer.append(l8' ')
-buffer.extend(t8"World")
+buffer.extend("World")
 
 # In-place modification (only with TextBuffer)
 buffer[6] = l8'U'  # Changes "World" to "Uorld"
@@ -406,7 +405,6 @@ write_file("output.txt", buffer.to_text())
 - ✅ **Encoding Flexibility**: Can work with legacy encodings when needed
 - ✅ **Memory Efficient**: UTF-8 by default (same as web standards)
 - ✅ **Explicit Operations**: No hidden encoding conversions
-- ✅ **Mutable by Default**: Text can be modified in-place like any list
 
 ### What's Not Built-In
 
@@ -415,7 +413,7 @@ write_file("output.txt", buffer.to_text())
 - ❌ **Text Shaping**: Complex script rendering (Arabic, Devanagari)
 - ❌ **Normalization**: Unicode normalization forms (NFC, NFD)
 - ❌ **Grapheme Cluster Separation**: Text indexing works at the codepoint level, not grapheme cluster level. A single
-  `letter` represents a Unicode codepoint, which may not correspond to a user-perceived character (e.g., emoji with skin
+  `letter32` represents a Unicode codepoint, which may not correspond to a user-perceived character (e.g., emoji with skin
   tone modifiers, combined diacritics)
 
 ### I18n Best Practices
@@ -456,47 +454,6 @@ let num_str = locale.format_number(1234.56)
 # DE: "1.234,56"
 ```
 
-## Suflae Simplifications
-
-Suflae provides convenient aliases for the most common text types:
-
-| Suflae Alias | Equivalent To         | Description                            |
-|:-------------|:----------------------|:---------------------------------------|
-| `Bytes`      | `Text<letter8>`       | Immutable 8-bit text (UTF-8 default)   |
-| `ByteBuffer` | `TextBuffer<letter8>` | Mutable 8-bit text buffer              |
-| `Text`       | `Text<letter32>`      | Immutable 32-bit text (UTF-32 default) |
-| `TextBuffer` | `Text<letter32>`      | Mutable 32-bit text buffer             |
-
-```suflae
-# Using Suflae's convenient aliases
-let message: Text = "Hello, 世界!"         # Immutable 32-bit (UTF-32 default)
-let utf8: Bytes = "Hello"                  # Immutable 8-bit (UTF-8 default)
-
-# Mutable buffers
-let buffer: TextBuffer = TextBuffer()      # Mutable 32-bit (UTF-32 default)
-let byte_buffer: ByteBuffer = ByteBuffer() # Mutable 8-bit (UTF-8 default)
-
-# TextBuffer operations
-buffer.extend("Hello")
-buffer.append('!')
-buffer[0] = 'h'  # Mutable modification
-
-# Text is immutable
-let immutable: Text = "Hello"
-# immutable[0] = 'h'  # ERROR: Text is immutable
-
-# You can still use explicit generic syntax if needed
-let explicit: Text<letter16> = "Text"      # 16-bit (UTF-16 default, less common in Suflae)
-```
-
-**Suflae simplifies text handling by:**
-
-- Providing aliases for common cases (32-bit and 8-bit)
-- Making 32-bit (UTF-32 default) the default with `Text`/`TextBuffer`
-- Using `Bytes`/`ByteBuffer` for 8-bit (UTF-8 default) when needed
-- Still allowing full generic syntax when needed
-- Note: letter8/letter16 default to UTF-8/UTF-16 but support other encodings
-
 ## Performance Considerations
 
 | Operation         | `Text<letter8>` | `Text<letter16>` | `Text<letter32>` |
@@ -512,7 +469,7 @@ let explicit: Text<letter16> = "Text"      # 16-bit (UTF-16 default, less common
 
 ## Why 32-bit (UTF-32 default) is Recommended
 
-`letter` (32-bit, UTF-32 default encoding) is recommended as the default for:
+`letter32` (32-bit, UTF-32 default encoding) is recommended as the default for:
 
 - O(1) character indexing
 - No encoding errors in default UTF-32 mode
@@ -541,5 +498,11 @@ This separation provides:
 - **Safety**: Immutable text can be safely shared without cloning
 - **Simplicity**: No hidden copying or mutation
 
-All text types are generic over letter types (`letter`, `letter8`, `letter16`), providing flexibility without aliasing
+All text types are generic over letter types (`letter8`, `letter16`, `letter32`), providing flexibility without aliasing
 complexity.
+
+---
+
+**For simplified text handling in Suflae**,
+see [Suflae-Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Text) which provides convenient aliases for
+common cases.

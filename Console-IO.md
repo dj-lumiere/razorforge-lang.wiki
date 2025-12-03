@@ -165,7 +165,7 @@ for i in 0 to 100 {
 ### Graceful Input Handling
 
 ```razorforge
-routine safe_get<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Result<T>>) -> T {
+routine get!<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Result<T>>) -> T {
     loop {
         show(prompt)
         let text = Console.get_line()
@@ -180,7 +180,7 @@ routine safe_get<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Res
 }
 
 # Usage
-let age = safe_get("Enter age: ", s => check_s32(s))
+let age = try_get("Enter age: ", s => check_s32(s))
 ```
 
 ## Stream Redirection

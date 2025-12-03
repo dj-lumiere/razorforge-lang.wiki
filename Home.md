@@ -44,7 +44,6 @@ Features shared by both Suflae and RazorForge:
   ordering
 - **[Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)**—Lists, Sets, Dicts, and Fixed
   Collections
-- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Text)**—String handling and text processing
 - **[DateTime & Duration](https://github.com/dj-lumiere/razorforge-lang/wiki/DateTime-Duration)**—Date and time types
 - **[Range Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Range-Records)**—Range types and operations
 - **[Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)**—Size units (KiB,
@@ -83,6 +82,7 @@ Features shared by both Suflae and RazorForge:
   types for embedded systems
 - **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)**—RazorForge coding
   conventions
+- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Razorforge-Text)**—String handling and text processing
 
 ### Advanced Systems Features
 
@@ -110,6 +110,7 @@ Features shared by both Suflae and RazorForge:
 - **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Entities)**—Reference types and object
   lifecycle
 - **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Code-Style)**—Suflae coding conventions
+- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Text)**—String handling and text processing
 
 ### Concurrency
 
