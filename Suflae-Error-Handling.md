@@ -4,10 +4,10 @@
 
 Suflae provides **four complementary error handling mechanisms**:
 
-1. **`Maybe<T>` (T?)** - For optional values (might not exist)
-2. **`Result<T>`** - For expected failures (explicit error handling)
-3. **`Lookup<T>`** - For three-way results (error, absent, or value)
-4. **`try-catch-finally`** - For unexpected errors (exceptions)
+1. **`try-catch-finally`** - For unexpected errors (exceptions)
+2. **`Maybe<T>` (T?)** - For optional values (might not exist)
+3. **`Result<T>`** - For expected failures (explicit error handling)
+4. **`Lookup<T>`** - For three-way results (error, absent, or value)
 
 **Key principle: No wrapper functions** - The type signature determines the behavior.
 

@@ -26,7 +26,7 @@ let big = 999999999999999999999999  # No overflow!
 
 ### Fixed-Width Types (via import)
 
-Available with explicit import:
+In Suflae, fixed-width types are available with explicit import:
 You can use `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`.
 
 ```suflae
