@@ -310,29 +310,7 @@ let doubled = numbers.select(x => x * 2)
 
 ---
 
-## External Routines (FFI)
-
-Declare external routines to link with C or other foreign code:
-
-### Basic External
-
-```suflae
-external routine strlen(s: uaddr) -> uaddr
-```
-
-### With Calling Convention
-
-```suflae
-external("C") routine malloc(size: u64) -> pointer
-external("C") routine free(ptr: pointer) -> void
-```
-
-### Generic External
-
-```suflae
-external("C") routine generic_alloc<T>(size: u64) -> pointer where T: record
-external routine generic_free<T>(ptr: pointer) -> void where T: record
-```
+**Note**: Suflae does not support C-FFI or external routines. For foreign function interfaces and C interop, use [RazorForge](RazorForge-Routines.md) with the [C-Subsystem](RazorForge-C-Subsystem.md).
 
 ---
 
@@ -579,7 +557,6 @@ routine process_file(path: Text) -> Text:
 | Generic           | `routine name<T>():`          | Type parameter             |
 | Constraint        | `where T follows P`           | Generic constraint         |
 | Lambda            | `x => x * 2`                  | Anonymous function         |
-| External          | `external routine name()`     | FFI declaration            |
 | Constructor       | `__create__`                  | Custom construction        |
 | Method-chain ctor | `"42".s32!()`                 | Fluent constructor call    |
 | `forward` param   | `forward param: T`            | Enable method-chain syntax |
