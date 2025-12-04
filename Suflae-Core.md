@@ -1,0 +1,357 @@
+# Suflae Core Prelude
+
+## Overview
+
+The `core` namespace in Suflae is the **always-loaded prelude** that provides high-level types for application
+programming. It is automatically available in every Suflae file without requiring an import statement.
+
+**Design Philosophy:** High-level abstractions, ease of use, safety, and developer productivity.
+
+---
+
+## Core Contents
+
+All types in the `core` namespace are available without imports:
+
+### Arbitrary Precision Numeric Types
+
+- `Integer` - Arbitrary precision integer (no overflow!)
+- `Decimal` - Arbitrary precision decimal (exact decimal arithmetic)
+- `Fraction` - Rational number (exact fractions)
+
+**Why in core:**
+
+- Default choice for application programming
+- No overflow/underflow worries
+- Exact arithmetic for financial calculations
+- Intuitive behavior: `Integer` grows as needed
+
+**Example:**
+
+```suflae
+routine calculate_factorial(n: Integer) -> Integer
+    if n <= 1
+        return 1
+    return n * calculate_factorial(n - 1)
+
+routine main()
+    # No overflow even with huge numbers!
+    let result = calculate_factorial(100)
+    Console.show(result)  # Works perfectly
+```
+
+### Text Processing
+
+- `Text` - High-level string type (Unicode-aware)
+
+**Why in core:**
+
+- Text is fundamental to applications
+- Most programs process strings
+- Unicode handling built-in
+- No need to specify encoding in most cases
+
+**Example:**
+
+```suflae
+routine greet(name: Text) -> Text
+    return "Hello, {name}!"
+
+routine main()
+    let message = greet("Alice")
+    Console.show(message)
+```
+
+### Console I/O
+
+- `Console.show()` - Print output
+- `Console.show_line()` - Print with newline
+- `Console.ask()` - Get user input
+- `Console.alert()` - Print to stderr
+
+**Why in core:**
+
+- Every application needs I/O
+- Most common operations should be available
+- No ceremony for "Hello, World!"
+
+**Example:**
+
+```suflae
+routine main()
+    Console.show("What's your name? ")
+    let name = Console.ask()
+    Console.show_line("Hello, {name}!")
+```
+
+### Collections (Entity-Based)
+
+- `List<T>` - Dynamic array/list
+- `Dict<K, V>` - Hash map/dictionary
+- `Set<T>` - Hash set
+
+**Why in core:**
+
+- Collections are essential for applications
+- Most programs need lists/dictionaries
+- Entity-based (reference semantics)
+- Automatic memory management
+
+**Example:**
+
+```suflae
+routine process_data()
+    let numbers: List<Integer> = [1, 2, 3, 4, 5]
+    let doubled = numbers.select(x => x * 2)
+
+    let scores: Dict<Text, Integer> = {
+        "Alice": 95,
+        "Bob": 87
+    }
+
+    Console.show_line(doubled)
+```
+
+### Error Handling Types
+
+**Optional types:**
+
+- `Maybe<T>` - Optional value (`Some(value)` or `None`)
+- `Result<T, E>` - Result with error (`Ok(value)` or `Err(error)`)
+- `Lookup<T>` - Lookup result (`Found(value)` or `NotFound`)
+
+**Error types:**
+
+- `Crashable` - Protocol for errors that can crash the program
+- `Error` - Base error type
+
+**Why in core:**
+
+- Essential for safe error handling
+- Every function can return `Maybe<T>` or `Result<T, E>`
+- Core to Suflae's safety guarantees
+
+**Example:**
+
+```suflae
+routine divide(a: Integer, b: Integer) -> Maybe<Decimal>
+    if b == 0
+        return None
+    return Some(a / b)
+
+routine main()
+    let result = divide(10, 2)
+    when result
+        case Some(value)
+            Console.show_line("Result: {value}")
+        case None
+            Console.show_line("Cannot divide by zero")
+```
+
+---
+
+## NOT in Core (Would Need Import if Implemented)
+
+These low-level types are **not** in Suflae core:
+
+### Fixed-Width Integer Types ❌
+
+```suflae
+# These would require import (if available)
+import core/primitives/s64
+import core/primitives/u64
+
+routine use_fixed_width()
+    let x: s64 = 42  # Explicit opt-in for fixed-width
+```
+
+**Why not in core:**
+
+- Suflae prefers `Integer` (no overflow)
+- Fixed-width integers are for specialized use
+- Application code rarely needs specific widths
+- Can cause overflow bugs if misused
+
+### Memory Wrappers ❌
+
+```suflae
+# Would require import
+import memory/DynamicSlice
+
+routine manual_memory()
+    let slice: DynamicSlice = ...  # Manual memory management
+```
+
+**Why not in core:**
+
+- Suflae has automatic memory management
+- Collections handle memory automatically
+- Low-level memory control not needed for applications
+- DynamicSlice is implementation detail
+
+### FFI Types ❌
+
+```suflae
+# Would require import
+import ffi/cstr
+
+routine call_c_function()
+    let c_string: cstr = ...  # C interop
+```
+
+**Why not in core:**
+
+- Most Suflae code doesn't call C libraries
+- FFI is for specialized integration
+- High-level wrappers preferred over raw C types
+- Platform-specific concerns
+
+---
+
+## Usage
+
+No imports needed for core types:
+
+```suflae
+routine calculate_total(prices: List<Decimal>) -> Decimal
+    # All types available without import!
+    let total: Decimal = 0.0
+    for price in prices
+        total = total + price
+    return total
+
+routine main()
+    let items: List<Decimal> = [10.50, 25.99, 5.75]
+    let total = calculate_total(items)
+
+    Console.show_line("Total: ${total}")
+
+    # Text processing
+    let message: Text = "Hello, World!"
+    Console.show_line(message)
+
+    # Collections
+    let numbers: List<Integer> = [1, 2, 3, 4, 5]
+    let doubled = numbers.select(x => x * 2)
+```
+
+---
+
+## Directory Structure
+
+```
+stdlib/
+├── core/                        # Always-loaded (namespace: core)
+│   ├── numeric/
+│   │   ├── Integer.rf          (namespace core)
+│   │   ├── Decimal.rf          (namespace core)
+│   │   └── Fraction.rf         (namespace core)
+│   ├── text/
+│   │   └── Text.rf             (namespace core)
+│   ├── console/
+│   │   └── Console.rf          (namespace core)
+│   ├── collections/
+│   │   ├── List.rf             (namespace core)
+│   │   ├── Dict.rf             (namespace core)
+│   │   └── Set.rf              (namespace core)
+│   ├── errors/
+│   │   ├── Maybe.rf            (namespace core)
+│   │   ├── Result.rf           (namespace core)
+│   │   ├── Lookup.rf           (namespace core)
+│   │   ├── Crashable.rf        (namespace core)
+│   │   └── Error.rf            (namespace core)
+│   └── ... (other core types)
+└── ... (non-core modules)
+```
+
+---
+
+## Design Rationale
+
+### Why High-Level Abstractions in Core?
+
+Suflae is designed for **application programming** where:
+
+1. **Productivity matters** - No need to think about integer sizes
+2. **Safety is paramount** - `Integer` never overflows
+3. **Text is common** - Most applications process strings
+4. **I/O is essential** - Console operations always needed
+5. **Collections are fundamental** - Lists/dicts used everywhere
+
+### Suflae vs Systems Languages
+
+Unlike systems languages with manual memory control, Suflae:
+
+- **Hides hardware details** - `Integer` not `s64`
+- **Manages memory automatically** - Collections grow as needed
+- **Provides high-level I/O** - `Console.show()` in core
+- **Favors safety over control** - No overflow, no manual memory
+
+### Comparison: RazorForge vs Suflae Core
+
+| Type           | RazorForge Core | Suflae Core | Why Different?                                     |
+|----------------|-----------------|-------------|----------------------------------------------------|
+| `s64`          | ✅ Yes           | ❌ No        | RazorForge: systems, Suflae: applications          |
+| `Integer`      | ❌ No            | ✅ Yes       | Suflae default, RazorForge opt-in                  |
+| `DynamicSlice` | ✅ Yes           | ❌ No        | RazorForge: manual memory, Suflae: automatic       |
+| `Text`         | ❌ No            | ✅ Yes       | Suflae: always needed, RazorForge: specialized     |
+| `Maybe<T>`     | ✅ Yes           | ✅ Yes       | Both: essential for safety                         |
+| `Console`      | ❌ No            | ✅ Yes       | Suflae: I/O common, RazorForge: systems don't use  |
+| `cstr`         | ✅ Yes           | ❌ No        | RazorForge: C interop, Suflae: high-level wrappers |
+| `List<T>`      | ❌ No            | ✅ Yes       | Suflae: always needed, RazorForge: build your own  |
+
+### The "Zero Import Hello World" Test
+
+**Suflae** (0 imports):
+
+```suflae
+routine main()
+    Console.show_line("Hello, World!")
+```
+
+**RazorForge** (1 import):
+
+```razorforge
+import Console
+
+routine main() {
+    Console.show_line("Hello, World!")
+}
+```
+
+This illustrates Suflae's philosophy: **common operations should require zero ceremony**.
+
+---
+
+## Philosophy: Batteries Included
+
+Suflae follows a "batteries included" approach:
+
+1. **Text processing** - Built-in Unicode support
+2. **Arbitrary precision** - No overflow worries
+3. **Collections** - Lists, dicts, sets ready to use
+4. **Console I/O** - Print/input without imports
+5. **Error handling** - Maybe/Result always available
+
+The goal: **Start coding immediately without boilerplate.**
+
+---
+
+## Actor Model Integration
+
+Suflae's core also supports the **actor model** for concurrency:
+
+- Entities are actors (reference semantics)
+- Message passing for communication
+- Isolation guarantees
+- No shared mutable state
+
+(See [Suflae-Code-Style.md](Suflae-Code-Style.md) for actor model best practices)
+
+---
+
+## See Also
+
+- [RazorForge-Core.md](RazorForge-Core.md) - RazorForge's low-level core prelude
+- [Modules-and-Imports.md](Modules-and-Imports.md) - Module system documentation
+- [Suflae-Code-Style.md](Suflae-Code-Style.md) - Code style guide

@@ -9,7 +9,7 @@ organization while controlling visibility and name resolution.
 
 ## Design Principles
 
-1. **Search Order**: `builtin/` → project root → external packages
+1. **Search Order**: standard library → project root → external packages
 
 2. **Unqualified Access**: After import, use types directly (e.g., `List<s32>` not `Collections.List<s32>`)
 
@@ -84,12 +84,68 @@ Examples:
 
 ## Namespace Declaration
 
-### Declaring a Namespace
+### Namespace-as-a-Module (NaaM) System
 
-Use `namespace` to declare what namespace the current file belongs to:
+RazorForge uses a **Namespace-as-a-Module** approach where:
+
+1. **Each file is a module** - Every `.rf` file is a self-contained module
+2. **Namespace = Module identity** - The namespace determines how the module is imported
+3. **File path = Default namespace** - If no explicit namespace is declared, the file path becomes the namespace
+4. **One namespace per file** - Each file has exactly one namespace (implicit or explicit)
+
+### Implicit Namespaces (Automatic)
+
+If a file **does not** declare an explicit namespace, the compiler automatically assigns a namespace based on the file's location relative to the stdlib or project root:
 
 ```razorforge
-namespace errors
+# File: stdlib/Console.rf
+# No namespace declaration - namespace is implicitly "Console"
+
+routine Console.show(text: Text<letter8>) {
+    # Implementation
+}
+
+# Import: import Console
+```
+
+```razorforge
+# File: stdlib/NativeDataTypes/s64.rf
+# No namespace declaration - namespace is implicitly "NativeDataTypes/s64"
+
+record s64 {
+    value: LlvmNativeS64
+}
+
+# Import: import NativeDataTypes/s64
+```
+
+```razorforge
+# File: myproject/Utils/Helper.rf
+# No namespace declaration - namespace is implicitly "Utils/Helper"
+
+routine Helper.do_something() {
+    # Implementation
+}
+
+# Import: import Utils/Helper
+```
+
+**Implicit Namespace Rules:**
+
+- Namespace path = file path relative to stdlib root or project root
+- Path separators (`\` or `/`) become namespace separators (`/`)
+- File extension (`.rf`) is removed
+- Example: `stdlib/Text/Text.rf` → namespace `Text/Text`
+
+### Explicit Namespaces (Override)
+
+Use `namespace` to declare an explicit namespace that **overrides** the file path. The namespace declaration must appear at the top of the file, before imports. This is a **file-scoped namespace** - all declarations in the file belong to this namespace.
+
+```razorforge
+# File: stdlib/errors/common.rf
+namespace errors    # Explicit namespace (matches folder)
+
+import Text/Text
 
 record RuntimeError follows Crashable {
     message_handle: MessageHandle
@@ -98,32 +154,40 @@ record RuntimeError follows Crashable {
 routine RuntimeError.crash_message() -> Text {
     return @intrinsic.ptr_to_text(me.message_handle.ptr)
 }
+
+# Import: import errors/RuntimeError
 ```
-
-### Namespace vs Folder Structure
-
-By default, the folder structure determines the namespace. However, a `namespace` declaration **overrides** the folder
-path:
 
 ```razorforge
-# File: builtin/Collections/List.rf
-namespace Collections    # Matches folder - import as Collections/List
+# File: stdlib/internal/helpers/OldList.rf
+namespace Collections    # Override! Import as Collections/OldList
 
-# File: builtin/internal/helpers/OldList.rf
-namespace Collections    # Override! Import as Collections/OldList, NOT internal/helpers/OldList
+record OldList<T> {
+    # ...
+}
 
-# File: builtin/Text/Text.rf
-# (no namespace declaration)
-# Default: import as Text/Text (folder path)
+# Import: import Collections/OldList
+# NOT: import internal/helpers/OldList
 ```
 
-### Key Rule
+### Namespace Priority Rule
 
-The **namespace declaration takes priority**. If a file declares `namespace Foo`, then:
+The **explicit namespace declaration takes absolute priority** over file path:
 
-- Import path is `Foo/TypeName`
-- The physical file location doesn't matter for imports
-- The original folder path (`internal/helpers/OldList`) becomes inaccessible
+| File Path                          | Namespace Declaration | Actual Namespace    | Import Path             |
+|------------------------------------|-----------------------|---------------------|-------------------------|
+| `stdlib/Console.rf`                | (none)                | `Console`           | `import Console`        |
+| `stdlib/NativeDataTypes/s64.rf`    | (none)                | `NativeDataTypes/s64` | `import NativeDataTypes/s64` |
+| `stdlib/Collections/List.rf`       | `namespace Collections` | `Collections`      | `import Collections/List` |
+| `stdlib/internal/helpers/List.rf`  | `namespace Collections` | `Collections`      | `import Collections/List` |
+| `myproject/src/Utils/Math.rf`      | (none)                | `src/Utils/Math`    | `import src/Utils/Math` |
+| `myproject/src/Utils/Math.rf`      | `namespace Math`      | `Math`              | `import Math/Math`      |
+
+**Key Insights:**
+
+- **No namespace** = file path determines namespace (clean, predictable)
+- **With namespace** = declared namespace determines namespace (allows custom organization)
+- **Import path** always uses the namespace, not the file path
 
 ### Namespace Path Structure
 
@@ -139,22 +203,69 @@ namespace module[/submodule]
 
 ### Defining Routines in Namespaces
 
-Routines can be defined with namespace-qualified names:
+When a file declares a namespace, all routines in that file are automatically part of that namespace. You write the function names with the namespace prefix to indicate they belong to that namespace:
 
 ```razorforge
-routine Console.print(value: s32) {
+# File: stdlib/Console.rf
+namespace Console
+
+routine Console.show(value: Text<letter8>) {
     # Implementation
 }
 
-routine Math.add(a: s32, b: s32) -> s32 {
-    return a + b
+routine Console.show_line(value: Text<letter8>) {
+    # Implementation
 }
+```
+
+You can then call these functions after importing the namespace:
+
+```razorforge
+# File: main.rf
+import Console
 
 routine main() {
-    Console.print(42)
-    let result = Math.add(10, 20)
-    exit!(42)
+    Console.show("Hello, World!")
+    exit!(0)
 }
+```
+
+**Note**: The namespace prefix in the function name (`Console.show`) distinguishes namespace functions from type methods (`s64.add`). The compiler uses the namespace declaration to determine which is which.
+
+---
+
+## The `core` Prelude Namespace
+
+The `core` namespace is **automatically loaded** in every file without requiring an import statement. It contains fundamental types that are essential for programming.
+
+**What's in core differs between RazorForge and Suflae** based on their design philosophies:
+
+- **RazorForge Core** - Low-level primitives for systems programming (s64, u64, DynamicSlice, cstr, etc.)
+- **Suflae Core** - High-level abstractions for application programming (Integer, Text, Console, List, etc.)
+
+**See the language-specific core documentation:**
+- [RazorForge-Core.md](RazorForge-Core.md) - RazorForge's core prelude contents and philosophy
+- [Suflae-Core.md](Suflae-Core.md) - Suflae's core prelude contents and philosophy
+
+**Example - No imports needed for core types:**
+
+```razorforge
+# RazorForge - core contains low-level types
+routine main() {
+    let x: s64 = 42              # ✅ core - always available
+    let m: Maybe<u32> = None     # ✅ core - always available
+
+    import Console               # ❌ Console not in core
+    Console.show("Hello!")
+}
+```
+
+```suflae
+# Suflae - core contains high-level types
+routine main()
+    let x: Integer = 42          # ✅ core - always available
+    let m: Maybe<Integer> = None # ✅ core - always available
+    Console.show("Hello!")       # ✅ Console in core!
 ```
 
 ---
@@ -173,95 +284,83 @@ This allows `B` to be used as an alias for type `A`.
 
 ---
 
-## Standard Library Structure
+## Importing Non-Core Standard Library
 
-The standard library (builtin) is organized into logical modules:
-
-```
-builtin/
-├── core/
-│   ├── Integral.rf      # Integral protocol for all integers
-│   ├── BackIndex.rf     # Backward indexing (^1, ^2, etc.)
-│   └── Range.rf         # Range types (a to b, a downto b)
-├── Collections/
-│   └── List.rf          # List collection
-├── Text/
-│   ├── Text.rf          # Text type
-│   ├── LetterType.rf    # Letter protocol
-│   ├── letter8.rf       # UTF-8 code unit
-│   ├── letter16.rf      # UTF-16 code unit
-│   └── letter32.rf      # UTF-32 codepoint
-├── memory/
-│   ├── DynamicSlice.rf  # Heap-allocated slice
-│   ├── TemporarySlice.rf # Stack-allocated slice
-│   └── MemorySize.rf    # Memory size utilities
-├── ErrorHandling/
-│   ├── Maybe.rf         # Maybe<T> type
-│   ├── Result.rf        # Result<T> type
-│   └── Lookup.rf        # Lookup<T> type
-├── errors/
-│   ├── common.rf        # Common error types
-│   ├── error.rf         # Error base
-│   └── crashable.rf     # Crashable errors
-├── NativeDataTypes/
-│   ├── s8.rf - s128.rf  # Signed integers
-│   ├── u8.rf - u128.rf  # Unsigned integers
-│   ├── f16.rf - f128.rf # Floating point
-│   ├── d32.rf - d128.rf # Decimal floating point
-│   ├── saddr.rf         # Address-sized signed integer
-│   └── uaddr.rf         # Address-sized unsigned integer
-├── FFI/
-│   └── ctypes.rf        # C interop types (cstr, cwstr, cint, etc.)
-├── Console.rf           # Console I/O
-├── Decimal.rf           # Arbitrary precision decimal
-├── Integer.rf           # Arbitrary precision integer
-└── Fraction.rf          # Fraction type
-```
-
-### Importing Standard Library
+The `core` prelude is always available. For other stdlib types, import them explicitly:
 
 ```razorforge
-# Import collections
-import Collections/List
-
-# Import text types
+# RazorForge - These require imports
+import Console
 import Text/Text
-import Text/letter8
-
-# Import error handling
-import ErrorHandling/Maybe
-import ErrorHandling/Result
-
-# Import memory types
-import memory/DynamicSlice
-import memory/TemporarySlice
-
-# Import core protocols
-import core/Integral
-import core/Range
+import Collections/List
 ```
+
+```suflae
+# Suflae - Some are in core, some need imports
+# Console, Text, List are in core - no import needed!
+import SomeOtherModule  # Only non-core types need imports
+```
+
+**What requires imports depends on the language:**
+- See [RazorForge-Core.md](RazorForge-Core.md) for RazorForge's core vs non-core types
+- See [Suflae-Core.md](Suflae-Core.md) for Suflae's core vs non-core types
 
 ---
 
 ## Module Resolution
 
-### Search Order
+### Standard Library Search Paths
+
+The compiler searches for the standard library (`stdlib/`) in multiple locations to support different use cases:
+
+1. **Explicit `--stdlib` flag** (highest priority)
+   - `razorforge myfile.rf --stdlib /path/to/stdlib`
+   - Useful for testing or custom stdlib locations
+
+2. **Same directory as source file**
+   - If compiling `playground/main.rf`, looks for `playground/stdlib/`
+   - Allows project-local stdlib overrides for testing
+
+3. **Compiler installation directory**
+   - Looks for `stdlib/` relative to the compiler binary location
+   - Default location for system-wide installation
+
+4. **Environment variable `RAZORFORGE_STDLIB`**
+   - Set `RAZORFORGE_STDLIB=/path/to/stdlib`
+   - Useful for development or custom setups
+
+**Example:**
+```bash
+# Compiling playground/main.rf searches in order:
+# 1. (if --stdlib provided) → explicit path
+# 2. playground/stdlib/
+# 3. <compiler-dir>/stdlib/
+# 4. $RAZORFORGE_STDLIB/
+```
+
+### Import Search Order
 
 When resolving imports, the compiler searches in this order:
 
-1. `builtin/` - Standard library
-2. Project root - Current project directory
-3. External packages (if configured)
+1. **Standard library** (`stdlib/`) - Found via stdlib search paths above
+2. **Project root** - Current project directory (relative to source file)
+3. **External packages** (if configured)
 
-The first match wins. This means builtin types cannot be shadowed by project types.
+The first match wins. This means stdlib types cannot be shadowed by project types.
 
 ### Namespace Registry
 
-The compiler maintains a namespace registry that maps namespaces to file locations. When a file declares a `namespace`:
+The compiler maintains a namespace registry that maps namespaces to file locations:
 
-1. The file is registered under that namespace
+**For explicit namespaces:**
+1. The file is registered under the declared namespace
 2. The original folder path becomes inaccessible for imports
-3. Other files can import using the declared namespace
+3. Other files import using the declared namespace
+
+**For implicit namespaces:**
+1. The file path (relative to stdlib/project root) becomes the namespace
+2. The file is registered under this implicit namespace
+3. Import path matches the file path exactly
 
 ### Resolution Algorithm
 
@@ -269,18 +368,36 @@ The compiler maintains a namespace registry that maps namespaces to file locatio
 For import "Collections/List":
 
 1. Check namespace registry for "Collections/List"
-   - If found, use that file
+   - If found (already loaded), use that file
 
-2. For each search path (builtin/, project root, external/):
+2. For each search path (stdlib/, project root, external/):
    a. Look for file at: search_path/Collections/List.rf
    b. If found:
       - Parse the file
-      - Check for namespace declaration
-      - If namespace declared, register it
+      - Check for explicit namespace declaration:
+        * If namespace declared → register under declared namespace
+        * If no namespace → register under implicit namespace (file path)
       - Return the module
 
 3. If not found in any search path:
-   - Compiler error: "Cannot resolve import Collections/List"
+   - Compiler error: "Failed to import module 'Collections/List': Module not found"
+```
+
+**Example Resolution:**
+
+```razorforge
+import Console            # Resolves to stdlib/Console.rf (implicit namespace: "Console")
+import Collections/List   # Resolves to stdlib/Collections/List.rf (implicit: "Collections/List")
+import Text/Text          # Resolves to stdlib/Text/Text.rf (implicit: "Text/Text")
+```
+
+**With explicit namespace override:**
+
+```razorforge
+# File: stdlib/internal/console_impl.rf
+namespace Console  # Override: import as "Console", not "internal/console_impl"
+
+import Console  # Resolves to stdlib/internal/console_impl.rf (explicit namespace: "Console")
 ```
 
 ### File-to-Module Mapping
@@ -439,11 +556,14 @@ routine main() {
 
 ## Key Rules
 
-1. **Unqualified access** - After import, use types directly: `List<s32>`, not `Collections.List<s32>`
-2. **Collision = error** - Two imports with same name → compiler error (must alias)
-3. **Explicit deps** - Transitive imports not visible (must import each dependency)
-4. **Namespace priority** - `namespace` declaration overrides folder structure
-5. **Search order** - `builtin/` → project root → external packages
+1. **Namespace-as-a-Module (NaaM)** - Each file is a module; namespace = module identity
+2. **Implicit namespaces** - No namespace declaration = file path becomes namespace
+3. **Explicit overrides** - `namespace` declaration overrides file path
+4. **Stdlib search hierarchy** - `--stdlib` flag → source dir → compiler dir → env var
+5. **Unqualified access** - After import, use types directly: `List<s32>`, not `Collections.List<s32>`
+6. **Collision = error** - Two imports with same name → compiler error (must alias)
+7. **Explicit deps** - Transitive imports not visible (must import each dependency)
+8. **Import search order** - stdlib → project root → external packages
 
 ## See Also
 
