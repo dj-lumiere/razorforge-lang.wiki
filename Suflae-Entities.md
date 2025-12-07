@@ -257,31 +257,6 @@ entity Car from Vehicle:
 | `open`     | Routine | Allows routine to be overridden in subclasses |
 | `override` | Routine | Explicitly marks routine as overriding parent |
 
-### Extension Methods
-
-You can add methods to any type from anywhere using extension syntax. This allows extending types you don't own.
-
-```suflae
-# Extend Integer with a new method
-extension Integer:
-    routine is_even() -> bool:
-        return me % 2 == 0
-
-    routine squared() -> Integer:
-        return me * me
-
-# Use the extension methods
-let x = 42
-show(x.is_even())   # Output: true
-show(x.squared())   # Output: 1764
-
-# Extend an entity
-extension List<T>:
-    routine second() -> T?:
-        if me.length() < 2:
-            return None
-        return me[1]
-```
 
 ### Summary
 

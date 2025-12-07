@@ -235,6 +235,37 @@ RazorForge has three distinct memory spaces:
 
 ---
 
+### Extension Methods
+
+You can add methods to any type from anywhere with typename.routinename() syntax. This allows extending types you don't
+own.
+
+```razorforge
+# Extend s32 with a new method
+routine s32.is_even() -> bool {
+    return me % 2 == 0
+}
+
+routine s32.squared() -> s32 {
+    return me * me
+}
+
+# Use the extension methods
+let x = 42
+show(x.is_even())   # Output: true
+show(x.squared())   # Output: 1764
+
+# Extend an entity
+routine List<T>.second!() -> T {
+    if me.length() < 2 {
+        return absent
+    }
+    return me[1]
+}
+```
+
+---
+
 ## Detailed Documentation
 
 ### Core Types

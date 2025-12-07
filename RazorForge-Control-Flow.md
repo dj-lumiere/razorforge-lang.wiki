@@ -53,23 +53,51 @@ if not value.is_valid() {
 
 `unless` is particularly useful for guard clauses and early returns.
 
-### `if` as Expression
+### `if` as Expression (Inline Conditional)
 
-Conditional expressions return values:
+For simple conditional expressions, RazorForge provides an inline ternary-like syntax:
 
 ```razorforge
-let result = if condition then { value1 } else { value2 }
+# Inline conditional expression
+let result = if condition then value1 else value2
 
-let status = if count > 0 {
-    "has items"
-} elseif count == 0 {
-    "empty"
-} else {
-    "invalid"
+# Practical examples
+routine min(a: s32, b: s32) -> s32 {
+    return if a < b then a else b
 }
+
+routine max(a: s32, b: s32) -> s32 {
+    return if a > b then a else b
+}
+
+let sign = if x >= 0 then 1 else -1
+let description = if count == 0 then "empty" else "has items"
 ```
 
-**Rule:** Both branches must return the same type. The `else` branch is required for expression form.
+**Syntax:** `if CONDITION then TRUE_EXPR else FALSE_EXPR`
+
+**Rules:**
+- Both branches must return the same type
+- The `else` branch is **required** (no dangling conditionals)
+- Best for simple, single-expression conditionals
+- For complex multi-line logic, use statement-based `if { } else { }`
+
+**Note:** The `if-then-else` expression is **inline only** - it does not support blocks. For multi-line conditional logic, use regular if statements:
+
+```razorforge
+# For complex logic, use statement-based if
+let status = {
+    if count > 100 {
+        process_large_batch()
+        return "large"
+    } elseif count > 0 {
+        process_small_batch()
+        return "small"
+    } else {
+        return "empty"
+    }
+}
+```
 
 ---
 
@@ -416,10 +444,11 @@ routine debug_log(msg: Text) {
 
 ## Summary
 
-| Construct              | Purpose                         | Notes                        |
-|------------------------|---------------------------------|------------------------------|
-| `if`/`elseif`/`else`   | Conditional execution           | Braces required              |
-| `unless`               | Inverted conditional            | Good for guards              |
+| Construct                       | Purpose                         | Notes                        |
+|---------------------------------|---------------------------------|------------------------------|
+| `if`/`elseif`/`else`            | Conditional execution           | Braces required              |
+| `if COND then EXPR else EXPR`   | Inline conditional expression   | No blocks, both types match  |
+| `unless`                        | Inverted conditional            | Good for guards              |
 | `when`                 | Pattern matching                | Exhaustive by default        |
 | `loop`                 | Infinite loop                   | Use `break` to exit          |
 | `while`                | Conditional loop                | Checks before each iteration |

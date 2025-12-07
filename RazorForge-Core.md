@@ -167,18 +167,18 @@ All types in the `core` namespace are available without imports:
 No imports needed for core types:
 
 ```razorforge
-routine calculate(input: s64) -> Maybe<u64> {
+routine calculate(input: s64) -> u64? {
     # All types available without import!
     let x: s64 = 42
     let y: uaddr = 1024
-    let result: Maybe<u64> = Some(100)
+    let result: u64? = 100
     let slice: DynamicSlice = ...
 
     if input < 0 {
         return None
     }
 
-    return Some(input as u64)
+    return u64(input)
 }
 ```
 

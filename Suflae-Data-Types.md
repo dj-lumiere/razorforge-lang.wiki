@@ -129,6 +129,32 @@ unless maybe:
 
 ---
 
+### Extension Methods
+
+You can add methods to any type from anywhere using extension syntax. This allows extending types you don't own.
+
+```suflae
+# Extend Integer with a new method
+routine Integer.is_even() -> bool:
+    return me % 2 == 0
+
+routine Integer.squared() -> Integer:
+    return me * me
+
+# Use the extension methods
+let x = 42
+show(x.is_even())   # Output: true
+show(x.squared())   # Output: 1764
+
+# Extend an entity
+routine List<T>.second!() -> T:
+    if me.length() < 2:
+        absent
+    return me[1]
+```
+
+---
+
 ## Quick Decision Guide
 
 | I need...                        | Use         | Because                         |
