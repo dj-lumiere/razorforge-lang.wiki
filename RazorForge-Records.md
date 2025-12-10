@@ -158,7 +158,7 @@ routine dot_product(a: Vec3, b: Vec3) -> f32 {
     return a.x * b.x + a.y * b.y + a.z * b.z
 }
 
-routine main() {
+routine start() {
     let v1 = Vec3(1.0, 0.0, 0.0)
     let v2 = Vec3(0.0, 1.0, 0.0)
     let v3 = add_vec3(v1, v2)

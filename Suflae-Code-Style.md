@@ -14,12 +14,17 @@
 - [Routine Documentation](#routine-documentation)
 - [Indentation-Based Blocks](#indentation-based-blocks)
 - [Pattern Matching Exception](#pattern-matching-exception)
+- [Inline Conditionals](#inline-conditionals)
+    - [No Nesting Allowed](#no-nesting-allowed)
+    - [No Block Syntax](#no-block-syntax)
 - [Method Chaining](#method-chaining)
     - [One Element Per Line](#one-element-per-line)
 - [Lambda Expressions](#lambda-expressions)
 - [Named Arguments](#named-arguments)
 - [Indentation Amount](#indentation-amount)
 - [Consistency Rules](#consistency-rules)
+    - [Within a File](#within-a-file)
+    - [Line Length Limit](#line-length-limit)
 - [Actor Model Best Practices](#actor-model-best-practices)
 - [Error Handling Style](#error-handling-style)
 - [Text Formatting](#text-formatting)
@@ -181,11 +186,31 @@ let counter = Counter(count: 0)
 
 ### Entry Point
 
-The `main` routine returns `Blank` (nothing) - no return type or return statement needed:
+The `start` routine must return `Blank` (nothing) - no return type or return statement needed:
 
 ```suflae
-routine main():
+# ✅ GOOD - No return type, no return value
+routine start():
     show_line("Hello, Suflae!")
+
+# ❌ BAD - Entry point should not return meaningful values
+routine start() -> Integer:
+    return 0  # Don't return exit codes
+
+# ❌ BAD - Entry point should not return values
+routine start() -> Text:
+    return "Done"
+```
+
+**Rationale:** Entry points represent application lifecycle, not computation. Exit codes and error handling should use
+exceptions or logging, not return values.
+
+**Note:** If the entry point can crash, use `start!` with the `@crash_only` attribute:
+
+```suflae
+@crash_only
+routine start!():
+    throw FatalError("Initialization failed")
 ```
 
 ### Initialization
@@ -315,6 +340,80 @@ when data:
     
     is SimpleType s => return s * 2
 ```
+
+## Inline Conditionals
+
+### No Nesting Allowed
+
+The `if-then-else` expression form must NOT be nested:
+
+```suflae
+# ✅ GOOD - Single level
+let status = if count > 0 then "active" else "empty"
+let max = if a > b then a else b
+
+# ❌ BAD - Nested inline conditionals
+let result = if x > 0 then (if y > 0 then "both positive" else "x positive") else "x not positive"
+
+# ❌ BAD - Direct nesting without parentheses
+let x = if a > 0 then if a < 0 then -1 else 0 else 1
+
+# ❌ BAD - Nesting even with parentheses
+let x = if a > 0 then (if a < 0 then -1 else 0) else 1
+
+# ✅ GOOD - Use statement form for complex logic
+let result = pass  # Temporary
+if x > 0:
+    if y > 0:
+        result = "both positive"
+    else:
+        result = "x positive"
+else:
+    result = "x not positive"
+
+# ✅ GOOD - Use when expression for multiple conditions
+let result = when:
+    x > 0 and y > 0 => "both positive"
+    x > 0 => "x positive"
+    else => "x not positive"
+
+# ✅ GOOD - Use statement form
+if a > 0:
+    if a < 0:
+        x = -1
+    else:
+        x = 0
+else:
+    x = 1
+```
+
+**Rationale:** Nested inline conditionals are hard to read and maintain. Use statement-form `if` or `when` expressions
+for complex conditional logic.
+
+**Key Point:** Even with parentheses, nested inline conditionals reduce readability and should be avoided. The compiler
+should reject these patterns.
+
+### No Block Syntax
+
+`if-then-else` expressions can only contain single expressions, NOT blocks:
+
+```suflae
+# ❌ BAD - Cannot use blocks in inline conditional
+let y = if condition then:
+    let temp = compute()
+    temp * 2
+else:
+    default_value
+
+# ✅ GOOD - Use statement form
+if condition:
+    let temp = compute()
+    y = temp * 2
+else:
+    y = default_value
+```
+
+---
 
 ### Method Chaining for Conversions
 
@@ -492,6 +591,114 @@ routine bad_example():
     line_one()     # 4 spaces
 	line_two()     # Tab - ERROR!
 ```
+
+### Line Length Limit
+
+**Lines should not exceed 80 characters** where practical:
+
+```suflae
+# ✅ GOOD - Under 80 characters
+let result = calculate_total(items: order_items, tax_rate: 0.08)
+
+# ❌ BAD - Exceeds 80 characters (should break into multiple lines)
+let result = calculate_total_with_discounts_and_tax(items: order_items, base_discount: 0.10, seasonal_discount: 0.05, tax_rate: 0.08)
+
+# ✅ GOOD - Break long lines
+let result = calculate_total_with_discounts_and_tax(
+    items: order_items,
+    base_discount: 0.10,
+    seasonal_discount: 0.05,
+    tax_rate: 0.08
+)
+```
+
+**When to break lines:**
+
+- Function calls with many arguments
+- Long expressions
+- Chained method calls (see [Method Chaining](#method-chaining))
+- Generic constraints (see Generics documentation)
+- Pattern matching lines (see [Pattern Matching Exception](#pattern-matching-exception))
+- Long string literals (use backslash continuation - see below)
+
+**String Literal Line Continuation:**
+
+For long strings, use backslash (`\`) at the end of a line to continue on the next line:
+
+```suflae
+# ✅ GOOD - Backslash continuation, no leading whitespace
+let error = "Error: The connection to the database failed \
+because the credentials provided were invalid or the \
+server is offline."
+# Result: "Error: The connection to the database failed because the credentials provided were invalid or the server is offline."
+
+# ✅ GOOD - Error messages
+stop!("The system has detected a critical failure in the \
+primary cooling loop. Initiating shutdown \
+sequence immediately.")
+
+# ❌ BAD - Leading whitespace creates extra spaces
+let bad = "Error: The connection to the database failed \
+          because the credentials were invalid."
+# Result: "Error: The connection to the database failed           because the credentials were invalid."
+# (Extra spaces from indentation!)
+
+# ❌ BAD - Exceeds 80 characters
+let error = "Error: The connection to the database failed because the credentials provided were invalid or the server is offline."
+```
+
+**String Literal Types:**
+
+| Type        | Newlines          | Escape Sequences    | Use Case                                      |
+|-------------|-------------------|---------------------|-----------------------------------------------|
+| `"..."`     | Preserved as `\n` | Interpreted         | Normal strings, formatted text                |
+| `"...\..."` | Removed at `\`    | Interpreted         | Long single-line strings (80-char workaround) |
+| `r"..."`    | Preserved as `\n` | **NOT** interpreted | Regex, file paths, LaTeX                      |
+
+**Examples:**
+
+```suflae
+# Regular multi-line - newlines become \n, escapes work
+let help = "Usage: program [options]
+Options:
+  --help\t\tShow this help"
+# Result: "Usage: program [options]\nOptions:\n  --help\t\tShow this help"
+
+# Backslash continuation - no newlines, escapes work
+let error = "Error: Failed to connect to database.\t\
+Check your connection settings and retry."
+# Result: "Error: Failed to connect to database.\tCheck your connection settings and retry."
+
+# Raw string - newlines become \n, backslashes are literal
+let path = r"C:\Users\Alice\Documents\file.txt"
+# Result: "C:\Users\Alice\Documents\file.txt"
+# Note: Backslashes are literal (not interpreted as escape sequences)
+
+# Raw string - regex patterns (no escape hell)
+let pattern = r"\d+\.\d+"
+# Result: "\d+\.\d+" (backslashes are literal)
+```
+
+**Escape Sequences in Suflae:**
+
+- `\n` - newline
+- `\t` - tab
+- `\\` - backslash
+- `\"` - double quote
+- `\uXX` - Code point for byte (Bytes)
+- `\uXXXXXXXX` - Unicode code point for letter (Text)
+
+**Recommendation:**
+
+- Use **backslash continuation** for long error messages, SQL queries, etc.
+- Use **raw strings** for Windows paths, regex patterns, LaTeX, etc.
+- Use **regular strings** for normal multi-line output (help text, formatted output)
+- **Do not indent continuation lines** - place text immediately after `\` to avoid extra spaces
+
+**Other Exceptions:**
+
+- URLs or file paths in comments
+- Import statements (but prefer multiple imports over one long line)
 
 ## Actor Model Best Practices
 
@@ -936,7 +1143,7 @@ This forces intentionality — no accidental empty blocks, no "TODO" code that s
 
 ## Design Rationale
 
-1. **Entry point returns `Blank`**: The `main` routine has no return type and needs no return statement.
+1. **Entry point returns `Blank`**: The `start` routine has no return type and needs no return statement.
 2. **No single-liners**: "Readability counts"—prevents common bugs
 3. **Pattern matching exception**: Justified because patterns are often simple expressions
 4. **79 character limit**: Enforces readable, concise code; encourages refactoring long expressions

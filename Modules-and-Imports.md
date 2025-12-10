@@ -95,7 +95,8 @@ RazorForge uses a **Namespace-as-a-Module** approach where:
 
 ### Implicit Namespaces (Automatic)
 
-If a file **does not** declare an explicit namespace, the compiler automatically assigns a namespace based on the file's location relative to the stdlib or project root:
+If a file **does not** declare an explicit namespace, the compiler automatically assigns a namespace based on the file's
+location relative to the stdlib or project root:
 
 ```razorforge
 # File: stdlib/Console.rf
@@ -135,11 +136,13 @@ routine Helper.do_something() {
 - Namespace path = file path relative to stdlib root or project root
 - Path separators (`\` or `/`) become namespace separators (`/`)
 - File extension (`.rf`) is removed
-- Example: `stdlib/Text/Text.rf` → namespace `Text/Text`
+- Example: `stdlib/Text/Text.rf` → namespace `stdlib/Text/Text`
 
 ### Explicit Namespaces (Override)
 
-Use `namespace` to declare an explicit namespace that **overrides** the file path. The namespace declaration must appear at the top of the file, before imports. This is a **file-scoped namespace** - all declarations in the file belong to this namespace.
+Use `namespace` to declare an explicit namespace that **overrides** the file path. The namespace declaration must appear
+at the top of the file, before imports. This is a **file-scoped namespace** - all declarations in the file belong to
+this namespace.
 
 ```razorforge
 # File: stdlib/errors/common.rf
@@ -174,14 +177,12 @@ record OldList<T> {
 
 The **explicit namespace declaration takes absolute priority** over file path:
 
-| File Path                          | Namespace Declaration | Actual Namespace    | Import Path             |
-|------------------------------------|-----------------------|---------------------|-------------------------|
-| `stdlib/Console.rf`                | (none)                | `Console`           | `import Console`        |
-| `stdlib/NativeDataTypes/s64.rf`    | (none)                | `NativeDataTypes/s64` | `import NativeDataTypes/s64` |
-| `stdlib/Collections/List.rf`       | `namespace Collections` | `Collections`      | `import Collections/List` |
-| `stdlib/internal/helpers/List.rf`  | `namespace Collections` | `Collections`      | `import Collections/List` |
-| `myproject/src/Utils/Math.rf`      | (none)                | `src/Utils/Math`    | `import src/Utils/Math` |
-| `myproject/src/Utils/Math.rf`      | `namespace Math`      | `Math`              | `import Math/Math`      |
+| File Path                         | Namespace Declaration   | Actual Namespace      | Import Path                  |
+|-----------------------------------|-------------------------|-----------------------|------------------------------|
+| `stdlib/Console.rf`               | (none)                  | `Console`             | `import Console`             |
+| `stdlib/Collections/List.rf`      | `namespace Collections` | `Collections`         | `import Collections/List`    |
+| `myproject/src/Utils/Math.rf`     | (none)                  | `src/Utils/Math`      | `import src/Utils/Math`      |
+| `myproject/src/Utils/Math.rf`     | `namespace Math`        | `Math`                | `import Math/Math`           |
 
 **Key Insights:**
 
@@ -203,7 +204,8 @@ namespace module[/submodule]
 
 ### Defining Routines in Namespaces
 
-When a file declares a namespace, all routines in that file are automatically part of that namespace. You write the function names with the namespace prefix to indicate they belong to that namespace:
+When a file declares a namespace, all routines in that file are automatically part of that namespace. You write the
+function names with the namespace prefix to indicate they belong to that namespace:
 
 ```razorforge
 # File: stdlib/Console.rf
@@ -224,19 +226,21 @@ You can then call these functions after importing the namespace:
 # File: main.rf
 import Console
 
-routine main() {
+routine start() {
     Console.show("Hello, World!")
     exit!(0)
 }
 ```
 
-**Note**: The namespace prefix in the function name (`Console.show`) distinguishes namespace functions from type methods (`s64.add`). The compiler uses the namespace declaration to determine which is which.
+**Note**: The namespace prefix in the function name (`Console.show`) distinguishes namespace functions from type
+methods (`s64.add`). The compiler uses the namespace declaration to determine which is which.
 
 ---
 
 ## The `core` Prelude Namespace
 
-The `core` namespace is **automatically loaded** in every file without requiring an import statement. It contains fundamental types that are essential for programming.
+The `core` namespace is **automatically loaded** in every file without requiring an import statement. It contains
+fundamental types that are essential for programming.
 
 **What's in core differs between RazorForge and Suflae** based on their design philosophies:
 
@@ -244,6 +248,7 @@ The `core` namespace is **automatically loaded** in every file without requiring
 - **Suflae Core** - High-level abstractions for application programming (Integer, Text, Console, List, etc.)
 
 **See the language-specific core documentation:**
+
 - [RazorForge-Core.md](RazorForge-Core.md) - RazorForge's core prelude contents and philosophy
 - [Suflae-Core.md](Suflae-Core.md) - Suflae's core prelude contents and philosophy
 
@@ -251,7 +256,7 @@ The `core` namespace is **automatically loaded** in every file without requiring
 
 ```razorforge
 # RazorForge - core contains low-level types
-routine main() {
+routine start() {
     let x: s64 = 42              # ✅ core - always available
     let m: Maybe<u32> = None     # ✅ core - always available
 
@@ -262,7 +267,7 @@ routine main() {
 
 ```suflae
 # Suflae - core contains high-level types
-routine main()
+routine start()
     let x: Integer = 42          # ✅ core - always available
     let m: Maybe<Integer> = None # ✅ core - always available
     Console.show("Hello!")       # ✅ Console in core!
@@ -302,6 +307,7 @@ import SomeOtherModule  # Only non-core types need imports
 ```
 
 **What requires imports depends on the language:**
+
 - See [RazorForge-Core.md](RazorForge-Core.md) for RazorForge's core vs non-core types
 - See [Suflae-Core.md](Suflae-Core.md) for Suflae's core vs non-core types
 
@@ -314,22 +320,23 @@ import SomeOtherModule  # Only non-core types need imports
 The compiler searches for the standard library (`stdlib/`) in multiple locations to support different use cases:
 
 1. **Explicit `--stdlib` flag** (highest priority)
-   - `razorforge myfile.rf --stdlib /path/to/stdlib`
-   - Useful for testing or custom stdlib locations
+    - `razorforge myfile.rf --stdlib /path/to/stdlib`
+    - Useful for testing or custom stdlib locations
 
 2. **Same directory as source file**
-   - If compiling `playground/main.rf`, looks for `playground/stdlib/`
-   - Allows project-local stdlib overrides for testing
+    - If compiling `playground/main.rf`, looks for `playground/stdlib/`
+    - Allows project-local stdlib overrides for testing
 
 3. **Compiler installation directory**
-   - Looks for `stdlib/` relative to the compiler binary location
-   - Default location for system-wide installation
+    - Looks for `stdlib/` relative to the compiler binary location
+    - Default location for system-wide installation
 
 4. **Environment variable `RAZORFORGE_STDLIB`**
-   - Set `RAZORFORGE_STDLIB=/path/to/stdlib`
-   - Useful for development or custom setups
+    - Set `RAZORFORGE_STDLIB=/path/to/stdlib`
+    - Useful for development or custom setups
 
 **Example:**
+
 ```bash
 # Compiling playground/main.rf searches in order:
 # 1. (if --stdlib provided) → explicit path
@@ -353,11 +360,13 @@ The first match wins. This means stdlib types cannot be shadowed by project type
 The compiler maintains a namespace registry that maps namespaces to file locations:
 
 **For explicit namespaces:**
+
 1. The file is registered under the declared namespace
 2. The original folder path becomes inaccessible for imports
 3. Other files import using the declared namespace
 
 **For implicit namespaces:**
+
 1. The file path (relative to stdlib/project root) becomes the namespace
 2. The file is registered under this implicit namespace
 3. Import path matches the file path exactly
@@ -467,7 +476,7 @@ Circular imports are generally not allowed. If module A imports module B, module
 import Collections/List
 import Text/Text
 
-routine main() {
+routine start() {
     let items = List<s32>()
     items.push!(1)
     items.push!(2)
@@ -486,7 +495,7 @@ routine main() {
 import Collections/List
 import third_party/List as TPList
 
-routine main() {
+routine start() {
     let my_list = List<s32>()           # Uses Collections/List
     let other_list = TPList<s32>()      # Uses third_party/List
 }
@@ -530,7 +539,7 @@ entity List<T> {
 # File: my_app/main.rf
 import Collections/List
 
-routine main() {
+routine start() {
     let list = List<s32>()    # Works - List is imported
 
     # let slice = DynamicSlice()  # ERROR! DynamicSlice not imported
@@ -554,6 +563,114 @@ routine main() {
 | Public export     | `public`                         | Make item accessible to importers |
 | Private           | `private`                        | Restrict to current file          |
 
+## Import Placement
+
+### Imports Must Be at Top of File
+
+Import statements **must** appear at the top of the file, following this structure:
+
+```razorforge
+# File structure (RazorForge)
+namespace MyNamespace   # 1. Namespace declaration (optional, must be first)
+
+import A/B              # 2. Imports (after namespace, before code)
+import C/D
+import E/{F, G}
+
+# 3. All other declarations (after all imports)
+public record Foo { ... }
+public routine bar() { ... }
+```
+
+```suflae
+# File structure (Suflae)
+namespace MyNamespace   # 1. Namespace declaration (optional, must be first)
+
+import A/B              # 2. Imports (after namespace, before code)
+import C/D
+import E/{F, G}
+
+# 3. All other declarations (after all imports)
+public record Foo:
+    ...
+
+public routine bar():
+    ...
+```
+
+### Why This Restriction?
+
+This prevents the **Static Initialization Order Fiasco** and provides other benefits:
+
+1. **Prevents Static Initialization Order Fiasco**
+   - In C++, global variables across files can initialize in undefined order
+   - One global depending on another global from a different file = undefined behavior
+   - RazorForge/Suflae fix this with:
+     - Explicit dependency graph (no transitive visibility)
+     - Circular dependencies banned
+     - Eager loading in topological order
+     - Deterministic initialization sequence
+
+2. **Readability** - All dependencies visible at a glance
+
+3. **Prevents order-dependent bugs** - Can't conditionally import based on runtime state
+
+4. **Eager loading guarantee** - Aligns with design principle of loading all imports before semantic analysis
+
+5. **Simpler compiler** - Don't need to handle imports scattered throughout code
+
+### Example: Static Fiasco in C++
+
+```cpp
+// FileA.cpp
+extern Config globalConfig;  // from FileB.cpp
+Logger globalLogger(globalConfig.logPath);  // UB if globalConfig not initialized!
+
+// FileB.cpp
+Config globalConfig("/var/log");  // When does this initialize? Nobody knows!
+```
+
+**The Problem:** The order in which files initialize their globals is undefined. If `FileA.cpp` initializes before `FileB.cpp`, you access uninitialized memory → crash/undefined behavior.
+
+### How RazorForge/Suflae Solve This
+
+**Explicit Acyclic Dependency Graph:**
+- Every import is explicit (no transitive visibility)
+- Circular imports are banned
+- Compiler builds a dependency graph and topologically sorts it
+- Initialization follows this deterministic order
+
+**Example:**
+
+```razorforge
+# ConfigModule.rf
+namespace config
+
+public record Config {
+    log_path: Text
+}
+
+public preset DEFAULT_CONFIG = Config(log_path: "/var/log")
+```
+
+```razorforge
+# LoggerModule.rf
+namespace logger
+
+import config/Config  # Explicit dependency
+
+public entity Logger {
+    config: Config
+}
+
+# Compiler guarantees: config module initializes before logger module
+public preset GLOBAL_LOGGER = Logger(config: DEFAULT_CONFIG)
+```
+
+The compiler ensures `config` module loads and initializes before `logger` module, preventing the static fiasco.
+
+---
+
 ## Key Rules
 
 1. **Namespace-as-a-Module (NaaM)** - Each file is a module; namespace = module identity
@@ -564,6 +681,7 @@ routine main() {
 6. **Collision = error** - Two imports with same name → compiler error (must alias)
 7. **Explicit deps** - Transitive imports not visible (must import each dependency)
 8. **Import search order** - stdlib → project root → external packages
+9. **Import placement** - Imports must appear at the top of the file, after namespace declaration (if any), before any other declarations
 
 ## See Also
 

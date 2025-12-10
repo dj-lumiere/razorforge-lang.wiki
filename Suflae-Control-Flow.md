@@ -449,7 +449,7 @@ suspended routine fetch_data(url: Text) -> Text:
     let response = waitfor http.get(url)
     return response.body
 
-suspended routine main():
+suspended routine start():
     let data = waitfor fetch_data("https://api.example.com")
     show(data)
 ```

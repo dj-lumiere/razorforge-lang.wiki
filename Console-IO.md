@@ -15,7 +15,7 @@ This separation provides clear distinction between user input, program output, a
 ```razorforge
 import Console/get_line
 
-routine main() {
+routine start() {
     # Read a line from stdin
     let name = Console.get_line()
 }
@@ -41,7 +41,7 @@ let age = loop {
 ```razorforge
 import Console/{show, show_line}
 
-routine main() {
+routine start() {
     # Write with newline
     show_line("Hello, world!")
     
@@ -77,7 +77,7 @@ show_colored("Error!", color: Red)
 ```razorforge
 import Console/alert
 
-routine main() {
+routine start() {
     # Debug information
     alert_line("Starting application...")
 }
@@ -100,7 +100,7 @@ In Suflae, console I/O uses the same three routines:
 ```suflae
 import Console/{get_line, show, show_line, alert}
 
-routine main():
+routine start():
     # Input
     show("What's your name? ")
     let name = Console.get_line()

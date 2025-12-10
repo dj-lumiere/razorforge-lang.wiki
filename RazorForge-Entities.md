@@ -247,7 +247,7 @@ entity TaskManager {
     }
 }
 
-routine main() {
+routine start() {
     let manager = TaskManager(tasks: List<Task>())
 
     manager.add_task("Write documentation")

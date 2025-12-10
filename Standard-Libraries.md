@@ -416,7 +416,7 @@ suspended routine handle_user(req: Request) -> Response:
     let user_id = req.params["id"]
     return Response(200, f"User {user_id}", {})
 
-suspended routine main():
+suspended routine start():
     let server = Server(8080)
     server.route("/", handle_index)
     server.route("/users/:id", handle_user)

@@ -87,7 +87,7 @@ File operations use the `!` suffix to indicate they can crash. For non-crashing 
 # Using optional return values (safer alternative)
 using check_open("uncertain.txt", mode: FileIO.Read) as file {
     when file {
-        is Error error => handle_error(error)
+        is Crashable error => handle_error(error)
         _ => {
             let content = file.read_all()
             process(content)
@@ -154,6 +154,7 @@ fs.remove!("unwanted.txt")
 |------------------|-------------|--------------|-------------------------------|
 | `read_all!()`    | Fast        | High         | Loads entire file into memory |
 | `read_line!()`   | Moderate    | Low          | Streams line by line          |
+| `read_word!()`   | Moderate    | Low          | Streams word by word          |
 | `read_bytes!(n)` | Fast        | Fixed        | Fixed buffer size             |
 | Buffered writes  | Fast        | Moderate     | Batches multiple writes       |
 

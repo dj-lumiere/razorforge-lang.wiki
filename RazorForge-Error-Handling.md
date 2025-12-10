@@ -915,7 +915,7 @@ routine load_config!() -> Config {
 }
 
 # Usage
-routine main() {
+routine start() {
     let result = check_load_config()
 
     when result {

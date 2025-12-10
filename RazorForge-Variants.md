@@ -115,7 +115,7 @@ routine divide(a: f32, b: f32) -> Result<f32> {
     return Result.OK(a / b)
 }
 
-routine main() {
+routine start() {
     let result1 = check_divide(10.0, 2.0)
     let result2 = check_divide(10.0, 0.0)
 
@@ -185,7 +185,7 @@ routine update_game(state: GameState) -> GameState {
     }
 }
 
-routine main() {
+routine start() {
     var game = GameState.MENU(None)
 
     # Start game

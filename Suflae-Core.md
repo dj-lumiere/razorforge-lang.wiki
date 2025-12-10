@@ -34,7 +34,7 @@ routine calculate_factorial(n: Integer) -> Integer
         return 1
     return n * calculate_factorial(n - 1)
 
-routine main()
+routine start()
     # No overflow even with huge numbers!
     let result = calculate_factorial(100)
     Console.show(result)  # Works perfectly
@@ -57,7 +57,7 @@ routine main()
 routine greet(name: Text) -> Text
     return "Hello, {name}!"
 
-routine main()
+routine start()
     let message = greet("Alice")
     Console.show(message)
 ```
@@ -78,7 +78,7 @@ routine main()
 **Example:**
 
 ```suflae
-routine main()
+routine start()
     Console.show("What's your name? ")
     let name = Console.ask()
     Console.show_line("Hello, {name}!")
@@ -139,7 +139,7 @@ routine divide(a: Integer, b: Integer) -> Maybe<Decimal>
         return None
     return Some(a / b)
 
-routine main()
+routine start()
     let result = divide(10, 2)
     when result
         case Some(value)
@@ -220,7 +220,7 @@ routine calculate_total(prices: List<Decimal>) -> Decimal
         total = total + price
     return total
 
-routine main()
+routine start()
     let items: List<Decimal> = [10.50, 25.99, 5.75]
     let total = calculate_total(items)
 
@@ -305,7 +305,7 @@ Unlike systems languages with manual memory control, Suflae:
 **Suflae** (0 imports):
 
 ```suflae
-routine main()
+routine start()
     Console.show_line("Hello, World!")
 ```
 
@@ -314,7 +314,7 @@ routine main()
 ```razorforge
 import Console
 
-routine main() {
+routine start() {
     Console.show_line("Hello, World!")
 }
 ```

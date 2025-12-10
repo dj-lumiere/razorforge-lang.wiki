@@ -19,7 +19,7 @@ suflae hello.sf
 # hello.rf
 import Console/{show}
 
-routine main() {
+routine start() {
     show("Hello from RazorForge! ⚔️")
 }
 ```
@@ -38,7 +38,7 @@ razorforge build hello.rf
 ```suflae
 import Console/{show, input_line}
 
-routine main():
+routine start():
     show("What's your name?")
     let name = input_line()
     
@@ -54,7 +54,7 @@ routine main():
 ```razorforge
 import Console/{show, input_line}
 
-routine main() {
+routine start() {
     show("What's your name?")
     
     # Unhappy path first

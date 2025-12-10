@@ -31,7 +31,9 @@
 | `await`             | `waitfor`         | Wait for async result                |
 | `unsafe`            | `danger`          | Unsafe code block                    |
 | `move`              | `usurping`        | Transfer ownership                   |
-| `null`              | `none`            | Absence of value                     |
+| `null`              | `None`            | Absence of value                     |
+| `void`              | `Blank`           | Absence of value                     |
+| `main`              | `start`           | Absence of value                     |
 
 ## Memory Allocation Terminology
 
@@ -47,9 +49,9 @@
 |-----------------------|-------------------------------------|
 | `let`                 | Read-only binding                   |
 | `var`                 | Rewritable binding                  |
-| `if`/`elif`/`else`    | Conditional branching               |
+| `if`/`elseif`/`else`  | Conditional branching               |
 | `for`/`while`/`loop`  | Iteration                           |
-| `break`/`continue`    | Loop control                        |
+| `break`               | Loop control                        |
 | `return`              | Function return                     |
 | `import`              | Module import                       |
 | `using`               | Resource management/using statement |

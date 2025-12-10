@@ -193,7 +193,7 @@ These high-level types are **not** in core and require explicit imports:
 ```razorforge
 import Console
 
-routine main() {
+routine start() {
     Console.show("Hello, World!")
 }
 ```

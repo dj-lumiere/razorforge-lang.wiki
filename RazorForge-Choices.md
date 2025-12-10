@@ -124,7 +124,7 @@ entity File {
     }
 }
 
-routine main() {
+routine start() {
     let file = File(
         path: "/tmp/data.txt",
         access: FileAccess.READ_WRITE,
@@ -187,7 +187,7 @@ routine parse_log_level(input: Text) -> LogLevel {
     }
 }
 
-routine main() {
+routine start() {
     show(parse_log_level("ERROR"))    # Output: LogLevel.ERROR
     show(parse_log_level("INVALID"))  # Output: LogLevel.INFO (default)
 }

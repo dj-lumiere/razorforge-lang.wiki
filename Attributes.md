@@ -87,7 +87,7 @@ routine Console.set_color(color: Color) { ... }
 
 ```razorforge
 # In user code - @prelude routines are always available
-routine main() {
+routine start() {
     show("Hello!")              # Works - @prelude
     let name = get_line()       # Works - @prelude
     let word = get_word()       # Works - @prelude

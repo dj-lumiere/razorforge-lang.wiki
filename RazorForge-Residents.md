@@ -420,7 +420,7 @@ global var config_mgr = ConfigManager(
     load_count: 0
 )
 
-routine main() {
+routine start() {
     # Direct access to global resident
     let current = config_mgr.get_config()
     show(current.max_connections)  # Output: 100
@@ -480,10 +480,7 @@ All fixed collections are `resident` types designed for:
 - Predictable memory usage (no heap allocation for globals)
 - Cache-friendly code with known memory layout
 
-*
-
-*[See Collections documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview)
-**
+**[See Collections documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview)**
 
 ---
 

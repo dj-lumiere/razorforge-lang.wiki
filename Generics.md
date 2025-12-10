@@ -9,7 +9,7 @@ record Container<T> {
     value: T
 }
 
-routine process<T>(item: T) -> T {
+routine Container<T>.process(item: T) -> T {
     return item
 }
 ```
@@ -18,53 +18,257 @@ routine process<T>(item: T) -> T {
 entity Container<T>:
     value: T
 
-routine process<T>(item: T) -> T:
+routine Container<T>.process(item: T) -> T:
     return item
 ```
 
+---
+
+## Type Constraints with `where` Clause
+
+Type constraints use the `where` keyword on a separate line, **not indented**, after the type declaration:
+
+### Syntax Style
+
+```razorforge
+# ✅ GOOD - where clause on separate line, not indented, brace follows
+record Processor<T>
+where T follows Container {
+    items: List<T>
+}
+
+# ✅ GOOD - Simple single constraint can be inline with body
+record Simple<T> where T follows Integral {
+    value: T
+}
+
+# ❌ BAD - where clause inline without body (must have body or use separate line)
+record Simple<T> where T follows Integral
+
+# ❌ BAD - Brace on the next line
+record Processor<T>
+where T follows Container
+{
+    items: List<T>
+}
+
+# ❌ BAD - Indented (looks like a block)
+record Processor<T>
+    where T follows Container {
+    items: List<T>
+}
+
+# ❌ BAD - Multiple/combined constraints on one line (too long, unreadable)
+record Widget<T> where T from Base follows Drawable, Clickable {
+    component: T
+}
+
+# ❌ BAD - Colon adds noise
+record Processor<T> where T: T follows Container
+```
+
+```suflae
+# ✅ GOOD - where clause on separate line, not indented
+entity Processor<T>
+where T follows Container:
+    items: List<T>
+
+# ✅ GOOD - Simple single constraint can be inline with body
+record Simple<T> where T follows Integral:
+    value: T
+
+# ❌ BAD - where clause inline without body (must have body or use separate line)
+record Simple<T> where T follows Integral
+
+# ❌ BAD - Indented (looks like a block)
+entity Processor<T>
+    where T follows Container:
+    items: List<T>
+
+# ❌ BAD - Multiple/combined constraints on one line (too long, unreadable)
+entity Widget<T> where T from Base follows Drawable, Clickable:
+    component: T
+```
+
+**Why no indentation?**
+- The `where` clause is a continuation of the type declaration, not a nested block
+- Matches C# convention
+- Makes constraints easy to scan
+
+**Inline `where` Rules:**
+- **Simple single constraint** can be inline IF the body immediately follows (e.g., `record Foo<T> where T follows Bar { ... }`)
+- **Inline `where` without body** is NOT allowed - use separate line instead
+- **Multiple/combined constraints** must use separate lines for readability
+
+### Long Protocol Lists
+
+For types with many protocols, you can break the `follows` clause across multiple lines with proper indentation:
+
+```razorforge
+# ✅ GOOD - Long protocol list broken across lines
+entity SuperHero
+from Person
+follows Flyable,
+        Invisible,
+        Strong,
+        LaserShooting {
+    pass
+}
+
+# Also valid - all on one line if not too long
+entity Hero
+from Person
+follows Brave, Strong {
+    name: Text
+}
+```
+
+```suflae
+# ✅ GOOD - Long protocol list broken across lines
+entity SuperHero
+from Person
+follows Flyable,
+        Invisible,
+        Strong,
+        LaserShooting:
+    pass
+
+# Also valid - all on one line if not too long
+entity Hero
+from Person
+follows Brave, Strong:
+    name: Text
+```
+
+**When to use this:**
+- When the `follows` list would exceed reasonable line length (>80-100 characters)
+- When you have 4+ protocols to implement
+- To improve readability of complex type declarations
+
+**Indentation rule:**
+- Continuation lines are indented to align with the first protocol after `follows`
+
+---
+
 ## Type Requirements
 
-Type constraints are specified using the `@type_requirement` attribute:
-
-### Inheritance Constraints (from)
+### Inheritance Constraints (`from`)
 
 Require type to inherit from a parent entity:
 
 ```razorforge
-record Zoo<T> where T: T from Animal {
+record Zoo<T>
+where T from Animal {
     animals: List<T>
 }
 
 # Usage
-let dog_zoo = Zoo<Dog>()      # OK: Dog from Animal
-let car_zoo = Zoo<Car>()      # ERROR: Car not from Animal
+let dog_zoo = Zoo<Dog>()      # ✅ OK: Dog from Animal
+let car_zoo = Zoo<Car>()      # ❌ ERROR: Car not from Animal
 ```
 
-### Feature Constraints (follows)
+```suflae
+entity Zoo<T>
+where T from Animal:
+    animals: List<T>
 
-Require type to implement features/traits:
+# Usage
+let dog_zoo = Zoo<Dog>()      # ✅ OK: Dog from Animal
+let car_zoo = Zoo<Car>()      # ❌ ERROR: Car not from Animal
+```
+
+### Protocol Constraints (`follows`)
+
+Require type to implement protocols/traits:
 
 ```razorforge
-routine sort<T>(list: List<T>) where T: T follows Comparable {
+routine List<T>.sort()
+where T follows Comparable {
     # Can use Comparable methods on T
 }
 
-# Multiple features
-record IndexedSet<T> where T: T follows Hashable, Comparable, Serializable{
+# Multiple protocols
+entity IndexedSet<T>
+where T follows Hashable, Comparable, Serializable {
     items: Dict<s32, T>
 }
 ```
 
+```suflae
+routine List<T>.sort()
+where T follows Comparable:
+    # Can use Comparable methods on T
+
+# Multiple protocols
+entity IndexedSet<T>
+where T follows Hashable, Comparable, Serializable:
+    items: Dict<s32, T>
+```
+
+### Multiple Type Parameters
+
+Each type parameter gets its own `where` clause:
+
+```razorforge
+record Processor<T, U>
+where T follows Container
+where U follows Serializable {
+    input: T
+    output: U
+}
+```
+
+```suflae
+entity Processor<T, U>
+where T follows Container
+where U follows Serializable:
+    input: T
+    output: U
+```
+
 ### Combined Constraints
 
-Multiple requirements can be combined:
+Inheritance and protocol constraints can be combined on the same `where` line:
+
+```razorforge
+# ✅ GOOD - Combined constraints on separate line
+record InteractiveWidget<T>
+where T from Widget follows Drawable, Clickable {
+    component: T
+}
+
+# ❌ BAD - Combined constraints on one line (too long)
+record InteractiveWidget<T> where T from Widget follows Drawable, Clickable {
+    component: T
+}
+```
+
+```suflae
+# ✅ GOOD - Combined constraints on separate line
+entity InteractiveWidget<T>
+where T from Widget follows Drawable, Clickable:
+    component: T
+
+# ❌ BAD - Combined constraints on one line (too long)
+entity InteractiveWidget<T> where T from Widget follows Drawable, Clickable:
+    component: T
+```
+
+**Alternative:** Use separate `where` clauses for better readability:
 
 ```razorforge
 record InteractiveWidget<T>
-    where T: T from Widget follows Drawable, Clickable 
-{
+where T from Widget
+where T follows Drawable, Clickable {
     component: T
 }
+```
+
+```suflae
+entity InteractiveWidget<T>
+where T from Widget
+where T follows Drawable, Clickable:
+    component: T
 ```
 
 ## Variance
@@ -74,8 +278,13 @@ record InteractiveWidget<T>
 Collections are covariant—a collection of a subtype can be used where a collection of the supertype is expected:
 
 ```razorforge
-entity Animal { }
-entity Dog from Animal { }
+entity Animal { 
+    pass
+}
+entity Dog from Animal {
+    pass
+}
+
 
 let dogs: List<Dog> = List<Dog>()
 let animals: List<Animal> = dogs  # OK: covariant
@@ -104,13 +313,24 @@ Generic types can have dependent/associated types:
 
 ```razorforge
 record Processor<T>
- where T: T follows Container
-{
-    # T.Element is an associated type from Container
-    routine process(container: T) -> T.Element {
-        return container.first()
-    }
+where T follows Container {
+    pass
 }
+
+# T.Element is an associated type from Container
+routine Processor<T>.process(container: T) -> T.Element {
+    return container.first()
+}
+```
+
+```suflae
+entity Processor<T>
+where T follows Container:
+    pass
+
+# T.Element is an associated type from Container
+routine Processor<T>.process(container: T) -> T.Element:
+    return container.first()
 ```
 
 ## Generic Methods
@@ -119,17 +339,17 @@ Methods can have their own type parameters:
 
 ```razorforge
 record DataStore {
-    @type_requirement(T => T follows Serializable)
-    routine save<T>(item: T)
-        where T: T follows Serializable
-    {
-        # Serialize and save
-    }
-    
-    @type_requirement(T => T from BaseModel)
-    routine load<T>() -> T? {
-        # Load and deserialize
-    }
+    pass
+}
+
+common routine DataStore.save<T>(item: T)
+where T follows Serializable {
+    # Serialize and save
+}
+
+common routine DataStore.load!<T>() -> T
+where T follows Serializable {
+    # Load and deserialize
 }
 ```
 
@@ -153,13 +373,13 @@ let result = identity(5)  # T inferred as s32
 In Suflae, the syntax is similar but follows Suflae conventions:
 
 ```suflae
-@type_requirement(T => T from SuflaeObject follows Comparable)
-entity SortedContainer<T>:
+entity SortedContainer<T>
+where T follows Comparable:
     items: List<T>
     
-    routine add(item: T):
-        items.push(item)
-        items.sort()  # Can use because T follows Comparable
+routine SortedContainer<T>.add(item: T):
+    items.push(item)
+    items.sort()  # Can use because T follows Comparable
 ```
 
 ## Common Generic Types
@@ -188,17 +408,17 @@ entity SortedContainer<T>:
 ```razorforge
 entity Stack<T> {
     items: List<T>
+}
     
-    routine push(item: T) {
-        items.push(item)
+routine Stack<T>.push(item: T) {
+    items.push(item)
+}
+
+routine Stack<T>.pop!() -> T {
+    if items.is_empty() {
+        absent
     }
-    
-    routine pop!() -> T {
-        if items.is_empty() {
-            return NoSuchElementError()
-        }
-        return items.pop()
-    }
+    return items.pop()
 }
 
 # Usage
@@ -210,8 +430,8 @@ let value = int_stack.try_pop()  # s32?
 ### Constrained Generic Function
 
 ```razorforge
-@type_requirement(T => T follows Numeric)
-routine sum<T>(values: List<T>) -> T {
+routine sum<T>(values: List<T>) -> T
+where T follows Numeric {
     var total = T.zero()  # Numeric provides zero()
     for value in values {
         total += value  # Numeric provides += operator
@@ -221,5 +441,18 @@ routine sum<T>(values: List<T>) -> T {
 
 # Usage
 let numbers = List<f64>([1.5, 2.5, 3.5])
+let total = sum(numbers)  # 7.5
+```
+
+```suflae
+routine sum<T>(values: List<T>) -> T
+where T follows Numeric:
+    var total = T.zero()  # Numeric provides zero()
+    for value in values:
+        total += value  # Numeric provides += operator
+    return total
+
+# Usage
+let numbers = List<Decimal>([1.5, 2.5, 3.5])
 let total = sum(numbers)  # 7.5
 ```

@@ -76,10 +76,10 @@ from anywhere using the same `Type.method_name` syntax:
 
 ```razorforge
 # In your own module, extend a type from another module
-import std/collections/List
+import Collections/List
 
 # Add a new method to List<T> - no special keyword needed
-routine List<T>.second!(me: List<T>) -> T {
+routine List.second!<T>() -> T {
     return me[1]
 }
 
@@ -93,7 +93,81 @@ let val = items.second!()  # Returns 20
 This works because there's no distinction between "internal" and "extension" methods – all methods are declared the same
 way with `Type.method_name()`.
 
-**Note**: You cannot access private fields of a type from an extension method defined outside the type's module.
+#### Extension Methods in Separate Files
+
+You can organize extension methods in separate files while keeping them in the same namespace as the type. This enables clean separation of concerns:
+
+```razorforge
+# File: stdlib/Collections/List.rf
+namespace Collections
+
+public entity List<T> {
+    # Core implementation...
+}
+```
+
+```razorforge
+# File: stdlib/Collections/List.Algorithms.rf (separate file!)
+namespace Collections  # SAME namespace - this is key!
+
+# Extension methods for List<T>
+public routine List.sort<T>()
+where T follows Comparable
+{
+    # Sorting algorithm
+}
+
+public routine List.reverse<T>() {
+    # Reversal algorithm
+}
+```
+
+```razorforge
+# File: stdlib/Collections/List.Conversions.rf (another separate file!)
+namespace Collections  # SAME namespace
+
+# More extension methods
+public routine List.to_set<T>() -> Set<T>
+where T follows Hashable
+{
+    return Set(me)
+}
+```
+
+**Key Rules for Extension Methods in Separate Files:**
+
+1. **Same namespace required** - Extension methods MUST use the same namespace as the type they extend
+2. **No import needed** - When you `import Collections/List`, all methods in the `Collections` namespace are available
+3. **Access restrictions** - Extension methods in separate files cannot access private fields of the type
+4. **Organization** - Organize by functionality: core vs algorithms vs conversions vs utilities
+
+**Benefits:**
+- **Separation of concerns** - Core implementation separate from algorithms/utilities
+- **Maintainability** - Easier to find and modify specific functionality
+- **Compilation units** - Can compile extension methods separately
+- **Team workflow** - Different developers can work on different aspects
+- **Reduce file size** - Keep individual files manageable
+
+**Example Usage:**
+
+```razorforge
+# User code - just import the type
+import Collections/List
+
+routine process() {
+    let items = List<s32>()
+    items.push(3)
+    items.push(1)
+    items.push(2)
+
+    # All these methods work, regardless of which file they're defined in
+    items.sort()            # From List.Algorithms.rf
+    items.reverse()         # From List.Algorithms.rf
+    let s = items.to_set()  # From List.Conversions.rf
+}
+```
+
+**Note**: You cannot access private fields of a type from an extension method defined outside the type's original declaration file.
 
 ---
 
@@ -136,7 +210,7 @@ suspended routine fetch_data(url: Text) -> Text {
     return response.body
 }
 
-suspended routine main() {
+suspended routine start() {
     let data = waitfor fetch_data("https://api.example.com")
     show(data)
 }
