@@ -154,9 +154,10 @@ routine process():
     let s = items.to_set()  # From List.Conversions.sf
 ```
 
-**Privacy Rules**: Extension methods follow module-scoped privacy:
-- ✅ **Same module** - Can access `private` and `public(module)` fields (enables multi-file organization)
-- ❌ **Different module** - Can only access `public` fields (enforces encapsulation boundaries)
+**Privacy Rules**: Extension methods follow the standard access modifier rules (see [Access Modifiers](Access-Modifiers.md)):
+- ✅ **Same file** - Can access `private`, `public(family)`, `public(module)`, and `public` members
+- ✅ **Same module, different file** - Can access `public(module)` and `public` members
+- ❌ **Different module** - Can only access `public` members
 
 ---
 
