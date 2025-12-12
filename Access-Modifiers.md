@@ -84,7 +84,10 @@ public entity Shape {
     private var _id: u64       # Not accessible to inheritors
     public var name: Text      # Public API
 }
+```
 
+```razorforge
+# File: stdlib/Graphics/Circle.rf
 public entity Circle from Shape {
     # inherits from Shape
 }

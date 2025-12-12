@@ -13,6 +13,7 @@
 - [Code Organization](#code-organization)
     - [Entry Point](#entry-point)
     - [Module Structure](#module-structure)
+    - [Type and Method Declaration](#type-and-method-declaration)
     - [Initialization](#initialization)
     - [Destruction](#destruction)
     - [No Single-Line Branches](#no-single-line-branches)
@@ -246,19 +247,78 @@ import Text/{Text, letter8}
 import ErrorHandling/Result
 ```
 
+### Type and Method Declaration
+
+**Methods MUST be declared outside type scope.** In-scope methods are not supported:
+
+```razorforge
+# ✅ GOOD - Type shows structure, methods declared separately
+public entity List<T> {
+    private var _buffer: pointer
+    private var _count: uaddr
+    public var capacity: uaddr
+}
+
+routine List<T>.push(value: T) {
+    # Implementation
+}
+
+routine List<T>.pop!() -> T {
+    # Implementation
+}
+
+# ❌ BAD - In-scope methods not allowed
+public entity List<T> {
+    private var _buffer: pointer
+
+    routine push(value: T) {  # ❌ Compile Error
+        # ...
+    }
+}
+```
+
+**Benefits:**
+
+1. **Consistency** - Internal methods and extension methods use identical syntax
+2. **Multi-file organization** - Methods can be naturally split across files
+3. **Cleaner types** - Type definitions focus on data structure
+4. **No indentation nesting** - Methods at top level, easier to read
+5. **Access control clarity** - Access modifiers on methods are unambiguous
+
+**Multi-file example:**
+
+```razorforge
+# File: stdlib/Collections/List.rf
+public entity List<T> {
+    private var _buffer: pointer
+    local var _count: uaddr
+}
+
+routine List<T>.push(value: T) {
+    # Core method
+}
+
+# File: stdlib/Collections/List.Algorithms.rf
+namespace Collections  # Same namespace
+
+routine List<T>.sort() where T follows Comparable {
+    # Algorithm method in separate file
+}
+```
+
 ### Initialization
 
-Use `__create__` for constructors:
+Use `__create__` for constructors (declared outside type scope):
 
 ```razorforge
 entity Person {
-    name: Text,
+    name: Text
     age: s32
-    
-    public routine __create__(name: Text, age: s32) {
-        me.name = name
-        me.age = age
-    }
+}
+
+routine Person.__create__(name: Text, age: s32) {
+    me.name = name
+    me.age = age
 }
 
 let person = Person(name: "Alice", age: 30)
@@ -266,19 +326,19 @@ let person = Person(name: "Alice", age: 30)
 
 ### Destruction
 
-Use `__destroy__` for destructors:
+Use `__destroy__` for destructors (declared outside type scope):
 
 ```razorforge
 entity FileHandle {
     fd: cint
-    
-    routine __create__(path: Text) {
-        me.fd = open(path.as_cstr())
-    }
+}
 
-    private routine __destroy__() {
-        close(me.fd)
-    }
+routine FileHandle.__create__(path: Text) {
+    me.fd = open(path.as_cstr())
+}
+
+private routine FileHandle.__destroy__() {
+    close(me.fd)
 }
 
 # Usage

@@ -10,6 +10,7 @@
     - [Types and Entities](#types-and-entities)
 - [Type Conversions](#type-conversions)
 - [Entry Point](#entry-point)
+- [Type and Method Declaration](#type-and-method-declaration)
 - [Initialization](#initialization)
 - [Routine Documentation](#routine-documentation)
 - [Indentation-Based Blocks](#indentation-based-blocks)
@@ -212,18 +213,69 @@ routine start():
     throw FatalError("Initialization failed")
 ```
 
+### Type and Method Declaration
+
+**Methods MUST be declared outside type scope.** In-scope methods are not supported:
+
+```suflae
+# ✅ GOOD - Type shows structure, methods declared separately
+public entity List<T>:
+    private var _buffer: pointer
+    private var _count: uaddr
+    public var capacity: uaddr
+
+routine List<T>.push(value: T):
+    # Implementation
+
+routine List<T>.pop!() -> T:
+    # Implementation
+
+# ❌ BAD - In-scope methods not allowed
+public entity List<T>:
+    private var _buffer: pointer
+
+    routine push(value: T):  # ❌ Compile Error
+        # ...
+```
+
+**Benefits:**
+
+1. **Consistency** - Internal methods and extension methods use identical syntax
+2. **Multi-file organization** - Methods can be naturally split across files
+3. **Cleaner types** - Type definitions focus on data structure
+4. **No indentation nesting** - Methods at top level, easier to read
+5. **Access control clarity** - Access modifiers on methods are unambiguous
+
+**Multi-file example:**
+
+```suflae
+# File: stdlib/Collections/List.sf
+public entity List<T>:
+    private var _buffer: pointer
+    local var _count: uaddr
+
+routine List<T>.push(value: T):
+    # Core method
+
+# File: stdlib/Collections/List.Algorithms.sf
+namespace Collections  # Same namespace
+
+routine List<T>.sort() where T follows Comparable:
+    # Algorithm method in separate file
+```
+
 ### Initialization
 
-Use `__create__` routine for constructors:
+Use `__create__` routine for constructors (declared outside type scope):
 
 ```suflae
 entity Person:
     name: Text
     age: Integer
-    
-    public routine __create__(name: Text, age: Integer):
-        me.name = name
-        me.age = age
+
+routine Person.__create__(name: Text, age: Integer):
+    me.name = name
+    me.age = age
 
 let person = Person(name: "Alice", age: 30)
 ```

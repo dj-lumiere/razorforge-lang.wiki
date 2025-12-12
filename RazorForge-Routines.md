@@ -35,7 +35,7 @@ routine log_message(msg: Text) {
 
 ## Methods
 
-Methods are routines associated with a type. Use `Type.method_name` syntax:
+Methods are routines associated with a type. **Methods MUST be declared outside the type scope** using `Type.method_name` syntax:
 
 ```razorforge
 record Point {
@@ -43,6 +43,7 @@ record Point {
     y: s32
 }
 
+# ✅ Correct: Methods declared outside type scope
 routine Point.distance_to(other: Point) -> f64 {
     let dx = f64(me.x - other.x)
     let dy = f64(me.y - other.y)
@@ -54,6 +55,28 @@ routine Point.move_by(dx: s32, dy: s32) {
     me.y = me.y + dy
 }
 ```
+
+**❌ In-scope methods are BANNED:**
+
+```razorforge
+# ❌ Compile Error: Methods cannot be declared inside type scope
+record Point {
+    x: s32
+    y: s32
+
+    routine distance_to(other: Point) -> f64 {  # ❌ NOT ALLOWED
+        # ...
+    }
+}
+```
+
+**Rationale:**
+
+1. **Consistency** - One syntax for all methods (internal and extensions)
+2. **Multi-file organization** - Methods can be split across files naturally
+3. **No distinction** - Extension methods and "internal" methods declared identically
+4. **Cleaner** - Type definitions show data structure clearly, methods are separate
+5. **Simpler** - One way to declare methods, no confusion
 
 ### The `me` Keyword
 
