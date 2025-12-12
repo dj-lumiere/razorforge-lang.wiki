@@ -215,12 +215,12 @@ routine start() {
 }
 
 # ❌ BAD - Entry point should not return meaningful values
-routine start() -> s32 {
+routine start() {
     return 0  # Don't return exit codes
 }
 
 # ❌ BAD - Entry point should not return values
-routine start() -> Text {
+routine start() {
     return "Done"
 }
 ```
@@ -228,23 +228,22 @@ routine start() -> Text {
 **Rationale:** Entry points represent application lifecycle, not computation. Exit codes and error handling should use
 exceptions or logging, not return values.
 
-**Note:** If the entry point can crash, use `start!` with the `@crash_only` attribute:
+**Note:** The `start` routine is always crash-capable by default. You don't need the `!` suffix or any attributes:
 
 ```razorforge
-@crash_only
-routine start!() {
+routine start() {
     throw FatalError("Initialization failed")
 }
 ```
 
 ### Module Structure
 
-Use `/` for module paths and `.` for namespaces:
+Use `/` for all module paths and namespaces:
 
 ```razorforge
-import std/collections/{List, Dict}
-import net/http/{Server, Client}
-import math.complex.operations
+import Collections/{List, Dict}
+import Text/{Text, letter8}
+import ErrorHandling/Result
 ```
 
 ### Initialization
@@ -821,12 +820,13 @@ Lambdas must be **single-expression only**. Multiline lambdas are not supported:
 
 ```razorforge
 # ✅ RIGHT - Single expression lambda
-let double = (x) => x * 2
-items.select((x) => x + 1)
-items.where((x) => x > 0)
+let double = x => x * 2               # Parentheses optional for single param
+let sum = (a, b) => a + b             # Parentheses required for multiple params
+items.select(x => x + 1)
+items.where(x => x > 0)
 
 # ❌ WRONG - Multiline lambda (NOT SUPPORTED)
-let process = (x) => {
+let process = x => {
     let temp = x * 2
     return temp + 1
 }

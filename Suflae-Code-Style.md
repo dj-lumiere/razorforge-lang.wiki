@@ -205,11 +205,10 @@ routine start() -> Text:
 **Rationale:** Entry points represent application lifecycle, not computation. Exit codes and error handling should use
 exceptions or logging, not return values.
 
-**Note:** If the entry point can crash, use `start!` with the `@crash_only` attribute:
+**Note:** The `start` routine is always crash-capable by default. You don't need the `!` suffix or any attributes:
 
 ```suflae
-@crash_only
-routine start!():
+routine start():
     throw FatalError("Initialization failed")
 ```
 
@@ -491,7 +490,8 @@ Lambdas must be **single-expression only**. Multiline lambdas are not supported:
 
 ```suflae
 # ✅ RIGHT - Single expression lambda
-let double = x => x * 2
+let double = x => x * 2               # Parentheses optional for single param
+let sum = (a, b) => a + b             # Parentheses required for multiple params
 items.select(x => x + 1)
 items.where(x => x > 0)
 

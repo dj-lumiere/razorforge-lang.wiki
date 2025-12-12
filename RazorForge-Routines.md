@@ -151,7 +151,7 @@ where T follows Hashable
 **Example Usage:**
 
 ```razorforge
-# User code - just import the type
+# User code - just import the module/type
 import Collections/List
 
 routine process() {
@@ -167,7 +167,9 @@ routine process() {
 }
 ```
 
-**Note**: You cannot access private fields of a type from an extension method defined outside the type's original declaration file.
+**Privacy Rules**: Extension methods follow module-scoped privacy:
+- ✅ **Same module** - Can access `private` and `public(module)` fields (enables multi-file organization)
+- ❌ **Different module** - Can only access `public` fields (enforces encapsulation boundaries)
 
 ---
 
@@ -369,16 +371,14 @@ routine convert<T, U>(value: T) -> U where T from U {
 ### Arrow Syntax
 
 ```razorforge
-# Single parameter (no parens needed)
+# Single parameter (parentheses optional)
 let double = x => x * 2
+let square = (x) => x * x  # Can use parentheses if preferred
 
-# Parenthesized single parameter
-let square = (x) => x * x
-
-# Multiple parameters
+# Multiple parameters (parentheses required)
 let add = (a, b) => a + b
 
-# No parameters
+# No parameters (parentheses required)
 let get_value = () => 42
 ```
 
@@ -388,15 +388,31 @@ let get_value = () => 42
 let typed_add: Routine<(s32, s32), s32> = (a, b) => a + b
 ```
 
-### Multi-line Lambdas
+### Restriction: Single Expression Only
+
+**Important**: Lambdas in RazorForge are restricted to **single expressions only**. Multiline lambdas are not allowed.
 
 ```razorforge
+# ✅ OK: Single expression
+let double = x => x * 2
+let add = (a, b) => a + b
+
+# ❌ BANNED: Multiline lambda
 let process = (data) => {
     let result = transform(data)
     validate(result)
-    result  # Last expression is return value
+    result
+}
+
+# ✅ OK: Use a named routine instead
+routine process(data: Data) -> Data {
+    let result = transform(data)
+    validate(result)
+    return result
 }
 ```
+
+**Rationale**: Multiline lambdas add complexity without clear benefits over named functions.
 
 ### Lambdas as Parameters
 
@@ -445,10 +461,6 @@ external routine generic_free<T>(ptr: pointer) -> void where T: record
 Custom constructors for types:
 
 ```razorforge
-routine Point.__create__(x: s32, y: s32) -> Point {
-    return Point { x, y }
-}
-
 # Failable constructor
 routine s64.__create__!(from_text: Text) -> s64 {
     danger! {

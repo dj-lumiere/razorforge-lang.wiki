@@ -154,7 +154,9 @@ routine process():
     let s = items.to_set()  # From List.Conversions.sf
 ```
 
-**Note**: You cannot access private fields of a type from an extension method defined outside the type's original declaration file.
+**Privacy Rules**: Extension methods follow module-scoped privacy:
+- ✅ **Same module** - Can access `private` and `public(module)` fields (enables multi-file organization)
+- ❌ **Different module** - Can only access `public` fields (enforces encapsulation boundaries)
 
 ---
 
@@ -336,16 +338,14 @@ routine convert<T, U>(value: T) -> U where T from U:
 ### Arrow Syntax
 
 ```suflae
-# Single parameter (no parens needed)
+# Single parameter (parentheses optional)
 let double = x => x * 2
+let square = (x) => x * x  # Can use parentheses if preferred
 
-# Parenthesized single parameter
-let square = (x) => x * x
-
-# Multiple parameters
+# Multiple parameters (parentheses required)
 let add = (a, b) => a + b
 
-# No parameters
+# No parameters (parentheses required)
 let get_value = () => 42
 ```
 
@@ -355,14 +355,29 @@ let get_value = () => 42
 let typed_add = (a: s32, b: s32) -> s32 => a + b
 ```
 
-### Multi-line Lambdas
+### Restriction: Single Expression Only
+
+**Important**: Lambdas in Suflae are restricted to **single expressions only**. Multiline lambdas are not allowed.
 
 ```suflae
-let process = (data) =>:
+# ✅ OK: Single expression
+let double = x => x * 2
+let add = (a, b) => a + b
+
+# ❌ BANNED: Multiline lambda
+let process = data =>:
     let result = transform(data)
     validate(result)
-    result  # Last expression is return value
+    result
+
+# ✅ OK: Use a named routine instead
+routine process(data: Data) -> Result:
+    let result = transform(data)
+    validate(result)
+    return result
 ```
+
+**Rationale**: Multiline lambdas add complexity without clear benefits over named functions.
 
 ### Lambdas as Parameters
 
