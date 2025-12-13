@@ -50,6 +50,7 @@ see [RazorForge Memory Model](RazorForge-Memory-Model).
 - [Thread Safety Primitives](#thread-safety-primitives)
 - [Weak References: Tracked](#weak-references-trackedt)
 - [Downgrading Seized to Inspected](#downgrading-seized-to-inspected)
+- [Iteration and Iterator Permissions (Multi-threaded)](#iteration-and-iterator-permissions-multi-threaded)
 - [Atomic Operations](#atomic-operations)
 - [Channels (Message Passing)](#channels-message-passing)
 - [Spawning Threads](#spawning-threads)
@@ -1117,6 +1118,126 @@ seizing shared as s {
 - Pass read-only views to functions that shouldn't mutate
 - Maintain type safety—the type system prevents mutation through `v`
 - Mirrors single-threaded `Hijacked<T>` → `Viewed<T>` downgrading
+
+---
+
+## Iteration and Iterator Permissions (Multi-threaded)
+
+### Multi-threaded Token → Permission Mapping
+
+Multi-threaded iteration uses the same R/RW/RWS permission model as single-threaded. For details on permission levels, see [RazorForge Memory Model - Iteration](RazorForge-Memory-Model.md#iteration-and-iterator-permissions-single-threaded).
+
+```razorforge
+let shared_list = list.share(policy: MultiReadLock)
+
+# R - Read-only iteration (yields Inspected<T>)
+inspecting shared_list as i {
+    for item in i {
+        show(item.value)  # ✅ Read-only access
+    }
+    # item.increment()  # ❌ Compile error - R permission only
+}
+
+# RW - Read-write iteration (yields Seized<T>)
+seizing shared_list as s {
+    for item in s {
+        item.increment()  # ✅ Can mutate element fields
+    }
+    # s.push(x)     # ❌ BANNED - Seized<T> never allows structural modification
+    # s.pop()       # ❌ BANNED - Seized<T> never allows structural modification
+    s[0] = new_val  # ✅ OK - can mutate elements
+}
+```
+
+### Multi-threaded Permission Table
+
+| Token Type           | Permission | Yields         | Structure Modification     |
+|----------------------|------------|----------------|----------------------------|
+| `Inspected<List<T>>` | R          | `Inspected<T>` | ❌ Never                    |
+| `Seized<List<T>>`    | RW         | `Seized<T>`    | ❌ Never (thread-safe)      |
+| `List<T>` (.consume) | RWS        | `T` (owned)    | ✅ Consuming - empties list |
+
+**Important:** All tokens (`Inspected<T>`, `Seized<T>`) **never** allow structural modification (push, pop, remove, etc.). Tokens are temporary borrows for accessing elements, not for transferring ownership. To modify structure of a shared container, you must extract it from the `Shared` wrapper first to gain exclusive ownership.
+
+**Note:** `Shared<List<T>, Policy>` does not directly support iteration. You must use scoped locking first:
+
+```razorforge
+let shared = list.share(policy: Mutex)
+# for item in shared { ... }  # ❌ ERROR - would hide lock acquisition!
+
+seizing shared as s {
+    for item in s { ... }  # ✅ OK - s is Seized<List<T>>
+}
+
+inspecting shared as i {
+    for item in i { ... }  # ✅ OK - i is Inspected<List<T>>
+}
+```
+
+**Why this is better:**
+- **Explicit lock acquisition** - you see when locks are held
+- **No hidden costs** - prevents implicit lock churn
+- **Clear lock scope** - know exactly when structure is locked
+
+### The `@structural` Attribute (Reference)
+
+For details on the `@structural` attribute used to mark structure-modifying methods, see [RazorForge Memory Model - Structure Modification](RazorForge-Memory-Model.md#structure-modification-and-the-structural-attribute).
+
+**Key point:** All tokens (`Inspected<T>`, `Seized<T>`) **never** allow calling `@structural` methods. Only owned containers support structural modification. This is consistent with single-threaded tokens (Viewed/Hijacked).
+
+### Why Multi-threaded Is Scoped-Only
+
+Unlike single-threaded tokens, multi-threaded tokens (`Inspected<T>`, `Seized<T>`) require **scoped syntax only**. There are no `.inspect()` or `.seize()` inline methods.
+
+**Reason 1: Lock operations are fallible**
+
+Single-threaded operations are compile-time checks that always succeed. Multi-threaded lock acquisition is a runtime operation that can fail (poisoned lock, timeout, etc.) and requires explicit error handling.
+
+**Reason 2: Lock churn destroys performance**
+
+```razorforge
+# Hypothetical inline (if it existed) - terrible performance
+# shared.seize().method1()  # Acquire + release
+# shared.seize().method2()  # Acquire + release (again!)
+# shared.seize().method3()  # Acquire + release (again!)
+
+# Scoped syntax - one lock acquisition
+seizing shared as s {
+    s.method1()  # Lock held
+    s.method2()  # Still holding
+    s.method3()  # Still holding
+}  # Release once
+```
+
+**Reason 3: Lock scope clarity**
+
+Scoped syntax makes lock lifetime crystal clear—you know exactly when the lock is acquired (opening brace) and released (closing brace). This is critical for understanding performance and preventing deadlocks.
+
+```razorforge
+# Hypothetical inline - unclear lock lifetime
+# for item in shared.seize() {  # When is lock held?
+#     process(item)              # Is lock still held?
+#     slow_operation()           # Are we blocking other threads?!
+# }
+
+# Scoped - crystal clear
+seizing shared as s {  # Lock acquired HERE
+    for item in s {
+        process(item)      # Lock definitely held
+        slow_operation()   # We know we're blocking other threads
+    }
+}  # Lock released HERE
+```
+
+### Multi-threaded Iterator Summary
+
+Multi-threaded iterator system:
+
+- ✅ **R/RW/RWS permissions** - same as single-threaded
+- ✅ **Automatic token propagation** - iterator yields match lock type
+- ✅ **Structure lock during iteration** - prevents iterator invalidation
+- ✅ **Scoped-only** - prevents lock churn, makes lock scope explicit
+- ✅ **Compile-time safe** - violations caught at compile time
 
 ---
 

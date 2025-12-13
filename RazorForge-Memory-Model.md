@@ -55,6 +55,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 - [Common Patterns](#common-patterns)
 - [Container Element Access](#container-element-access)
 - [Method Mutation Inference](#method-mutation-inference)
+- [Iteration and Iterator Permissions (Single-threaded)](#iteration-and-iterator-permissions-single-threaded)
 - [No Partial Access](#no-partial-access)
 - [Inline Equivalency](#inline-equivalency)
 - [Philosophy: Why This Works](#philosophy-why-this-works)
@@ -628,6 +629,7 @@ show(list.view()[0].value)
 Without compile-time knowledge of which methods mutate `me`, the language would face two problems:
 
 **Problem 1: API Duplication**
+
 ```razorforge
 # ❌ WITHOUT INFERENCE - Need separate methods for viewed/hijacked
 entity List<T> {
@@ -647,6 +649,7 @@ routine List<T>.get_mut(index: uaddr) -> Hijacked<T> {
 ```
 
 **Problem 2: Unclear Self-Modifying Behavior**
+
 ```razorforge
 # Without annotations, unclear which methods mutate
 routine Counter.increment() { ... }  # Does this mutate me?
@@ -785,6 +788,7 @@ routine process(list: Viewed<List<Counter>>) {
 The compiler performs **three-phase analysis**:
 
 **Phase 1: Direct Analysis**
+
 ```
 For each method:
     If writes to any field of me → mark as mutating
@@ -792,6 +796,7 @@ For each method:
 ```
 
 **Phase 2: Call Graph Propagation**
+
 ```
 Build call graph
 For each method that calls a mutating method:
@@ -800,6 +805,7 @@ Repeat until fixpoint (no changes)
 ```
 
 **Phase 3: Token Checking**
+
 ```
 At each method call on a token:
     If token is Viewed<T> or Inspected<T>:
@@ -818,6 +824,192 @@ Mutation inference eliminates the const correctness problem while maintaining co
 - ✅ **Automatic token propagation** - return types adapt based on receiver
 - ✅ **Compile-time safe** - mutation violations caught at compile time
 - ✅ **Performance** - ~5-10% compile time overhead (acceptable cost)
+
+## Iteration and Iterator Permissions (Single-threaded)
+
+### The Three Permission Levels: R/RW/RWS
+
+Iterators have three permission levels:
+
+| Permission | Meaning                                   | Can Read | Can Mutate Elements | Can Modify Structure |
+|------------|-------------------------------------------|----------|---------------------|----------------------|
+| **R**      | Read-only                                 | ✅        | ❌                   | ❌                    |
+| **RW**     | Read-write (structure locked)             | ✅        | ✅                   | ❌                    |
+| **RWS**    | Read-write-structure (consuming/draining) | ✅        | ✅                   | ✅                    |
+
+### Single-threaded Token → Permission Mapping
+
+```razorforge
+# R - Read-only iteration (yields Viewed<T>)
+viewing list as v {
+    for item in v {
+        show(item.value)  # ✅ Read-only access
+    }
+    # item.increment()  # ❌ Compile error - R permission only
+}
+
+# RW - Read-write iteration (yields Hijacked<T>, structure locked)
+hijacking list as h {
+    for item in h {
+        item.increment()  # ✅ Can mutate element fields
+    }
+    # h.push(x)     # ❌ BANNED - structure modification
+    # h.pop()       # ❌ BANNED - structure modification
+    # h.remove(x)   # ❌ BANNED - structure modification
+}
+# Structure modification allowed outside iteration
+hijacking list as h {
+    h.push(x)   # ✅ OK outside iteration
+}
+
+# RW for Retained (supports scoped syntax)
+let retained = list.retain()
+hijacking retained as h {
+    for item in h {
+        item.increment()  # ✅ Can mutate elements
+    }
+    # h.push(x)  # ❌ BANNED during iteration
+    h.push(x)   # ✅ OK outside iteration
+}
+
+# RWS - Consuming iteration (yields owned T)
+for item in list.consume() {
+    transfer(item)  # ✅ item is owned T, full ownership
+}
+# list is now deadref - all elements consumed
+```
+
+### Single-threaded Permission Table
+
+| Token Type           | Permission | Yields        | Structure Modification     |
+|----------------------|------------|---------------|----------------------------|
+| `Viewed<List<T>>`    | R          | `Viewed<T>`   | ❌ Never                    |
+| `Hijacked<List<T>>`  | RW         | `Hijacked<T>` | ❌ Never (tokens are borrows) |
+| `List<T>` (.consume) | RWS        | `T` (owned)   | ✅ Consuming - empties list |
+
+**Note:** `Retained<T>` supports the same access patterns as owned entities:
+
+```razorforge
+let retained = list.retain()
+
+# Direct field access (no tokens needed)
+retained.count  # ✅ Direct access to fields
+
+# Scoped iteration
+hijacking retained as h {
+    for item in h { ... }  # ✅ h is Hijacked<List<T>>
+}
+
+viewing retained as v {
+    for item in v { ... }  # ✅ v is Viewed<List<T>>
+}
+```
+
+### Structure Modification and the `@structural` Attribute
+
+**Rule:** Structure modification is **banned for all tokens** (Viewed, Hijacked). Only owned containers can modify structure.
+
+**The `@structural` Attribute**
+
+Methods that modify container structure must be marked with `@structural`:
+
+```razorforge
+entity List<T> {
+    private var _buffer: DynamicSlice
+    private var _count: uaddr
+}
+
+# Structural methods - marked with @structural
+@structural
+routine List<T>.push(value: T) {
+    # Adds element, changes container size
+}
+
+@structural
+routine List<T>.pop!() -> T {
+    # Removes element, changes container size
+}
+
+@structural
+routine List<T>.remove(index: uaddr) -> T {
+    # Removes element, changes structure
+}
+
+# Non-structural - no @structural attribute
+routine List<T>.__getitem__(index: uaddr) -> T {
+    # Called via list[index] - reads element only
+    danger! {
+        return me._buffer.read_as<T>(offset: index)
+    }
+}
+
+routine List<T>.__setitem__(index: uaddr, value: T) {
+    # Called via list[index] = value - mutates element in-place
+    danger! {
+        me._buffer.write_as<T>(offset: index, value: value)
+    }
+}
+```
+
+**Enforcement:**
+
+```razorforge
+# ❌ BANNED - Tokens cannot call @structural methods
+hijacking list as h {
+    h.push(new_item)   # ❌ Compile error - @structural not allowed on tokens
+    h.pop()            # ❌ Compile error - @structural not allowed on tokens
+    h.remove(0)        # ❌ Compile error - @structural not allowed on tokens
+    h[0] = new_value   # ✅ OK - __setitem__ not structural
+}
+
+viewing list as v {
+    # v.push(x)  # ❌ Compile error - @structural not allowed on tokens
+    show(v[0])  # ✅ OK - read-only access
+}
+
+# ✅ ALLOWED - Use owned container for structural modification
+list.push(new_item)
+list.pop()
+list.remove(0)
+
+# ✅ ALLOWED - Use consuming iteration (RWS)
+var kept: List<Node> = List()
+for item in list.consume() {
+    if condition(item) {
+        kept.push(item)  # Keep this one
+    }
+    # Otherwise item is dropped
+}
+```
+
+**Why this design:**
+
+1. **Ownership semantics** - `push(item)` transfers ownership of item into container. This is an ownership operation, not just mutation.
+2. **Tokens are borrows** - Viewed/Hijacked are temporary borrows for accessing elements, not for transferring ownership.
+3. **Consistency** - Same rules for single-threaded (Hijacked) and multi-threaded (Seized).
+4. **Direct field access works** - Inside entity methods, direct field access doesn't create tokens:
+   ```razorforge
+   entity MyEntity {
+       var items: List<T>
+   }
+
+   routine MyEntity.add_item(item: T) {
+       me.items.push(item)  # ✅ Direct field access, not a token
+   }
+   ```
+
+### Iterator Summary
+
+Single-threaded iterator system:
+
+- ✅ **R/RW/RWS permissions** - clear what each iterator can do
+- ✅ **Automatic token propagation** - iterator yields match container token
+- ✅ **Structure lock during iteration** - prevents iterator invalidation
+- ✅ **Explicit consuming iteration** - via `.consume()` method
+- ✅ **Compile-time safe** - violations caught at compile time
+
+For multi-threaded iteration (`Inspected<T>`, `Seized<T>`),
+see [RazorForge Concurrency Model](RazorForge-Concurrency-Model.md).
 
 ## No Partial Access
 
