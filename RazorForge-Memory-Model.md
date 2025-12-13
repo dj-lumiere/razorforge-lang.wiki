@@ -951,17 +951,24 @@ let moved = boxed;  // Moves the Box handle, invalidates source
 
 ```razorforge
 # Value type - always copied
-record Point { x: f32, y: f32 }
+record Point {
+    var x: f32
+    var y: f32
+}
 let p1 = Point(x: 1.0, y: 2.0)
 let p2 = p1  # Always copies
 
 # Reference type (fixed size) - handle-based
-resident Logger { var count: s32 }
+resident Logger {
+    var count: s32
+}
 global var logger = Logger(count: 0)
 # Must use scoped access or tokens
 
 # Reference type (dynamic size) - handle-based
-entity Node { var value: s32 }
+entity Node {
+    var value: s32
+}
 let node = Node(value: 42)
 let retained = node.retain()  # Explicit token creation
 ```
