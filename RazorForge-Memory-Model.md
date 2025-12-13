@@ -765,7 +765,7 @@ routine show_counter(c: Viewed<Counter>) {
 }
 
 routine process(list: Viewed<List<Counter>>) {
-    for i in 0..list.count {
+    for i in 0 to list.count - 1 {
         show_counter(list.get!(index: i))  # Automatic token propagation
     }
 }
