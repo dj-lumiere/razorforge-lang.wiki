@@ -54,6 +54,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 - [Memory Operation Matrix](#memory-operation-matrix)
 - [Common Patterns](#common-patterns)
 - [Container Element Access](#container-element-access)
+- [Method Mutation Inference](#method-mutation-inference)
 - [No Partial Access](#no-partial-access)
 - [Inline Equivalency](#inline-equivalency)
 - [Philosophy: Why This Works](#philosophy-why-this-works)
@@ -619,6 +620,204 @@ hijacking list as h {
 # Read access (inline)
 show(list.view()[0].value)
 ```
+
+## Method Mutation Inference
+
+### The Problem: API Duplication and Unclear Mutation
+
+Without compile-time knowledge of which methods mutate `me`, the language would face two problems:
+
+**Problem 1: API Duplication**
+```razorforge
+# ❌ WITHOUT INFERENCE - Need separate methods for viewed/hijacked
+entity List<T> {
+    private var _buffer: pointer
+    private var _count: uaddr
+}
+
+routine List<T>.get(index: uaddr) -> Viewed<T> {
+    # Read-only version for Viewed<List<T>>
+    return me._buffer[index].view()
+}
+
+routine List<T>.get_mut(index: uaddr) -> Hijacked<T> {
+    # Mutable version for Hijacked<List<T>>
+    return me._buffer[index].hijack()
+}
+```
+
+**Problem 2: Unclear Self-Modifying Behavior**
+```razorforge
+# Without annotations, unclear which methods mutate
+routine Counter.increment() { ... }  # Does this mutate me?
+routine Counter.get_value() { ... }  # What about this?
+```
+
+### The Solution: Automatic Mutation Inference
+
+RazorForge's compiler **automatically infers** which methods mutate `me` by analyzing:
+
+1. **Direct field writes** - `me.field = value` marks method as mutating
+2. **Call graph analysis** - Calling a mutating method marks caller as mutating
+3. **Transitive propagation** - Mutation flows through the entire call chain
+
+**No manual annotations needed** - the compiler determines this automatically at compile time.
+
+### How It Works
+
+```razorforge
+entity Counter {
+    private var value: s32
+}
+
+# Compiler infers: NOT mutating (only reads me.value)
+routine Counter.get_value() -> s32 {
+    return me.value
+}
+
+# Compiler infers: mutating (writes to me.value)
+routine Counter.increment() {
+    me.value += 1
+}
+
+# Compiler infers: mutating (calls increment which mutates)
+routine Counter.add(amount: s32) {
+    for i in 0 to amount - 1 {
+        me.increment()  # Calls mutating method
+    }
+}
+```
+
+### Usage with Tokens
+
+Once the compiler knows which methods mutate, tokens work seamlessly:
+
+```razorforge
+let counter = Counter(value: 0)
+
+# ✅ Read-only token can call non-mutating methods
+viewing counter as v {
+    show(v.get_value())  # OK - get_value() doesn't mutate
+}
+
+# ❌ Read-only token cannot call mutating methods
+viewing counter as v {
+    v.increment()  # Compile error: increment() mutates, but v is Viewed<Counter>
+}
+
+# ✅ Mutable token can call any method
+hijacking counter as h {
+    show(h.get_value())  # OK - non-mutating
+    h.increment()        # OK - mutating
+    h.add(amount: 5)     # OK - mutating
+}
+```
+
+### Container Access with Inferred Mutation
+
+The real power shows with container element access:
+
+```razorforge
+entity List<T> {
+    private var _buffer: pointer
+    private var _count: uaddr
+}
+
+# Single method adapts to caller's token type
+routine List<T>.get!(index: uaddr) -> T {
+    if index >= me._count {
+        throw IndexOutOfBounds()
+    }
+    # Compiler infers: NOT mutating (only reads)
+    return me._buffer[index]
+}
+
+# Usage automatically adapts
+let list: List<Counter> = build_list()
+
+# Viewed<List<Counter>> → returns Viewed<Counter>
+let view_elem = list.view().get!(index: 0)  # view_elem is Viewed<Counter>
+show(view_elem.get_value())  # ✅ Can call non-mutating methods
+
+# Hijacked<List<Counter>> → returns Hijacked<Counter>
+let hijack_elem = list.hijack().get!(index: 0)  # hijack_elem is Hijacked<Counter>
+hijack_elem.increment()  # ✅ Can call mutating methods
+```
+
+### No Const Correctness Problem
+
+Unlike C++ const correctness, RazorForge's mutation inference is **not viral**:
+
+```razorforge
+# ❌ C++ style would require const annotations everywhere
+# routine Counter.get_value() const -> s32 { ... }
+# routine show(const Counter& c) { ... }
+# routine process(const List<Counter>& list) { ... }
+# # Const annotations spread through entire call chain!
+
+# ✅ RazorForge - no annotations needed
+routine Counter.get_value() -> s32 {
+    return me.value  # Compiler infers: not mutating
+}
+
+routine show_counter(c: Viewed<Counter>) {
+    show(c.get_value())  # Just works - compiler knows get_value() is safe
+}
+
+routine process(list: Viewed<List<Counter>>) {
+    for i in 0..list.count {
+        show_counter(list.get!(index: i))  # Automatic token propagation
+    }
+}
+```
+
+### Benefits
+
+**1. Single API** - No need for separate `get`/`get_mut` methods
+**2. Clear semantics** - Compiler enforces which methods work with which tokens
+**3. No viral annotations** - Methods don't need `mutates` or `const` keywords
+**4. Compile-time safe** - Errors caught at call site, not runtime
+**5. Performance** - Analysis is ~5-10% compile time, comparable to type inference
+**6. Natural code** - Write methods normally, compiler figures out mutation
+
+### Implementation Details
+
+The compiler performs **three-phase analysis**:
+
+**Phase 1: Direct Analysis**
+```
+For each method:
+    If writes to any field of me → mark as mutating
+    If calls .hijack() on me fields → mark as mutating
+```
+
+**Phase 2: Call Graph Propagation**
+```
+Build call graph
+For each method that calls a mutating method:
+    Mark as mutating
+Repeat until fixpoint (no changes)
+```
+
+**Phase 3: Token Checking**
+```
+At each method call on a token:
+    If token is Viewed<T> or Inspected<T>:
+        If method mutates → compile error
+    If token is Hijacked<T> or Seized<T>:
+        Allow any method
+```
+
+### Summary
+
+Mutation inference eliminates the const correctness problem while maintaining compile-time safety:
+
+- ✅ **No API duplication** - single method adapts to token type
+- ✅ **Clear mutation semantics** - compiler knows which methods mutate
+- ✅ **No viral annotations** - no need to mark methods as const/mutating
+- ✅ **Automatic token propagation** - return types adapt based on receiver
+- ✅ **Compile-time safe** - mutation violations caught at compile time
+- ✅ **Performance** - ~5-10% compile time overhead (acceptable cost)
 
 ## No Partial Access
 

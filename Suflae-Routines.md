@@ -34,7 +34,8 @@ routine log_message(msg: Text):
 
 ## Methods
 
-Methods are routines associated with a type. **Methods MUST be declared outside the type scope** using `Type.method_name` syntax:
+Methods are routines associated with a type. **Methods MUST be declared outside the type scope** using
+`Type.method_name` syntax:
 
 ```suflae
 record Point:
@@ -47,9 +48,8 @@ routine Point.distance_to(other: Point) -> f64:
     let dy = f64(me.y - other.y)
     return (dx * dx + dy * dy).sqrt()
 
-routine Point.move_by(dx: s32, dy: s32):
-    me.x = me.x + dx
-    me.y = me.y + dy
+routine Point.abs() -> f64:
+    return (f64(me.x) ** 2 + f64(me.y) ** 2).sqrt()
 ```
 
 **❌ In-scope methods are BANNED:**
@@ -110,7 +110,8 @@ way with `Type.method_name()`.
 
 #### Extension Methods in Separate Files
 
-You can organize extension methods in separate files while keeping them in the same namespace as the type. This enables clean separation of concerns:
+You can organize extension methods in separate files while keeping them in the same namespace as the type. This enables
+clean separation of concerns:
 
 ```suflae
 # File: stdlib/Collections/List.sf
@@ -151,6 +152,7 @@ where T follows Hashable:
 4. **Organization** - Organize by functionality: core vs algorithms vs conversions vs utilities
 
 **Benefits:**
+
 - **Separation of concerns** - Core implementation separate from algorithms/utilities
 - **Maintainability** - Easier to find and modify specific functionality
 - **Compilation units** - Can compile extension methods separately
@@ -175,7 +177,9 @@ routine process():
     let s = items.to_set()  # From List.Conversions.sf
 ```
 
-**Privacy Rules**: Extension methods follow the standard access modifier rules (see [Access Modifiers](Access-Modifiers.md)):
+**Privacy Rules**: Extension methods follow the standard access modifier rules (
+see [Access Modifiers](Access-Modifiers.md)):
+
 - ✅ **Same file** - Can access `private`, `public(family)`, `public(module)`, and `public` members
 - ✅ **Same module, different file** - Can access `public(module)` and `public` members
 - ❌ **Different module** - Can only access `public` members
@@ -249,8 +253,8 @@ Based on what keywords a `!` routine uses, the compiler generates safe variants:
 
 | Contains             | Generated Variants                |
 |----------------------|-----------------------------------|
-| `throw` only         | `try_` (Maybe), `check_` (Result) |
 | `absent` only        | `try_` (Maybe)                    |
+| `throw` only         | `try_` (Maybe), `check_` (Result) |
 | `throw` AND `absent` | `try_` (Maybe), `find_` (Lookup)  |
 
 ```suflae
@@ -306,7 +310,7 @@ Use `name: value` syntax to pass arguments by name:
 
 ```suflae
 routine create_rect(width: s32, height: s32, x: s32 = 0, y: s32 = 0) -> Rect:
-    return Rect { width, height, x, y }
+    return Rect(width, height, x, y)
 
 # Usage with named arguments
 let r = create_rect(width: 100, height: 50, y: 10)
@@ -414,7 +418,8 @@ let doubled = numbers.select(x => x * 2)
 
 ---
 
-**Note**: Suflae does not support C-FFI or external routines. For foreign function interfaces and C interop, use [RazorForge](RazorForge-Routines.md) with the [C-Subsystem](RazorForge-C-Subsystem.md).
+**Note**: Suflae does not support C-FFI or external routines. For foreign function interfaces and C interop,
+use [RazorForge](RazorForge-Routines.md) with the [C-Subsystem](RazorForge-C-Subsystem.md).
 
 ---
 
@@ -426,22 +431,14 @@ Custom constructors for types:
 
 ```suflae
 routine Point.__create__(x: s32, y: s32) -> Point:
-    return Point(x, y)
+    me.x = x
+    me.y = y
+    return me
 
 public routine Animal.__create__(name: Text, species: Text) -> Animal:
     me.name = name
     me.species = species
     return me
-```
-
-### Destructor (`__destroy__`)
-
-Cleanup when entity is destroyed:
-
-```suflae
-routine Buffer.__destroy__():
-    danger!:
-        @free(me.data)
 ```
 
 ### Copy (`__copy__`)
@@ -472,8 +469,8 @@ routine Point.__neg__() -> Point:
 
 ## Method-Chain Style Constructors
 
-Constructors can be called using method-chain syntax when they have a single argument or use the `forward` keyword for
-the first parameter. This enables more fluent, readable type conversions.
+Constructors can be called using method-chain syntax if they are member routine. This enables more fluent, readable 
+type conversions.
 
 ### Single-Argument Constructors
 
@@ -489,22 +486,6 @@ let x = s32!("42")
 
 # Method-chain syntax (equivalent)
 let x = "42".s32!()
-```
-
-### Using `forward` Keyword
-
-For constructors with multiple parameters, use `forward` on the first parameter to enable method-chain syntax:
-
-```suflae
-# Constructor with forward keyword
-routine s32.__create__!(forward from_text: Text<letter32>, base: s32 = 10) -> s32:
-    # parse text to s32 with specified base
-
-# Traditional call syntax
-let hex = s32!(from_text: "FF", base: 16)
-
-# Method-chain syntax (equivalent)
-let hex = "FF".s32!(base: 16)
 ```
 
 ### Fluent Conversion Chains
@@ -547,17 +528,17 @@ Suflae uses visibility modifiers before routines:
 entity Animal:
     var name: Text
 
-    # Public method
-    public routine speak() -> Text:
-        return f"{me.name} makes a sound"
+# Public method
+public routine Animal.speak() -> Text:
+    return f"{me.name} makes a sound"
 
-    # Private helper
-    private routine internal_process():
-        # ...
+# Private helper
+private routine Animal.private_process():
+    # ...
 
-    # Family-visible (subclasses)
-    public(family) routine protected_method():
-        # ...
+# Family-visible (subclasses)
+family routine Animal.family_method():
+    # ...
 ```
 
 ---
@@ -635,37 +616,24 @@ routine process_file(path: Text) -> Text:
 
 ---
 
-## Comparison with RazorForge
-
-| Feature            | Suflae                       | RazorForge        |
-|--------------------|------------------------------|-------------------|
-| Block delimiter    | Colon + indentation          | Braces `{}`       |
-| No return type     | `-> None` or omit            | `-> void` or omit |
-| Else-if            | `elif`                       | `elseif`          |
-| Exception handling | `try`/`catch`/`finally`      | Result-based      |
-| Visibility         | `public`, `private` keywords | Same              |
-
----
-
 ## Summary
 
-| Feature           | Syntax                        | Purpose                    |
-|-------------------|-------------------------------|----------------------------|
-| Basic routine     | `routine name() -> T:`        | Standard function          |
-| Method            | `routine Type.name():`        | Instance method            |
-| Extension method  | `routine Type.name():`        | Add method to any type     |
-| `me` keyword      | `me.field`                    | Reference to instance      |
-| Common routine    | `common routine Type.name():` | Entity-level static        |
-| Suspended routine | `suspended routine name():`   | Async function             |
-| Crashable         | `routine name!():`            | Can throw/absent           |
-| Generic           | `routine name<T>():`          | Type parameter             |
-| Constraint        | `where T follows P`           | Generic constraint         |
-| Lambda            | `x => x * 2`                  | Anonymous function         |
-| Constructor       | `__create__`                  | Custom construction        |
-| Method-chain ctor | `"42".s32!()`                 | Fluent constructor call    |
-| `forward` param   | `forward param: T`            | Enable method-chain syntax |
-| Destructor        | `__destroy__`                 | Cleanup on destroy         |
-| Operator          | `__add__`, `__eq__`, etc.     | Operator overload          |
+| Feature           | Syntax                        | Purpose                 |
+|-------------------|-------------------------------|-------------------------|
+| Basic routine     | `routine name() -> T:`        | Standard function       |
+| Method            | `routine Type.name():`        | Instance method         |
+| Extension method  | `routine Type.name():`        | Add method to any type  |
+| `me` keyword      | `me.field`                    | Reference to instance   |
+| Common routine    | `common routine Type.name():` | Entity-level static     |
+| Suspended routine | `suspended routine name():`   | Async function          |
+| Crashable         | `routine name!():`            | Can throw/absent        |
+| Generic           | `routine name<T>():`          | Type parameter          |
+| Constraint        | `where T follows P`           | Generic constraint      |
+| Lambda            | `x => x * 2`                  | Anonymous function      |
+| Constructor       | `__create__`                  | Custom construction     |
+| Method-chain ctor | `"42".s32!()`                 | Fluent constructor call |
+| Destructor        | `__destroy__`                 | Cleanup on destroy      |
+| Operator          | `__add__`, `__eq__`, etc.     | Operator overload       |
 
 ## See Also
 
