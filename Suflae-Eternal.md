@@ -2,7 +2,9 @@
 
 ## Overview
 
-An `eternal` type in Suflae is an **application-scoped singleton actor** that provides a globally accessible, thread-safe coordination point for your application. It combines the actor model with singleton semantics to create a permanent foundation that lives for the entire program lifetime.
+An `eternal` type in Suflae is an **application-scoped singleton actor** that provides a globally accessible,
+thread-safe coordination point for your application. It combines the actor model with singleton semantics to create a
+permanent foundation that lives for the entire program lifetime.
 
 ## The "Why" of Eternal
 
@@ -70,6 +72,7 @@ routine worker_2():
 ```
 
 **How it works:**
+
 - All field accesses become **messages** sent to the actor
 - The actor processes messages **one at a time** (serial)
 - No explicit locking needed
@@ -92,6 +95,7 @@ routine start():
 ```
 
 **Characteristics:**
+
 - Created once at application start
 - Lives for entire program lifetime
 - Never garbage collected
@@ -119,6 +123,7 @@ routine start():
 ```
 
 **Rationale:**
+
 - Centralizes all application-level singletons
 - Clear bootstrap/initialization point
 - Prevents hidden globals in libraries
@@ -161,6 +166,7 @@ eternal AppCore:
 ```
 
 **Design rationale:**
+
 - Encourages cohesive application state
 - Prevents "eternal pollution"
 - Clear single coordination point
@@ -525,13 +531,13 @@ routine calculate_user_discount(user: User) -> Decimal:
 
 ## Performance Characteristics
 
-| Operation | Cost | Notes |
-|-----------|------|-------|
-| Field read | Message passing | Serialized by actor |
-| Field write | Message passing | Serialized by actor |
+| Operation            | Cost             | Notes                                |
+|----------------------|------------------|--------------------------------------|
+| Field read           | Message passing  | Serialized by actor                  |
+| Field write          | Message passing  | Serialized by actor                  |
 | Method call on field | Direct + Message | Message to eternal, then direct call |
-| Memory overhead | Actor + Channel | One-time cost per eternal type |
-| GC cost | None | Immortal - GC skips it |
+| Memory overhead      | Actor + Channel  | One-time cost per eternal type       |
+| GC cost              | None             | Immortal - GC skips it               |
 
 **Performance tips:**
 
@@ -566,12 +572,12 @@ routine calculate_user_discount(user: User) -> Decimal:
 
 ### vs. `global var`
 
-| Aspect | `eternal` | `global var` |
-|--------|-----------|--------------|
-| **Scope** | Application-wide | File-scoped |
-| **Thread Safety** | Automatic (actor) | Manual |
-| **Access** | No import needed | Need to import |
-| **Use Case** | App singletons | File-level state |
+| Aspect            | `eternal`         | `global var`     |
+|-------------------|-------------------|------------------|
+| **Scope**         | Application-wide  | File-scoped      |
+| **Thread Safety** | Automatic (actor) | Manual           |
+| **Access**        | No import needed  | Need to import   |
+| **Use Case**      | App singletons    | File-level state |
 
 ```suflae
 # global var - file scoped
@@ -586,12 +592,12 @@ eternal AppCore:
 
 ### vs. `shared entity`
 
-| Aspect | `eternal` | `shared entity` |
-|--------|-----------|-----------------|
-| **Instances** | Exactly one | Can have multiple |
-| **Scope** | Application-wide | Where you pass it |
-| **Declaration** | Start file only | Anywhere |
-| **Lifetime** | Forever | Until GC'd |
+| Aspect          | `eternal`        | `shared entity`   |
+|-----------------|------------------|-------------------|
+| **Instances**   | Exactly one      | Can have multiple |
+| **Scope**       | Application-wide | Where you pass it |
+| **Declaration** | Start file only  | Anywhere          |
+| **Lifetime**    | Forever          | Until GC'd        |
 
 ```suflae
 # shared entity - multiple instances
@@ -608,11 +614,11 @@ eternal AppCore:
 
 ### vs. `common` (Static Class Members)
 
-| Aspect | `eternal` | `common` |
-|--------|-----------|----------|
-| **Scope** | Application-wide | Entity-scoped |
-| **Thread Safety** | Automatic (actor) | Manual |
-| **Organization** | Flat namespace | Per-entity |
+| Aspect            | `eternal`         | `common`      |
+|-------------------|-------------------|---------------|
+| **Scope**         | Application-wide  | Entity-scoped |
+| **Thread Safety** | Automatic (actor) | Manual        |
+| **Organization**  | Flat namespace    | Per-entity    |
 
 ```suflae
 # common - per entity

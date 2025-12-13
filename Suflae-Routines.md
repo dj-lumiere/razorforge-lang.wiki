@@ -469,7 +469,7 @@ routine Point.__neg__() -> Point:
 
 ## Method-Chain Style Constructors
 
-Constructors can be called using method-chain syntax if they are member routine. This enables more fluent, readable 
+Constructors can be called using method-chain syntax if they are member routine. This enables more fluent, readable
 type conversions.
 
 ### Single-Argument Constructors

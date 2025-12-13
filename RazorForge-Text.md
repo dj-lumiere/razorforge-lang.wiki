@@ -413,7 +413,8 @@ write_file("output.txt", buffer.to_text())
 - ❌ **Text Shaping**: Complex script rendering (Arabic, Devanagari)
 - ❌ **Normalization**: Unicode normalization forms (NFC, NFD)
 - ❌ **Grapheme Cluster Separation**: Text indexing works at the codepoint level, not grapheme cluster level. A single
-  `letter32` represents a Unicode codepoint, which may not correspond to a user-perceived character (e.g., emoji with skin
+  `letter32` represents a Unicode codepoint, which may not correspond to a user-perceived character (e.g., emoji with
+  skin
   tone modifiers, combined diacritics)
 
 ### I18n Best Practices

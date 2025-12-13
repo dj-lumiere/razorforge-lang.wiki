@@ -148,7 +148,7 @@ routine List.reverse<T>() {
 
 **Key Rules for Extension Methods in Separate Files:**
 
-1. **Same namespace required** – Extension methods MUST use the same namespace as the type they extend to access 
+1. **Same namespace required** – Extension methods MUST use the same namespace as the type they extend to access
    local fields
 2. **No import needed** - When you `import Collections/List`, all methods in the `Collections` namespace are available
 3. **Access restrictions** – Extension methods in separate files cannot access private fields of the type

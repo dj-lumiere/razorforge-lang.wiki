@@ -177,12 +177,12 @@ record OldList<T> {
 
 The **explicit namespace declaration takes absolute priority** over file path:
 
-| File Path                         | Namespace Declaration   | Actual Namespace      | Import Path                  |
-|-----------------------------------|-------------------------|-----------------------|------------------------------|
-| `stdlib/Console.rf`               | (none)                  | `Console`             | `import Console`             |
-| `stdlib/Collections/List.rf`      | `namespace Collections` | `Collections`         | `import Collections/List`    |
-| `myproject/src/Utils/Math.rf`     | (none)                  | `src/Utils/Math`      | `import src/Utils/Math`      |
-| `myproject/src/Utils/Math.rf`     | `namespace Math`        | `Math`                | `import Math/Math`           |
+| File Path                     | Namespace Declaration   | Actual Namespace | Import Path               |
+|-------------------------------|-------------------------|------------------|---------------------------|
+| `stdlib/Console.rf`           | (none)                  | `Console`        | `import Console`          |
+| `stdlib/Collections/List.rf`  | `namespace Collections` | `Collections`    | `import Collections/List` |
+| `myproject/src/Utils/Math.rf` | (none)                  | `src/Utils/Math` | `import src/Utils/Math`   |
+| `myproject/src/Utils/Math.rf` | `namespace Math`        | `Math`           | `import Math/Math`        |
 
 **Key Insights:**
 
@@ -603,13 +603,13 @@ public routine bar():
 This prevents the **Static Initialization Order Fiasco** and provides other benefits:
 
 1. **Prevents Static Initialization Order Fiasco**
-   - In C++, global variables across files can initialize in undefined order
-   - One global depending on another global from a different file = undefined behavior
-   - RazorForge/Suflae fix this with:
-     - Explicit dependency graph (no transitive visibility)
-     - Circular dependencies banned
-     - Eager loading in topological order
-     - Deterministic initialization sequence
+    - In C++, global variables across files can initialize in undefined order
+    - One global depending on another global from a different file = undefined behavior
+    - RazorForge/Suflae fix this with:
+        - Explicit dependency graph (no transitive visibility)
+        - Circular dependencies banned
+        - Eager loading in topological order
+        - Deterministic initialization sequence
 
 2. **Readability** - All dependencies visible at a glance
 
@@ -630,11 +630,13 @@ Logger globalLogger(globalConfig.logPath);  // UB if globalConfig not initialize
 Config globalConfig("/var/log");  // When does this initialize? Nobody knows!
 ```
 
-**The Problem:** The order in which files initialize their globals is undefined. If `FileA.cpp` initializes before `FileB.cpp`, you access uninitialized memory → crash/undefined behavior.
+**The Problem:** The order in which files initialize their globals is undefined. If `FileA.cpp` initializes before
+`FileB.cpp`, you access uninitialized memory → crash/undefined behavior.
 
 ### How RazorForge/Suflae Solve This
 
 **Explicit Acyclic Dependency Graph:**
+
 - Every import is explicit (no transitive visibility)
 - Circular imports are banned
 - Compiler builds a dependency graph and topologically sorts it
@@ -681,7 +683,8 @@ The compiler ensures `config` module loads and initializes before `logger` modul
 6. **Collision = error** - Two imports with same name → compiler error (must alias)
 7. **Explicit deps** - Transitive imports not visible (must import each dependency)
 8. **Import search order** - stdlib → project root → external packages
-9. **Import placement** - Imports must appear at the top of the file, after namespace declaration (if any), before any other declarations
+9. **Import placement** - Imports must appear at the top of the file, after namespace declaration (if any), before any
+   other declarations
 
 ## See Also
 

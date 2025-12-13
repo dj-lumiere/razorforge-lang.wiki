@@ -91,12 +91,15 @@ entity Widget<T> where T from Base follows Drawable, Clickable:
 ```
 
 **Why no indentation?**
+
 - The `where` clause is a continuation of the type declaration, not a nested block
 - Matches C# convention
 - Makes constraints easy to scan
 
 **Inline `where` Rules:**
-- **Simple single constraint** can be inline IF the body immediately follows (e.g., `record Foo<T> where T follows Bar { ... }`)
+
+- **Simple single constraint** can be inline IF the body immediately follows (e.g.,
+  `record Foo<T> where T follows Bar { ... }`)
 - **Inline `where` without body** is NOT allowed - use separate line instead
 - **Multiple/combined constraints** must use separate lines for readability
 
@@ -141,11 +144,13 @@ follows Brave, Strong:
 ```
 
 **When to use this:**
+
 - When the `follows` list would exceed reasonable line length (>80-100 characters)
 - When you have 4+ protocols to implement
 - To improve readability of complex type declarations
 
 **Indentation rule:**
+
 - Continuation lines are indented to align with the first protocol after `follows`
 
 ---

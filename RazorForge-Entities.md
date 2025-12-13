@@ -379,7 +379,6 @@ entity Car from Vehicle {
 | `open`     | Routine | Allows routine to be overridden in subclasses |
 | `override` | Routine | Explicitly marks routine as overriding parent |
 
-
 ### Summary
 
 | Aspect             | Default  | Modifier                                |

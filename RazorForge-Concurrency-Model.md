@@ -1125,7 +1125,8 @@ seizing shared as s {
 
 ### Multi-threaded Token → Permission Mapping
 
-Multi-threaded iteration uses the same R/RW/RWS permission model as single-threaded. For details on permission levels, see [RazorForge Memory Model - Iteration](RazorForge-Memory-Model.md#iteration-and-iterator-permissions-single-threaded).
+Multi-threaded iteration uses the same R/RW/RWS permission model as single-threaded. For details on permission levels,
+see [RazorForge Memory Model - Iteration](RazorForge-Memory-Model.md#iteration-and-iterator-permissions-single-threaded).
 
 ```razorforge
 let shared_list = list.share(policy: MultiReadLock)
@@ -1157,7 +1158,9 @@ seizing shared_list as s {
 | `Seized<List<T>>`    | RW         | `Seized<T>`    | ❌ Never (thread-safe)      |
 | `List<T>` (.consume) | RWS        | `T` (owned)    | ✅ Consuming - empties list |
 
-**Important:** All tokens (`Inspected<T>`, `Seized<T>`) **never** allow structural modification (push, pop, remove, etc.). Tokens are temporary borrows for accessing elements, not for transferring ownership. To modify structure of a shared container, you must extract it from the `Shared` wrapper first to gain exclusive ownership.
+**Important:** All tokens (`Inspected<T>`, `Seized<T>`) **never** allow structural modification (push, pop, remove,
+etc.). Tokens are temporary borrows for accessing elements, not for transferring ownership. To modify structure of a
+shared container, you must extract it from the `Shared` wrapper first to gain exclusive ownership.
 
 **Note:** `Shared<List<T>, Policy>` does not directly support iteration. You must use scoped locking first:
 
@@ -1175,23 +1178,28 @@ inspecting shared as i {
 ```
 
 **Why this is better:**
+
 - **Explicit lock acquisition** - you see when locks are held
 - **No hidden costs** - prevents implicit lock churn
 - **Clear lock scope** - know exactly when structure is locked
 
 ### The `@structural` Attribute (Reference)
 
-For details on the `@structural` attribute used to mark structure-modifying methods, see [RazorForge Memory Model - Structure Modification](RazorForge-Memory-Model.md#structure-modification-and-the-structural-attribute).
+For details on the `@structural` attribute used to mark structure-modifying methods,
+see [RazorForge Memory Model - Structure Modification](RazorForge-Memory-Model.md#structure-modification-and-the-structural-attribute).
 
-**Key point:** All tokens (`Inspected<T>`, `Seized<T>`) **never** allow calling `@structural` methods. Only owned containers support structural modification. This is consistent with single-threaded tokens (Viewed/Hijacked).
+**Key point:** All tokens (`Inspected<T>`, `Seized<T>`) **never** allow calling `@structural` methods. Only owned
+containers support structural modification. This is consistent with single-threaded tokens (Viewed/Hijacked).
 
 ### Why Multi-threaded Is Scoped-Only
 
-Unlike single-threaded tokens, multi-threaded tokens (`Inspected<T>`, `Seized<T>`) require **scoped syntax only**. There are no `.inspect()` or `.seize()` inline methods.
+Unlike single-threaded tokens, multi-threaded tokens (`Inspected<T>`, `Seized<T>`) require **scoped syntax only**. There
+are no `.inspect()` or `.seize()` inline methods.
 
 **Reason 1: Lock operations are fallible**
 
-Single-threaded operations are compile-time checks that always succeed. Multi-threaded lock acquisition is a runtime operation that can fail (poisoned lock, timeout, etc.) and requires explicit error handling.
+Single-threaded operations are compile-time checks that always succeed. Multi-threaded lock acquisition is a runtime
+operation that can fail (poisoned lock, timeout, etc.) and requires explicit error handling.
 
 **Reason 2: Lock churn destroys performance**
 
@@ -1211,7 +1219,8 @@ seizing shared as s {
 
 **Reason 3: Lock scope clarity**
 
-Scoped syntax makes lock lifetime crystal clear—you know exactly when the lock is acquired (opening brace) and released (closing brace). This is critical for understanding performance and preventing deadlocks.
+Scoped syntax makes lock lifetime crystal clear—you know exactly when the lock is acquired (opening brace) and
+released (closing brace). This is critical for understanding performance and preventing deadlocks.
 
 ```razorforge
 # Hypothetical inline - unclear lock lifetime

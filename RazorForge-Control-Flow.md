@@ -77,12 +77,14 @@ let description = if count == 0 then "empty" else "has items"
 **Syntax:** `if CONDITION then TRUE_EXPR else FALSE_EXPR`
 
 **Rules:**
+
 - Both branches must return the same type
 - The `else` branch is **required** (no dangling conditionals)
 - Best for simple, single-expression conditionals
 - For complex multi-line logic, use statement-based `if { } else { }`
 
-**Note:** The `if-then-else` expression is **inline only** - it does not support blocks. For multi-line conditional logic, use regular if statements:
+**Note:** The `if-then-else` expression is **inline only** - it does not support blocks. For multi-line conditional
+logic, use regular if statements:
 
 ```razorforge
 # For complex logic, use statement-based if
@@ -444,25 +446,25 @@ routine debug_log(msg: Text) {
 
 ## Summary
 
-| Construct                       | Purpose                         | Notes                        |
-|---------------------------------|---------------------------------|------------------------------|
-| `if`/`elseif`/`else`            | Conditional execution           | Braces required              |
-| `if COND then EXPR else EXPR`   | Inline conditional expression   | No blocks, both types match  |
-| `unless`                        | Inverted conditional            | Good for guards              |
-| `when`                 | Pattern matching                | Exhaustive by default        |
-| `loop`                 | Infinite loop                   | Use `break` to exit          |
-| `while`                | Conditional loop                | Checks before each iteration |
-| `for`                  | Iteration                       | Ranges and collections       |
-| `break`/`continue`     | Loop control                    | No labeled loops             |
-| `return`               | Exit routine with value         |                              |
-| `absent`               | Value not found                 | Only in `!` routines         |
-| `throw`                | Throw error                     | Only in `!` routines         |
-| `stop!`                | Terminate with message          | Unrecoverable crash          |
-| `verify!`              | Assert condition                | Crashes if false             |
-| `breach!`              | Mark unreachable code           | Crashes if reached           |
-| `viewing`/`hijacking`  | Scoped access (single-threaded) | Memory model                 |
-| `inspecting`/`seizing` | Scoped access (multi-threaded)  | Thread-safe                  |
-| `using`                | Resource management             | Only cleanup mechanism       |
+| Construct                     | Purpose                         | Notes                        |
+|-------------------------------|---------------------------------|------------------------------|
+| `if`/`elseif`/`else`          | Conditional execution           | Braces required              |
+| `if COND then EXPR else EXPR` | Inline conditional expression   | No blocks, both types match  |
+| `unless`                      | Inverted conditional            | Good for guards              |
+| `when`                        | Pattern matching                | Exhaustive by default        |
+| `loop`                        | Infinite loop                   | Use `break` to exit          |
+| `while`                       | Conditional loop                | Checks before each iteration |
+| `for`                         | Iteration                       | Ranges and collections       |
+| `break`/`continue`            | Loop control                    | No labeled loops             |
+| `return`                      | Exit routine with value         |                              |
+| `absent`                      | Value not found                 | Only in `!` routines         |
+| `throw`                       | Throw error                     | Only in `!` routines         |
+| `stop!`                       | Terminate with message          | Unrecoverable crash          |
+| `verify!`                     | Assert condition                | Crashes if false             |
+| `breach!`                     | Mark unreachable code           | Crashes if reached           |
+| `viewing`/`hijacking`         | Scoped access (single-threaded) | Memory model                 |
+| `inspecting`/`seizing`        | Scoped access (multi-threaded)  | Thread-safe                  |
+| `using`                       | Resource management             | Only cleanup mechanism       |
 
 ## See Also
 

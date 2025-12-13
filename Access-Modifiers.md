@@ -2,24 +2,27 @@
 
 ## Overview
 
-RazorForge and Suflae provide a precise four-level access control system with fine-grained getter/setter control. Access modifiers control who can access fields, methods, and types.
+RazorForge and Suflae provide a precise four-level access control system with fine-grained getter/setter control. Access
+modifiers control who can access fields, methods, and types.
 
-**Key Design Choice:** Methods are **public by default** to encourage clear, discoverable APIs. Fields are **private by default** to encourage encapsulation.
+**Key Design Choice:** Methods are **public by default** to encourage clear, discoverable APIs. Fields are **private by
+default** to encourage encapsulation.
 
 ---
 
 ## The Four Access Levels
 
-| Modifier  | Scope                       | Description                                                                | Available For               |
-|-----------|-----------------------------|---------------------------------------------------------------------------|-----------------------------|
-| `private` | File-only                   | Accessible only within the declaring file                                  | All types                   |
-| `family`  | Inheritor declaration files | Accessible in declaring file and any file that declares an inheritor       | **entity only** (disabled for record/resident) |
-| `local`   | Module-wide                 | Accessible within the same namespace/module                                | All types                   |
-| `public`  | Everywhere                  | Accessible from any module                                                 | All types                   |
+| Modifier  | Scope                       | Description                                                          | Available For                                  |
+|-----------|-----------------------------|----------------------------------------------------------------------|------------------------------------------------|
+| `private` | File-only                   | Accessible only within the declaring file                            | All types                                      |
+| `family`  | Inheritor declaration files | Accessible in declaring file and any file that declares an inheritor | **entity only** (disabled for record/resident) |
+| `local`   | Module-wide                 | Accessible within the same namespace/module                          | All types                                      |
+| `public`  | Everywhere                  | Accessible from any module                                           | All types                                      |
 
 **Access Hierarchy:** `private` < `family` < `local` < `public`
 
-**Important:** `family` is **DISABLED** for `record` and `resident` types. Only `entity` (which supports inheritance) can use `family` access. Using `family` on a record or resident is a compile error.
+**Important:** `family` is **DISABLED** for `record` and `resident` types. Only `entity` (which supports inheritance)
+can use `family` access. Using `family` on a record or resident is a compile error.
 
 ---
 
@@ -266,14 +269,14 @@ routine start() {
 
 ### For Fields
 
-| Context                                  | `private` | `family` | `local` | `public` |
-|------------------------------------------|-----------|------------------|------------------|----------|
-| Same file (base type)                    | ✅ Yes     | ✅ Yes            | ✅ Yes            | ✅ Yes    |
-| Same file, inheritor                     | ❌ No      | ✅ Yes            | ✅ Yes            | ✅ Yes    |
-| Different file (declares inheritor)      | ❌ No      | ✅ Yes            | See module       | ✅ Yes    |
-| Same module, different file (no inherit) | ❌ No      | ❌ No             | ✅ Yes            | ✅ Yes    |
-| Different module (declares inheritor)    | ❌ No      | ✅ Yes            | ❌ No             | ✅ Yes    |
-| Different module (no inherit)            | ❌ No      | ❌ No             | ❌ No             | ✅ Yes    |
+| Context                                  | `private` | `family` | `local`    | `public` |
+|------------------------------------------|-----------|----------|------------|----------|
+| Same file (base type)                    | ✅ Yes     | ✅ Yes    | ✅ Yes      | ✅ Yes    |
+| Same file, inheritor                     | ❌ No      | ✅ Yes    | ✅ Yes      | ✅ Yes    |
+| Different file (declares inheritor)      | ❌ No      | ✅ Yes    | See module | ✅ Yes    |
+| Same module, different file (no inherit) | ❌ No      | ❌ No     | ✅ Yes      | ✅ Yes    |
+| Different module (declares inheritor)    | ❌ No      | ✅ Yes    | ❌ No       | ✅ Yes    |
+| Different module (no inherit)            | ❌ No      | ❌ No     | ❌ No       | ✅ Yes    |
 
 ### For Methods
 
@@ -284,12 +287,13 @@ Same rules apply to methods as to fields.
 ### For Types
 
 | Context          | `private` | `local` | `public` |
-|------------------|-----------|------------------|----------|
-| Same file        | ✅ Yes     | ✅ Yes            | ✅ Yes    |
-| Same module      | ❌ No      | ✅ Yes            | ✅ Yes    |
-| Different module | ❌ No      | ❌ No             | ✅ Yes    |
+|------------------|-----------|---------|----------|
+| Same file        | ✅ Yes     | ✅ Yes   | ✅ Yes    |
+| Same module      | ❌ No      | ✅ Yes   | ✅ Yes    |
+| Different module | ❌ No      | ❌ No    | ✅ Yes    |
 
-**Note:** `family` doesn't apply to types themselves, only to members. Types can only use `private`, `local`, or `public`.
+**Note:** `family` doesn't apply to types themselves, only to members. Types can only use `private`, `local`, or
+`public`.
 
 ---
 
@@ -380,13 +384,15 @@ If no access modifier is specified:
 | Method (routine TypeName.method_name)       | `public`              |
 | Top-level routine                           | `private` (file-only) |
 
-**Key principle:** Methods are **public by default** to encourage clear APIs. Fields are **private by default** to encourage encapsulation.
+**Key principle:** Methods are **public by default** to encourage clear APIs. Fields are **private by default** to
+encourage encapsulation.
 
 ---
 
 ## Getter/Setter Access Control
 
-RazorForge and Suflae support fine-grained access control for field getters and setters, similar to Swift's `private(set)` syntax.
+RazorForge and Suflae support fine-grained access control for field getters and setters, similar to Swift's
+`private(set)` syntax.
 
 ### Syntax
 
@@ -404,18 +410,18 @@ private < family < local < public
 
 ### The 10 Valid Combinations
 
-| # | Syntax | Getter Access | Setter Access | Use Case |
-|---|--------|---------------|---------------|----------|
-| 1 | `public` | public | public | Fully mutable public field |
-| 2 | `public local(set)` | public | local | Public read, module write |
-| 3 | `public family(set)` | public | family | Public read, inheritor write |
-| 4 | `public private(set)` | public | private | Public read, private write (common) |
-| 5 | `local` | local | local | Module-internal mutable field |
-| 6 | `local family(set)` | local | family | Module read, inheritor write |
-| 7 | `local private(set)` | local | private | Module read, private write |
-| 8 | `family` | family | family | Inheritor-only mutable field |
-| 9 | `family private(set)` | family | private | Inheritor read, private write |
-| 10 | `private` | private | private | Fully private field |
+| #  | Syntax                | Getter Access | Setter Access | Use Case                            |
+|----|-----------------------|---------------|---------------|-------------------------------------|
+| 1  | `public`              | public        | public        | Fully mutable public field          |
+| 2  | `public local(set)`   | public        | local         | Public read, module write           |
+| 3  | `public family(set)`  | public        | family        | Public read, inheritor write        |
+| 4  | `public private(set)` | public        | private       | Public read, private write (common) |
+| 5  | `local`               | local         | local         | Module-internal mutable field       |
+| 6  | `local family(set)`   | local         | family        | Module read, inheritor write        |
+| 7  | `local private(set)`  | local         | private       | Module read, private write          |
+| 8  | `family`              | family        | family        | Inheritor-only mutable field        |
+| 9  | `family private(set)` | family        | private       | Inheritor read, private write       |
+| 10 | `private`             | private       | private       | Fully private field                 |
 
 ### Examples
 
@@ -563,15 +569,16 @@ public record Point {
 
 ### Comparison with Other Languages
 
-| Language | Getter/Setter Syntax | Notes |
-|----------|---------------------|-------|
-| **RazorForge/Suflae** | `public private(set) var x: s32` | 10 valid combinations, hierarchy-based |
-| **Swift** | `public private(set) var x: Int` | Similar approach, inspiration |
-| **C#** | `public int X { get; private set; }` | Property syntax, verbose |
-| **Kotlin** | `var x: Int private set` | Similar but reversed order |
-| **Rust** | Separate getter/setter methods | No built-in syntax |
+| Language              | Getter/Setter Syntax                 | Notes                                  |
+|-----------------------|--------------------------------------|----------------------------------------|
+| **RazorForge/Suflae** | `public private(set) var x: s32`     | 10 valid combinations, hierarchy-based |
+| **Swift**             | `public private(set) var x: Int`     | Similar approach, inspiration          |
+| **C#**                | `public int X { get; private set; }` | Property syntax, verbose               |
+| **Kotlin**            | `var x: Int private set`             | Similar but reversed order             |
+| **Rust**              | Separate getter/setter methods       | No built-in syntax                     |
 
-**Key Difference:** RazorForge/Suflae's `family` access level (inheritor-declaration-scoped) provides more granular control than traditional "protected" modifiers.
+**Key Difference:** RazorForge/Suflae's `family` access level (inheritor-declaration-scoped) provides more granular
+control than traditional "protected" modifiers.
 
 ---
 
@@ -713,12 +720,12 @@ routine Dict.internal_rehash<K, V>() {
 
 ## Comparison with Other Languages
 
-| Concept        | RazorForge/Suflae                       | C#                                  | Rust         | Java              | C++         |
-|----------------|-----------------------------------------|-------------------------------------|--------------|-------------------|-------------|
-| File-only      | `private`                               | `private` (file in partial classes) | `pub(self)`  | —                 | —           |
-| Protected      | `family` (declaration-scoped)   | `protected`                         | —            | `protected`       | `protected` |
-| Module/Package | `local`                        | `internal`                          | `pub(crate)` | `package-private` | —           |
-| Public         | `public`                                | `public`                            | `pub`        | `public`          | `public`    |
+| Concept        | RazorForge/Suflae             | C#                                  | Rust         | Java              | C++         |
+|----------------|-------------------------------|-------------------------------------|--------------|-------------------|-------------|
+| File-only      | `private`                     | `private` (file in partial classes) | `pub(self)`  | —                 | —           |
+| Protected      | `family` (declaration-scoped) | `protected`                         | —            | `protected`       | `protected` |
+| Module/Package | `local`                       | `internal`                          | `pub(crate)` | `package-private` | —           |
+| Public         | `public`                      | `public`                            | `pub`        | `public`          | `public`    |
 
 **Key Difference:** RazorForge/Suflae's `family` is **declaration-scoped**, accessible only in files that
 declare an inheritor. Java/C#/C++ allow protected access on any instance, even in non-inheriting code.
@@ -750,6 +757,7 @@ routine List.push<T>(value: T):
 ```
 
 Same four levels, same semantics, different syntax. Note that:
+
 - Methods are declared outside the entity scope using `routine TypeName.method_name()` syntax
 - Methods are **public by default** - no need to specify `public` unless you want to be explicit
 
@@ -757,12 +765,12 @@ Same four levels, same semantics, different syntax. Note that:
 
 ## Summary
 
-| Access Level                  | Keyword          | Scope                            | Use Case                                  |
-|-------------------------------|------------------|----------------------------------|-------------------------------------------|
-| **File-only**                 | `private`        | This file only                   | Implementation details, internal state    |
-| **Inheritor declaration**     | `family` | Files declaring inheritors       | Protected members, type hierarchy         |
-| **Module-wide**               | `local` | Same namespace/module            | Multi-file organization, module internals |
-| **Global**                    | `public`         | Everywhere                       | Public API, exported functionality        |
+| Access Level              | Keyword   | Scope                      | Use Case                                  |
+|---------------------------|-----------|----------------------------|-------------------------------------------|
+| **File-only**             | `private` | This file only             | Implementation details, internal state    |
+| **Inheritor declaration** | `family`  | Files declaring inheritors | Protected members, type hierarchy         |
+| **Module-wide**           | `local`   | Same namespace/module      | Multi-file organization, module internals |
+| **Global**                | `public`  | Everywhere                 | Public API, exported functionality        |
 
 **Design Principles:**
 

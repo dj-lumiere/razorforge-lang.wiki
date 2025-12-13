@@ -881,11 +881,11 @@ for item in list.consume() {
 
 ### Single-threaded Permission Table
 
-| Token Type           | Permission | Yields        | Structure Modification     |
-|----------------------|------------|---------------|----------------------------|
-| `Viewed<List<T>>`    | R          | `Viewed<T>`   | ❌ Never                    |
+| Token Type           | Permission | Yields        | Structure Modification       |
+|----------------------|------------|---------------|------------------------------|
+| `Viewed<List<T>>`    | R          | `Viewed<T>`   | ❌ Never                      |
 | `Hijacked<List<T>>`  | RW         | `Hijacked<T>` | ❌ Never (tokens are borrows) |
-| `List<T>` (.consume) | RWS        | `T` (owned)   | ✅ Consuming - empties list |
+| `List<T>` (.consume) | RWS        | `T` (owned)   | ✅ Consuming - empties list   |
 
 **Note:** `Retained<T>` supports the same access patterns as owned entities:
 
@@ -907,7 +907,8 @@ viewing retained as v {
 
 ### Structure Modification and the `@structural` Attribute
 
-**Rule:** Structure modification is **banned for all tokens** (Viewed, Hijacked). Only owned containers can modify structure.
+**Rule:** Structure modification is **banned for all tokens** (Viewed, Hijacked). Only owned containers can modify
+structure.
 
 **The `@structural` Attribute**
 
@@ -984,8 +985,10 @@ for item in list.consume() {
 
 **Why this design:**
 
-1. **Ownership semantics** - `push(item)` transfers ownership of item into container. This is an ownership operation, not just mutation.
-2. **Tokens are borrows** - Viewed/Hijacked are temporary borrows for accessing elements, not for transferring ownership.
+1. **Ownership semantics** - `push(item)` transfers ownership of item into container. This is an ownership operation,
+   not just mutation.
+2. **Tokens are borrows** - Viewed/Hijacked are temporary borrows for accessing elements, not for transferring
+   ownership.
 3. **Consistency** - Same rules for single-threaded (Hijacked) and multi-threaded (Seized).
 4. **Direct field access works** - Inside entity methods, direct field access doesn't create tokens:
    ```razorforge

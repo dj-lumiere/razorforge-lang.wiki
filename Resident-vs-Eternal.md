@@ -2,29 +2,30 @@
 
 ## Overview
 
-Both RazorForge and Suflae provide mechanisms for **application-wide singleton state**, but with fundamentally different approaches that match each language's philosophy.
+Both RazorForge and Suflae provide mechanisms for **application-wide singleton state**, but with fundamentally different
+approaches that match each language's philosophy.
 
 ## The Scope Hierarchy
 
-| Scope Level | RazorForge | Suflae | Purpose |
-|------------|------------|--------|---------|
-| **Entity-scoped** | `common` | `common` | Shared by all instances of an entity |
-| **File-scoped** | `global` | `global` | Accessible within one file/module |
-| **App-scoped** | (Pattern) | `eternal` | Application singleton |
+| Scope Level       | RazorForge | Suflae    | Purpose                              |
+|-------------------|------------|-----------|--------------------------------------|
+| **Entity-scoped** | `common`   | `common`  | Shared by all instances of an entity |
+| **File-scoped**   | `global`   | `global`  | Accessible within one file/module    |
+| **App-scoped**    | (Pattern)  | `eternal` | Application singleton                |
 
 ## Quick Comparison
 
-| Aspect | RazorForge `resident` + `global` | Suflae `eternal` |
-|--------|----------------------------------|------------------|
-| **Keyword** | `resident` type + `global var` | `eternal TypeName:` |
-| **Declaration** | Any file | Start file only |
-| **Access Scope** | File-scoped (needs import) | Application-scoped (no import) |
-| **Thread Safety** | Manual (SBRM or Shared wrapper) | Automatic (actor model) |
-| **Size Constraint** | Fixed size (compile-time known) | Dynamic (can use List, Dict, etc.) |
-| **Memory Location** | Persistent or dynamic | GC heap (immortal generation) |
-| **Lifetime** | Program lifetime | Program lifetime (never GC'd) |
-| **Use Case** | Systems, embedded, hardware | Applications, services, web |
-| **Philosophy** | "Sharp" - explicit control | "Sweet" - automatic convenience |
+| Aspect              | RazorForge `resident` + `global` | Suflae `eternal`                   |
+|---------------------|----------------------------------|------------------------------------|
+| **Keyword**         | `resident` type + `global var`   | `eternal TypeName:`                |
+| **Declaration**     | Any file                         | Start file only                    |
+| **Access Scope**    | File-scoped (needs import)       | Application-scoped (no import)     |
+| **Thread Safety**   | Manual (SBRM or Shared wrapper)  | Automatic (actor model)            |
+| **Size Constraint** | Fixed size (compile-time known)  | Dynamic (can use List, Dict, etc.) |
+| **Memory Location** | Persistent or dynamic            | GC heap (immortal generation)      |
+| **Lifetime**        | Program lifetime                 | Program lifetime (never GC'd)      |
+| **Use Case**        | Systems, embedded, hardware      | Applications, services, web        |
+| **Philosophy**      | "Sharp" - explicit control       | "Sweet" - automatic convenience    |
 
 ## RazorForge Pattern: `resident` + `global`
 
@@ -49,6 +50,7 @@ global var APP_CORE = AppCore(
 ### Characteristics
 
 **Fixed Size Requirement:**
+
 ```razorforge
 resident AppCore {
     # ✅ OK - Fixed size types
@@ -63,6 +65,7 @@ resident AppCore {
 ```
 
 **File-Scoped Access:**
+
 ```razorforge
 # core.rf
 resident AppCore { ... }
@@ -79,6 +82,7 @@ routine handle_request() {
 ```
 
 **Manual Thread Safety:**
+
 ```razorforge
 # Single-threaded: Direct SBRM access
 global var APP_CORE = AppCore(...)
@@ -96,6 +100,7 @@ seizing MT_CORE as core {
 ```
 
 **Memory Behavior:**
+
 - Lives in `persistent` memory space (global section)
 - Fixed address (never moves)
 - No GC overhead
@@ -104,12 +109,14 @@ seizing MT_CORE as core {
 ### Use Cases
 
 Perfect for:
+
 - **Embedded systems** - No heap, fixed size required
 - **Hardware drivers** - Need stable addresses for memory-mapped I/O
 - **Real-time systems** - Predictable memory layout
 - **Systems programming** - Explicit control over memory
 
 Example:
+
 ```razorforge
 resident HardwareUART {
     tx_buffer: FixedList<u8, 256>
@@ -152,6 +159,7 @@ routine start():
 ### Characteristics
 
 **Dynamic Size Allowed:**
+
 ```suflae
 eternal AppCore:
     # ✅ All dynamic types allowed
@@ -162,6 +170,7 @@ eternal AppCore:
 ```
 
 **Application-Scoped Access:**
+
 ```suflae
 # start.sf
 eternal AppCore:
@@ -175,6 +184,7 @@ routine handle_request():
 ```
 
 **Automatic Thread Safety:**
+
 ```suflae
 eternal AppCore:
     counter: Integer = 0
@@ -189,6 +199,7 @@ show(AppCore.counter)  # Output: 100
 ```
 
 **Memory Behavior:**
+
 - Lives in GC heap (immortal generation)
 - Never garbage collected
 - Can move during compaction (not stable address)
@@ -197,12 +208,14 @@ show(AppCore.counter)  # Output: 100
 ### Use Cases
 
 Perfect for:
+
 - **Web applications** - Logger, config, metrics
 - **Service applications** - Global state, registries
 - **CLI tools** - Application context, shared caches
 - **Rapid development** - No manual thread safety
 
 Example:
+
 ```suflae
 eternal AppContext:
     logger: Logger
@@ -235,6 +248,7 @@ routine handle_user_request(user_id: Integer):
 ### Logger Singleton
 
 **RazorForge:**
+
 ```razorforge
 resident SystemLogger {
     buffer: FixedList<u8, 4096>  # Fixed size
@@ -263,6 +277,7 @@ routine log_event(msg: Text<letter8>) {
 ```
 
 **Suflae:**
+
 ```suflae
 eternal AppCore:
     logger: Logger
@@ -279,6 +294,7 @@ routine log_event(msg: Text):
 ### Metrics Tracking
 
 **RazorForge:**
+
 ```razorforge
 resident MetricsBuffer {
     counters: FixedDict<Text<letter32>, u64, 32>  # Max 32 metrics
@@ -299,6 +315,7 @@ routine increment_metric(name: Text<letter32>) {
 ```
 
 **Suflae:**
+
 ```suflae
 eternal Metrics:
     counters: Dict<Text, Integer> = Dict()  # Unlimited metrics
@@ -316,6 +333,7 @@ routine increment_metric(name: Text):
 ### RazorForge: "Make Programming Sharp Again"
 
 **Build it yourself with primitives:**
+
 ```razorforge
 # You choose:
 resident AppCore { ... }  # Type
@@ -325,12 +343,14 @@ hijacking APP_CORE as ... { } # Access method
 ```
 
 **Explicit control:**
+
 - Fixed size (you decide the limits)
 - SBRM (you control the scope)
 - Manual thread safety (you choose the policy)
 - Import required (explicit dependencies)
 
 **Benefits:**
+
 - Full control over memory layout
 - Predictable performance
 - Works on bare metal
@@ -339,6 +359,7 @@ hijacking APP_CORE as ... { } # Access method
 ### Suflae: "Make Programming Sweet Again"
 
 **Common patterns are built-in:**
+
 ```suflae
 # Language provides:
 eternal AppCore:        # Type + scope + singleton
@@ -348,12 +369,14 @@ eternal AppCore:        # Type + scope + singleton
 ```
 
 **Automatic convenience:**
+
 - Dynamic size (no artificial limits)
 - Actor model (automatic serialization)
 - Built-in thread safety (no manual locking)
 - No imports (accessible everywhere)
 
 **Benefits:**
+
 - Rapid development
 - Less boilerplate
 - Fewer bugs (automatic safety)
@@ -404,12 +427,14 @@ Despite the differences, the **concept** is the same: **application-wide singlet
 Both approaches solve the same problem (application singletons) in ways that match their language's philosophy:
 
 **RazorForge:**
+
 - Explicit primitives (`resident`, `global`, SBRM)
 - Manual composition
 - Maximum control
 - Systems programming focus
 
 **Suflae:**
+
 - Built-in feature (`eternal`)
 - Automatic safety
 - Rapid development

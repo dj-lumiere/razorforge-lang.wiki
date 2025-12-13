@@ -480,7 +480,9 @@ All fixed collections are `resident` types designed for:
 - Predictable memory usage (no heap allocation for globals)
 - Cache-friendly code with known memory layout
 
-**[See Collections documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview)**
+*
+*[See Collections documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview)
+**
 
 ---
 
