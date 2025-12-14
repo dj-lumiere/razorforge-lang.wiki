@@ -481,6 +481,7 @@ All fixed collections are `resident` types designed for:
 - Cache-friendly code with known memory layout
 
 *
+
 *[See Collections documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections#fixed-collections-overview)
 **
 

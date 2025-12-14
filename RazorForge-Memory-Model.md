@@ -776,12 +776,12 @@ routine process(list: Viewed<List<Counter>>) {
 
 ### Benefits
 
-**1. Single API** - No need for separate `get`/`get_mut` methods. 
-**2. Clear semantics** - Compiler enforces which methods work with which tokens. 
-**3. No viral annotations** - Methods don't need `mutates` or `const` keywords. 
-**4. Compile-time safe** - Errors caught at call site, not runtime. 
-**5. Performance** - Analysis is ~5-10% compile time, comparable to type inference. 
-**6. Natural code** - Write methods normally, compiler figures out mutation. 
+**1. Single API** - No need for separate `get`/`get_mut` methods.
+**2. Clear semantics** - Compiler enforces which methods work with which tokens.
+**3. No viral annotations** - Methods don't need `mutates` or `const` keywords.
+**4. Compile-time safe** - Errors caught at call site, not runtime.
+**5. Performance** - Analysis is ~5-10% compile time, comparable to type inference.
+**6. Natural code** - Write methods normally, compiler figures out mutation.
 
 ### Implementation Details
 

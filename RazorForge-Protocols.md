@@ -73,10 +73,12 @@ routine Circle.bounds() -> Rectangle {
 To respect RazorForge's 80-character line limit, protocols follow this pattern:
 
 **Inside the protocol block:**
+
 - Field declarations (short)
 - Abstract method signatures (no body)
 
 **Outside the protocol block:**
+
 - Complex default implementations (saves indentation)
 
 ```razorforge
@@ -110,10 +112,10 @@ routine Container<T>.is_full(me) -> bool {
 
 RazorForge uses lowercase `me` for instances and capitalized `Me` for type references:
 
-| Keyword | Meaning                                   | Usage                        |
-|---------|-------------------------------------------|------------------------------|
-| `me`    | The current instance (like `this`/`self`) | Accessing fields: `me.name`  |
-| `Me`    | The implementing type (like `Self`)       | Type signatures: `-> Me`     |
+| Keyword | Meaning                                   | Usage                       |
+|---------|-------------------------------------------|-----------------------------|
+| `me`    | The current instance (like `this`/`self`) | Accessing fields: `me.name` |
+| `Me`    | The implementing type (like `Self`)       | Type signatures: `-> Me`    |
 
 ```razorforge
 protocol Clonable {
@@ -158,11 +160,11 @@ Protocol methods must declare their **mutation category** using annotations. Thi
 
 ### The Three Categories
 
-| Annotation   | Meaning                                    | Token Requirement       |
-|--------------|--------------------------------------------|-------------------------|
-| `@readonly`  | Read-only access, doesn't mutate `me`      | Works with `Viewed<T>`  |
-| `@writable`  | Mutates in-place within existing memory    | Requires `Hijacked<T>`  |
-| (no annotation) | **Structural** - modifies memory allocation | Requires ownership      |
+| Annotation      | Meaning                                     | Token Requirement      |
+|-----------------|---------------------------------------------|------------------------|
+| `@readonly`     | Read-only access, doesn't mutate `me`       | Works with `Viewed<T>` |
+| `@writable`     | Mutates in-place within existing memory     | Requires `Hijacked<T>` |
+| (no annotation) | **Structural** - modifies memory allocation | Requires ownership     |
 
 **Default:** Methods without an annotation default to **structural** (most restrictive, safest).
 
@@ -186,6 +188,7 @@ protocol Container<T> {
 ```
 
 **Why default to structural:**
+
 - **Safe by default** - most restrictive unless explicitly relaxed
 - **Minimal annotation** - most container methods are structural
 - **Forces consideration** - must explicitly mark as `@readonly` or `@writable`
@@ -844,6 +847,7 @@ routine BlogPost.tags() -> List<Text> {
 ## Summary
 
 **Protocols provide:**
+
 - ✅ Interface contracts (abstract methods)
 - ✅ Mixin behavior (fields + default implementations)
 - ✅ Type constraints for generics
@@ -851,6 +855,7 @@ routine BlogPost.tags() -> List<Text> {
 - ✅ Code reuse through default implementations
 
 **Pattern:**
+
 - Fields + abstract signatures inside protocol block
 - Default implementations outside protocol block (saves indentation)
 - Implementations inherit fields and can override defaults
