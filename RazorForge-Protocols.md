@@ -3,149 +3,401 @@
 ## Overview
 
 A `protocol` in RazorForge defines a **contract** that types can implement. Protocols are similar to interfaces in
-Java/C# or traits in Rust, providing compile-time polymorphism and type constraints.
+Java/C# or traits in Rust, but with an important distinction: **protocols can provide both state (fields) and behavior
+(methods)**, making them more like mixins.
 
 ## The "Why" of Protocols
 
 Use a `protocol` when you need:
 
 - A shared interface across different types (`record`, `entity`, `resident`)
+- Reusable state and behavior (mixin pattern)
 - Generic constraints (e.g., `T follows Hashable`)
 - Polymorphic behavior without inheritance
 - Compile-time type safety with duck typing benefits
 
-## The Contract Analogy
+## The Contract + Mixin Analogy
 
-Think of a `protocol` as a **contract**:
+Think of a `protocol` as both a **contract** and a **mixin**:
 
-- It defines what methods a type must provide
+- **Contract:** Defines what methods a type must provide (abstract methods)
+- **Mixin:** Provides reusable state (fields) and default behavior (default implementations)
 - Types sign the contract by using `follows`
 - The compiler enforces the contract
-- Multiple types can fulfill the same contract
+- Multiple types can fulfill the same contract and inherit the same behavior
 
 ## Basic Syntax
 
 ```razorforge
 # Define a protocol
 protocol Drawable {
+    # Abstract method - must be implemented
+    @readonly
     routine draw() -> None
+
+    @readonly
     routine bounds() -> Rectangle
 }
 
 # Implement the protocol
 record Circle follows Drawable {
-    center: Point,
+    center: Point
     radius: f32
+}
 
-    routine draw() -> None {
-        # Drawing implementation
-    }
+# Methods implemented outside (standard RazorForge pattern)
+@readonly
+routine Circle.draw() {
+    # Drawing implementation
+}
 
-    routine bounds() -> Rectangle {
-        # Calculate bounding box
-    }
+@readonly
+routine Circle.bounds() -> Rectangle {
+    # Calculate bounding box
 }
 ```
 
 ## Key Rules
 
-* A `protocol` defines method signatures without implementation
+* A `protocol` defines fields and method signatures
+* Abstract methods have no body (must be implemented)
+* Default methods have a body (can be overridden)
 * Types implement protocols using the `follows` keyword
 * A type can follow multiple protocols: `record Foo follows A, B, C { }`
-* Protocols can require both instance methods and common methods
-* The compiler verifies all protocol methods are implemented
+* The compiler verifies all abstract protocol methods are implemented
 * Protocols work with **user-defined types**: `record`, `entity`, `resident`
-* **`choice` and `variant` do NOT implement protocols** - they have compiler-provided built-in methods instead
+* **`variant` does NOT implement protocols** – they have compiler-provided built-in methods instead
 
-## `me` vs `MyType`
+## Structure: Fields Inside, Implementations Outside
 
-RazorForge distinguishes between the instance and its type:
+To respect RazorForge's 80-character line limit, protocols follow this pattern:
 
-| Keyword  | Meaning                                      | Usage                        |
-|----------|----------------------------------------------|------------------------------|
-| `me`     | The current instance (like `this`/`self`)    | Accessing fields: `me.name`  |
-| `MyType` | The type of `me` (like `Self` in Rust/Swift) | Type signatures: `-> MyType` |
+**Inside the protocol block:**
+- Field declarations (short)
+- Abstract method signatures (no body)
+
+**Outside the protocol block:**
+- Complex default implementations (saves indentation)
 
 ```razorforge
-protocol Clonable {
-    # MyType refers to the implementing type
-    routine clone() -> MyType
+protocol Container<T> {
+    # Fields - provide state
+    public private(set) var count: uaddr
+    public private(set) var capacity: uaddr
+
+    # Abstract - no body, must implement
+    @readonly
+    routine get!(me, index: uaddr) -> T
+
+    routine push(me, value: T)
 }
 
-protocol Comparable {
-    # MyType in parameter means "same type as me"
-    routine compare_to(other: MyType) -> s32
+# Complex default - outside to save indentation
+@readonly
+routine Container<T>.is_empty(me) -> bool {
+    return me.count == 0
 }
 
-record Point follows Clonable, Comparable {
-    x: f32, y: f32
-
-    # MyType becomes Point when implemented
-    routine clone() -> Point {
-        return Point(x: me.x, y: me.y)
-    }
-
-    routine compare_to(other: Point) -> s32 {
-        # Compare by distance from origin
-        let my_dist = me.x * me.x + me.y * me.y
-        let other_dist = other.x * other.x + other.y * other.y
-        return s32(my_dist - other_dist)
-    }
+@readonly
+routine Container<T>.is_full(me) -> bool {
+    return me.count >= me.capacity
 }
 ```
 
-**Important:** Use `MyType` in protocol signatures where the implementing type should appear. The compiler substitutes
+---
+
+## `me` vs `Me`
+
+RazorForge uses lowercase `me` for instances and capitalized `Me` for type references:
+
+| Keyword | Meaning                                   | Usage                        |
+|---------|-------------------------------------------|------------------------------|
+| `me`    | The current instance (like `this`/`self`) | Accessing fields: `me.name`  |
+| `Me`    | The implementing type (like `Self`)       | Type signatures: `-> Me`     |
+
+```razorforge
+protocol Clonable {
+    # Me refers to the implementing type
+    @readonly
+    routine clone(me) -> Me
+}
+
+protocol Comparable {
+    # Me in parameter means "same type as me"
+    @readonly
+    routine compare_to(me, other: Me) -> s32
+}
+
+record Point follows Clonable, Comparable {
+    x: f32,
+    y: f32
+}
+
+# Me becomes Point when implemented
+@readonly
+routine Point.clone() -> Point {
+    return Point(x: me.x, y: me.y)
+}
+
+@readonly
+routine Point.compare_to(other: Point) -> s32 {
+    let my_dist = me.x * me.x + me.y * me.y
+    let other_dist = other.x * other.x + other.y * other.y
+    return s32(my_dist - other_dist)
+}
+```
+
+**Important:** Use `Me` in protocol signatures where the implementing type should appear. The compiler substitutes
 the actual type when a concrete type implements the protocol.
+
+---
+
+## Mutation Annotations
+
+Protocol methods must declare their **mutation category** using annotations. This is part of the contract.
+
+### The Three Categories
+
+| Annotation   | Meaning                                    | Token Requirement       |
+|--------------|--------------------------------------------|-------------------------|
+| `@readonly`  | Read-only access, doesn't mutate `me`      | Works with `Viewed<T>`  |
+| `@writable`  | Mutates in-place within existing memory    | Requires `Hijacked<T>`  |
+| (no annotation) | **Structural** - modifies memory allocation | Requires ownership      |
+
+**Default:** Methods without an annotation default to **structural** (most restrictive, safest).
+
+```razorforge
+protocol Container<T> {
+    # Read-only - can be called on any token
+    @readonly
+    routine count(me) -> uaddr
+
+    @readonly
+    routine get!(me, index: uaddr) -> T
+
+    # Writable - requires Hijacked<T> token
+    @writable
+    routine swap(me, i: uaddr, j: uaddr)
+
+    # Structural (default) - requires ownership
+    routine push(me, value: T)   # No annotation = structural
+    routine pop!(me) -> T        # No annotation = structural
+}
+```
+
+**Why default to structural:**
+- **Safe by default** - most restrictive unless explicitly relaxed
+- **Minimal annotation** - most container methods are structural
+- **Forces consideration** - must explicitly mark as `@readonly` or `@writable`
+
+See [RazorForge Memory Model](RazorForge-Memory-Model.md) for details on the token system.
+
+---
 
 ## Protocol Methods
 
 ### Instance Methods
 
-Methods that operate on an instance of the type:
+Methods that operate on an instance of the type (have `me` parameter):
 
 ```razorforge
 protocol Describable {
-    # Instance method - requires 'me'
-    routine describe() -> Text
+    # Instance method - has 'me'
+    @readonly
+    routine describe(me) -> Text
 }
 
 record Person follows Describable {
     name: Text,
     age: s32
+}
 
-    routine describe() -> Text {
-        return f"{me.name} is {me.age} years old"
-    }
+@readonly
+routine Person.describe() -> Text {
+    return "#{me.name} is #{me.age} years old"
 }
 ```
 
-### Common Methods
+### Type-Level Methods
 
-Static methods associated with the type:
+Type-level methods (like static methods) use `Me` as the receiver:
 
 ```razorforge
 protocol Parseable {
-    # Common method - no 'me', acts like static method
-    common routine parse(input: Text) -> Result<me>
+    # Type-level method - Me as receiver
+    routine Me.parse(input: Text) -> Maybe<Me>
+
+    # Type-level with default
+    routine Me.__create__() -> Me
 }
 
 record Point follows Parseable {
     x: f32,
     y: f32
+}
 
-    common routine parse(input: Text) -> Result<Point> {
-        # Parse "x,y" format
-        let parts = input.split(",")
-        unless parts.length() == 2 {
-            return Error("Invalid format")
-        }
-        return Point(
-            x: parts[0].f32()?,
-            y: parts[1].f32()?
-        )
+# Implementation uses concrete type
+routine Point.parse(input: Text) -> Maybe<Point> {
+    let parts = input.split(",")
+    if parts.count() != 2 {
+        return None
     }
+    return Point(
+        x: parts[0].to_f32()?,
+        y: parts[1].to_f32()?
+    )
+}
+
+routine Point.__create__() -> Point {
+    return Point(x: 0.0, y: 0.0)
 }
 ```
+
+**Note:** Type-level methods have no `me` instance, so mutation annotations don't apply.
+
+---
+
+## Protocol Fields (Mixins)
+
+Protocols can provide **state** through fields. Types implementing the protocol inherit these fields:
+
+```razorforge
+protocol Cached<T> {
+    # Protocol provides cache state
+    private var _cache: Dict<Text, T>?
+    private var _cache_hits: uaddr
+    private var _cache_misses: uaddr
+
+    # Abstract - must implement
+    @readonly
+    routine compute_value(me, key: Text) -> T
+}
+
+# Default implementation outside (uses protocol fields)
+@readonly
+routine Cached<T>.get_cached(me, key: Text) -> T {
+    when me._cache {
+        is None => {
+            me._cache = Dict()
+            let value = me.compute_value(key)
+            me._cache.insert(key, value)
+            me._cache_misses += 1
+            return value
+        }
+        else cache => {
+            when cache.get(key) {
+                is None => {
+                    let value = me.compute_value(key)
+                    cache.insert(key, value)
+                    me._cache_misses += 1
+                    return value
+                }
+                else hit => {
+                    me._cache_hits += 1
+                    return hit
+                }
+            }
+        }
+    }
+}
+
+@readonly
+routine Cached<T>.cache_stats(me) -> (uaddr, uaddr) {
+    return (me._cache_hits, me._cache_misses)
+}
+
+# Using the protocol
+entity ExpensiveCalculator follows Cached<f64> {
+    # Calculator's own fields
+    var precision: s32
+
+    # Inherits from Cached<f64>:
+    # - private var _cache: Dict<Text, f64>?
+    # - private var _cache_hits: uaddr
+    # - private var _cache_misses: uaddr
+}
+
+# Only need to implement compute_value
+@readonly
+routine ExpensiveCalculator.compute_value(key: Text) -> f64 {
+    # Expensive computation here
+}
+
+# Automatically inherits get_cached() and cache_stats()!
+```
+
+---
+
+## Default Implementations
+
+Default implementations provide reusable behavior. They go **outside** the protocol block to save indentation:
+
+```razorforge
+protocol Container<T> {
+    private var _count: uaddr
+
+    # Abstract - must implement
+    @readonly
+    routine get!(me, index: uaddr) -> T
+
+    routine push(me, value: T)
+}
+
+# Default implementations outside (saves 4 spaces of indentation!)
+@readonly
+routine Container<T>.count(me) -> uaddr {
+    return me._count
+}
+
+@readonly
+routine Container<T>.is_empty(me) -> bool {
+    return me._count == 0
+}
+
+@readonly
+routine Container<T>.first(me) -> Maybe<T> {
+    if me._count > 0 {
+        return me.get!(0)
+    }
+    return None
+}
+
+@readonly
+routine Container<T>.last(me) -> Maybe<T> {
+    if me._count > 0 {
+        return me.get!(me._count - 1)
+    }
+    return None
+}
+```
+
+**Implementations can override defaults:**
+
+```razorforge
+entity List<T> follows Container<T> {
+    private var _buffer: DynamicSlice
+    # Inherits: private var _count: uaddr
+}
+
+# Must implement abstract methods
+@readonly
+routine List<T>.get!(index: uaddr) -> T {
+    return me._buffer.read_as<T>(offset: index)
+}
+
+routine List<T>.push(value: T) {
+    # Implementation
+}
+
+# Inherits count(), is_empty(), first(), last()
+# Can optionally override for efficiency:
+@readonly
+routine List<T>.is_empty() -> bool {
+    return me._count == 0  # Same as default, but explicit
+}
+```
+
+---
 
 ## Multiple Protocols
 
@@ -153,40 +405,51 @@ Types can implement multiple protocols:
 
 ```razorforge
 protocol Drawable {
-    routine draw() -> None
+    @readonly
+    routine draw(me) -> None
 }
 
 protocol Collidable {
-    routine collides_with(other: me) -> bool
-    routine bounds() -> Rectangle
+    @readonly
+    routine collides_with(me, other: Me) -> bool
+
+    @readonly
+    routine bounds(me) -> Rectangle
 }
 
 protocol Updateable {
-    routine update(delta_time: f32) -> None
+    @writable
+    routine update(me, delta_time: f32) -> None
 }
 
 entity Sprite follows Drawable, Collidable, Updateable {
     position: Point,
     texture: Texture,
     size: Point
+}
 
-    routine draw() -> None {
-        # Render sprite
-    }
+@readonly
+routine Sprite.draw() -> None {
+    # Render sprite
+}
 
-    routine collides_with(other: Sprite) -> bool {
-        # Collision detection
-    }
+@readonly
+routine Sprite.collides_with(other: Sprite) -> bool {
+    # Collision detection
+}
 
-    routine bounds() -> Rectangle {
-        return Rectangle(me.position, me.size)
-    }
+@readonly
+routine Sprite.bounds() -> Rectangle {
+    return Rectangle(me.position, me.size)
+}
 
-    routine update(delta_time: f32) -> None {
-        # Update logic
-    }
+@writable
+routine Sprite.update(delta_time: f32) -> None {
+    # Update logic
 }
 ```
+
+---
 
 ## Generic Constraints
 
@@ -194,17 +457,18 @@ Protocols are commonly used to constrain generic type parameters:
 
 ```razorforge
 protocol Comparable {
-    routine compare_to(other: me) -> s32
+    @readonly
+    routine compare_to(me, other: Me) -> s32
 }
 
 # Generic function constrained by protocol
-routine find_max<T follows Comparable>(items: List<T>) -> T? {
-    unless items.length() > 0 {
-        absent
+routine find_max<T follows Comparable>(items: List<T>) -> Maybe<T> {
+    if items.count() == 0 {
+        return None
     }
 
-    var max = items[0]
-    for item in items {
+    var max = items.get!(0)
+    for item in items.view() {
         if item.compare_to(max) > 0 {
             max = item
         }
@@ -215,17 +479,20 @@ routine find_max<T follows Comparable>(items: List<T>) -> T? {
 # Usage
 record Score follows Comparable {
     value: s32
+}
 
-    routine compare_to(other: Score) -> s32 {
-        return me.value - other.value
-    }
+@readonly
+routine Score.compare_to(other: Score) -> s32 {
+    return me.value - other.value
 }
 
 let scores = List<Score>()
-scores.append(Score(value: 100))
-scores.append(Score(value: 200))
+scores.push(Score(value: 100))
+scores.push(Score(value: 200))
 let highest = find_max(scores)  # Returns Score(value: 200)
 ```
+
+---
 
 ## Built-in Protocols
 
@@ -237,7 +504,8 @@ For types that can be hashed (used as dictionary keys):
 
 ```razorforge
 protocol Hashable {
-    routine hash() -> u64
+    @readonly
+    routine hash(me) -> u64
 }
 
 # Records automatically implement Hashable if all fields are hashable
@@ -250,10 +518,11 @@ record Point {
 # Manual implementation
 record CustomKey follows Hashable {
     id: Text
+}
 
-    routine hash() -> u64 {
-        return me.id.hash()
-    }
+@readonly
+routine CustomKey.hash() -> u64 {
+    return me.id.hash()
 }
 ```
 
@@ -263,7 +532,8 @@ For types that can be ordered:
 
 ```razorforge
 protocol Comparable {
-    routine compare_to(other: me) -> s32
+    @readonly
+    routine compare_to(me, other: Me) -> s32
     # Returns: negative if less, 0 if equal, positive if greater
 }
 
@@ -271,16 +541,17 @@ record Version follows Comparable {
     major: s32,
     minor: s32,
     patch: s32
+}
 
-    routine compare_to(other: Version) -> s32 {
-        if me.major != other.major {
-            return me.major - other.major
-        }
-        if me.minor != other.minor {
-            return me.minor - other.minor
-        }
-        return me.patch - other.patch
+@readonly
+routine Version.compare_to(other: Version) -> s32 {
+    if me.major != other.major {
+        return me.major - other.major
     }
+    if me.minor != other.minor {
+        return me.minor - other.minor
+    }
+    return me.patch - other.patch
 }
 ```
 
@@ -290,26 +561,28 @@ For custom error types (see [RazorForge Error Handling](RazorForge-Error-Handlin
 
 ```razorforge
 protocol Crashable {
-    routine crash_message() -> Text
+    @readonly
+    routine crash_message(me) -> Text
 }
 
 record ValidationError follows Crashable {
     field_name: Text,
     reason: Text
-
-    routine crash_message() -> Text {
-        return f"Validation failed for {me.field_name}: {me.reason}"
-    }
 }
 
-routine validate_email(email: Text) -> Result<Text> {
-    unless email.contains("@") {
-        return Error(ValidationError(
+@readonly
+routine ValidationError.crash_message() -> Text {
+    return "Validation failed for #{me.field_name}: #{me.reason}"
+}
+
+routine validate_email(email: Text) -> Outcome<Text> {
+    if not email.contains("@") {
+        return Failure(ValidationError(
             field_name: "email",
             reason: "Missing @ symbol"
         ))
     }
-    return email
+    return Success(email)
 }
 ```
 
@@ -319,8 +592,11 @@ For types that can be converted to text:
 
 ```razorforge
 protocol Displayable {
-    routine to_text() -> Text
-    routine to_debug() -> Text
+    @readonly
+    routine to_text(me) -> Text
+
+    @readonly
+    routine to_debug(me) -> Text
 }
 
 # Most types automatically implement Displayable
@@ -329,16 +605,21 @@ record User follows Displayable {
     id: u64,
     name: Text,
     email: Text
+}
 
-    routine to_text() -> Text {
-        return f"{me.name} ({me.email})"
-    }
+@readonly
+routine User.to_text() -> Text {
+    return "#{me.name} (#{me.email})"
+}
 
-    routine to_debug() -> Text {
-        return f"User {{ id: {me.id}, name: \"{me.name}\", email: \"{me.email}\" }}"
-    }
+@readonly
+routine User.to_debug() -> Text {
+    return "User { id: #{me.id}, name: \"#{me.name}\", " +
+           "email: \"#{me.email}\" }"
 }
 ```
+
+---
 
 ## Protocol Inheritance
 
@@ -346,72 +627,88 @@ Protocols can extend other protocols:
 
 ```razorforge
 protocol Printable {
-    routine to_text() -> Text
+    @readonly
+    routine to_text(me) -> Text
 }
 
 protocol DetailedPrintable follows Printable {
-    routine to_debug() -> Text
-    routine to_json() -> Text
+    @readonly
+    routine to_debug(me) -> Text
+
+    @readonly
+    routine to_json(me) -> Text
     # Also requires to_text() from Printable
 }
 
 record Article follows DetailedPrintable {
     title: Text,
     content: Text
+}
 
-    routine to_text() -> Text {
-        return me.title
-    }
+@readonly
+routine Article.to_text() -> Text {
+    return me.title
+}
 
-    routine to_debug() -> Text {
-        return f"Article {{ title: \"{me.title}\", content_length: {me.content.length()} }}"
-    }
+@readonly
+routine Article.to_debug() -> Text {
+    return "Article { title: \"#{me.title}\", " +
+           "content_length: #{me.content.length()} }"
+}
 
-    routine to_json() -> Text {
-        return f"{{\"title\": \"{me.title}\", \"content\": \"{me.content}\"}}"
-    }
+@readonly
+routine Article.to_json() -> Text {
+    return "{\"title\": \"#{me.title}\", " +
+           "\"content\": \"#{me.content}\"}"
 }
 ```
 
+---
+
 ## Protocols with Error Handling
 
-Protocols integrate seamlessly with `Result<T>` for error handling:
+Protocols integrate seamlessly with `Outcome<T>` for error handling:
 
 ```razorforge
 protocol Serializable {
-    common routine check_deserialize(data: Text) -> Result<me>
-    routine check_serialize() -> Result<Text>
+    routine Me.try_deserialize(data: Text) -> Outcome<Me>
+
+    @readonly
+    routine try_serialize(me) -> Outcome<Text>
 }
 
 record Config follows Serializable {
     host: Text,
     port: s32
+}
 
-    common routine check_deserialize(data: Text) -> Result<Config> {
-        # Parse JSON-like format
-        let parts = data.split(",")
-        unless parts.length() == 2 {
-            return Error("Invalid config format")
-        }
-
-        let host = parts[0]
-        let port = parts[1].s32()?
-
-        return Config(host: host, port: port)
+routine Config.try_deserialize(data: Text) -> Outcome<Config> {
+    let parts = data.split(",")
+    if parts.count() != 2 {
+        return Failure("Invalid config format")
     }
 
-    routine check_serialize() -> Result<Text> {
-        return f"{me.host},{me.port}"
+    let host = parts[0]
+    when parts[1].to_s32() {
+        is None => return Failure("Invalid port number")
+        else port => return Success(Config(host: host, port: port))
     }
+}
+
+@readonly
+routine Config.try_serialize() -> Outcome<Text> {
+    return Success("#{me.host},#{me.port}")
 }
 
 # Usage with error propagation
-routine load_config(path: Text) -> Result<Config> {
-    let data = check_read_file(path)?
-    let config = Config.check_deserialize(data)?
-    return config
+routine load_config(path: Text) -> Outcome<Config> {
+    let data = try_read_file(path)?
+    let config = Config.try_deserialize(data)?
+    return Success(config)
 }
 ```
+
+---
 
 ## Protocols with All Type Categories
 
@@ -421,16 +718,18 @@ Protocols work with all RazorForge types:
 
 ```razorforge
 protocol Transformable {
-    routine scale(factor: f32) -> me
+    @readonly
+    routine scale(me, factor: f32) -> Me
 }
 
 record Point follows Transformable {
     x: f32,
     y: f32
+}
 
-    routine scale(factor: f32) -> Point {
-        return Point(x: me.x * factor, y: me.y * factor)
-    }
+@readonly
+routine Point.scale(factor: f32) -> Point {
+    return Point(x: me.x * factor, y: me.y * factor)
 }
 ```
 
@@ -438,24 +737,24 @@ record Point follows Transformable {
 
 ```razorforge
 protocol Saveable {
-    routine check_save() -> Result<None>
-    routine check_load() -> Result<None>
+    routine try_save(me) -> Outcome<None>
+    routine try_load(me) -> Outcome<None>
 }
 
 entity Document follows Saveable {
     path: Text,
     content: Text
+}
 
-    routine check_save() -> Result<None> {
-        check_write_file(me.path, me.content)?
-        absent
-    }
+routine Document.try_save() -> Outcome<None> {
+    try_write_file(me.path, me.content)?
+    return Success(None)
+}
 
-    routine check_load() -> Result<None> {
-        let content = check_read_file(me.path)?
-        me.content = content
-        absent
-    }
+routine Document.try_load() -> Outcome<None> {
+    let content = try_read_file(me.path)?
+    me.content = content
+    return Success(None)
 }
 ```
 
@@ -463,23 +762,28 @@ entity Document follows Saveable {
 
 ```razorforge
 protocol Logger {
-    routine log(message: Text) -> None
-    routine flush() -> None
+    @writable
+    routine log(me, message: Text) -> None
+
+    routine flush(me) -> None
 }
 
 resident SystemLogger follows Logger {
     buffer: FixedTextBuffer<letter8, 4096>,
     write_pos: u32
+}
 
-    routine log(message: Text) -> None {
-        # Append to buffer
-    }
+@writable
+routine SystemLogger.log(message: Text) -> None {
+    # Append to buffer
+}
 
-    routine flush() -> None {
-        # Flush to output
-    }
+routine SystemLogger.flush() -> None {
+    # Flush to output
 }
 ```
+
+---
 
 ## Advanced: Protocol Composition
 
@@ -487,51 +791,75 @@ Combine multiple protocols for rich interfaces:
 
 ```razorforge
 protocol Identifiable {
-    routine id() -> u64
+    @readonly
+    routine id(me) -> u64
 }
 
 protocol Timestamped {
-    routine created_at() -> DateTime
-    routine updated_at() -> DateTime
+    @readonly
+    routine created_at(me) -> DateTime
+
+    @readonly
+    routine updated_at(me) -> DateTime
 }
 
 protocol Taggable {
-    routine tags() -> List<Text>
+    @readonly
+    routine tags(me) -> List<Text>
 }
 
 # Compose multiple protocols
-entity BlogPost follows Identifiable, Timestamped, Taggable, Serializable {
+entity BlogPost follows Identifiable, Timestamped, Taggable {
     post_id: u64,
     title: Text,
     content: Text,
     created: DateTime,
     updated: DateTime,
     tag_list: List<Text>
+}
 
-    routine id() -> u64 {
-        return me.post_id
-    }
+@readonly
+routine BlogPost.id() -> u64 {
+    return me.post_id
+}
 
-    routine created_at() -> DateTime {
-        return me.created
-    }
+@readonly
+routine BlogPost.created_at() -> DateTime {
+    return me.created
+}
 
-    routine updated_at() -> DateTime {
-        return me.updated
-    }
+@readonly
+routine BlogPost.updated_at() -> DateTime {
+    return me.updated
+}
 
-    routine tags() -> List<Text> {
-        return me.tag_list
-    }
-
-    # ... Serializable implementation
+@readonly
+routine BlogPost.tags() -> List<Text> {
+    return me.tag_list
 }
 ```
 
-## See Also
+---
 
+## Summary
+
+**Protocols provide:**
+- ✅ Interface contracts (abstract methods)
+- ✅ Mixin behavior (fields + default implementations)
+- ✅ Type constraints for generics
+- ✅ Mutation safety annotations (`@readonly`, `@writable`, structural)
+- ✅ Code reuse through default implementations
+
+**Pattern:**
+- Fields + abstract signatures inside protocol block
+- Default implementations outside protocol block (saves indentation)
+- Implementations inherit fields and can override defaults
+
+**See Also:**
+
+- [RazorForge Memory Model](RazorForge-Memory-Model.md) - Token system and mutation categories
 - [RazorForge Generics](Generics.md) - Generic types and constraints
-- [RazorForge Error Handling](RazorForge-Error-Handling.md) - `Crashable` protocol and `Result<T>`
+- [RazorForge Error Handling](RazorForge-Error-Handling.md) - `Crashable` protocol and `Outcome<T>`
 - [RazorForge Data Types](RazorForge-Data-Types.md) - Overview of the type system
 - [RazorForge Records](RazorForge-Records.md) - Value types
 - [RazorForge Entities](RazorForge-Entities.md) - Reference types

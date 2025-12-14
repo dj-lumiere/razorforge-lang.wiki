@@ -905,66 +905,95 @@ viewing retained as v {
 }
 ```
 
-### Structure Modification and the `@structural` Attribute
+### Structure Modification and Structural Inference
 
 **Rule:** Structure modification is **banned for all tokens** (Viewed, Hijacked). Only owned containers can modify
 structure.
 
-**The `@structural` Attribute**
+**Automatic Structural Inference**
 
-Methods that modify container structure must be marked with `@structural`:
+The compiler automatically infers which methods perform structural modifications by analyzing whether they modify
+`DynamicSlice` control structures. No manual annotations needed.
+
+**Base case:** A method is structural if it modifies the `DynamicSlice` metadata (pointer, size, capacity) rather than
+just writing data within the existing allocation.
 
 ```razorforge
 entity List<T> {
-    private var _buffer: DynamicSlice
+    private var _buffer: DynamicSlice  # The key: heap allocation control structure
     private var _count: uaddr
 }
 
-# Structural methods - marked with @structural
-@structural
+# Compiler infers: STRUCTURAL (modifies _buffer control structure)
 routine List<T>.push(value: T) {
-    # Adds element, changes container size
+    # Potentially resizes _buffer, changes _count
+    # Modifies DynamicSlice metadata → structural
 }
 
-@structural
+# Compiler infers: STRUCTURAL (modifies _buffer control structure)
 routine List<T>.pop!() -> T {
-    # Removes element, changes container size
+    # Removes element, changes _count, potentially shrinks _buffer
+    # Modifies DynamicSlice metadata → structural
 }
 
-@structural
+# Compiler infers: STRUCTURAL (modifies _buffer control structure)
 routine List<T>.remove(index: uaddr) -> T {
-    # Removes element, changes structure
+    # Removes element, shifts data, changes structure
+    # Modifies DynamicSlice metadata → structural
 }
 
-# Non-structural - no @structural attribute
+# Compiler infers: NON-STRUCTURAL (only writes data)
 routine List<T>.__getitem__(index: uaddr) -> T {
     # Called via list[index] - reads element only
     danger! {
         return me._buffer.read_as<T>(offset: index)
     }
+    # Only reads from existing allocation → non-structural
 }
 
+# Compiler infers: NON-STRUCTURAL (only writes data)
 routine List<T>.__setitem__(index: uaddr, value: T) {
     # Called via list[index] = value - mutates element in-place
     danger! {
         me._buffer.write_as<T>(offset: index, value: value)
     }
+    # Only writes to existing allocation → non-structural
+}
+```
+
+**Inference Process:**
+
+The compiler performs structural analysis similar to mutation inference:
+
+1. **Direct analysis** - Does the method modify `DynamicSlice` fields (`_buffer`, size, capacity)?
+2. **Call graph analysis** - Does the method call structural methods on `me`?
+3. **Transitive propagation** - Structural property flows through the call chain
+
+**Important:** Conditional branches don't matter - if *any* code path performs structural modifications, the entire
+method is structural. This ensures safety across all possible execution paths.
+
+```razorforge
+routine List<T>.maybe_push(value: T, condition: bool) {
+    if condition {
+        me.push(value)  # Structural operation in conditional branch
+    }
+    # Entire method is structural - cannot be called on tokens
 }
 ```
 
 **Enforcement:**
 
 ```razorforge
-# ❌ BANNED - Tokens cannot call @structural methods
+# ❌ BANNED - Tokens cannot call structural methods
 hijacking list as h {
-    h.push(new_item)   # ❌ Compile error - @structural not allowed on tokens
-    h.pop()            # ❌ Compile error - @structural not allowed on tokens
-    h.remove(0)        # ❌ Compile error - @structural not allowed on tokens
-    h[0] = new_value   # ✅ OK - __setitem__ not structural
+    h.push(new_item)   # ❌ Compile error - structural operation not allowed on tokens
+    h.pop()            # ❌ Compile error - structural operation not allowed on tokens
+    h.remove(0)        # ❌ Compile error - structural operation not allowed on tokens
+    h[0] = new_value   # ✅ OK - __setitem__ inferred as non-structural
 }
 
 viewing list as v {
-    # v.push(x)  # ❌ Compile error - @structural not allowed on tokens
+    # v.push(x)  # ❌ Compile error - structural operation not allowed on tokens
     show(v[0])  # ✅ OK - read-only access
 }
 
@@ -985,12 +1014,15 @@ for item in list.consume() {
 
 **Why this design:**
 
-1. **Ownership semantics** - `push(item)` transfers ownership of item into container. This is an ownership operation,
+1. **Memory management base case** - Structural operations modify `DynamicSlice` control structures (allocation/
+   deallocation), which is the fundamental memory management operation.
+2. **Automatic inference** - Like mutation inference, structural detection is automatic. No manual annotations needed.
+3. **Ownership semantics** - `push(item)` transfers ownership of item into container. This is an ownership operation,
    not just mutation.
-2. **Tokens are borrows** - Viewed/Hijacked are temporary borrows for accessing elements, not for transferring
-   ownership.
-3. **Consistency** - Same rules for single-threaded (Hijacked) and multi-threaded (Seized).
-4. **Direct field access works** - Inside entity methods, direct field access doesn't create tokens:
+4. **Tokens are borrows** - Viewed/Hijacked are temporary borrows for accessing elements, not for transferring
+   ownership or managing allocations.
+5. **Consistency** - Same rules for single-threaded (Hijacked) and multi-threaded (Seized).
+6. **Direct field access works** - Inside entity methods, direct field access doesn't create tokens:
    ```razorforge
    entity MyEntity {
        var items: List<T>
@@ -1007,6 +1039,7 @@ Single-threaded iterator system:
 
 - ✅ **R/RW/RWS permissions** - clear what each iterator can do
 - ✅ **Automatic token propagation** - iterator yields match container token
+- ✅ **Structural inference** - compiler detects DynamicSlice modifications automatically
 - ✅ **Structure lock during iteration** - prevents iterator invalidation
 - ✅ **Explicit consuming iteration** - via `.consume()` method
 - ✅ **Compile-time safe** - violations caught at compile time
