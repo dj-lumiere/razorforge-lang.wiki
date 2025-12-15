@@ -243,7 +243,7 @@ persistent = { size = "2kib" }
 
 global var logger = SystemLogger(log_count: 0)
 # Type: SystemLogger (raw resident)
-# ✅ Access: viewing/hijacking only
+# ✅ Access: Direct access (no tokens needed)
 # ❌ .share() is unavailable (Shared<T> requires entities)
 
 # WITH dynamic space (OS-symbiotic or runtime with heap):
@@ -259,7 +259,7 @@ dynamic = { size = "64kib" }
 # Option A: Single-threaded
 global var logger = SystemLogger(log_count: 0)
 # Type: SystemLogger
-# Access: viewing/hijacking
+# Access: Direct access (no tokens needed)
 
 # Option B: Multi-threaded (wrapped at initialization)
 global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)

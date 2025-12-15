@@ -43,7 +43,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 - [The Story of Memory](#the-story-of-memory)
 - [Core Concept: Links, Not Ownership](#core-concept-links-not-ownership)
-- [Temporary Access: view and hijack](#temporary-access-view-and-hijack)
+- [Temporary Access: .view() and .hijack()](#temporary-access-view-and-hijack-entities-only)
 - [The No-Return Rule](#the-no-return-rule)
 - [Access Token Types](#access-token-types)
 - [The Invalidation Principle](#the-invalidation-principle)
@@ -54,14 +54,20 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 - [Memory Operation Matrix](#memory-operation-matrix)
 - [Common Patterns](#common-patterns)
 - [Container Element Access](#container-element-access)
-- [Method Mutation Inference](#method-mutation-inference)
-- [Iteration and Iterator Permissions (Single-threaded)](#iteration-and-iterator-permissions-single-threaded)
+- [Compiler Analysis](#compiler-analysis)
+- [Containers and Iteration](#containers-and-iteration)
 - [No Partial Access](#no-partial-access)
 - [Inline Equivalency](#inline-equivalency)
-- [Philosophy: Why This Works](#philosophy-why-this-works)
-- [Ownership Model: RazorForge vs Rust/C++](#ownership-model-razorforge-vs-rustc)
-- [Comparison with Other Languages](#comparison-with-other-languages)
+- [Design Philosophy and Comparisons](#design-philosophy-and-comparisons)
 - [Summary](#summary)
+
+**Related Documentation:**
+
+- [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis) - Method mutation and migratable inference
+- [RazorForge Containers And Iterators](RazorForge-Containers-And-Iterators) - Container semantics and iterator
+  permissions
+- [RazorForge Design Philosophy](RazorForge-Design-Philosophy) - Language comparisons and philosophy
+- [RazorForge Concurrency Model](RazorForge-Concurrency-Model) - Multi-threaded programming
 
 ---
 
@@ -280,7 +286,7 @@ These are created by `.view()`/`.hijack()` methods on entities and cannot be sto
 - ✅ Compile-time enforced
 - ✅ Zero runtime overhead
 
-**Note:** Global residents use **direct access** instead – no tokens needed.
+**Note:** Global residents use **direct access** instead – no `.view()`/`.hijack()` needed.
 
 ### Long-Lived Tokens (Can Be Stored/Returned)
 
@@ -470,9 +476,9 @@ let out = list.pop!()            # moved back out
 # Owned (no wrapper needed)
 Node  # Direct ownership when caught or in containers
 
-# Temporary Access (entities/residents only)
-Viewed<T>              # Read-only access (from `.view()` on entity/resident)
-Hijacked<T>            # Exclusive access (from `.hijack()` on entity/resident)
+# Temporary Access (entities only)
+Viewed<T>              # Read-only access (from `.view()` on entity)
+Hijacked<T>            # Exclusive access (from `.hijack()` on entity)
 
 # Long-Lived Reference Counting
 Retained<T>            # RC wrapped link with direct access (from `.retain()`)
@@ -524,14 +530,14 @@ routine get_value(node: Node) -> s32 {
 * Weak references wrap the strong reference type, not the inner data
 
 **Note on Temporary Tokens:** `Viewed<T>` and `Hijacked<T>` are temporary tokens (created via
-`.view()`/`.hijack()` methods on entities/residents). They cannot be returned from routines and thus don't appear in
+`.view()`/`.hijack()` methods on entities). They cannot be returned from routines and thus don't appear in
 this matrix. They exist only within the current scope and cannot be converted to other token types.
 
 **Temporary Token Creation:**
 
-| Source                    | `.view()` produces | `.hijack()` produces |
-|---------------------------|--------------------|----------------------|
-| **Owned entity/resident** | `Viewed<T>`        | `Hijacked<T>`        |
+| Source           | `.view()` produces | `.hijack()` produces |
+|------------------|--------------------|----------------------|
+| **Owned entity** | `Viewed<T>`        | `Hijacked<T>`        |
 
 **Note**: All transitions (except incrementing RC on Retained or cloning Tracked) invalidate the source.
 
@@ -604,7 +610,11 @@ print_data(data.hijack())  # Explicit borrow
 
 ## Container Element Access
 
-Elements in containers are accessed through the container's access methods:
+Elements in containers are accessed through the container's access methods. For detailed information on container
+semantics, element access, and iterator permissions,
+see [RazorForge Containers And Iterators](RazorForge-Containers-And-Iterators).
+
+**Quick reference:**
 
 ```razorforge
 let list: List<Node> = [Node(1).consume(), Node(2).consume(), Node(3).consume()]
@@ -622,51 +632,24 @@ hijacking list as h {
 show(list.view()[0].value)
 ```
 
-## Method Mutation Inference
+## Compiler Analysis
 
-### The Problem: API Duplication and Unclear Mutation
+The compiler automatically infers method behavior to enable safe and ergonomic memory access without manual annotations.
+For detailed information on how the compiler analyzes code,
+see [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis).
 
-Without compile-time knowledge of which methods mutate `me`, the language would face two problems:
+**Key inference systems:**
 
-**Problem 1: API Duplication**
+- **Method Mutation Inference** - Determines which methods mutate `me`
+- **Structural Modification Inference** - Determines which methods modify container structure
 
-```razorforge
-# ❌ WITHOUT INFERENCE - Need separate methods for viewed/hijacked
-entity List<T> {
-    private var _buffer: pointer
-    private var _count: uaddr
-}
+Both systems work automatically at compile time, requiring **no manual annotations** from the programmer.
 
-routine List<T>.get(index: uaddr) -> Viewed<T> {
-    # Read-only version for Viewed<List<T>>
-    return me._buffer[index].view()
-}
+The compiler automatically infers which methods mutate `me` by analyzing field writes and call graphs. This allows
+methods to work seamlessly with both `Viewed<T>` (read-only) and `Hijacked<T>` (mutable) tokens without requiring
+separate APIs or manual annotations.
 
-routine List<T>.get_mut(index: uaddr) -> Hijacked<T> {
-    # Mutable version for Hijacked<List<T>>
-    return me._buffer[index].hijack()
-}
-```
-
-**Problem 2: Unclear Self-Modifying Behavior**
-
-```razorforge
-# Without annotations, unclear which methods mutate
-routine Counter.increment() { ... }  # Does this mutate me?
-routine Counter.get_value() { ... }  # What about this?
-```
-
-### The Solution: Automatic Mutation Inference
-
-RazorForge's compiler **automatically infers** which methods mutate `me` by analyzing:
-
-1. **Direct field writes** - `me.field = value` marks method as mutating
-2. **Call graph analysis** - Calling a mutating method marks caller as mutating
-3. **Transitive propagation** - Mutation flows through the entire call chain
-
-**No manual annotations needed** - the compiler determines this automatically at compile time.
-
-### How It Works
+**Example:**
 
 ```razorforge
 entity Counter {
@@ -682,162 +665,26 @@ routine Counter.get_value() -> s32 {
 routine Counter.increment() {
     me.value += 1
 }
-
-# Compiler infers: mutating (calls increment which mutates)
-routine Counter.add(amount: s32) {
-    for i in 0 to amount - 1 {
-        me.increment()  # Calls mutating method
-    }
-}
 ```
 
-### Usage with Tokens
+Tokens automatically enforce these inferences - `Viewed<Counter>` can only call `get_value()`, while `Hijacked<Counter>`
+can call both methods.
 
-Once the compiler knows which methods mutate, tokens work seamlessly:
+For complete details,
+see [RazorForge Compiler Analysis - Method Mutation Inference](RazorForge-Compiler-Analysis#method-mutation-inference).
 
-```razorforge
-let counter = Counter(value: 0)
+## Containers and Iteration
 
-# ✅ Read-only token can call non-mutating methods
-viewing counter as v {
-    show(v.get_value())  # OK - get_value() doesn't mutate
-}
+For detailed information on containers and iterators,
+see [RazorForge Containers And Iterators](RazorForge-Containers-And-Iterators).
 
-# ❌ Read-only token cannot call mutating methods
-viewing counter as v {
-    v.increment()  # Compile error: increment() mutates, but v is Viewed<Counter>
-}
+RazorForge uses a three-level permission model for iterators:
 
-# ✅ Mutable token can call any method
-hijacking counter as h {
-    show(h.get_value())  # OK - non-mutating
-    h.increment()        # OK - mutating
-    h.add(amount: 5)     # OK - mutating
-}
-```
+- **R (Read-only)**: Yields `Viewed<T>`, can only read elements
+- **RW (Read-write)**: Yields `Hijacked<T>`, can mutate elements in-place (buffer stays fixed)
+- **RWM (Read-write-migratable)**: Yields owned `T`, can consume and relocate buffers
 
-### Container Access with Inferred Mutation
-
-The real power shows with container element access:
-
-```razorforge
-entity List<T> {
-    private var _buffer: pointer
-    private var _count: uaddr
-}
-
-# Single method adapts to caller's token type
-routine List<T>.get!(index: uaddr) -> T {
-    if index >= me._count {
-        throw IndexOutOfBounds()
-    }
-    # Compiler infers: NOT mutating (only reads)
-    return me._buffer[index]
-}
-
-# Usage automatically adapts
-let list: List<Counter> = build_list()
-
-# Viewed<List<Counter>> → returns Viewed<Counter>
-let view_elem = list.view().get!(index: 0)  # view_elem is Viewed<Counter>
-show(view_elem.get_value())  # ✅ Can call non-mutating methods
-
-# Hijacked<List<Counter>> → returns Hijacked<Counter>
-let hijack_elem = list.hijack().get!(index: 0)  # hijack_elem is Hijacked<Counter>
-hijack_elem.increment()  # ✅ Can call mutating methods
-```
-
-### No Const Correctness Problem
-
-Unlike C++ const correctness, RazorForge's mutation inference is **not viral**:
-
-```razorforge
-# ❌ C++ style would require const annotations everywhere
-# routine Counter.get_value() const -> s32 { ... }
-# routine show(const Counter& c) { ... }
-# routine process(const List<Counter>& list) { ... }
-# # Const annotations spread through entire call chain!
-
-# ✅ RazorForge - no annotations needed
-routine Counter.get_value() -> s32 {
-    return me.value  # Compiler infers: not mutating
-}
-
-routine show_counter(c: Viewed<Counter>) {
-    show(c.get_value())  # Just works - compiler knows get_value() is safe
-}
-
-routine process(list: Viewed<List<Counter>>) {
-    for i in 0 to list.count - 1 {
-        show_counter(list.get!(index: i))  # Automatic token propagation
-    }
-}
-```
-
-### Benefits
-
-**1. Single API** - No need for separate `get`/`get_mut` methods.
-**2. Clear semantics** - Compiler enforces which methods work with which tokens.
-**3. No viral annotations** - Methods don't need `mutates` or `const` keywords.
-**4. Compile-time safe** - Errors caught at call site, not runtime.
-**5. Performance** - Analysis is ~5-10% compile time, comparable to type inference.
-**6. Natural code** - Write methods normally, compiler figures out mutation.
-
-### Implementation Details
-
-The compiler performs **three-phase analysis**:
-
-**Phase 1: Direct Analysis**
-
-```
-For each method:
-    If writes to any field of me → mark as mutating
-    If calls .hijack() on me fields → mark as mutating
-```
-
-**Phase 2: Call Graph Propagation**
-
-```
-Build call graph
-For each method that calls a mutating method:
-    Mark as mutating
-Repeat until fixpoint (no changes)
-```
-
-**Phase 3: Token Checking**
-
-```
-At each method call on a token:
-    If token is Viewed<T> or Inspected<T>:
-        If method mutates → compile error
-    If token is Hijacked<T> or Seized<T>:
-        Allow any method
-```
-
-### Summary
-
-Mutation inference eliminates the const correctness problem while maintaining compile-time safety:
-
-- ✅ **No API duplication** - single method adapts to token type
-- ✅ **Clear mutation semantics** - compiler knows which methods mutate
-- ✅ **No viral annotations** - no need to mark methods as const/mutating
-- ✅ **Automatic token propagation** - return types adapt based on receiver
-- ✅ **Compile-time safe** - mutation violations caught at compile time
-- ✅ **Performance** - ~5-10% compile time overhead (acceptable cost)
-
-## Iteration and Iterator Permissions (Single-threaded)
-
-### The Three Permission Levels: R/RW/RWS
-
-Iterators have three permission levels:
-
-| Permission | Meaning                                   | Can Read | Can Mutate Elements | Can Modify Structure |
-|------------|-------------------------------------------|----------|---------------------|----------------------|
-| **R**      | Read-only                                 | ✅        | ❌                   | ❌                    |
-| **RW**     | Read-write (structure locked)             | ✅        | ✅                   | ❌                    |
-| **RWS**    | Read-write-structure (consuming/draining) | ✅        | ✅                   | ✅                    |
-
-### Single-threaded Token → Permission Mapping
+**Quick example:**
 
 ```razorforge
 # R - Read-only iteration (yields Viewed<T>)
@@ -869,187 +716,29 @@ hijacking retained as h {
         item.increment()  # ✅ Can mutate elements
     }
     # h.push(x)  # ❌ BANNED during iteration
-    h.push(x)   # ✅ OK outside iteration
+    h.push(x)   # ✅ OK outside iteration (RWM permission)
 }
 
-# RWS - Consuming iteration (yields owned T)
+# RWM - Consuming iteration (yields owned T)
 for item in list.consume() {
     transfer(item)  # ✅ item is owned T, full ownership
 }
 # list is now deadref - all elements consumed
 ```
 
-### Single-threaded Permission Table
+**Migratable operations are banned during iteration for all tokens.** Migratable operations (push, pop, remove, etc.)
+can relocate the buffer, invalidating iterators. The compiler automatically infers which methods are migratable by
+analyzing `DynamicSlice` modifications.
 
-| Token Type           | Permission | Yields        | Structure Modification       |
-|----------------------|------------|---------------|------------------------------|
-| `Viewed<List<T>>`    | R          | `Viewed<T>`   | ❌ Never                      |
-| `Hijacked<List<T>>`  | RW         | `Hijacked<T>` | ❌ Never (tokens are borrows) |
-| `List<T>` (.consume) | RWS        | `T` (owned)   | ✅ Consuming - empties list   |
+For complete details on iterator permissions, migratable inference, and container patterns, see:
 
-**Note:** `Retained<T>` supports the same access patterns as owned entities:
-
-```razorforge
-let retained = list.retain()
-
-# Direct field access (no tokens needed)
-retained.count  # ✅ Direct access to fields
-
-# Scoped iteration
-hijacking retained as h {
-    for item in h { ... }  # ✅ h is Hijacked<List<T>>
-}
-
-viewing retained as v {
-    for item in v { ... }  # ✅ v is Viewed<List<T>>
-}
-```
-
-### Structure Modification and Structural Inference
-
-**Rule:** Structure modification is **banned for all tokens** (Viewed, Hijacked). Only owned containers can modify
-structure.
-
-**Automatic Structural Inference**
-
-The compiler automatically infers which methods perform structural modifications by analyzing whether they modify
-`DynamicSlice` control structures. No manual annotations needed.
-
-**Base case:** A method is structural if it modifies the `DynamicSlice` metadata (pointer, size, capacity) rather than
-just writing data within the existing allocation.
-
-```razorforge
-entity List<T> {
-    private var _buffer: DynamicSlice  # The key: heap allocation control structure
-    private var _count: uaddr
-}
-
-# Compiler infers: STRUCTURAL (modifies _buffer control structure)
-routine List<T>.push(value: T) {
-    # Potentially resizes _buffer, changes _count
-    # Modifies DynamicSlice metadata → structural
-}
-
-# Compiler infers: STRUCTURAL (modifies _buffer control structure)
-routine List<T>.pop!() -> T {
-    # Removes element, changes _count, potentially shrinks _buffer
-    # Modifies DynamicSlice metadata → structural
-}
-
-# Compiler infers: STRUCTURAL (modifies _buffer control structure)
-routine List<T>.remove(index: uaddr) -> T {
-    # Removes element, shifts data, changes structure
-    # Modifies DynamicSlice metadata → structural
-}
-
-# Compiler infers: NON-STRUCTURAL (only writes data)
-routine List<T>.__getitem__(index: uaddr) -> T {
-    # Called via list[index] - reads element only
-    danger! {
-        return me._buffer.read_as<T>(offset: index)
-    }
-    # Only reads from existing allocation → non-structural
-}
-
-# Compiler infers: NON-STRUCTURAL (only writes data)
-routine List<T>.__setitem__(index: uaddr, value: T) {
-    # Called via list[index] = value - mutates element in-place
-    danger! {
-        me._buffer.write_as<T>(offset: index, value: value)
-    }
-    # Only writes to existing allocation → non-structural
-}
-```
-
-**Inference Process:**
-
-The compiler performs structural analysis similar to mutation inference:
-
-1. **Direct analysis** - Does the method modify `DynamicSlice` fields (`_buffer`, size, capacity)?
-2. **Call graph analysis** - Does the method call structural methods on `me`?
-3. **Transitive propagation** - Structural property flows through the call chain
-
-**Important:** Conditional branches don't matter - if *any* code path performs structural modifications, the entire
-method is structural. This ensures safety across all possible execution paths.
-
-```razorforge
-routine List<T>.maybe_push(value: T, condition: bool) {
-    if condition {
-        me.push(value)  # Structural operation in conditional branch
-    }
-    # Entire method is structural - cannot be called on tokens
-}
-```
-
-**Enforcement:**
-
-```razorforge
-# ❌ BANNED - Tokens cannot call structural methods
-hijacking list as h {
-    h.push(new_item)   # ❌ Compile error - structural operation not allowed on tokens
-    h.pop()            # ❌ Compile error - structural operation not allowed on tokens
-    h.remove(0)        # ❌ Compile error - structural operation not allowed on tokens
-    h[0] = new_value   # ✅ OK - __setitem__ inferred as non-structural
-}
-
-viewing list as v {
-    # v.push(x)  # ❌ Compile error - structural operation not allowed on tokens
-    show(v[0])  # ✅ OK - read-only access
-}
-
-# ✅ ALLOWED - Use owned container for structural modification
-list.push(new_item)
-list.pop()
-list.remove(0)
-
-# ✅ ALLOWED - Use consuming iteration (RWS)
-var kept: List<Node> = List()
-for item in list.consume() {
-    if condition(item) {
-        kept.push(item)  # Keep this one
-    }
-    # Otherwise item is dropped
-}
-```
-
-**Why this design:**
-
-1. **Memory management base case** - Structural operations modify `DynamicSlice` control structures (allocation/
-   deallocation), which is the fundamental memory management operation.
-2. **Automatic inference** - Like mutation inference, structural detection is automatic. No manual annotations needed.
-3. **Ownership semantics** - `push(item)` transfers ownership of item into container. This is an ownership operation,
-   not just mutation.
-4. **Tokens are borrows** - Viewed/Hijacked are temporary borrows for accessing elements, not for transferring
-   ownership or managing allocations.
-5. **Consistency** - Same rules for single-threaded (Hijacked) and multi-threaded (Seized).
-6. **Direct field access works** - Inside entity methods, direct field access doesn't create tokens:
-   ```razorforge
-   entity MyEntity {
-       var items: List<T>
-   }
-
-   routine MyEntity.add_item(item: T) {
-       me.items.push(item)  # ✅ Direct field access, not a token
-   }
-   ```
-
-### Iterator Summary
-
-Single-threaded iterator system:
-
-- ✅ **R/RW/RWS permissions** - clear what each iterator can do
-- ✅ **Automatic token propagation** - iterator yields match container token
-- ✅ **Structural inference** - compiler detects DynamicSlice modifications automatically
-- ✅ **Structure lock during iteration** - prevents iterator invalidation
-- ✅ **Explicit consuming iteration** - via `.consume()` method
-- ✅ **Compile-time safe** - violations caught at compile time
-
-For multi-threaded iteration (`Inspected<T>`, `Seized<T>`),
-see [RazorForge Concurrency Model](RazorForge-Concurrency-Model.md).
+- [RazorForge Containers And Iterators](RazorForge-Containers-And-Iterators) - Full iterator and container documentation
+- [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis#migratable-modification-inference) - How migratable
+  inference works
 
 ## No Partial Access
 
-Entities and residents maintain validity as a whole – you cannot view/hijack individual fields:
+Entities maintain validity as a whole – you cannot view/hijack individual fields:
 
 ```razorforge
 entity Person {
@@ -1097,259 +786,18 @@ hijacking node as h {
 
 Only usurping routines transfer ownership.
 
-## Philosophy: Why This Works
+## Design Philosophy and Comparisons
 
-### No Lifetime Annotations Needed
+For an in-depth discussion of RazorForge's design philosophy, how it compares to other languages (Rust, C++, Swift), and
+why the memory model works the way it does, see [RazorForge Design Philosophy](RazorForge-Design-Philosophy).
 
-By forbidding reference returns from routines, we eliminate the entire category of lifetime problems:
+**Key philosophical points:**
 
-- Can't return reference to local variable ✓
-- Can't create dangling references ✓
-- Can't have complex lifetime relationships ✓
-
-### Containers as Owners
-
-Containers are just another form of ownership:
-
-- Moving into container invalidates source (deadref)
-- No lifetime issues because the original is dead
-- Must explicitly use `Retained<T>` for reference-counted access
-
-### Theatrical Memory Management
-
-Every operation is dramatic and visible:
-
-- **steal!** — Taking back what's yours
-- **retain** — Keeping your reference
-- **track** — Following from a distance
-
-### Clear Mental Model
-
-1. Entities float until linked
-2. Choose your token type (invalidates the source)
-3. Containers own by default (move semantics)
-4. Everything dies at the scope end
-
-### The Invalidation Principle
-
-Every memory operation (except creating multiple readers/watchers) invalidates its source. This ensures:
-
-- No bypassing wrapper protections
-- No mixed access patterns
-- Clear ownership at all times
-- No accidental aliasing
-
-## Ownership Model: RazorForge vs Rust/C++
-
-### Understanding Ownership Transfer
-
-**Key insight:** Both RazorForge and Rust use **handle copying + source invalidation**, but RazorForge provides clearer
-semantics through explicit type separation.
-
-### The Three-Type System
-
-RazorForge distinguishes between three fundamental data organization patterns:
-
-| Type       | Semantics | Size    | Memory Space         | Access Method |
-|------------|-----------|---------|----------------------|---------------|
-| `record`   | Value     | Fixed   | Temporary preferred  | Direct        |
-| `resident` | Reference | Fixed   | Persistent preferred | Via handle    |
-| `entity`   | Reference | Dynamic | Dynamic              | Via handle    |
-
-**This memory model (and concurrency model) applies specifically to reference types: `resident` and `entity`.**
-
-### Rust's Conflated Approach
-
-Rust does not separate these concepts clearly:
-
-```rust
-// Same `struct` syntax, different semantics depending on usage
-struct Point { x: f32, y: f32 }
-
-let p1 = Point { x: 1.0, y: 2.0 };  // Stack-allocated, value semantics
-let p2 = p1;  // Bitwise copy
-
-let boxed = Box::new(Point { x: 1.0, y: 2.0 });  // Heap-allocated, reference semantics
-let moved = boxed;  // Moves the Box handle, invalidates source
-```
-
-**Result:** Same type (`struct`) can have either value or reference semantics depending on wrapper type.
-
-### RazorForge's Explicit Separation
-
-```razorforge
-# Value type - always copied
-record Point {
-    var x: f32
-    var y: f32
-}
-let p1 = Point(x: 1.0, y: 2.0)
-let p2 = p1  # Always copies
-
-# Reference type (fixed size) - handle-based
-resident Logger {
-    var count: s32
-}
-global var logger = Logger(count: 0)
-# Must use scoped access or tokens
-
-# Reference type (dynamic size) - handle-based
-entity Node {
-    var value: s32
-}
-let node = Node(value: 42)
-let retained = node.retain()  # Explicit token creation
-```
-
-**Result:** Type keyword determines semantics. No ambiguity.
-
-### How Ownership Transfer Works
-
-Both systems use **handle copying + source invalidation**, but with different terminology:
-
-#### Rust: "Move Semantics"
-
-```rust
-let vec = vec![1, 2, 3];
-let moved = vec;  // Copies Vec handle (ptr, len, cap), invalidates 'vec'
-// vec is now unusable
-```
-
-**What happens:**
-
-1. `Vec`'s control structure (3 words: pointer, length, capacity) is **copied** to `moved`
-2. Source `vec` is **invalidated** by compiler (marked as moved-from)
-3. Heap data doesn't move, but the ownership handle does
-
-#### RazorForge: "Handle Copying + Link Invalidation"
-
-```razorforge
-let node = Node(value: 42)
-let retained = node.retain()  # Copies handle into Retained<T> wrapper, invalidates node
-# node is now deadref
-```
-
-**What happens:**
-
-1. Entity handle (pointer to dynamic space) is **copied** into `Retained<T>` RC wrapper
-2. Source `node` link is **invalidated** (becomes deadref)
-3. Entity data doesn't move, stays at same location in dynamic space
-
-### Key Similarities
-
-| Aspect                  | Rust                       | RazorForge                           |
-|-------------------------|----------------------------|--------------------------------------|
-| **Ownership handle**    | Copied                     | Copied                               |
-| **Source state**        | Invalidated (moved-from)   | Invalidated (deadref)                |
-| **Data location**       | Stays in place (heap data) | Stays in place (dynamic space)       |
-| **Container insertion** | Copies into container      | Transfers handle, invalidates source |
-
-### Key Differences
-
-| Aspect              | Rust                                           | RazorForge                              |
-|---------------------|------------------------------------------------|-----------------------------------------|
-| **Type separation** | Conflated (struct for all)                     | Explicit (`record`/`resident`/`entity`) |
-| **Terminology**     | "Move" (misleading)                            | "Invalidation" (accurate)               |
-| **Value types**     | Any struct with `Copy` trait can be value type | Only `record` has value semantics       |
-| **Reference types** | Requires wrappers (`Box`, `Rc`, `Arc`)         | Built into `resident` and `entity`      |
-| **Scope of model**  | Applies to all types                           | Applies to reference types only         |
-
-### Container Semantics
-
-Both languages transfer ownership into containers:
-
-**Rust:**
-
-```rust
-let mut vec = Vec::new();
-let node = Node { value: 42 };
-vec.push(node);  // Copies Node into vec's buffer, invalidates 'node'
-```
-
-**RazorForge:**
-
-```razorforge
-let list: List<Node> = List()
-let node = Node(value: 42)
-list.push(node)  # Transfers handle to list, node becomes deadref
-```
-
-**Same mechanism:** Handle copied, source invalidated, container owns the data.
-
-### Why RazorForge's Approach Is Clearer
-
-**Problem with "move semantics" terminology:**
-
-- ❌ Implies data relocation (misleading)
-- ❌ Obscures the actual mechanism (handle copying)
-- ❌ Creates confusion about what "moves"
-
-**RazorForge's solution:**
-
-- ✅ Explicit type separation (`record` vs `resident` vs `entity`)
-- ✅ Accurate terminology ("invalidation," "link breaking")
-- ✅ Memory model applies only to reference types
-- ✅ Clear mental model: handles are copied, links are invalidated
-
-### Practical Example: Building a Linked List
-
-**Rust (conflated approach):**
-
-```rust
-struct Node {
-    value: i32,
-    next: Option<Box<Node>>,  // Need Box wrapper for heap allocation
-}
-
-let node1 = Node { value: 1, next: None };
-let node2 = Node { value: 2, next: Some(Box::new(node1)) };
-// node1 moved into Box, then into node2
-```
-
-**RazorForge (explicit approach):**
-
-```razorforge
-entity Node {
-    value: s32,
-    next: Retained<Node>?  # Retained wrapper for reference counting
-}
-
-let node1 = Node(value: 1, next: None)
-let node2 = Node(value: 2, next: node1.retain())
-# node1 invalidated, node2 has retained reference
-```
-
-### Memory Spaces: A Key Distinction
-
-RazorForge uses **named memory spaces** instead of generic "heap/stack":
-
-| Space        | Purpose                        | Allocation           |
-|--------------|--------------------------------|----------------------|
-| `temporary`  | Short-lived values (stack)     | Compile-time (stack) |
-| `dynamic`    | Runtime objects (heap-like)    | Runtime (allocator)  |
-| `persistent` | Global state (static/BSS-like) | Compile-time         |
-
-**Records:** Live in `temporary` (unless embedded in `entity`/`resident`)
-**Residents:** Live in `persistent` (global) or `dynamic` (local)
-**Entities:** Always live in `dynamic`
-
-This explicit space model makes allocation behavior predictable.
-
-## Comparison with Other Languages
-
-| Feature                  | RazorForge (Reference Types)         | Rust                            | C++                   | Swift                 |
-|--------------------------|--------------------------------------|---------------------------------|-----------------------|-----------------------|
-| **Type Separation**      | Explicit (record/resident/entity)    | Conflated (struct + wrappers)   | Conflated             | Conflated             |
-| **Ownership Transfer**   | `.consume()` explicit                | Move (implicit)                 | Move (often implicit) | Value/Reference types |
-| **Source Invalidation**  | Always explicit (deadref)            | Sometimes implicit (moved-from) | Never                 | Never                 |
-| **Container Semantics**  | Handle transfer + invalidation       | Move by default                 | Copy/Move varies      | Copy/Reference        |
-| **Mutable Borrow**       | `.hijack()` → `Hijacked<T>`          | `&mut T`                        | `T&` or `T*`          | `inout`               |
-| **Immutable Borrow**     | `.view()` → `Viewed<T>`              | `&T`                            | `const T&`            | `let` binding         |
-| **Reference Counting**   | `.retain()` → `Retained<T>`          | `Rc<RefCell<T>>`                | `shared_ptr`          | `class` (ARC)         |
-| **Weak References**      | `.track()` → `Tracked<T>`            | `Weak<T>`                       | `weak_ptr`            | `weak`                |
-| **Lifetime Annotations** | ❌ Not needed!                        | ✅ Required                      | ❌ None                | ❌ None                |
-| **Memory Safety**        | Compile-time + runtime               | Compile-time                    | Manual                | Runtime (ARC)         |
-| **Memory Spaces**        | Named (temporary/dynamic/persistent) | Generic (stack/heap)            | Generic (stack/heap)  | Generic (stack/heap)  |
+- **No lifetime annotations needed** - Forbidding reference returns eliminates lifetime complexity
+- **Explicit type separation** - `record`/`resident`/`entity` keywords make semantics clear
+- **Invalidation principle** - Every operation invalidates its source, preventing confusion
+- **Named memory spaces** - `temporary`/`dynamic`/`persistent` instead of generic heap/stack
+- **Theatrical operations** - Every memory operation is visible (`.view()`, `.hijack()`, `.retain()`)
 
 ## Summary
 
@@ -1374,3 +822,21 @@ track the loot, or just snatch it raw!
 **For multi-threaded programming** with `Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `inspecting`/`seizing`
 syntax,
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
+
+---
+
+## See Also
+
+**Memory System (Core)**
+
+- **[Compiler Analysis](RazorForge-Compiler-Analysis)** - Mutation & Migratable inference (read next)
+- **[Design Philosophy](RazorForge-Design-Philosophy)** - Why RazorForge chose this model
+- **[Containers & Iterators](RazorForge-Containers-And-Iterators)** - R/RW/RWM permissions in practice
+- **[Memory Access Rules](RazorForge-Memory-Access-Rules)** - Detailed access rules
+- **[Concurrency Model](RazorForge-Concurrency-Model)** - Multi-threaded memory sharing
+
+**Related Types**
+
+- **[Entities](RazorForge-Entities)** - Dynamic reference types using this model
+- **[Residents](RazorForge-Residents)** - Fixed-size reference types
+- **[Collections](Collections)** - Container types with memory model

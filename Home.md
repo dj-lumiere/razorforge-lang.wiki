@@ -6,11 +6,56 @@ bridge the world of high-productivity applications and high-performance systems.
 
 ## The Vision: A Smooth Gradient
 
-Our mission is to provide a single, continuous path that can take any developer from their first "Hello World" to
-building world-class, performance-critical software, all within one cohesive, enjoyable ecosystem.
+The world of programming is divided by a giant wall. On one side are the high-productivity application languages, where
+development is fast and fun, but you are forever shielded from the true power of the machine. On the other side are the
+high-performance systems languages, where you have absolute control, but you must first conquer a near-vertical learning
+curve of complexity and danger.
 
-**Read more
-**: [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission) | [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
+Our mission is to demolish that wall and replace it with a **smooth gradient**: a single, continuous path that can take
+any developer from their first "Hello World" to writing their own operating system kernel, all within one cohesive,
+enjoyable ecosystem.
+
+We believe that learning to manipulate memory ownership should be a "teachable moment," not a trial by fire. We believe
+that writing sharp, performant programs should feel empowering, not punishing.
+
+This is the promise of Suflae and RazorForge.
+
+### The Journey: A Step-by-Step Path to Mastery
+
+Our ecosystem is designed as a learning journey. Each step builds naturally on the last, introducing new concepts only
+when you are ready for them.
+
+**Step 1: The Sweet Start** — Just Build Things (Suflae)
+
+- Start with simple numbers and calculations
+- Create your first objects using `entity` with automatic memory management
+- Build real applications from day one
+
+**Step 2: The "Sport Mode"** — First Taste of Performance (Still in Suflae)
+
+- Import fixed-width types like `s64` for tight loops
+- Convert `entity` to `record` to avoid allocation overhead
+- Learn trade-offs between safety and performance
+
+**Step 3: Crossing the Bridge** — The Story of Memory (RazorForge)
+
+- Learn theatrical verbs of ownership: `hijacking`, `retain`, `share`, `steal!`
+- Develop intuitive understanding of how memory works
+- The compiler becomes your tutor
+
+**Step 4: Full Control** — The Precision Programmer (Mastering RazorForge)
+
+- Build high-performance engines, trading systems, simulations
+- Interface with C libraries using safe FFI
+- Control exact memory layout for cache efficiency
+
+**Step 5: The Summit** — Absolute Power (The Reality Bender)
+
+- Enter `danger!` blocks for maximum performance
+- Use the Reality Bender to interact directly with hardware
+- Build from bare metal: firmware, kernels, operating systems
+
+**Read more**: [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
 
 ---
 
@@ -19,7 +64,6 @@ building world-class, performance-critical software, all within one cohesive, en
 New to our languages? Start here:
 
 - **[Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)**—Our design principles and values
-- **[Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)**—The smooth gradient vision
 - **[Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)**—Suflae vs
   RazorForge: Which is right for you?
 - **[Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)**—Your first program in both languages
@@ -213,7 +257,7 @@ Features shared by both Suflae and RazorForge:
 ## 🆘 Need Help?
 
 - **Language Design Questions**: See [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
-  and [Our Mission](https://github.com/dj-lumiere/razorforge-lang/wiki/Our-Mission)
+  and [The Vision](#the-vision-a-smooth-gradient)
 - **Syntax Questions**:
   Check [Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)
 - **Memory Management**:

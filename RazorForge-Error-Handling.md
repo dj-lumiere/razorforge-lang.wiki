@@ -10,6 +10,16 @@ Razorforge provides **three complementary error handling mechanisms**:
 
 **Key principle: No wrapper functions** - The type signature determines the behavior.
 
+**Compiler code generation:** The compiler automatically generates safe error handling variants from `!` functions. For
+technical details on how this works,
+see [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis#error-handling-code-generation).
+
+**Related documentation:**
+
+- [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis) - How the compiler generates error handling variants
+- [RazorForge Protocols](RazorForge-Protocols) - The `Crashable` protocol
+- [Pattern Matching](Pattern-Matching) - Using `when` with Maybe/Result
+
 ## Maybe<T> - Optional Values
 
 ### The "Why" of Maybe
@@ -172,37 +182,33 @@ Use `Result<T>` when:
 - You need to propagate errors up the call stack
 - Errors are expected and should be handled explicitly
 
-### Key Design: User writes `!` function, Compiler generates `check_`
+### Key Design: User writes `!` function, Compiler generates variants
 
-**Critical:** Users NEVER manually write `-> Result<T>` return types. Instead:
-
-1. User writes a `!` function with `throw`
-2. Compiler automatically generates the `check_` variant returning `Result<T>`
+**Critical:** Users write the `!` function with `throw`, and the compiler automatically generates safe variants:
 
 ```razorforge
 record DivisionError follows Crashable {
     message: Text
-
     routine crash_message() -> Text {
         return me.message
     }
 }
 
-# ✅ CORRECT - User writes ! function with throw
+# User writes the crashable version:
 routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
-        throw DivisionError(message: "Division by zero")  # Crashes on error
+        throw DivisionError(message: "Division by zero")
     }
     return a / b
 }
-# Compiler generates: check_divide(a: s32, b: s32) -> Result<s32>
-#                     try_divide(a: s32, b: s32) -> s32?
 
-# ❌ WRONG - Never manually write Result<T> return type
-routine check_divide(a: s32, b: s32) -> Result<s32> {
-    # COMPILE ERROR: check_ functions are compiler-generated only
-}
+# Compiler automatically generates:
+# - check_divide(a, b) -> Result<s32>  (safe variant with error info)
+# - try_divide(a, b) -> s32?           (safe variant, errors become None)
 ```
+
+For details on how the compiler generates these variants,
+see [Error Handling Code Generation](RazorForge-Compiler-Analysis#error-handling-code-generation).
 
 ### The Crashable Protocol
 
@@ -293,34 +299,26 @@ when result {
 
 ### Function Naming Convention
 
-**User writes `!` functions, compiler generates prefixed variants:**
+Functions follow automatic naming based on what the user writes:
 
 ```razorforge
-# User writes:
-routine divide!(a: s32, b: s32) -> s32          # with fail
-routine connect!(url: Text) -> Connection        # with fail
-routine write_file!(path: Text, data: Text)      # with fail
-
-# Compiler generates:
-# check_divide(a: s32, b: s32) -> Result<s32>
-# check_connect(url: Text) -> Result<Connection>
-# check_write_file(path: Text, data: Text) -> Result<None>
-# try_divide(a: s32, b: s32) -> s32?
-# try_connect(url: Text) -> Connection?
-# try_write_file(path: Text, data: Text) -> None?
-
-# Type constructors follow the same pattern:
-# User writes: s32.__create__!(text: Text) -> s32   # with fail
-# Compiler generates: check_s32(text) -> Result<s32>
-#                     try_s32(text) -> s32?
+# User writes the ! function:
+routine divide!(a: s32, b: s32) -> s32 {
+    if b == 0 {
+        throw DivisionError(message: "Division by zero")
+    }
+    return a / b
+}
 
 # Usage:
-let number = s32!("42")            # Crashes on invalid input (user-written)
-let number = check_s32("42")       # Returns Result<s32> (compiler-generated)
-let number = try_s32("42")         # Returns s32? (compiler-generated)
+let result1 = divide!(10, 2)        # Crashes on error
+let result2 = check_divide(10, 2)   # Returns Result<s32>
+let result3 = try_divide(10, 2)     # Returns s32?
 
-# Plain constructor only exists if it CANNOT fail
-let point = Point(x: 1.0, y: 2.0)  # Always succeeds
+# Type constructors work the same way:
+let num1 = s32!("42")               # Crashes on invalid input
+let num2 = check_s32("42")          # Returns Result<s32>
+let num3 = try_s32("42")            # Returns s32?
 ```
 
 ### Using `throw` for Crashing
@@ -478,95 +476,32 @@ Use `Lookup<T>` when:
 
 ### Key Design: The `absent` Keyword
 
-`Lookup<T>` is triggered when a function with `!` suffix contains the `absent` keyword:
+`Lookup<T>` is generated when a `!` function contains both `throw` AND `absent`:
 
 ```razorforge
-# User writes the ! function with absent keyword
-routine get_user!(id: u64) -> User {
-    let db = connect_database()
-    unless db.is_connected() {
-        throw DatabaseError(message: "Cannot connect to database")
-    }
-
-    unless db.has_user(id) {
-        absent  # Keyword: indicates "value not found"
-    }
-
-    return db.get_user(id)
-}
-
-# Compiler automatically generates these safe variants:
-# - find_get_user(id) -> Lookup<User>  (three-way result: error/absent/value)
-# - try_get_user(id) -> User?          (ignores errors, returns None on error or absent)
-
-# User wrote:
-# - get_user!(id) -> User              (crashes on error or absent with AbsentValueError)
-```
-
-### Compiler Generation Rules
-
-**Users write the `!` suffix function, and the compiler generates the safe variants:**
-
-| `throw` | `absent` | Generated variants                                          |
-|---------|----------|-------------------------------------------------------------|
-| no      | no       | Compile Error - `!` functions must have `throw` or `absent` |
-| no      | yes      | `try_` only                                                 |
-| yes     | no       | `try_`, `check_`                                            |
-| yes     | yes      | `try_`, `find_`                                             |
-
-```razorforge
-# Rule 1: No throw, no absent
-# → Compile Error (! functions must have throw or absent)
-routine calculate!(a: s32, b: s32) -> s32 {
-    return a + b  # ERROR: No throw or absent in ! function
-}
-
-# Rule 2: User writes ! function with absent but NO throw
-# → Compiler generates: try_ only
-routine get_item!(id: u64) -> Item {
-    unless storage.has(id) {
-        absent  # Only absent, no throw
-    }
-    return storage.get(id)
-}
-# Compiler generates:
-#   try_get_item() -> Item?
-# User wrote:
-#   get_item!() -> Item (crashes on absent with AbsentValueError)
-
-# Rule 3: User writes ! function with fail but NO absent
-# → Compiler generates: try_, check_
-routine process_data!(input: Text) -> Data {
-    if input.is_empty() {
-        throw ValidationError(message: "Empty input")
-    }
-    return Data(input)
-}
-# Compiler generates:
-#   try_process_data() -> Data?
-#   check_process_data() -> Result<Data>
-# User wrote:
-#   process_data!() -> Data (crashes on fail)
-
-# Rule 4: User writes ! function with BOTH throw AND absent
-# → Compiler generates: try_, find_
+# User writes the ! function with both throw and absent:
 routine get_user!(id: u64) -> User {
     if id == 0 {
         throw ValidationError(message: "Invalid ID")
     }
 
-    unless database.has(id) {
-        absent  # Has both fail and absent → generates find_
+    unless database.has_user(id) {
+        absent  # Keyword: indicates "value not found"
     }
 
-    return database.get(id)
+    return database.get_user(id)
 }
-# Compiler generates:
-#   try_get_user() -> User?
-#   find_get_user() -> Lookup<User>
+
+# Compiler automatically generates:
+# - find_get_user(id) -> Lookup<User>  (three-way: error/absent/value)
+# - try_get_user(id) -> User?          (both errors and absent become None)
+
 # User wrote:
-#   get_user!() -> User (crashes on fail or absent with AbsentValueError)
+# - get_user!(id) -> User              (crashes on error or absent)
 ```
+
+For complete generation rules,
+see [Error Handling Code Generation](RazorForge-Compiler-Analysis#error-handling-code-generation).
 
 ### Pattern Matching on Lookup
 
@@ -648,48 +583,6 @@ let maybe: User? = result.to_maybe()
 
 # Convert to Result (treats None as error)
 let as_result: Result<User> = result.to_result(UserNotFoundError(message: "User not found"))
-```
-
-### How Compiler Generation Works
-
-When you write a `!` function with `absent`, the compiler generates safe variants:
-
-```razorforge
-# User writes the ! function
-routine get_from_cache!(key: Text) -> Value {
-    unless cache.is_connected() {
-        throw CacheError(message: "Cache unavailable")
-    }
-
-    unless cache.has(key) {
-        absent  # Triggers Lookup<T> generation
-    }
-
-    return cache.get(key)
-}
-
-# Compiler automatically generates:
-
-# 1. try_ variant - Maybe (treats errors and absent the same)
-# Generated automatically from get_from_cache!
-let maybe: Value? = try_get_from_cache("key")
-when maybe {
-    is None => show("Either error or not found")
-    else value => show(f"Found: {value}")
-}
-
-# 2. find_ variant - Lookup (distinguishes errors from absent)
-# Generated automatically from get_from_cache!
-let lookup: Lookup<Value> = find_get_from_cache("key")
-when lookup {
-    is Crashable e => show(f"Error: {e.crash_message()}")
-    is None => show("Not found")  # Pattern matches absent
-    else value => show(f"Found: {value}")
-}
-
-# 3. ! variant - User-written crashable version
-let value: Value = get_from_cache!("key")
-# Crashes with AbsentValueError if absent is hit
 ```
 
 ### Working with All Type Categories
