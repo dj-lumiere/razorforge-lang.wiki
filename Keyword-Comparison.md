@@ -30,7 +30,6 @@
 | `async`             | `suspended`       | Asynchronous function                |
 | `await`             | `waitfor`         | Wait for async result                |
 | `unsafe`            | `danger`          | Unsafe code block                    |
-| `move`              | `usurping`        | Transfer ownership                   |
 | `null`              | `None`            | Absence of value                     |
 | `void`              | `Blank`           | Absence of value                     |
 | `main`              | `start`           | Absence of value                     |
