@@ -330,11 +330,11 @@ routine handle_user_request(user_id: Integer) -> User:
     AppContext.metrics.increment("user_requests")
 
     when AppContext.cache.get(f"user:{user_id}"):
-        is Some(user):
-            AppContext.logger.log("Cache hit")
-            return user
         is None:
             AppContext.logger.log("Cache miss")
+        else user:
+            AppContext.logger.log("Cache hit")
+            return user
 
     let user = AppContext.db_pool.query_user(user_id)
     AppContext.cache.set(f"user:{user_id}", user)

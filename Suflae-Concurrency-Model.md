@@ -296,10 +296,10 @@ entity TaskQueue:
     routine push(task: Task):
         me.tasks.push(task)
 
-    routine pop() -> Option<Task>:
+    routine pop() -> Task?:
         if me.tasks.is_empty():
             absent
-        return Some(me.tasks.pop())
+        return me.tasks.pop()
 
 shared let queue = TaskQueue(tasks: [])
 
@@ -308,10 +308,10 @@ for i in 0 to 4:
     suspended routine worker(id: s32):
         loop:
             when queue.pop():
-                is Some(task) =>
-                    show("Worker {id} processing task {task.id}")
-                    process(task),
                 is None => {}  # Queue empty, try again
+                else task =>
+                    show("Worker {id} processing task {task.id}")
+                    process(task)
 
     spawn_task(worker, i)
 
@@ -326,7 +326,7 @@ for task in tasks:
 entity Cache:
     data: Dict<Text, Text>
 
-    routine get(key: Text) -> Option<Text>:
+    routine get(key: Text) -> Text?:
         return me.data.get(key)
 
     routine set(key: Text, value: Text):
@@ -337,8 +337,8 @@ shared let cache = Cache(data: {})
 suspended routine fetch_with_cache(key: Text) -> Text:
     # Check cache
     when cache.get(key):
-        is Some(value) => return value,
         is None => {}
+        else value => return value
 
     # Fetch from network
     let data = waitfor fetch_from_network(key)

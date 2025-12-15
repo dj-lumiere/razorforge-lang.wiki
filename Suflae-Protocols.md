@@ -260,7 +260,7 @@ record User follows Displayable:
         return f"{me.name} ({me.email})"
 
     routine to_debug() -> Text:
-        return f"User {{ id: {me.id}, name: \"{me.name}\", email: \"{me.email}\" }}"
+        return f"User(id: {me.id}, name: \"{me.name}\", email: \"{me.email}\")"
 ```
 
 ## Protocol Inheritance
@@ -284,7 +284,7 @@ record Article follows DetailedPrintable:
         return me.title
 
     routine to_debug() -> Text:
-        return f"Article {{ title: \"{me.title}\", content_length: {me.content.length()} }}"
+        return f"Article(title: \"{me.title}\", content_length: {me.content.length()})"
 
     routine to_json() -> Text:
         return f"{{\"title\": \"{me.title}\", \"content\": \"{me.content}\"}}"

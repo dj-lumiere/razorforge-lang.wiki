@@ -25,27 +25,49 @@ Think of a `variant` as a **shape-shifter**:
 
 ## Core Semantics
 
-### Tagged Union of Records
+### Tagged Union of Concrete Types
 
-A `variant` is a tagged union where the compiler enforces that you handle all possible forms. **All branches must
-contain `record`s only** - entities are not allowed.
+A `variant` is a tagged union where the compiler enforces that you handle all possible forms. Each case can hold:
+- **Records** (value types)
+- **Residents** (fixed-size reference types)
+- **Entities** (dynamic reference types)
+- **None** (no data)
+
+**Restrictions:**
+- **Cannot hold variants** - Nesting variants would create confusing syntax
+- **Cannot hold tokens** - Hijacked, Viewed, Seized, Inspected are temporary and unsuitable for storage
 
 ```razorforge
-variant NetworkEvent {
-    CONNECT(None),
-    DISCONNECT(None),
-    DATA_RECEIVED(payload: ValueText<letter8, 1024>)
+# ✅ Valid - records, residents, entities, None
+variant Message {
+    Text(content: Text)              # Entity - OK
+    Image(data: ImageData)           # Resident - OK
+    Location(coords: Point)          # Record - OK
+    Empty(None)                      # No data - OK
 }
 
-let event = NetworkEvent.DATA_RECEIVED(...)
+# ❌ Invalid - cannot hold variants
+variant Nested {
+    Option(value: Maybe<s32>)        # ERROR: Cannot hold variant
+    Result(value: Result<Text>)      # ERROR: Cannot hold variant
+}
+
+# ❌ Invalid - cannot hold tokens
+variant BadState {
+    Processing(data: Hijacked<List>) # ERROR: Cannot hold token
+    Reading(view: Viewed<Buffer>)    # ERROR: Cannot hold token
+}
 ```
 
 ## Key Rules
 
-* A tagged union - can be one of several different structures.
-* **All variant members must be `record`s** - otherwise compile error.
-* The compiler enforces exhaustive pattern matching.
-* Fixed size (determined by the largest variant branch).
+* A tagged union - can be one of several different forms
+* Each case can hold records, residents, entities, or None
+* **Cannot hold variants** - no nested variants (for syntax clarity)
+* **Cannot hold tokens** - no Hijacked/Viewed/Seized/Inspected tokens
+* The compiler enforces exhaustive pattern matching
+* Fixed size (tag + max size of any case)
+* Cases with entity/resident types store references (pointer-sized)
 
 ## Available Methods and Operators
 
@@ -53,6 +75,7 @@ let event = NetworkEvent.DATA_RECEIVED(...)
 |--------------------|-----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `==`, `!=`         | Operator        | Checks if two variants are the same case and their data payloads are equal by value.                                                                                                     |
 | `is`, `isnot`      | Operator        | Type check - verifies if a value is of a specific variant type.                                                                                                                          |
+| `to_text()`        | Instance Method | Returns a string showing both the case and its payload data (e.g., `"DATA_RECEIVED(payload: [...])"`).                                                                                   |
 | `to_debug()`       | Instance Method | Returns a debug string showing both the case and its payload data (e.g., `"DATA_RECEIVED(payload: [...])"`).                                                                             |
 | `hash()`           | Instance Method | Provides a hash value if all contained records are hashable, making the variant usable as a dictionary key.                                                                              |
 | `is_<case>()`      | Instance Method | A boolean convenience method for each case. For a `NetworkEvent` with a `CONNECT` case, you would get `my_event.is_connect()`.                                                           |
@@ -62,15 +85,16 @@ let event = NetworkEvent.DATA_RECEIVED(...)
 
 ```razorforge
 variant NetworkEvent {
-    CONNECT(None),
-    DISCONNECT(None),
+    CONNECT(None)
+    DISCONNECT(None)
     DATA_RECEIVED(payload: ValueText<letter8, 1024>)
 }
 
 let event = NetworkEvent.DATA_RECEIVED(some_payload)
 
 # Using instance methods
-show(event.to_debug())  # Output: "DATA_RECEIVED(payload: [...])"
+show(event.to_text())   # Output: "NetworkEvent.DATA_RECEIVED(payload: [...])"
+show(event.to_debug())  # Output: "NetworkEvent.DATA_RECEIVED(payload: [...])"
 show(event.hash())      # Output: (some hash value)
 
 # Using convenience methods
@@ -80,8 +104,8 @@ show(event.is_data_received())  # Output: true
 # Safe payload extraction
 let maybe_payload = event.try_get_data_received()
 when maybe_payload {
-    None => show("Not a DATA_RECEIVED event")
-    payload => process_data(payload)
+    is None => show("Not a DATA_RECEIVED event")
+    else payload => process_data(payload)
 }
 
 # Equality checks
@@ -92,95 +116,48 @@ let event3 = NetworkEvent.CONNECT(None)
 show(event == event3)  # Output: false (different cases)
 ```
 
-## Complete Example: Result Type
-
-```razorforge
-record ErrorInfo {
-    code: s32,
-    message: Text
-}
-
-variant Result<T> {
-    OK(value: T),
-    ERROR(error: ErrorInfo)
-}
-
-routine divide(a: f32, b: f32) -> Result<f32> {
-    if b == 0.0 {
-        return Result.ERROR(ErrorInfo(
-            code: 1,
-            message: "Division by zero"
-        ))
-    }
-    return Result.OK(a / b)
-}
-
-routine start() {
-    let result1 = check_divide(10.0, 2.0)
-    let result2 = check_divide(10.0, 0.0)
-
-    # Pattern matching with when
-    when result1 {
-        is Crashable err => show(f"Error {err.code}: {err.message}")
-        else value => show(f"Result: {value}")
-    }
-    # Output: "Result: 5.0"
-
-    when result2 {
-        is Crashable err => show(f"Error {err.code}: {err.message}")
-        else value => show(f"Result: {value}"),
-    }
-    # Output: "Error 1: Division by zero"
-
-    # Using convenience methods
-    if result1 is s32 value {
-        show(f"Success: {value}")
-    }
-}
-```
-
 ## Complete Example: State Machine
 
 ```razorforge
 record Position {
-    x: s32,
+    x: s32
     y: s32
 }
 
 record PlayerStats {
-    health: s32,
+    health: s32
     score: s32
 }
 
 variant GameState {
-    MENU(None),
-    PLAYING(stats: PlayerStats, position: Position),
-    PAUSED(stats: PlayerStats, position: Position),
+    MENU(None)
+    PLAYING(stats: PlayerStats, position: Position)
+    PAUSED(stats: PlayerStats, position: Position)
     GAME_OVER(final_score: s32)
 }
 
 routine update_game(state: GameState) -> GameState {
     when state {
-        is GameState.MENU(_) => {
+        is MENU => {
             # Start new game
-            return GameState.PLAYING(
+            return PLAYING(
                 stats: PlayerStats(health: 100, score: 0),
                 position: Position(x: 0, y: 0)
             )
         },
-        is GameState.PLAYING(stats, pos) => {
+        is PLAYING (stats, pos) => {
             # Update game logic
             var new_stats = stats
             new_stats.score += 10
-            return GameState.PLAYING(stats: new_stats, position: pos)
+            return PLAYING(stats: new_stats, position: pos)
         },
-        is GameState.PAUSED(stats, pos) => {
+        is PAUSED (stats, pos) => {
             # Resume game
-            return GameState.PLAYING(stats: stats, position: pos)
+            return PLAYING(stats: stats, position: pos)
         },
-        is GameState.GAME_OVER(_) => {
+        is GAME_OVER => {
             # Return to menu
-            return GameState.MENU(None)
+            return MENU
         }
     }
 }
@@ -191,7 +168,7 @@ routine start() {
     # Start game
     game = update_game(game)
     show(game.to_debug())
-    # Output: "PLAYING(stats: PlayerStats { health: 100, score: 0 }, position: Position { x: 0, y: 0 })"
+    # Output: "PLAYING(stats: PlayerStats(health: 100, score: 0), position: Position(x: 0, y: 0))"
 
     # Update game (increment score)
     game = update_game(game)
@@ -200,7 +177,7 @@ routine start() {
     if game.is_playing() {
         let maybe_data = game.try_get_playing()
         when maybe_data {
-            is None => {}
+            is None => pass
             else data => show(f"Score: {data.stats.score}")
         }
     }
@@ -222,18 +199,18 @@ record ErrorDetails {
 }
 
 variant FileResult {
-    SUCCESS(data: FileData),
-    NOT_FOUND(None),
-    PERMISSION_DENIED(None),
+    SUCCESS(data: FileData)
+    NOT_FOUND(None)
+    PERMISSION_DENIED(None)
     ERROR(details: ErrorDetails)
 }
 
 routine handle_file_result(result: FileResult) {
     when result {
-        is FileResult.SUCCESS(data) => show(f"Content: {data.content}")
-        is FileResult.NOT_FOUND(_) => show("File not found")
-        is FileResult.PERMISSION_DENIED(_) => show("Permission denied")
-        is FileResult.ERROR(details) => show(f"Error: {details.reason}")
+        is SUCCESS data => show(f"Content: {data.content}")
+        is NOT_FOUND => show("File not found")
+        is PERMISSION_DENIED => show("Permission denied")
+        is ERROR details => show(f"Error: {details.reason}")
     }
     # Compiler ensures all cases are handled
 }
@@ -253,8 +230,8 @@ record Large {
 }
 
 variant Data {
-    SMALL(small: Small),      # 1 byte
-    LARGE(large: Large)       # 1024 bytes
+    SMALL(small: Small)      # 1 byte
+    LARGE(large: Large)      # 1024 bytes
 }
 
 let small = Data.SMALL(Small(value: 42))

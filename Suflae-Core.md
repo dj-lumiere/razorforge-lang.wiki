@@ -1,11 +1,95 @@
-# Suflae Core Prelude
+# Suflae Core
+
+## Philosophy
+
+Suflae is an application programming language designed for developer happiness and productivity. It provides:
+
+- **Automatic memory management**: Reference counting with cycle detection
+- **Arbitrary-precision by default**: No integer overflow surprises
+- **Full concurrency support**: Built-in async/await and threading
+- **Type safety**: Static types with inference
+- **Native performance**: AOT compilation to machine code
 
 ## Overview
 
-The `core` namespace in Suflae is the **always-loaded prelude** that provides high-level types for application
-programming. It is automatically available in every Suflae file without requiring an import statement.
+The `core` namespace in Suflae is the **always-loaded prelude** that provides high-level types for application programming. It is automatically available in every Suflae file without requiring an import statement.
 
 **Design Philosophy:** High-level abstractions, ease of use, safety, and developer productivity.
+
+---
+
+## Core Features
+
+### Automatic Memory Management
+
+Entities use reference counting automatically. No manual token management required:
+
+```suflae
+entity Document:
+    title: Text
+    content: Text
+
+let doc = Document("Title", "Content")
+let copy = doc  # Automatic reference counting
+```
+
+For thread-safe sharing, use the `shared` keyword:
+
+```suflae
+shared let cache = Dict<Text, Data>()
+spawn_task(worker, cache)  # Safe to share across tasks
+```
+
+See [Suflae Concurrency Model](Suflae-Concurrency-Model) for details.
+
+### Numeric Types
+
+Default to arbitrary-precision for safety:
+
+```suflae
+let big = 999999999999999999999999  # Integer (arbitrary precision)
+let precise = 0.1 + 0.2             # Decimal (exact 0.3)
+```
+
+Fixed-width types available via import when needed:
+
+```suflae
+import std/numerics/{s32, f64}
+
+routine calculate() -> s32:
+    let x: s32 = 42
+    let y: f64 = 3.14
+    return x
+```
+
+### Concurrency
+
+Built-in async/await and threading:
+
+```suflae
+suspended routine fetch_user(id: Integer) -> Result<User>:
+    let response = waitfor http.get(f"/users/{id}")
+    unless response:
+        return Error("Network error")
+    return parse_user(response)
+
+# Spawn concurrent tasks
+spawn_task(worker, data)
+```
+
+See [Suflae Concurrency Model](Suflae-Concurrency-Model) for full details.
+
+### Collections and Text
+
+Rich standard library:
+
+```suflae
+let items = List<Integer>()
+let lookup = Dict<Text, User>()
+let unique = Set<Text>()
+
+let message = "Hello, world!"
+```
 
 ---
 
@@ -66,7 +150,7 @@ routine start()
 
 - `Console.show()` - Print output
 - `Console.show_line()` - Print with newline
-- `Console.ask()` - Get user input
+- `Console.get_*()` - Get user input
 - `Console.alert()` - Print to stderr
 
 **Why in core:**
@@ -116,9 +200,9 @@ routine process_data()
 
 **Optional types:**
 
-- `Maybe<T>` - Optional value (`Some(value)` or `None`)
-- `Result<T, E>` - Result with error (`Ok(value)` or `Err(error)`)
-- `Lookup<T>` - Lookup result (`Found(value)` or `NotFound`)
+- `Maybe<T>` - Optional value (value or `None`)
+- `Result<T, E>` - Result with error (value or error)
+- `Lookup<T>` - Lookup result (value, error, or `None`)
 
 **Error types:**
 
@@ -134,18 +218,16 @@ routine process_data()
 **Example:**
 
 ```suflae
-routine divide(a: Integer, b: Integer) -> Maybe<Decimal>
-    if b == 0
+routine divide(a: Integer, b: Integer) -> Maybe<Decimal>:
+    if b == 0:
         return None
-    return Some(a / b)
+    return a / b
 
-routine start()
+routine start():
     let result = divide(10, 2)
-    when result
-        case Some(value)
-            Console.show_line("Result: {value}")
-        case None
-            Console.show_line("Cannot divide by zero")
+    when result:
+        is None => Console.show_line("Cannot divide by zero")
+        else value => Console.show_line(f"Result: {value}")
 ```
 
 ---
@@ -234,6 +316,43 @@ routine start()
     let numbers: List<Integer> = [1, 2, 3, 4, 5]
     let doubled = numbers.select(x => x * 2)
 ```
+
+---
+
+## When to Use Suflae
+
+Use Suflae for:
+
+- Web applications and APIs
+- CLI tools and scripts
+- Data processing
+- Business logic
+- Rapid prototyping
+
+Use RazorForge when you need:
+
+- Manual memory control
+- Systems programming
+- Performance-critical hot paths
+- Device drivers or embedded systems
+
+See [Choosing Language](Choosing-Language) for detailed comparison.
+
+---
+
+## RazorForge Interop
+
+Call RazorForge libraries when you need systems-level control:
+
+```suflae
+import razorforge_subsystem
+import my_razorforge_lib
+
+routine process():
+    let result = my_razorforge_lib.low_level_operation(data)
+```
+
+Suflae handles the memory management boundary automatically.
 
 ---
 
@@ -346,12 +465,14 @@ Suflae's core also supports the **actor model** for concurrency:
 - Isolation guarantees
 - No shared mutable state
 
-(See [Suflae-Code-Style.md](Suflae-Code-Style.md) for actor model best practices)
+See [Suflae Code Style](Suflae-Code-Style) for actor model best practices.
 
 ---
 
 ## See Also
 
-- [RazorForge-Core.md](RazorForge-Core.md) - RazorForge's low-level core prelude
-- [Modules-and-Imports.md](Modules-and-Imports.md) - Module system documentation
-- [Suflae-Code-Style.md](Suflae-Code-Style.md) - Code style guide
+- [RazorForge Core](RazorForge-Core) - RazorForge's low-level core prelude
+- [Suflae Collections](Suflae-Collections) - Collection types and APIs
+- [Suflae Text](Suflae-Text) - Text handling in Suflae
+- [Modules and Imports](Modules-and-Imports) - Module system documentation
+- [Suflae Code Style](Suflae-Code-Style) - Code style guide

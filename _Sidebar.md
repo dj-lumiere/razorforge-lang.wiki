@@ -12,56 +12,60 @@
 
 **Core Language**
 
-- [Overview](Suflae-Overview)
 - [Core](Suflae-Core)
-- [Data Types](Suflae-Data-Types)
+- [Code Style](Suflae-Code-Style)
 - [Control Flow](Suflae-Control-Flow)
-- [Routines](Suflae-Routines)
 - [Error Handling](Suflae-Error-Handling)
 
 **Type System**
 
+- [Data Types](Suflae-Data-Types)
 - [Records](Suflae-Records)
 - [Entities](Suflae-Entities)
 - [Eternal](Suflae-Eternal)
 - [Choices](Suflae-Choices)
+- [Routines](Suflae-Routines)
 - [Protocols](Suflae-Protocols)
+
+**Data Structures**
 - [Collections](Suflae-Collections)
+- [Text](Suflae-Text)
+
 
 **Memory & Concurrency**
 
 - [Memory Model](Suflae-Memory-Model)
 - [Concurrency Model](Suflae-Concurrency-Model)
 
-**Style & Patterns**
-
-- [Code Style](Suflae-Code-Style)
-- [Text](Suflae-Text)
-
 ### RazorForge
 
 **Core Language**
 
 - [Core](RazorForge-Core)
-- [Data Types](RazorForge-Data-Types)
+- [Code Style](RazorForge-Code-Style)
 - [Control Flow](RazorForge-Control-Flow)
-- [Routines](RazorForge-Routines)
 - [Error Handling](RazorForge-Error-Handling)
 
 **Type System**
 
+- [Data Types](RazorForge-Data-Types)
 - [Records](RazorForge-Records)
 - [Entities](RazorForge-Entities)
 - [Residents](RazorForge-Residents)
 - [Choices](RazorForge-Choices)
 - [Variants](RazorForge-Variants)
+- [Routines](RazorForge-Routines)
 - [Protocols](RazorForge-Protocols)
+
+**Data Structures**
 - [Collections](RazorForge-Collections)
+- [Text](RazorForge-Text)
 
 **Memory System** ⭐
 _Core Concepts (read in order)_
 
 - [Memory Model](RazorForge-Memory-Model)
+- [Handles vs Tokens](RazorForge-Handles-vs-Tokens)
 - [Compiler Analysis](RazorForge-Compiler-Analysis)
 - [Design Philosophy](RazorForge-Design-Philosophy)
 
@@ -83,10 +87,6 @@ _Core Concepts (read in order)_
 - [C Subsystem](RazorForge-C-Subsystem)
 - [Reality Bender](RazorForge-Reality-Bender)
 
-**Style & Patterns**
-
-- [Code Style](RazorForge-Code-Style)
-- [Text](RazorForge-Text)
 
 ## Language Features
 

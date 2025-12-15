@@ -43,21 +43,16 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 - [The Story of Memory](#the-story-of-memory)
 - [Core Concept: Links, Not Ownership](#core-concept-links-not-ownership)
-- [Temporary Access: .view() and .hijack()](#temporary-access-view-and-hijack-entities-only)
-- [The No-Return Rule](#the-no-return-rule)
-- [Access Token Types](#access-token-types)
-- [The Invalidation Principle](#the-invalidation-principle)
-- [Container Semantics](#container-semantics)
-- [Core Operations](#core-operations)
-- [Wrapper Types](#wrapper-types)
 - [The Floating Entity Rule](#the-floating-entity-rule)
-- [Memory Operation Matrix](#memory-operation-matrix)
-- [Common Patterns](#common-patterns)
-- [Container Element Access](#container-element-access)
-- [Compiler Analysis](#compiler-analysis)
-- [Containers and Iteration](#containers-and-iteration)
+- [The Invalidation Principle](#the-invalidation-principle)
+- [Temporary Access Tokens](#temporary-access-view-and-hijack-entities-only)
+- [The No-Return Rule](#the-no-return-rule)
 - [No Partial Access](#no-partial-access)
 - [Inline Equivalency](#inline-equivalency)
+- [Core Operations](#core-operations)
+- [Retained/Tracked Handles](#retainedtracked-handles)
+- [Memory Operation Matrix](#memory-operation-matrix)
+- [Common Patterns](#common-patterns)
 - [Design Philosophy and Comparisons](#design-philosophy-and-comparisons)
 - [Summary](#summary)
 
@@ -68,6 +63,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
   permissions
 - [RazorForge Design Philosophy](RazorForge-Design-Philosophy) - Language comparisons and philosophy
 - [RazorForge Concurrency Model](RazorForge-Concurrency-Model) - Multi-threaded programming
+- [RazorForge Handles vs Tokens](RazorForge-Handles-vs-Tokens) - Handle vs Token distinction and property table
 
 ---
 
@@ -222,6 +218,89 @@ hijacking counter as h {
 list.push(counter.consume())  # counter is now deadref
 ```
 
+### Access Token Categories
+
+RazorForge provides **three categories** of single-threaded access tokens:
+
+#### Temporary Tokens (Cannot Be Returned) – Entities Only
+
+These are created by `.view()`/`.hijack()` methods on entities and cannot be stored or returned:
+
+- 👁️ **`Viewed<T>`** – Read-only access (from `.view()` on entity)
+- ✋ **`Hijacked<T>`** – Exclusive access (from `.hijack()` on entity)
+
+**Properties:**
+
+- ✅ **Source preserved** – entity usable again when token goes out of scope
+- ✅ Cannot be returned from routines
+- ✅ Cannot be stored in fields
+- ✅ Compile-time enforced
+- ✅ Zero runtime overhead
+
+**Note:** Global residents use **direct access** instead – no `.view()`/`.hijack()` needed.
+
+#### Long-Lived Tokens (Can Be Stored/Returned)
+
+These are created by token methods and invalidate the source:
+
+- 🟢 **`Retained<T>`** (from `retain`) – Reference counted ownership with direct access (Rc)
+- 🟤 **`Tracked<Retained<T>>`** (from `track`) – Weak observer to Retained (doesn't prevent destruction)
+
+**Properties:**
+
+- ✅ Can be stored in fields
+- ✅ Can be returned from functions
+- ✅ Reference counted (for Retained), weak reference (for Tracked)
+- ✅ Direct field access (for Retained)
+- ⚠️ Invalidates source
+
+**Note:** `Retained<T>` allows direct field mutation – no scoped access needed:
+
+```razorforge
+let retained = node.retain()
+retained.value = 10  # Direct access, no viewing/hijacking required
+```
+
+**Tracked usage:**
+
+```razorforge
+let retained = node.retain()
+let weak = retained.track()  # Tracked<Retained<Node>>
+
+when weak.try_recover() {
+    is None => show("Node was deallocated"),
+    else strong => {
+        # strong is Retained<Node>
+        strong.value = 42
+    }
+}
+```
+
+#### Unsafe Raw Pointers
+
+These bypass all safety mechanisms:
+
+- ⚠️ **`Snatched<T>`** (from `.snatch()` in `danger!` blocks) – Raw reference with no safety checks, use
+  `reveal_as<T>()` to access
+
+**Properties:**
+
+- ⚠️ No lifetime checking
+- ⚠️ No borrow checking
+- ⚠️ Can only be created in `danger` blocks
+- ⚠️ Undefined behavior if used incorrectly
+
+#### Key Differences
+
+| Aspect           | Temporary Tokens                | Long-Lived Tokens                            | Unsafe Raw              |
+|------------------|---------------------------------|----------------------------------------------|-------------------------|
+| **Creation**     | `.view()`/`.hijack()` on entity | `.retain()` → Retained, `.track()` → Tracked | `.snatch()` in `danger` |
+| **Lifetime**     | Cannot be returned              | Can be stored/returned                       | Manual                  |
+| **Checking**     | Compile-time                    | Reference counted (RC for Retained, Weak)    | None                    |
+| **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)                 | N/A                     |
+| **Safety**       | ✅ Always safe                   | ✅ Safe (RC/Weak)                             | ⚠️ Unsafe               |
+| **Use Case**     | Temporary access to entities    | Persistent references, cycle prevention      | FFI, low-level          |
+
 ---
 
 ## The No-Return Rule
@@ -265,91 +344,6 @@ routine with_node(node: Node, action: Routine<(Hijacked<Node>), Blank>) {
 - `Viewed<T>` (temporary read access)
 - `Hijacked<T>` (temporary write access)
 
----
-
-## Access Token Types
-
-RazorForge provides **three categories** of single-threaded access tokens:
-
-### Temporary Tokens (Cannot Be Returned) – Entities Only
-
-These are created by `.view()`/`.hijack()` methods on entities and cannot be stored or returned:
-
-- 👁️ **`Viewed<T>`** – Read-only access (from `.view()` on entity)
-- ✋ **`Hijacked<T>`** – Exclusive access (from `.hijack()` on entity)
-
-**Properties:**
-
-- ✅ **Source preserved** – entity usable again when token goes out of scope
-- ✅ Cannot be returned from routines
-- ✅ Cannot be stored in fields
-- ✅ Compile-time enforced
-- ✅ Zero runtime overhead
-
-**Note:** Global residents use **direct access** instead – no `.view()`/`.hijack()` needed.
-
-### Long-Lived Tokens (Can Be Stored/Returned)
-
-These are created by token methods and invalidate the source:
-
-- 🟢 **`Retained<T>`** (from `retain`) – Reference counted ownership with direct access (Rc)
-- 🟤 **`Tracked<Retained<T>>`** (from `track`) – Weak observer to Retained (doesn't prevent destruction)
-
-**Properties:**
-
-- ✅ Can be stored in fields
-- ✅ Can be returned from functions
-- ✅ Reference counted (for Retained), weak reference (for Tracked)
-- ✅ Direct field access (for Retained)
-- ⚠️ Invalidates source
-
-**Note:** `Retained<T>` allows direct field mutation – no scoped access needed:
-
-```razorforge
-let retained = node.retain()
-retained.value = 10  # Direct access, no viewing/hijacking required
-```
-
-**Tracked usage:**
-
-```razorforge
-let retained = node.retain()
-let weak = retained.track()  # Tracked<Retained<Node>>
-
-when weak.try_recover() {
-    is None => show("Node was deallocated"),
-    else strong => {
-        # strong is Retained<Node>
-        strong.value = 42
-    }
-}
-```
-
-### Unsafe Raw Pointers
-
-These bypass all safety mechanisms:
-
-- ⚠️ **`Snatched<T>`** (from `.snatch()` in `danger!` blocks) – Raw reference with no safety checks, use
-  `reveal_as<T>()` to access
-
-**Properties:**
-
-- ⚠️ No lifetime checking
-- ⚠️ No borrow checking
-- ⚠️ Can only be created in `danger` blocks
-- ⚠️ Undefined behavior if used incorrectly
-
-**Key Differences:**
-
-| Aspect           | Temporary Tokens                | Long-Lived Tokens                            | Unsafe Raw              |
-|------------------|---------------------------------|----------------------------------------------|-------------------------|
-| **Creation**     | `.view()`/`.hijack()` on entity | `.retain()` → Retained, `.track()` → Tracked | `.snatch()` in `danger` |
-| **Lifetime**     | Cannot be returned              | Can be stored/returned                       | Manual                  |
-| **Checking**     | Compile-time                    | Reference counted (RC for Retained, Weak)    | None                    |
-| **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)                 | N/A                     |
-| **Safety**       | ✅ Always safe                   | ✅ Safe (RC/Weak)                             | ⚠️ Unsafe               |
-| **Use Case**     | Temporary access to entities    | Persistent references, cycle prevention      | FFI, low-level          |
-
 ## The Invalidation Principle
 
 **Every token creation invalidates the source:**
@@ -364,79 +358,6 @@ let r = obj.retain()       # obj becomes deadref
 ```
 
 This prevents bypassing the memory safety system – you can't have both direct access and wrapped access simultaneously.
-
-## Container Semantics
-
-### Containers Own Their Contents By Default
-
-**Containers move values in and out:**
-
-```razorforge
-# Default: containers OWN their contents
-let list: List<Node> = List()
-let node = Node(42)
-list.push(node)          # node moved into list, becomes deadref
-# node.value = 10        # ERROR: node is dead
-
-let retrieved = list.pop()  # Moves back out, you own it again
-retrieved.value = 10        # OK: now valid
-```
-
-### No Lifetime Issues
-
-Since moved entities become deadrefs, there are no lifetime problems:
-
-- Original reference is invalidated
-- Container fully owns the entity
-- Can only retrieve by moving out (pop, remove, etc.)
-
-### Explicit Reference Counting When Needed
-
-```razorforge
-# For reference-counted access, use Retained<T> explicitly
-let list: List<Retained<Node>> = List()
-let node = Node(42)
-let retained = node.retain()  # node invalidated
-list.push(retained)            # Retained reference added
-# Can still access through list
-```
-
-### Dict Key Semantics
-
-**Dict/FixedDict/SortedDict keys must be records only** (value types with predictable equality/hashing):
-
-```razorforge
-# ✅ ALLOWED - Record as key (value type)
-record UserId { id: s64 }
-let dict: Dict<UserId, User> = Dict()
-dict.insert(UserId(id: 42), user.consume())
-
-# ✅ ALLOWED - Primitives as key (value type)
-let dict: Dict<s32, Node> = Dict()
-dict.insert(42, node.consume())
-
-# ❌ FORBIDDEN - Entity as key (reference type with identity)
-let dict: Dict<User, Data> = Dict()  # COMPILER ERROR: Entity cannot be dict key
-
-# ❌ FORBIDDEN - Retained<T> as key
-let dict: Dict<Retained<User>, Data> = Dict()  # COMPILER ERROR
-```
-
-**Why records only?**
-
-- Records have value semantics (equality based on contents)
-- Entities have identity semantics (two entities with same data are different)
-- Using entity as key would break lookup when entity is modified
-
-### Nested Container Types
-
-```razorforge
-# Owned list in dict
-Dict<s32, List<Node>>  # Dict owns Lists, Lists own Nodes
-
-# Mixed ownership
-Dict<s32, Retained<List<Node>>>  # Dict owns retained lists that own nodes
-```
 
 ## Core Operations
 
@@ -468,7 +389,7 @@ list.push(node)                  # node moved in, becomes deadref
 let out = list.pop!()            # moved back out
 ```
 
-## Wrapper Types
+## Retained/Tracked Handles
 
 **Single-threaded types (5 types):**
 
@@ -607,134 +528,6 @@ print_data(borrow(data))   # ERROR: No such function
 # ✅ CORRECT - Use .hijack() method
 print_data(data.hijack())  # Explicit borrow
 ```
-
-## Container Element Access
-
-Elements in containers are accessed through the container's access methods. For detailed information on container
-semantics, element access, and iterator permissions,
-see [RazorForge Containers And Iterators](RazorForge-Containers-And-Iterators).
-
-**Quick reference:**
-
-```razorforge
-let list: List<Node> = [Node(1).consume(), Node(2).consume(), Node(3).consume()]
-
-# Option 1: Remove from container first
-let elem = list.pop()
-elem.hijack().value = 42  # Inline access
-
-# Option 2: Access the entire container with scoped syntax
-hijacking list as h {
-    h[0].value = 42  # Modify through container
-}
-
-# Read access (inline)
-show(list.view()[0].value)
-```
-
-## Compiler Analysis
-
-The compiler automatically infers method behavior to enable safe and ergonomic memory access without manual annotations.
-For detailed information on how the compiler analyzes code,
-see [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis).
-
-**Key inference systems:**
-
-- **Method Mutation Inference** - Determines which methods mutate `me`
-- **Structural Modification Inference** - Determines which methods modify container structure
-
-Both systems work automatically at compile time, requiring **no manual annotations** from the programmer.
-
-The compiler automatically infers which methods mutate `me` by analyzing field writes and call graphs. This allows
-methods to work seamlessly with both `Viewed<T>` (read-only) and `Hijacked<T>` (mutable) tokens without requiring
-separate APIs or manual annotations.
-
-**Example:**
-
-```razorforge
-entity Counter {
-    private var value: s32
-}
-
-# Compiler infers: NOT mutating (only reads me.value)
-routine Counter.get_value() -> s32 {
-    return me.value
-}
-
-# Compiler infers: mutating (writes to me.value)
-routine Counter.increment() {
-    me.value += 1
-}
-```
-
-Tokens automatically enforce these inferences - `Viewed<Counter>` can only call `get_value()`, while `Hijacked<Counter>`
-can call both methods.
-
-For complete details,
-see [RazorForge Compiler Analysis - Method Mutation Inference](RazorForge-Compiler-Analysis#method-mutation-inference).
-
-## Containers and Iteration
-
-For detailed information on containers and iterators,
-see [RazorForge Containers And Iterators](RazorForge-Containers-And-Iterators).
-
-RazorForge uses a three-level permission model for iterators:
-
-- **R (Read-only)**: Yields `Viewed<T>`, can only read elements
-- **RW (Read-write)**: Yields `Hijacked<T>`, can mutate elements in-place (buffer stays fixed)
-- **RWM (Read-write-migratable)**: Yields owned `T`, can consume and relocate buffers
-
-**Quick example:**
-
-```razorforge
-# R - Read-only iteration (yields Viewed<T>)
-viewing list as v {
-    for item in v {
-        show(item.value)  # ✅ Read-only access
-    }
-    # item.increment()  # ❌ Compile error - R permission only
-}
-
-# RW - Read-write iteration (yields Hijacked<T>, structure locked)
-hijacking list as h {
-    for item in h {
-        item.increment()  # ✅ Can mutate element fields
-    }
-    # h.push(x)     # ❌ BANNED - structure modification
-    # h.pop()       # ❌ BANNED - structure modification
-    # h.remove(x)   # ❌ BANNED - structure modification
-}
-# Structure modification allowed outside iteration
-hijacking list as h {
-    h.push(x)   # ✅ OK outside iteration
-}
-
-# RW for Retained (supports scoped syntax)
-let retained = list.retain()
-hijacking retained as h {
-    for item in h {
-        item.increment()  # ✅ Can mutate elements
-    }
-    # h.push(x)  # ❌ BANNED during iteration
-    h.push(x)   # ✅ OK outside iteration (RWM permission)
-}
-
-# RWM - Consuming iteration (yields owned T)
-for item in list.consume() {
-    transfer(item)  # ✅ item is owned T, full ownership
-}
-# list is now deadref - all elements consumed
-```
-
-**Migratable operations are banned during iteration for all tokens.** Migratable operations (push, pop, remove, etc.)
-can relocate the buffer, invalidating iterators. The compiler automatically infers which methods are migratable by
-analyzing `DynamicSlice` modifications.
-
-For complete details on iterator permissions, migratable inference, and container patterns, see:
-
-- [RazorForge Containers And Iterators](RazorForge-Containers-And-Iterators) - Full iterator and container documentation
-- [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis#migratable-modification-inference) - How migratable
-  inference works
 
 ## No Partial Access
 

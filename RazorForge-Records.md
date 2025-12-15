@@ -76,9 +76,9 @@ let p1 = Point(x: 1.0, y: 2.0)
 let p2 = p1 with { x: 5.0 }  # Creates Point(x: 5.0, y: 2.0)
 let p3 = p1 with { x: 10.0, y: 20.0 }  # Creates Point(x: 10.0, y: 20.0)
 
-show(p1.to_text())  # Output: "Point { x: 1.0, y: 2.0 }" (unchanged)
-show(p2.to_text())  # Output: "Point { x: 5.0, y: 2.0 }"
-show(p3.to_text())  # Output: "Point { x: 10.0, y: 20.0 }"
+show(p1.to_text())  # Output: "Point(x: 1.0, y: 2.0)" (unchanged)
+show(p2.to_text())  # Output: "Point(x: 5.0, y: 2.0)"
+show(p3.to_text())  # Output: "Point(x: 10.0, y: 20.0)"
 ```
 
 This is particularly useful for creating variations while maintaining immutability:
@@ -114,14 +114,14 @@ let p1 = Point(1.0, 2.0)
 let p2 = Point(5.0, 15.0)
 
 # Using instance methods
-show(p1.to_text())       # Output: "Point { x: 1.0, y: 2.0 }"
+show(p1.to_text())       # Output: "Point(x: 1.0, y: 2.0)"
 show(p1.to_debug())      # Output: (detailed debug representation)
 show(p1.memory_size())   # Output: 8 (two f32s = 8 bytes)
 show(p1.hash())          # Output: (hash value based on content)
 
 # Creating modified copies with 'with'
-let p3 = p1 with { x: 99.0 }  # Point { x: 99.0, y: 2.0 }
-show(p1.to_text())  # Output: "Point { x: 1.0, y: 2.0 }" (original unchanged)
+let p3 = p1 with { x: 99.0 }  # Point(x: 99.0, y: 2.0)
+show(p1.to_text())  # Output: "Point(x: 1.0, y: 2.0)" (original unchanged)
 
 # Value equality - compares by content
 let p4 = Point(1.0, 2.0)
@@ -163,7 +163,7 @@ routine start() {
     let v2 = Vec3(0.0, 1.0, 0.0)
     let v3 = add_vec3(v1, v2)
 
-    show(v3.to_text())  # Output: "Vec3 { x: 1.0, y: 1.0, z: 0.0 }"
+    show(v3.to_text())  # Output: "Vec3(x: 1.0, y: 1.0, z: 0.0)"
     show(dot_product(v1, v2))  # Output: 0.0
 
     # Records are stack-allocated and fast

@@ -235,8 +235,8 @@ routine handle_user_request(user_id: Integer):
     AppContext.request_count += 1
 
     when AppContext.cache.get(f"user:{user_id}"):
-        is Some(user) => return user
         is None => pass
+        else user => return user
 
     let user = AppContext.db_pool.query_user(user_id)
     AppContext.cache.set(f"user:{user_id}", user)
@@ -307,8 +307,8 @@ global var METRICS = MetricsBuffer(
 routine increment_metric(name: Text<letter32>) {
     hijacking METRICS.counters as c {
         when c.get_mut(name) {
-            is Some(count) => *count += 1
             is None => c.insert(name, 1)
+            else count => *count += 1
         }
     }
 }
