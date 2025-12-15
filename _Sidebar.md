@@ -8,6 +8,36 @@
 
 ## Language Guides
 
+### Suflae
+
+**Core Language**
+
+- [Overview](Suflae-Overview)
+- [Core](Suflae-Core)
+- [Data Types](Suflae-Data-Types)
+- [Control Flow](Suflae-Control-Flow)
+- [Routines](Suflae-Routines)
+- [Error Handling](Suflae-Error-Handling)
+
+**Type System**
+
+- [Records](Suflae-Records)
+- [Entities](Suflae-Entities)
+- [Eternal](Suflae-Eternal)
+- [Choices](Suflae-Choices)
+- [Protocols](Suflae-Protocols)
+- [Collections](Suflae-Collections)
+
+**Memory & Concurrency**
+
+- [Memory Model](Suflae-Memory-Model)
+- [Concurrency Model](Suflae-Concurrency-Model)
+
+**Style & Patterns**
+
+- [Code Style](Suflae-Code-Style)
+- [Text](Suflae-Text)
+
 ### RazorForge
 
 **Core Language**
@@ -57,36 +87,6 @@ _Core Concepts (read in order)_
 
 - [Code Style](RazorForge-Code-Style)
 - [Text](RazorForge-Text)
-
-### Suflae
-
-**Core Language**
-
-- [Overview](Suflae-Overview)
-- [Core](Suflae-Core)
-- [Data Types](Suflae-Data-Types)
-- [Control Flow](Suflae-Control-Flow)
-- [Routines](Suflae-Routines)
-- [Error Handling](Suflae-Error-Handling)
-
-**Type System**
-
-- [Records](Suflae-Records)
-- [Entities](Suflae-Entities)
-- [Eternal](Suflae-Eternal)
-- [Choices](Suflae-Choices)
-- [Protocols](Suflae-Protocols)
-- [Collections](Suflae-Collections)
-
-**Memory & Concurrency**
-
-- [Memory Model](Suflae-Memory-Model)
-- [Concurrency Model](Suflae-Concurrency-Model)
-
-**Style & Patterns**
-
-- [Code Style](Suflae-Code-Style)
-- [Text](Suflae-Text)
 
 ## Language Features
 
