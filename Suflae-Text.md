@@ -172,7 +172,7 @@ let first = text[0]  # Get first letter
 # text[0] = 'h'  # ERROR: Text is immutable
 
 # Length
-let len = text.length()
+let len = text.count
 
 # Slicing (creates new Text)
 let sub = text[1 to 4]  # "ell"
@@ -203,7 +203,7 @@ let first = buffer[0]    # Get first letter
 buffer.insert(5, ',')    # Insert at position
 
 # Length
-let len = buffer.length()
+let len = buffer.count
 
 # Iteration
 for letter in buffer {

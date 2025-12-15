@@ -159,7 +159,7 @@ Generic fixed-capacity immutable text with **resident semantics**. For mutable f
 ```razorforge
 # Generic syntax - explicit type parameters required
 let message: FixedText<letter32, 64> = FixedText("Hello, World!")
-show(message.length()) # 12
+show(message.count) # 12
 # message.extend("!")  # ERROR: FixedText is immutable
 # Maximum 64 characters (32 bits per character, UTF-32 default)
 
@@ -281,7 +281,7 @@ let first = text[0]  # Get first letter
 # text[0] = 'h'  # ERROR: Text is immutable
 
 # Length
-let len = text.length()
+let len = text.count
 
 # Slicing (creates new Text)
 let sub = text[1 to 4]  # "ell" (creates new Text<letter32>)
@@ -312,7 +312,7 @@ let first = buffer[0]    # Get first letter
 buffer.insert(5, ',')    # Insert at position
 
 # Length
-let len = buffer.length()
+let len = buffer.count
 
 # Slicing (creates new Text)
 let sub = buffer[1 to 4]   # "ell" (creates new Text<letter32>)

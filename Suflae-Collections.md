@@ -92,7 +92,7 @@ let removed = list.remove(1)
 list.clear()
 
 # Queries
-let length = list.len()
+let length = list.count
 if list.is_empty():
     write!("Empty list")
 
@@ -241,7 +241,7 @@ dict.insert("cherry", 7)
 dict.remove("banana")
 
 # Size
-let count = dict.len()
+let count = dict.count
 ```
 
 ---
@@ -386,7 +386,7 @@ grades.insert(85.5)  # Duplicates allowed
 grades.insert(78.5)
 
 # Access by index
-let median = grades[grades.len() / 2]
+let median = grades[grades.count / 2]
 
 # Find range
 let count = grades.count_range(80.0, 90.0)  # Count items in range

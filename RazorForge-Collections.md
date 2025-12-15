@@ -204,7 +204,7 @@ let last = buffer[^1]      # 7
 # Reference semantics
 let alias = buffer
 alias.push(99)
-write!(buffer.len())  # Prints: 4 (not 3!)
+write!(buffer.count)  # Prints: 4 (not 3!)
 ```
 
 **Methods**:
@@ -333,7 +333,7 @@ dict.remove(ValueText("apple"))
 # Queries
 if dict.is_empty() { }
 if dict.is_full() { }
-let count = dict.len()
+let count = dict.count
 ```
 
 **Internal Structure** (conceptual):
@@ -470,7 +470,7 @@ list1.push(2)
 let list2 = list1  # Both reference the same list!
 list2.push(3)      # Modifies the shared list
 
-write!(list1.len())  # Prints: 3 (not 2!)
+write!(list1.count)  # Prints: 3 (not 2!)
 ```
 
 ---
@@ -518,7 +518,7 @@ let last = items[^1]
 # Reference semantics
 let alias = items
 alias.push(99)
-write!(items.len())  # Prints: 3
+write!(items.count)  # Prints: 3
 ```
 
 **Use Cases**:
@@ -704,7 +704,7 @@ let grades = SortedList<f64>()
 grades.insert(85.5)
 grades.insert(85.5)  # Duplicates allowed
 
-let median = grades[grades.len() / 2]  # O(log n) access
+let median = grades[grades.count / 2]  # O(log n) access
 ```
 
 **Use Cases**:
