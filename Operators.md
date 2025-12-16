@@ -507,8 +507,8 @@ let v5 = -v1            # Vector2(x: -1.0, y: -2.0)
 | Category        | Operators                            | Overloadable |
 |-----------------|--------------------------------------|--------------|
 | Standard Math   | `+`, `-`, `*`, `/`, `//`, `%`, `**`  | Yes          |
-| Wrapping Math   | `+%`, `-%`, `*%`, `//%`, `%%`, `**%` | Yes          |
-| Saturating Math | `+^`, `-^`, `*^`, `//^`, `%^`, `**^` | Yes          |
+| Wrapping Math   | `+%`, `-%`, `*%`, `**%`              | Yes          |
+| Saturating Math | `+^`, `-^`, `*^`, `**^`              | Yes          |
 | Checked Math    | `+?`, `-?`, `*?`, `//?`, `%?`, `**?` | Yes          |
 | Equality        | `==`, `!=`                           | No           |
 | Identity        | `===`, `!==`                         | No           |
