@@ -87,16 +87,16 @@ record Point follows Parseable:
     x: Decimal
     y: Decimal
 
-    common routine parse(input: Text) -> Result<Point>:
-        # Parse "x,y" format
-        let parts = input.split(",")
-        unless parts.length() == 2:
-            return Error("Invalid format")
+common routine Point.__create__!(input: Text) -> Point:
+    # Parse "x,y" format
+    let parts = input.split(",")
+    unless parts.length() == 2:
+        throw ParseError(message: "Invalid format")
 
-        return Point(
-            x: parts[0].Decimal()?,
-            y: parts[1].Decimal()?
-        )
+    return Point(
+        x: parts[0].Decimal()?,
+        y: parts[1].Decimal()?
+    )
 ```
 
 ## Multiple Protocols
@@ -108,22 +108,22 @@ protocol Drawable:
     routine draw() -> None
 
 protocol Collidable:
-    routine collides_with(other: me) -> Boolean
+    routine collides_with(other: me) -> bool
     routine bounds() -> Rectangle
 
 protocol Updateable:
     routine update(delta_time: Decimal) -> None
 
 entity Sprite follows Drawable, Collidable, Updateable:
-    position: Point
-    texture: Texture
-    size: Point
+    var position: Point
+    var texture: Texture
+    var size: Point
 
     routine draw() -> None:
         # Render sprite
         pass
 
-    routine collides_with(other: Sprite) -> Boolean:
+    routine collides_with(other: Sprite) -> bool:
         # Collision detection
         pass
 
@@ -221,7 +221,18 @@ record Version follows Comparable:
 For custom error types (see [Suflae Error Handling](Suflae-Error-Handling.md)):
 
 ```suflae
+# From stdlib/errors/Crashable.rf
 protocol Crashable:
+    # Required fields (compiler enforces these exist)
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
+
+    # Required routine
     routine crash_message() -> Text
 
 record ValidationError follows Crashable:
@@ -231,12 +242,12 @@ record ValidationError follows Crashable:
     routine crash_message() -> Text:
         return f"Validation failed for {me.field_name}: {me.reason}"
 
-routine validate_email(email: Text) -> Result<Text>:
+routine validate_email!(email: Text) -> Text:
     unless email.contains("@"):
-        return Error(ValidationError(
+        throw ValidationError(
             field_name: "email",
             reason: "Missing @ symbol"
-        ))
+        )
     return email
 ```
 
@@ -261,6 +272,52 @@ record User follows Displayable:
 
     routine to_debug() -> Text:
         return f"User(id: {me.id}, name: \"{me.name}\", email: \"{me.email}\")"
+```
+
+#### Default Field Visibility in to_text() and to_debug()
+
+When types don't provide custom implementations, the compiler generates default `to_text()` and `to_debug()` implementations with **different field visibility**:
+
+| Method | Includes Fields | Purpose |
+|--------|-----------------|---------|
+| `to_text()` | `public`, `internal`, `family` | User-facing display |
+| `to_debug()` | `public`, `internal`, `family`, `private` | Debugging/diagnostics |
+
+**Output Format:** Both use constructor syntax: `TypeName(field: value, ...)`
+
+```suflae
+entity Account:
+    public var balance: Decimal
+    internal var transaction_count: Integer
+    family var audit_log_id: Integer
+    private var encryption_key: Text
+
+# Default to_text() output:
+# Account(balance: 100.50, transaction_count: 42, audit_log_id: 7890)
+# (Excludes 'encryption_key' which is private)
+
+# Default to_debug() output:
+# Account(balance: 100.50, transaction_count: 42, audit_log_id: 7890, encryption_key: "****")
+# (Includes all fields, even private ones)
+```
+
+**String Interpolation:**
+
+```suflae
+let account = Account(...)
+
+# Uses to_text() by default
+show(f"{account}")        # Account(balance: 100.50, ...)
+
+# Uses to_debug() with :!d format
+show(f"{account:!d}")     # Account(balance: 100.50, ..., encryption_key: "****")
+```
+
+**Custom implementations override this behavior:**
+
+```suflae
+routine Account.to_text() -> Text:
+    return f"Account: {me.balance}"  # Custom format, any fields
 ```
 
 ## Protocol Inheritance
@@ -303,24 +360,24 @@ record Config follows Serializable:
     host: Text
     port: Integer
 
-    common routine check_deserialize(data: Text) -> Result<Config>:
-        # Parse JSON-like format
-        let parts = data.split(",")
-        unless parts.length() == 2:
-            return Error("Invalid config format")
+common routine Text.deserialize!() -> Config:
+    # Parse JSON-like format
+    let parts = me.split(",")
+    unless parts.length() == 2:
+        throw SerializationError(message: "Invalid config format")
 
-        let host = parts[0]
-        let port = parts[1].Integer()?
+    let host = parts[0]
+    let port = parts[1].Integer()?
 
-        return Config(host: host, port: port)
+    return Config(host: host, port: port)
 
-    routine check_serialize() -> Result<Text>:
-        return f"{me.host},{me.port}"
+routine Config.serialize() -> Text:
+    return f"{me.host},{me.port}"
 
 # Usage with error propagation
-routine load_config(path: Text) -> Result<Config>:
-    let data = check_read_file(path)?
-    let config = Config.check_deserialize(data)?
+routine load_config!(path: Text) -> Config:
+    let data = read_file!(path)
+    let config = data.deserialize!()
     return config
 ```
 
@@ -338,29 +395,27 @@ record Point follows Transformable:
     x: Decimal
     y: Decimal
 
-    routine scale(factor: Decimal) -> Point:
-        return Point(x: me.x * factor, y: me.y * factor)
+routine Point.scale(factor: Decimal) -> Point:
+    return Point(x: me.x * factor, y: me.y * factor)
 ```
 
 ### Protocols on Entities
 
 ```suflae
 protocol Saveable:
-    routine check_save() -> Result<None>
-    routine check_load() -> Result<None>
+    routine save()
+    routine load()
 
 entity Document follows Saveable:
-    path: Text
-    content: Text
+    var path: Text
+    var content: Text
 
-    routine check_save() -> Result<None>:
-        check_write_file(me.path, me.content)?
-        absent
+routine save():
+    write_file(me.path, me.content)
 
-    routine check_load() -> Result<None>:
-        let content = check_read_file(me.path)?
-        me.content = content
-        absent
+routine load():
+    let content = check_read_file(me.path)?
+    me.content = content
 ```
 
 ### Protocols on Shared Entities (Actor Model)
@@ -372,12 +427,12 @@ protocol MessageProcessor:
 shared entity MessageHandler follows MessageProcessor:
     message_count: Integer
 
-    public routine __create__():
-        me.message_count = 0
+public routine MessageHandler.__create__():
+    me.message_count = 0
 
-    public routine process_message(msg: Text) -> None:
-        me.message_count += 1
-        show(f"Processing message {me.message_count}: {msg}")
+public routine MessageHandler.process_message(msg: Text) -> None:
+    me.message_count += 1
+    show(f"Processing message {me.message_count}: {msg}")
 
 # Automatic message passing via actor model
 let handler = MessageHandler()
@@ -402,26 +457,26 @@ protocol Taggable:
 
 # Compose multiple protocols
 entity BlogPost follows Identifiable, Timestamped, Taggable, Serializable:
-    post_id: Integer
-    title: Text
-    content: Text
-    created: DateTime
-    updated: DateTime
-    tag_list: List<Text>
+    var post_id: Integer
+    var title: Text
+    var content: Text
+    var created: DateTime
+    var updated: DateTime
+    var tag_list: List<Text>
 
-    routine id() -> Integer:
-        return me.post_id
+routine BlogPost.id() -> Integer:
+    return me.post_id
 
-    routine created_at() -> DateTime:
-        return me.created
+routine BlogPost.created_at() -> DateTime:
+    return me.created
 
-    routine updated_at() -> DateTime:
-        return me.updated
+routine BlogPost.updated_at() -> DateTime:
+    return me.updated
 
-    routine tags() -> List<Text>:
-        return me.tag_list
+routine BlogPost.tags() -> List<Text>:
+    return me.tag_list
 
-    # ... Serializable implementation
+# ... Serializable implementation
 ```
 
 ## Actor Model Integration
@@ -437,19 +492,19 @@ protocol TaskQueue:
 shared entity WorkQueue follows TaskQueue:
     private tasks: List<Task>
 
-    public routine __create__():
-        me.tasks = List<Task>()
+public routine WorkQueue.__create__():
+    me.tasks = List<Task>()
 
-    public routine enqueue(task: Task) -> None:
-        me.tasks.append(task)
+public routine WorkQueue.enqueue(task: Task) -> None:
+    me.tasks.append(task)
 
-    public routine dequeue() -> Task?:
-        unless me.tasks.length() > 0:
-            absent
-        return me.tasks.pop(0)
+public routine WorkQueue.dequeue() -> Task?:
+    unless me.tasks.length() > 0:
+        absent
+    return me.tasks.pop(0)
 
-    public routine size() -> Integer:
-        return me.tasks.length()
+public routine WorkQueue.size() -> Integer:
+    return me.tasks.length()
 
 # Usage - automatic message passing
 let queue = WorkQueue()

@@ -42,12 +42,12 @@ Inverted conditional - executes when condition is false:
 
 ```razorforge
 unless value.is_valid() {
-    return Error("Invalid value")
+    return ValidationError(message: "Invalid value")
 }
 
 # Equivalent to:
 if not value.is_valid() {
-    return Error("Invalid value")
+    return ValidationError(message: "Invalid value")
 }
 ```
 

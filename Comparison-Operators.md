@@ -113,9 +113,9 @@ if a < b == c <= d {
 }
 
 # Desugars to
-let _tmp_b = b      # Evaluated once
-let _tmp_c = c      # Evaluated once
-if a < _tmp_b and _tmp_b == _tmp_c and _tmp_c <= d {
+let __b = b      # Evaluated once
+let __c = c      # Evaluated once
+if a < __b and __b == __c and __c <= d {
     show("Chain matched")
 }
 ```
@@ -132,10 +132,10 @@ if a < _tmp_b and _tmp_b == _tmp_c and _tmp_c <= d {
 ### Range Checking
 
 ```suflae
-routine validate_age(age: Integer) -> Boolean:
+routine validate_age(age: Integer) -> bool:
     return 0 <= age <= 150
 
-routine in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> Boolean:
+routine in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> bool:
     return 0 <= x < width and 0 <= y < height
 ```
 
@@ -146,15 +146,15 @@ routine find_plateau(arr: List<s32>, i: uaddr) -> bool {
     if i == 0 or i >= arr.len() - 1 {
         return false
     }
-    return arr[i-1] < arr[i] == arr[i+1]  # Peak followed by plateau
+    return arr[i - 1] < arr[i] == arr[i + 1]  # Peak followed by plateau
 }
 ```
 
 ### Validating Sorted Arrays with Duplicates
 
 ```suflae
-routine is_sorted_segment(arr: List<Integer>, i: Integer) -> Boolean:
+routine is_sorted_segment(arr: List<Integer>, i: Integer) -> bool:
     if i <= 0 or i >= arr.length - 2:
         return false
-    return arr[i-1] <= arr[i] == arr[i+1] <= arr[i+2]
+    return arr[i - 1] <= arr[i] == arr[i + 1] <= arr[i + 2]
 ```

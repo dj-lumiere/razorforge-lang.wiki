@@ -468,13 +468,13 @@ Don't flatten everything into eternal:
 ```suflae
 # Define supporting entities
 entity LoggingSystem:
-    logger: Logger
-    log_level: LogLevel
-    log_file: Text
+    var logger: Logger
+    var log_level: LogLevel
+    var log_file: Text
 
 entity MetricsSystem:
-    counters: Dict<Text, Integer>
-    timers: Dict<Text, Duration>
+    var counters: Dict<Text, Integer>
+    var timers: Dict<Text, Duration>
 
 # Group in eternal
 eternal AppCore:
@@ -602,7 +602,7 @@ eternal AppCore:
 ```suflae
 # shared entity - multiple instances
 entity Counter:
-    value: Integer
+    var value: Integer
 
 shared let counter1 = Counter(value: 0)
 shared let counter2 = Counter(value: 100)

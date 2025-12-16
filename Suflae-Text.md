@@ -388,7 +388,7 @@ This separation provides:
 
 ## Advanced Usage
 
-For advanced text handling with explicit type parameters, fixed-size types, or resident types,
+For advanced text handling with explicit type parameters or fixed-size types,
 see [RazorForge-Text](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Text).
 
 ### When You Need RazorForge Features
@@ -398,14 +398,4 @@ Use RazorForge's generic text types when you need:
 - Fixed-size text types (`ValueText<T, N>`, `FixedText<T, N>`, `FixedTextBuffer<T, N>`)
 - Explicit control over character encoding
 - 16-bit text (`Text<letter16>`, `TextBuffer<letter16>`)
-- Resident types for embedded systems
 - Value semantics with `ValueText<T, N>`
-
-```suflae
-# Suflae still supports full RazorForge syntax when needed
-import razorforge
-
-let fixed: razorforge.FixedText<letter32, 64> = FixedText("Hello")
-let utf16: razorforge.Text<letter16> = "World"
-let value: razorforge.ValueText<letter32, 32> = "Stack text"
-```

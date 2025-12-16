@@ -13,11 +13,9 @@ This separation provides clear distinction between user input, program output, a
 ### Reading User Input
 
 ```razorforge
-import Console/get_line
-
 routine start() {
     # Read a line from stdin
-    let name = Console.get_line()
+    let name = get_line()  # @prelude - no import needed
 }
 ```
 
@@ -26,7 +24,7 @@ routine start() {
 ```razorforge
 # Read with validation
 let age = loop {
-    when check_s32(Console.get_line()) {
+    when get_line().check_s32() {  # @prelude - no qualification needed
         is Crashable => show_line("Please enter a valid number")
         value when value < 0 or value > 150 => show_line("Age must be between 0 and 150")
         else value => value
@@ -39,15 +37,13 @@ let age = loop {
 ### showing Output
 
 ```razorforge
-import Console/{show, show_line}
-
 routine start() {
     # Write with newline
-    show_line("Hello, world!")
-    
+    show_line("Hello, world!")  # @prelude - no import needed
+
     # Write without newline
-    show("Name: ")
-    
+    show("Name: ")  # @prelude - no import needed
+
     # Formatted output
     let name = "Alice"
     let age = 30
@@ -58,13 +54,6 @@ routine start() {
 ### Formatted show
 
 ```razorforge
-# show formatted data
-show.print_table([
-    ["Name", "Age", "City"],
-    ["Alice", "30", "New York"],
-    ["Bob", "25", "London"]
-])
-
 # show with colors (if terminal supports it)
 show_colored("Success!", color: Green)
 show_colored("Error!", color: Red)
@@ -75,11 +64,9 @@ show_colored("Error!", color: Red)
 ### Debug and Error Output
 
 ```razorforge
-import Console/alert
-
 routine start() {
     # Debug information
-    alert_line("Starting application...")
+    alert_line("Starting application...")  # @prelude - no import needed
 }
 ```
 
@@ -98,15 +85,13 @@ when DEBUG {
 In Suflae, console I/O uses the same three routines:
 
 ```suflae
-import Console/{get_line, show, show_line, alert}
-
 routine start():
     # Input
-    show("What's your name? ")
-    let name = Console.get_line()
+    show("What's your name? ")  # @prelude - no import needed
+    let name = get_line()  # @prelude - no qualification needed
 
     # Output
-    show_line(f"Hello, {name}!")
+    show_line(f"Hello, {name}!")  # @prelude - no import needed
 
     # Debug
     alert("User interaction completed")
@@ -126,8 +111,8 @@ routine show_menu() -> s32 {
 
     loop {
         show("Enter choice (0-3): ")
-        let choice = Console.get_line()
-        when check_s32(choice) {
+        let choice = get_line()  # @prelude - no Console. prefix
+        when choice.check_s32() {
             is Crashable => show_line("Invalid choice, please try again")
             n when 0 <= n <= 3 => return n
             _ => show_line("Invalid choice, please try again")
@@ -168,10 +153,10 @@ for i in 0 to 100 {
 routine get!<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Result<T>>) -> T {
     loop {
         show(prompt)
-        let text = Console.get_line()
+        let text = get_line()  # @prelude - no Console. prefix
         when parser(text) {
             is Crashable c => {
-                Console.alert_line("Parse error: {c}")
+                alert_line("Parse error: {c}")  # @prelude - no Console. prefix
                 show_line("Invalid input, please try again")
             }
             value => return value

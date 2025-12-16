@@ -220,20 +220,31 @@ routine Console.show_line(value: Text<letter8>) {
 }
 ```
 
-You can then call these functions after importing the namespace:
+You can then call these functions:
 
 ```razorforge
 # File: main.rf
-import Console
 
 routine start() {
-    Console.show("Hello, World!")
+    show("Hello, World!")  # @prelude - no import/qualification needed
     exit!(0)
 }
 ```
 
-**Note**: The namespace prefix in the function name (`Console.show`) distinguishes namespace functions from type
+**Note**: The namespace prefix in the routine definition (`Console.show`) distinguishes namespace routines from type
 methods (`s64.add`). The compiler uses the namespace declaration to determine which is which.
+
+For non-@prelude items from the namespace, you would need to import and can optionally qualify:
+
+```razorforge
+# File: main.rf
+import Console  # For non-@prelude items
+
+routine start() {
+    show("Hello")  # @prelude - works without import
+    Console.set_color(Red)  # Non-@prelude - needs import, optional qualification
+}
+```
 
 ---
 
@@ -252,26 +263,83 @@ fundamental types that are essential for programming.
 - [RazorForge-Core.md](RazorForge-Core.md) - RazorForge's core prelude contents and philosophy
 - [Suflae-Core.md](Suflae-Core.md) - Suflae's core prelude contents and philosophy
 
-**Example - No imports needed for core types:**
+### The `@prelude` Attribute
+
+Individual routines and types can be marked with `@prelude` to make them available **without import and without
+namespace qualification**:
+
+```razorforge
+# In stdlib/Console.rf
+namespace Console
+
+@prelude
+routine Console.show(value: Text) {
+    # Implementation
+}
+
+@prelude
+routine Console.get_line() -> Text {
+    # Implementation
+}
+
+# Not in prelude - requires import
+routine Console.set_color(color: Color) {
+    # Implementation
+}
+```
+
+```razorforge
+# In user code - @prelude items work without import or qualification
+routine start() {
+    show("Hello!")              # ✅ @prelude - no import, no Console. prefix
+    let name = get_line()       # ✅ @prelude - call directly
+
+    # set_color(Red)            # ❌ ERROR - not @prelude, needs import
+}
+```
+
+**Even if you import Console, @prelude items are still called WITHOUT the namespace prefix:**
+
+```razorforge
+import Console  # For non-@prelude items
+
+routine start() {
+    show("Hello!")           # @prelude - still no Console. prefix
+    Console.set_color(Red)   # Non-@prelude - needs import, should use prefix
+
+    # Or call without prefix after import (unqualified):
+    set_color(Red)           # Also works after import
+}
+```
+
+**Example - Core types vs @prelude routines:**
 
 ```razorforge
 # RazorForge - core contains low-level types
 routine start() {
-    let x: s64 = 42              # ✅ core - always available
-    let m: Maybe<u32> = None     # ✅ core - always available
+    let x: s64 = 42              # ✅ core type - always available
+    let m: Maybe<u32> = None     # ✅ core type - always available
 
-    import Console               # ❌ Console not in core
-    Console.show("Hello!")
+    show("Hello!")               # ✅ @prelude routine - no import needed
+    let input = get_line()       # ✅ @prelude routine - no import needed
 }
 ```
 
 ```suflae
 # Suflae - core contains high-level types
-routine start()
-    let x: Integer = 42          # ✅ core - always available
-    let m: Maybe<Integer> = None # ✅ core - always available
-    Console.show("Hello!")       # ✅ Console in core!
+routine start():
+    let x: Integer = 42          # ✅ core type - always available
+    let m: Maybe<Integer> = None # ✅ core type - always available
+
+    show("Hello!")               # ✅ @prelude routine - no import needed
+    let input = get_line()       # ✅ @prelude routine - no import needed
 ```
+
+**Key distinction:**
+
+- **Core types** (s64, Maybe, Integer, etc.) - Always available, no import needed
+- **@prelude routines** (show, get_line, etc.) - Available without qualification, no namespace prefix needed
+- **Non-prelude items** - Require import and may need qualification
 
 ---
 
@@ -532,7 +600,7 @@ routine IntegerOverflowError.crash_message() -> Text {
 import memory/DynamicSlice    # List uses DynamicSlice internally
 
 entity List<T> {
-    private data: DynamicSlice
+    private var data: DynamicSlice
     # ...
 }
 
@@ -552,16 +620,17 @@ routine start() {
 
 ## Summary
 
-| Feature           | Syntax                           | Purpose                           |
-|-------------------|----------------------------------|-----------------------------------|
-| Basic import      | `import Namespace/Type`          | Import a type                     |
-| Import with alias | `import Namespace/Type as Alias` | Import under different name       |
-| Selective imports | `import Namespace/{A, B, C}`     | Import multiple types             |
-| Namespace         | `namespace Name`                 | Declare file's namespace          |
-| Qualified name    | `Namespace.routine()`            | Define/call namespaced routine    |
-| Type alias        | `define A as B`                  | Create type alias                 |
-| Public export     | `public`                         | Make item accessible to importers |
-| Private           | `private`                        | Restrict to current file          |
+| Feature           | Syntax                           | Purpose                                   |
+|-------------------|----------------------------------|-------------------------------------------|
+| Basic import      | `import Namespace/Type`          | Import a type                             |
+| Import with alias | `import Namespace/Type as Alias` | Import under different name               |
+| Selective imports | `import Namespace/{A, B, C}`     | Import multiple types                     |
+| Namespace         | `namespace Name`                 | Declare file's namespace                  |
+| Qualified name    | `Namespace.routine()`            | Define/call namespaced routine            |
+| Prelude attribute | `@prelude`                       | Make item available without qualification |
+| Type alias        | `define A as B`                  | Create type alias                         |
+| Public export     | `public`                         | Make item accessible to importers         |
+| Private           | `private`                        | Restrict to current file                  |
 
 ## Import Placement
 

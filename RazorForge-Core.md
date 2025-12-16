@@ -91,14 +91,13 @@ All types in the `core` namespace are available without imports:
 
 **Optional types:**
 
-- `Maybe<T>` - Optional value (`Some(value)` or `None`)
-- `Result<T, E>` - Result with error (`Ok(value)` or `Err(error)`)
-- `Lookup<T>` - Lookup result (`Found(value)` or `NotFound`)
+- `Maybe<T>` - Optional value (value or `None`)
+- `Result<T>` - Result with error (value or error implementing `Crashable`)
+- `Lookup<T>` - Three-way result (value, `None` for absent, or error implementing `Crashable`)
 
-**Error types:**
+**Error protocol:**
 
-- `Crashable` - Protocol for errors that can crash the program
-- `Error` - Base error type
+- `Crashable` - Protocol for error types
 
 **Why in core:**
 
@@ -167,7 +166,7 @@ All types in the `core` namespace are available without imports:
 No imports needed for core types:
 
 ```razorforge
-routine calculate(input: s64) -> u64? {
+routine calculate!(input: s64) -> u64 {
     # All types available without import!
     let x: s64 = 42
     let y: uaddr = 1024
@@ -175,7 +174,7 @@ routine calculate(input: s64) -> u64? {
     let slice: DynamicSlice = ...
 
     if input < 0 {
-        return None
+        absent
     }
 
     return u64(input)
@@ -191,10 +190,8 @@ These high-level types are **not** in core and require explicit imports:
 ### Console I/O
 
 ```razorforge
-import Console
-
 routine start() {
-    Console.show("Hello, World!")
+    show("Hello, World!")  # @prelude - no import needed
 }
 ```
 

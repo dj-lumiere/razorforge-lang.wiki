@@ -83,8 +83,8 @@ for access_mode in FileAccess.all_cases {
 # Output: "READ", "WRITE", "READ_WRITE"
 
 # Equality checks
-show(mode == FileAccess.WRITE)      # Output: true
-show(mode != FileAccess.READ)       # Output: true
+show(mode == WRITE)      # Output: true
+show(mode != READ)       # Output: true
 ```
 
 ## Complete Example: File System Operations
@@ -103,23 +103,23 @@ choice FileStatus {
 }
 
 entity File {
-    path: Text,
-    access: FileAccess,
-    status: FileStatus
+    var path: Text,
+    var access: FileAccess,
+    var status: FileStatus
+}
 
-    routine can_read() -> bool {
+routine File.can_read() -> bool {
         when me.access {
-            is FileAccess.READ => return me.status == FileStatus.OPEN,
-            is FileAccess.READ_WRITE => return me.status == FileStatus.OPEN,
-            is FileAccess.WRITE => return false
+            is READ => return me.status == OPEN,
+            is READ_WRITE => return me.status == OPEN,
+            is WRITE => return false
         }
-    }
 
     routine can_write() -> bool {
         when me.access {
-            is FileAccess.WRITE => return me.status == FileStatus.OPEN,
-            is FileAccess.READ_WRITE => return me.status == FileStatus.OPEN,
-            is FileAccess.READ => return false
+            is WRITE => return me.status == OPEN,
+            is READ_WRITE => return me.status == OPEN,
+            is READ => return false
         }
     }
 }
@@ -127,18 +127,18 @@ entity File {
 routine start() {
     let file = File(
         path: "/tmp/data.txt",
-        access: FileAccess.READ_WRITE,
-        status: FileStatus.OPEN
+        access: READ_WRITE,
+        status: OPEN
     )
 
     show(file.can_read())   # Output: true
     show(file.can_write())  # Output: true
 
     # Choices as dictionary keys
-    let access_descriptions: Dict<FileAccess, ValueText<letter32, 64>> = {}
-    access_descriptions[FileAccess.READ] = ValueText("Read only")
-    access_descriptions[FileAccess.WRITE] = ValueText("Write only")
-    access_descriptions[FileAccess.READ_WRITE] = ValueText("Read and write")
+    let access_descriptions: Dict<FileAccess, ValueText<64>> = {}
+    access_descriptions[READ] = "Read only"
+    access_descriptions[WRITE] = "Write only"
+    access_descriptions[READ_WRITE] = "Read and write"
 
     show(access_descriptions[file.access])  # Output: "Read and write"
 }
@@ -158,10 +158,10 @@ choice NetworkState {
 
 routine handle_network_state(state: NetworkState) {
     when state {
-        is NetworkState.CONNECTING => show("Connecting..."),
-        is NetworkState.CONNECTED => show("Connected!"),
-        is NetworkState.DISCONNECTED => show("Disconnected"),
-        is NetworkState.ERROR => show("Network error occurred")
+        is CONNECTING => show("Connecting..."),
+        is CONNECTED => show("Connected!"),
+        is DISCONNECTED => show("Disconnected"),
+        is ERROR => show("Network error occurred")
     }
     # Compiler ensures all cases are handled
 }
@@ -213,7 +213,7 @@ routine print_all_priorities() {
 }
 
 # Output:
-#   Available priorities:
+# Available priorities:
 #   0: LOW
 #   1: MEDIUM
 #   2: HIGH

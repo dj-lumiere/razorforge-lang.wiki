@@ -54,7 +54,7 @@ Simple assignment is a compile error.
 
 ```razorforge
 entity Document {
-    title: Text<letter32>
+    var title: Text<letter32>
 }
 
 let doc1 = Document(title: "My Doc")
@@ -71,11 +71,11 @@ Unlike `record` and `resident`, entities can have **dynamic size**:
 
 ```razorforge
 entity Database {
-    records: List<Text>  # Dynamic size
+    var records: List<Text>  # Dynamic size
+}
 
-    routine add_record(record: Text) {
-        me.records.append(record)
-    }
+routine Database.add_record(record: Text) {
+    me.records.append(record)
 }
 ```
 
@@ -166,23 +166,75 @@ entity Document { title: Text<letter32> }
 # let map: Dict<Document, s32> = {}  # COMPILE ERROR: Document is not hashable
 
 # ✓ Use records for hashable keys instead
-record DocumentId { id: u64 }
+record DocumentId {
+    id: u64
+}
 let map: Dict<DocumentId, Document> = {}
 ```
 
 If you need to use entities as keys, extract an immutable record key based on `id()` or other stable fields.
 
+## Field Mutability
+
+Entity fields **MUST** declare `var` or `let` for mutability:
+
+- **`var`** - Mutable field (can be modified after construction)
+- **`let`** - Immutable field (set once at construction, cannot be modified)
+
+```razorforge
+entity Document {
+    let id: u64              # Immutable - set once at construction
+    var title: Text          # Mutable - can be changed
+    var version: s32         # Mutable
+}
+
+let doc = Document(id: 1, title: "Draft", version: 1)
+
+# ✅ Allowed - modifying var fields
+hijacking doc as d {
+    d.title = "Final Version"
+    d.version = 2
+}
+
+# ❌ Compile Error - cannot modify let field
+hijacking doc as d {
+    d.id = 2  # ERROR: Cannot mutate immutable field 'id'
+}
+```
+
+### Hijacking Scope Example
+
+```razorforge
+entity User {
+    let user_id: u64         # Immutable
+    var name: Text           # Mutable
+    var email: Text          # Mutable
+}
+
+let user = User(user_id: 42, name: "Alice", email: "alice@example.com")
+
+hijacking user as u {
+    # ✅ Modify mutable fields
+    u.name = "Alice Smith"
+    u.email = "alice.smith@example.com"
+
+    # ❌ ERROR: Cannot modify immutable field
+    # u.user_id = 100  # Compile error
+}
+```
+
 ## Example Usage
 
 ```razorforge
 entity Document {
-    title: Text
+    let id: u64              # Immutable field
+    var title: Text          # Mutable field
 }
 
-let doc1 = Document(title: "My Doc")
+let doc1 = Document(id: 1, title: "My Doc")
 # let doc2 = doc1  # COMPILE ERROR! Must be explicit in RazorForge
 let doc2 = doc1.share()  # OK: Creates an explicit shared reference
-let doc3 = Document(title: "My Doc")
+let doc3 = Document(id: 2, title: "My Doc")
 let doc4 = doc1.copy!()  # Deep copy
 
 # Using instance methods
@@ -214,37 +266,37 @@ show(doc5.title)  # Output: "New Title"
 
 ```razorforge
 entity Task {
-    title: Text,
-    completed: bool
+    var title: Text,
+    var completed: bool
+}
 
-    routine mark_complete() {
-        me.completed = true
-    }
+routine Task.mark_complete() {
+    me.completed = true
 }
 
 entity TaskManager {
-    tasks: List<Task>
+    var tasks: List<Task>
+}
 
-    routine add_task(title: Text) {
-        let task = Task(title: title, completed: false)
-        me.tasks.append(task)
+routine TaskManager.add_task(title: Text) {
+    let task = Task(title: title, completed: false)
+    me.tasks.append(task)
+}
+
+routine TaskManager.complete_task(index: s32) {
+    if index < me.tasks.length() {
+        me.tasks[index].mark_complete()
     }
+}
 
-    routine complete_task(index: s32) {
-        if index < me.tasks.length() {
-            me.tasks[index].mark_complete()
+routine TaskManager.count_completed() -> s32 {
+    var count = 0
+    for task in me.tasks {
+        if task.completed {
+            count += 1
         }
     }
-
-    routine count_completed() -> s32 {
-        var count = 0
-        for task in me.tasks {
-            if task.completed {
-                count += 1
-            }
-        }
-        return count
-    }
+    return count
 }
 
 routine start() {
@@ -273,7 +325,7 @@ RazorForge requires **explicit memory operations** for entities:
 
 ```razorforge
 entity Data {
-    value: s32
+    var value: s32
 }
 
 let data = Data(value: 42)
@@ -317,25 +369,25 @@ Entities can be inherited (subclassed) without any special modifier. Use `sealed
 ```razorforge
 # Base entity - can be inherited
 entity Animal {
-    name: Text
+    var name: Text
+}
 
-    routine speak() {
-        show("...")
-    }
+routine Animal.speak() {
+    show("...")
 }
 
 # Derived entity
 entity Dog from Animal {
-    breed: Text
+    var breed: Text
+}
 
-    override routine speak() {
-        show("Woof!")
-    }
+override routine Dog.speak() {
+    show("Woof!")
 }
 
 # Sealed entity - cannot be inherited
 sealed entity FinalClass {
-    value: s32
+    var value: s32
 }
 
 # ❌ CE: Cannot inherit from sealed entity
@@ -352,23 +404,25 @@ explicitly override.
 
 ```razorforge
 entity Vehicle {
-    open routine start() {
-        show("Starting vehicle")
-    }
+}
 
-    routine stop() {  # Final - cannot be overridden
-        show("Stopping vehicle")
-    }
+open routine Vehicle.start() {
+    show("Starting vehicle")
+}
+
+routine Vehicle.stop() {  # Final - cannot be overridden
+    show("Stopping vehicle")
 }
 
 entity Car from Vehicle {
-    override routine start() {
-        show("Starting car engine")
-    }
-
-    # ❌ CE: Cannot override final routine
-    # override routine stop() { }
 }
+
+override routine Car.start() {
+    show("Starting car engine")
+}
+
+# ❌ CE: Cannot override final routine
+# override routine Car.stop() { }
 ```
 
 ### Inheritance Keywords

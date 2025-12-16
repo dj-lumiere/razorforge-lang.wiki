@@ -303,9 +303,9 @@ Returns only fields marked as serializable (via `[Serializable]` attribute or pu
 ```razorforge
 [Serializable]
 entity User {
-    public name: Text
-    public email: Text
-    private password_hash: Text  # Not serializable
+    public var name: Text
+    public var email: Text
+    private var password_hash: Text  # Not serializable
 }
 
 let user = User("alice", "alice@example.com", "secret")

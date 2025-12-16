@@ -53,18 +53,18 @@ Without compile-time knowledge of which methods mutate `me`, the language would 
 ```razorforge
 # ❌ WITHOUT INFERENCE - Need separate methods for viewed/hijacked
 entity List<T> {
-    private var _buffer: pointer
-    private var _count: uaddr
+    private var buffer: pointer
+    private var count: uaddr
 }
 
 routine List<T>.get(index: uaddr) -> Viewed<T> {
     # Read-only version for Viewed<List<T>>
-    return me._buffer[index].view()
+    return me.buffer[index].view()
 }
 
 routine List<T>.get_mut(index: uaddr) -> Hijacked<T> {
     # Mutable version for Hijacked<List<T>>
-    return me._buffer[index].hijack()
+    return me.buffer[index].hijack()
 }
 ```
 
@@ -142,17 +142,17 @@ The real power shows with container element access:
 
 ```razorforge
 entity List<T> {
-    private var _buffer: pointer
-    private var _count: uaddr
+    private var buffer: pointer
+    private var count: uaddr
 }
 
 # Single method adapts to caller's token type
 routine List<T>.get!(index: uaddr) -> T {
-    if index >= me._count {
+    if index >= me.count {
         throw IndexOutOfBounds()
     }
     # Compiler infers: NOT mutating (only reads)
-    return me._buffer[index]
+    return me.buffer[index]
 }
 
 # Usage automatically adapts
@@ -267,23 +267,23 @@ capacity in ways that trigger reallocation), rather than just writing data withi
 
 ```razorforge
 entity List<T> {
-    private var _buffer: DynamicSlice  # The key: heap allocation control structure
-    private var _count: uaddr
+    private var buffer: DynamicSlice  # The key: heap allocation control structure
+    private var count: uaddr
 }
 
-# Compiler infers: MIGRATABLE (can relocate _buffer)
+# Compiler infers: MIGRATABLE (can relocate buffer)
 routine List<T>.push(value: T) {
-    # Potentially resizes _buffer, changes _count
+    # Potentially resizes buffer, changes count
     # Can trigger buffer relocation → migratable
 }
 
-# Compiler infers: MIGRATABLE (can relocate _buffer)
+# Compiler infers: MIGRATABLE (can relocate buffer)
 routine List<T>.pop!() -> T {
-    # Removes element, changes _count, potentially shrinks _buffer
+    # Removes element, changes count, potentially shrinks buffer
     # Can trigger buffer relocation → migratable
 }
 
-# Compiler infers: MIGRATABLE (can relocate _buffer)
+# Compiler infers: MIGRATABLE (can relocate buffer)
 routine List<T>.remove(index: uaddr) -> T {
     # Removes element, shifts data, potentially reallocates
     # Can trigger buffer relocation → migratable
@@ -293,7 +293,7 @@ routine List<T>.remove(index: uaddr) -> T {
 routine List<T>.__getitem__(index: uaddr) -> T {
     # Called via list[index] - reads element only
     danger! {
-        return me._buffer.read_as<T>(offset: index)
+        return me.buffer.read_as<T>(offset: index)
     }
     # Only reads from existing allocation → non-migratable
 }
@@ -302,7 +302,7 @@ routine List<T>.__getitem__(index: uaddr) -> T {
 routine List<T>.__setitem__(index: uaddr, value: T) {
     # Called via list[index] = value - mutates element in-place
     danger! {
-        me._buffer.write_as<T>(offset: index, value: value)
+        me.buffer.write_as<T>(offset: index, value: value)
     }
     # Only writes to existing allocation → non-migratable
 }
@@ -410,8 +410,7 @@ for item in list.consume() {
 
 **Key insight:** Both systems use the same inference algorithm (direct analysis → call graph → propagation), but detect
 different kinds of operations. Mutation inference is about *what can mutate data*, while migratable inference is about
-*what
-can relocate buffers*.
+*what can relocate buffers*.
 
 ---
 

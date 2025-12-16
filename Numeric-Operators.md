@@ -95,18 +95,44 @@ let adjusted = addr +% offset  # uaddr dominates type coercion
 
 ### True Division (`/`)
 
-Always performs mathematical division:
+Division behavior depends on the numeric type:
+
+#### For `Integer` Type (Arbitrary Precision)
+
+The `/` operator **IS supported** and returns `Fraction`:
 
 ```razorforge
-# Integer division returns Fraction
+# Integer division returns Fraction (Suflae only)
 let a: Integer = 5
 let b: Integer = 2
-let result = a / b  # Fraction(5/2), not 2.5 or 2
+let result = a / b  # Fraction(5/2) - exact rational result
 
 # Division by zero throws DivideByZeroError
 let error = a / 0  # Throws DivideByZeroError at runtime
+```
 
-# Floating point division
+#### For Native Integer Types (RazorForge)
+
+The `/` operator is a **compile error** - must use `//` instead:
+
+```razorforge
+# Native integer types - / is NOT supported
+let x: s32 = 7
+let y: s32 = 3
+
+# ❌ COMPILE ERROR - / not supported for native integers
+# let result = x / y  # ERROR: Use // for integer division
+
+# ✅ CORRECT - Use // for floor division
+let quotient = x // y  # 2 (floor division)
+```
+
+#### For Floating Point Types
+
+The `/` operator performs exact division:
+
+```razorforge
+# Binary floating point division (f16, f32, f64, f128)
 let x: f64 = 7.0
 let y: f64 = 3.0
 let quotient = x / y  # 2.333... (IEEE 754 double)
@@ -115,12 +141,29 @@ let quotient = x / y  # 2.333... (IEEE 754 double)
 let inf = 1.0 / 0.0    # +Infinity
 let neg_inf = -1.0 / 0.0  # -Infinity
 let nan = 0.0 / 0.0    # NaN
+```
 
-# Decimal division
+#### For Decimal Type
+
+The `/` operator performs exact decimal division:
+
+```razorforge
+# Decimal division (d32, d64, d128)
 let price: d64 = 19.99
 let count: d64 = 3.0
 let each = price / count  # Exact decimal result
 ```
+
+### Summary of `/` Operator Support
+
+| Type Category                                                         | `/` Support | Returns           | Notes                                 |
+|-----------------------------------------------------------------------|-------------|-------------------|---------------------------------------|
+| `Integer` (arbitrary precision, Suflae)                               | ✅ Yes       | `Fraction`        | Exact rational result                 |
+| Native integers (`s8`, `s16`, `s32`, `s64`, `s128`, `u8`,..., `u128`) | ❌ No        | Compile Error     | Must use `//` instead                 |
+| Floating point (`f16`, `f32`, `f64`, `f128`)                          | ✅ Yes       | Same float type   | IEEE 754 division                     |
+| Decimal (`d32`, `d64`, `d128`)                                        | ✅ Yes       | Same decimal type | Exact decimal division                |
+| `Fraction` (Suflae)                                                   | ✅ Yes       | `Fraction`        | Exact rational division               |
+| System types (`uaddr`, `saddr`)                                       | ❌ No        | Compile Error     | Must use `//` with wrapping semantics |
 
 ### Floor Division (`//`)
 
@@ -338,7 +381,11 @@ routine compound_interest(principal: Decimal, rate: Decimal, years: Integer) -> 
 2. **Euclidean Division**: Unlike C/Python, `//` and `%` use Euclidean division
 3. **System Type Dominance**: `uaddr` and `saddr` always dominate type coercion
 4. **No Implicit Conversions**: Binary and decimal floats require explicit conversion
-5. **Exact Rational Arithmetic**: Integer division returns `Fraction` for exact results
+5. **Division Operator Behavior**:
+    - For `Integer` (arbitrary precision): `/` returns `Fraction` (exact rational result)
+    - For native integers (`s8`, `s16`, etc.): `/` is a compile error, must use `//`
+    - For floating point (`f32`, `f64`, etc.): `/` performs exact division
+    - For `Decimal`: `/` performs exact decimal division
 6. **Performance Variants**: Use `%` suffix for maximum performance when overflow is acceptable
 
 ## See Also

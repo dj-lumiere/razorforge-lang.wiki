@@ -1,4 +1,4 @@
-# RazorForge Memory Slice Implementation
+﻿# RazorForge Memory Slice Implementation
 
 This document describes the complete implementation of memory slices in the RazorForge compiler, including parsing, AST
 representation, semantic analysis, LLVM code generation, and native runtime integration.
@@ -23,7 +23,7 @@ temporary memory allocation while maintaining type safety through the compiler's
 #### Slice Constructors
 
 ```razorforge
-var dynamic_buffer = DynamicSlice(64B)    # 64 bytes dynamically allocated
+var dynamic_buffer = DynamicSlice(64b)    # 64 bytes dynamically allocated
 ```
 
 #### Generic Methods
@@ -69,7 +69,7 @@ danger! {
 
 **Added Support For:**
 
-- External function declarations: `external routine func_name!() -> type`
+- External function declarations: `imported routine func_name!() -> type`
 - Danger blocks: `danger! { ... }`
 - Slice constructors: `DynamicSlice(size)`
 - Generic method calls: `obj.method<T>!(args)`

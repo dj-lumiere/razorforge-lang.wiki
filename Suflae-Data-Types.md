@@ -1,6 +1,6 @@
 # Suflae Data Types
 
-Welcome to Suflae's type system—simple, safe, and productive. Three core types let you model any application with
+Welcome to Suflae's type system—simple, safe, and productive. Four core types let you model any application with
 clarity
 and confidence.
 
@@ -8,15 +8,16 @@ and confidence.
 
 ## Overview
 
-| Type         | Purpose                       | Semantics         | Memory    | Analogy        |
-|:-------------|:------------------------------|:------------------|:----------|:---------------|
-| **`record`** | Simple, disposable values     | Copy (value)      | Stack     | **Brick**      |
-| **`entity`** | Complex objects with identity | Share (reference) | Heap (RC) | **Steel Beam** |
-| **`choice`** | One of several named states   | Enumeration       | Stack     | **Switch**     |
+| Type          | Purpose                       | Semantics             | Analogy        |
+|:--------------|:------------------------------|:----------------------|:---------------|
+| **`record`**  | Simple, disposable values     | Copy (value)          | **Brick**      |
+| **`entity`**  | Complex objects with identity | Share (reference)     | **Steel Beam** |
+| **`choice`**  | One of several named states   | Enumeration           | **Switch**     |
+| **`variant`** | Unpacking multi-shaped data   | Local-only random box | **Random Box** |
 
 ---
 
-## The Three Types
+## The Four Types
 
 ### 1. `record` — The Brick
 
@@ -24,8 +25,8 @@ and confidence.
 
 ```suflae
 record Point:
-    x: f32
-    y: f32
+    var x: f32
+    var y: f32
 
 let p1 = Point(10.0, 20.0)
 let p2 = p1  # Copied
@@ -49,7 +50,7 @@ show(Point(10.0, 20.0) == Point(10.0, 20.0))  # true
 
 ```suflae
 entity User:
-    name: Text
+    var name: Text
 
 let u1 = User("Alice")
 let u2 = u1  # Shared reference
@@ -90,6 +91,37 @@ when status:
 
 ---
 
+### 4. `variant` — The Random Box
+
+**For unpacking multi-shaped data immediately.** Can't store, pass, or reuse—open it right away.
+
+```suflae
+variant NetworkEvent:
+    CONNECT
+    DISCONNECT
+    DATA_RECEIVED(payload: Text)
+
+routine handle_network():
+    let event = get_event()  # Create locally
+
+    # Open immediately
+    when event:
+        is CONNECT:
+            show("Connected!")
+        is DATA_RECEIVED payload:
+            process(payload)  # Extract the data
+        is DISCONNECT:
+            show("Disconnected")
+    # event is gone - box dismantled
+```
+
+**Key rules:** Local variables only. Can return from functions (producer-consumer). Can't store in fields, pass as
+parameters, copy, or reassign.
+
+**[Full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Variants)**
+
+---
+
 ## Type System Principles
 
 ### Universal Root: `SuflaeObject`
@@ -99,7 +131,7 @@ All types inherit from `SuflaeObject`:
 ```
 SuflaeObject
 ├── Integer, Decimal, Fraction
-├── Boolean, Text
+├── bool, Text
 ├── List<T>, Dict<K,V>, Set<T>
 └── User-defined entities
 ```
@@ -157,12 +189,13 @@ routine List<T>.second!() -> T:
 
 ## Quick Decision Guide
 
-| I need...                        | Use         | Because                         |
-|:---------------------------------|:------------|:--------------------------------|
-| Coordinates, colors              | `record`    | Cheap to copy, value semantics  |
-| User, Document, Connection       | `entity`    | Shared state, unique identity   |
-| Status, role, enum               | `choice`    | Type-safe states                |
-| Dynamic collections (List, Dict) | in `entity` | Only entities hold dynamic data |
+| I need...                        | Use         | Because                           |
+|:---------------------------------|:------------|:----------------------------------|
+| Coordinates, colors              | `record`    | Cheap to copy, value semantics    |
+| User, Document, Connection       | `entity`    | Shared state, unique identity     |
+| Status, role, enum               | `choice`    | Type-safe states                  |
+| Unpack multi-shaped data locally | `variant`   | Random box, immediate dismantling |
+| Dynamic collections (List, Dict) | in `entity` | Only entities hold dynamic data   |
 
 ---
 
@@ -173,6 +206,7 @@ routine List<T>.second!() -> T:
 - **[Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Records)** — Value types
 - **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Entities)** — Reference types
 - **[Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Choices)** — Enumerations
+- **[Variants](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Variants)** — Random boxes for unpacking
 
 ### Related
 
@@ -183,4 +217,4 @@ routine List<T>.second!() -> T:
 
 ---
 
-*Three simple types. Infinite possibilities.*
+*Four simple types. Infinite possibilities.*

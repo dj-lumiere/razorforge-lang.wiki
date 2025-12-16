@@ -27,33 +27,34 @@ An **actor** is an isolated unit of computation with:
 
 ### Creating an Actor
 
-Use the `shared` keyword to create an actor:
+Use the `.share()` method to create an actor:
 
 ```suflae
 entity Counter:
-    value: s32
+    var value: s32
 
-    routine increment():
-        me.value += 1
+routine Counter.increment():
+    me.value += 1
 
-    routine get() -> s32:
-        return me.value
+routine Counter.get() -> s32:
+    return me.value
 
 # Create an actor (spawns a thread)
-shared let counter = Counter(value: 0)
+let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 ```
 
 **What happens under the hood:**
 
-1. A new thread is spawned for the `counter` actor
+1. A new thread is spawned for the actor
 2. The `Counter` entity runs in this thread
 3. A message channel is created for communication
 4. Method calls become messages sent to the actor's mailbox
+5. The type changes from `Counter` to `Shared<Counter>`
 
 ### Sending Messages (Method Calls)
 
 ```suflae
-shared let counter = Counter(value: 0)
+let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 
 # These method calls become messages
 counter.increment()  # Sends "increment" message
@@ -72,18 +73,18 @@ let value = counter.get()  # Sends "get" message, waits for response
 
 ```suflae
 entity Counter:
-    value: s32
+    var value: s32
 
-    routine increment():
-        me.value += 1
+routine Counter.increment():
+    me.value += 1
 
-    routine decrement():
-        me.value -= 1
+routine Counter.decrement():
+    me.value -= 1
 
-    routine get() -> s32:
-        return me.value
+routine Counter.get() -> s32:
+    return me.value
 
-shared let counter = Counter(value: 0)
+let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 
 # Spawn 10 tasks that all increment
 for i in 0 to 10:
@@ -109,8 +110,8 @@ show(counter.get())  # Output: 1000
 
 ```suflae
 entity Document:
-    title: Text
-    pages: List<Page>
+    var title: Text
+    var pages: List<Page>
 
 let doc = Document(title: "Report", pages: [])
 doc.title = "Updated"  # Direct field access, fast
@@ -126,7 +127,7 @@ doc.title = "Updated"  # Direct field access, fast
 ### Shared Actor (Multi-threaded)
 
 ```suflae
-shared let doc = Document(title: "Report", pages: [])
+let doc = Document(title: "Report", pages: []).share()  # Type: Shared<Document>
 
 # Method calls only (field access forbidden)
 doc.set_title("Updated")  # Sends message to actor
@@ -138,6 +139,7 @@ let title = doc.get_title()  # Sends message, waits for response
 - ✅ Thread-safe by design
 - ✅ Can be accessed from multiple tasks
 - ✅ No race conditions
+- ✅ Type is `Shared<T>`, not `T`
 - ❌ Message passing overhead
 - ❌ Cannot access fields directly (must use methods)
 
@@ -154,13 +156,13 @@ let t = doc.title  # OK
 **Shared actors:** Field access forbidden
 
 ```suflae
-shared let doc = Document(title: "Report", pages: [])
-# doc.title = "Updated"  # ERROR: Cannot access fields on shared entity
-# let t = doc.title  # ERROR: Cannot access fields on shared entity
+let doc = Document(title: "Report", pages: []).share()  # Type: Shared<Document>
+# doc.title = "Updated"  # ERROR: Cannot access fields on Shared<T>
+# let t = doc.title  # ERROR: Cannot access fields on Shared<T>
 
 # Must use methods:
-doc.set_title("Updated")  # OK
-let t = doc.get_title()  # OK
+doc.store_title("Updated")  # OK
+let t = doc.load_title()  # OK
 ```
 
 **Why?** Field access would require implicit locking with race conditions between operations. Methods make the
@@ -181,16 +183,16 @@ if shared_account.balance >= 100:  # Read message 1
 
 ```suflae
 entity BankAccount:
-    balance: s32
+    var balance: s32
 
-    routine withdraw_if_available(amount: s32) -> bool:
-        # This entire method runs atomically in the actor
-        if me.balance >= amount:
-            me.balance -= amount
-            return true
-        return false
+routine BankAccount.withdraw_if_available(amount: s32) -> bool:
+    # This entire method runs atomically in the actor
+    if me.balance >= amount:
+        me.balance -= amount
+        return true
+    return false
 
-shared let account = BankAccount(balance: 1000)
+let account = BankAccount(balance: 1000).share()  # Type: Shared<BankAccount>
 
 # One message, atomic operation
 if account.withdraw_if_available(100):
@@ -218,7 +220,7 @@ spawn_task(worker, "Bob")
 Actors can be safely shared across tasks:
 
 ```suflae
-shared let counter = Counter(value: 0)
+let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 
 # Multiple tasks can access the same actor
 for i in 0 to 10:
@@ -256,15 +258,15 @@ rx.receive()
 ```suflae
 # Want to send messages? Use an actor
 entity MessageHandler:
-    messages: List<Message>
+    var messages: List<Message>
 
-    routine handle(msg: Message):
-        me.messages.push(msg)
+routine MessageHandler.handle(msg: Message):
+    me.messages.push(msg)
 
-    routine get_all() -> List<Message>:
-        return me.messages
+routine MessageHandler.get_all() -> List<Message>:
+    return me.messages
 
-shared let handler = MessageHandler(messages: [])
+let handler = MessageHandler(messages: []).share()  # Type: Shared<MessageHandler>
 handler.handle(Message("Hello"))
 ```
 
@@ -291,17 +293,17 @@ record Task:
 
 # Use an actor as the task queue
 entity TaskQueue:
-    tasks: List<Task>
+    var tasks: List<Task>
 
-    routine push(task: Task):
-        me.tasks.push(task)
+routine TaskQueue.push(task: Task):
+    me.tasks.push(task)
 
-    routine pop() -> Task?:
-        if me.tasks.is_empty():
-            absent
-        return me.tasks.pop()
+routine TaskQueue.pop() -> Task?:
+    if me.tasks.is_empty():
+        absent
+    return me.tasks.pop()
 
-shared let queue = TaskQueue(tasks: [])
+let queue = TaskQueue(tasks: []).share()  # Type: Shared<TaskQueue>
 
 # Spawn worker pool
 for i in 0 to 4:
@@ -324,15 +326,15 @@ for task in tasks:
 
 ```suflae
 entity Cache:
-    data: Dict<Text, Text>
+    var data: Dict<Text, Text>
 
-    routine get(key: Text) -> Text?:
-        return me.data.get(key)
+routine Cache.get(key: Text) -> Text?:
+    return me.data.get(key)
 
-    routine set(key: Text, value: Text):
-        me.data[key] = value
+routine Cache.set(key: Text, value: Text):
+    me.data[key] = value
 
-shared let cache = Cache(data: {})
+let cache = Cache(data: {}).share()  # Type: Shared<Cache>
 
 suspended routine fetch_with_cache(key: Text) -> Text:
     # Check cache
@@ -350,18 +352,18 @@ suspended routine fetch_with_cache(key: Text) -> Text:
 
 ```suflae
 entity Counter:
-    counts: Dict<Text, s32>
+    var counts: Dict<Text, s32>
 
-    routine increment(name: Text) -> s32:
-        let current = me.counts.get(name).unwrap_or(0)
-        let new_value = current + 1
-        me.counts[name] = new_value
-        return new_value
+routine Counter.increment(name: Text) -> s32:
+    let current = me.counts.get(name).unwrap_or(0)
+    let new_value = current + 1
+    me.counts[name] = new_value
+    return new_value
 
-    routine get(name: Text) -> s32:
-        return me.counts.get(name).unwrap_or(0)
+routine Counter.get(name: Text) -> s32:
+    return me.counts.get(name).unwrap_or(0)
 
-shared let counter = Counter(counts: {})
+let counter = Counter(counts: {}).share()  # Type: Shared<Counter>
 
 # Multiple tasks can safely update different counters
 for i in 0 to 100:
@@ -414,7 +416,7 @@ tx.send(msg)
 ### Suflae: Actor Model Only
 
 ```suflae
-shared let counter = Counter(value: 0)
+let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 
 # Method calls are messages (no explicit locking)
 counter.increment()
@@ -461,19 +463,19 @@ counter.increment()
 The compiler enforces actor rules:
 
 ```suflae
-shared let counter = Counter(value: 0)
+let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 counter.value = 100
 ```
 
 ```
-Error: Cannot access field 'value' on shared entity
+Error: Cannot access field 'value' on Shared<Counter>
   --> main.sf:15:9
    |
 15 |     counter.value = 100
-   |     ^^^^^^^^^^^^^ shared entities must use methods, not field access
+   |     ^^^^^^^^^^^^^ Shared<T> types must use methods, not field access
    |
 Help: Define a method in the Counter entity:
-   routine set_value(new_value: s32):
+   routine Counter.set_value(new_value: s32):
        me.value = new_value
 Then call:
    counter.set_value(100)
@@ -489,7 +491,7 @@ Then call:
 
 ## When to Use Actors
 
-**Use `shared` actors when:**
+**Use `.share()` to create actors when:**
 
 - Multiple tasks need access to the same stateful resource
 - You need thread-safe counters, caches, or registries
@@ -513,13 +515,13 @@ Suflae provides **one concurrency model: actors.**
 ```suflae
 # Define an entity
 entity MyService:
-    state: s32
+    var state: s32
 
-    routine do_thing():
-        me.state += 1
+routine MyService.do_thing():
+    me.state += 1
 
 # Make it an actor
-shared let service = MyService(state: 0)
+let service = MyService(state: 0).share()  # Type: Shared<MyService>
 
 # Send messages (method calls)
 service.do_thing()  # Safe, no locks needed!

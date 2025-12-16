@@ -1,4 +1,4 @@
-# Access Modifiers
+﻿# Access Modifiers
 
 ## Overview
 
@@ -12,14 +12,14 @@ default** to encourage encapsulation.
 
 ## The Four Access Levels
 
-| Modifier  | Scope                       | Description                                                          | Available For                                  |
-|-----------|-----------------------------|----------------------------------------------------------------------|------------------------------------------------|
-| `private` | File-only                   | Accessible only within the declaring file                            | All types                                      |
-| `family`  | Inheritor declaration files | Accessible in declaring file and any file that declares an inheritor | **entity only** (disabled for record/resident) |
-| `local`   | Module-wide                 | Accessible within the same namespace/module                          | All types                                      |
-| `public`  | Everywhere                  | Accessible from any module                                           | All types                                      |
+| Modifier   | Scope                       | Description                                                          | Available For                                  |
+|------------|-----------------------------|----------------------------------------------------------------------|------------------------------------------------|
+| `private`  | File-only                   | Accessible only within the declaring file                            | All types                                      |
+| `family`   | Inheritor declaration files | Accessible in declaring file and any file that declares an inheritor | **entity only** (disabled for record/resident) |
+| `internal` | Module-wide                 | Accessible within the same namespace/module                          | All types                                      |
+| `public`   | Everywhere                  | Accessible from any module                                           | All types                                      |
 
-**Access Hierarchy:** `private` < `family` < `local` < `public`
+**Access Hierarchy:** `private` < `family` < `internal` < `public`
 
 **Important:** `family` is **DISABLED** for `record` and `resident` types. Only `entity` (which supports inheritance)
 can use `family` access. Using `family` on a record or resident is a compile error.
@@ -37,16 +37,16 @@ The tightest level of encapsulation. Only code in the **same file** can access p
 namespace Collections
 
 public entity List<T> {
-    private var _buffer: pointer       # Implementation detail
-    private var _version: u32          # Modification counter
-    local var _count: uaddr   # Visible to module
+    private var buffer: pointer       # Implementation detail
+    private var version: u32          # Modification counter
+    internal var count: uaddr   # Visible to module
     public var capacity: uaddr         # Public API
 }
 
 # ✅ OK: Same file
 routine List.internal_resize<T>() {
-    me._buffer = allocate(new_size)    # Can access private
-    me._version = me._version + 1u32   # Can access private
+    me.buffer = allocate(new_size)    # Can access private
+    me.version += 1u32   # Can access private
 }
 ```
 
@@ -56,9 +56,9 @@ namespace Collections
 
 # ❌ CE: Different file
 routine List.sort<T>() {
-    me._buffer   # ❌ Compile Error: '_buffer' is private (file-only)
-    me._version  # ❌ Compile Error: '_version' is private (file-only)
-    me._count    # ✅ OK: local accessible in same module
+    me.buffer   # ❌ Compile Error: 'buffer' is private (file-only)
+    me.version  # ❌ Compile Error: 'version' is private (file-only)
+    me.count    # ✅ OK: internal accessible in same module
     me.capacity  # ✅ OK: public
 }
 ```
@@ -83,8 +83,8 @@ other languages, but scoped to inheritor declarations rather than usage.
 namespace Graphics
 
 public entity Shape {
-    family var _bounds: Rect   # Accessible to inheritors
-    private var _id: u64       # Not accessible to inheritors
+    family var bounds: Rect   # Accessible to inheritors
+    private var id: u64       # Not accessible to inheritors
     public var name: Text      # Public API
 }
 ```
@@ -97,12 +97,12 @@ public entity Circle from Shape {
 
 routine Circle.calculate_area() -> f64 {
     # ✅ OK: Inheritor in declaring file can access family member
-    let width = me._bounds.width
+    let width = me.bounds.width
     return (width / 2.0) * (width / 2.0) * 3.14159
 }
 
 routine Circle.set_id(id: u64) {
-    me._id = id  # ❌ CE: private, not accessible even to inheritors
+    me.id = id  # ❌ CE: private, not accessible even to inheritors
 }
 ```
 
@@ -116,7 +116,7 @@ public entity CustomShape from Shape {
 
 routine CustomShape.custom_method() {
     # ✅ OK: This file DECLARES an inheritor of Shape
-    me._bounds  # ✅ Accessible in inheritor declaration file
+    me.bounds  # ✅ Accessible in inheritor declaration file
     me.name     # ✅ OK: public
 }
 ```
@@ -127,14 +127,14 @@ import Graphics/Shape
 
 routine draw_shape(shape: Shape) {
     # ❌ CE: This file doesn't declare an inheritor, just uses Shape
-    shape._bounds  # ❌ Compile Error: Not in an inheritor declaration file
+    shape.bounds  # ❌ Compile Error: Not in an inheritor declaration file
     shape.name     # ✅ OK: public
 }
 
 # ❌ CE: Cannot use 'family' on record
 record Point {
-    family var x: s32  # ❌ Compile Error: 'family' is only valid for entity
-    public var y: s32
+    family x: s32  # ❌ Compile Error: 'family' is only valid for entity
+    y: s32
 }
 ```
 
@@ -155,7 +155,7 @@ record Point {
 
 ## Module-Scoped Access
 
-### `local` - Module-Wide Access
+### `internal` - Module-Wide Access
 
 Accessible to all files within the **same namespace/module**. This enables multi-file organization while maintaining
 encapsulation boundaries.
@@ -165,9 +165,9 @@ encapsulation boundaries.
 namespace Collections
 
 public entity List<T> {
-    private var _buffer: pointer         # File-only
-    local var _count: uaddr     # Module-wide
-    local var _capacity: uaddr  # Module-wide
+    private var buffer: pointer         # File-only
+    internal var count: uaddr     # Module-wide
+    internal var capacity: uaddr  # Module-wide
     public var length: uaddr             # Public API
 }
 ```
@@ -179,17 +179,17 @@ namespace Collections  # ✅ SAME namespace
 public routine List.sort<T>()
 where T follows Comparable {
     # ✅ OK: Same module (Collections)
-    if me._count <= 1uaddr {
+    if me.count <= 1uaddr {
         return
     }
 
-    # Can access local members
-    quick_sort(me._buffer, 0uaddr, me._count - 1uaddr)
+    # Can access internal members
+    quick_sort(me.buffer, 0uaddr, me.count - 1uaddr)
 }
 
 public routine List.reverse<T>() {
     # ✅ OK: Same module
-    let half = me._count / 2uaddr
+    let half = me.count / 2uaddr
     # ...
 }
 ```
@@ -201,8 +201,8 @@ import Collections/List
 routine process() {
     let items = List<s32>()
 
-    items._count    # ❌ CE: local not accessible outside Collections
-    items._capacity # ❌ CE: local not accessible outside Collections
+    items.count    # ❌ CE: internal not accessible outside Collections
+    items.capacity # ❌ CE: internal not accessible outside Collections
     items.length    # ✅ OK: public API
 }
 ```
@@ -211,9 +211,9 @@ routine process() {
 
 - A module is defined by its namespace declaration
 - All files with `namespace Collections` are part of the same module
-- Extension methods in the same namespace can access `local` members
+- Extension methods in the same namespace can access `internal` members
 
-**Use Cases for `local`:**
+**Use Cases for `internal`:**
 
 - Multi-file implementation of complex types
 - Separating core implementation from algorithms/utilities
@@ -269,7 +269,7 @@ routine start() {
 
 ### For Fields
 
-| Context                                  | `private` | `family` | `local`    | `public` |
+| Context                                  | `private` | `family` | `internal` | `public` |
 |------------------------------------------|-----------|----------|------------|----------|
 | Same file (base type)                    | ✅ Yes     | ✅ Yes    | ✅ Yes      | ✅ Yes    |
 | Same file, inheritor                     | ❌ No      | ✅ Yes    | ✅ Yes      | ✅ Yes    |
@@ -286,13 +286,13 @@ Same rules apply to methods as to fields.
 
 ### For Types
 
-| Context          | `private` | `local` | `public` |
-|------------------|-----------|---------|----------|
-| Same file        | ✅ Yes     | ✅ Yes   | ✅ Yes    |
-| Same module      | ❌ No      | ✅ Yes   | ✅ Yes    |
-| Different module | ❌ No      | ❌ No    | ✅ Yes    |
+| Context          | `private` | `internal` | `public` |
+|------------------|-----------|------------|----------|
+| Same file        | ✅ Yes     | ✅ Yes      | ✅ Yes    |
+| Same module      | ❌ No      | ✅ Yes      | ✅ Yes    |
+| Different module | ❌ No      | ❌ No       | ✅ Yes    |
 
-**Note:** `family` doesn't apply to types themselves, only to members. Types can only use `private`, `local`, or
+**Note:** `family` doesn't apply to types themselves, only to members. Types can only use `private`, `internal`, or
 `public`.
 
 ---
@@ -306,8 +306,8 @@ Extension methods follow the same access rules based on their namespace:
 namespace Collections
 
 public entity List<T> {
-    private var _buffer: pointer
-    local var _count: uaddr
+    private var buffer: pointer
+    internal var count: uaddr
     public var capacity: uaddr
 }
 ```
@@ -318,8 +318,8 @@ namespace Collections  # ✅ SAME module
 
 # Extension method in same module
 public routine List.custom_operation<T>() {
-    me._buffer   # ❌ CE: private is file-only
-    me._count    # ✅ OK: local accessible in same module
+    me.buffer   # ❌ CE: private is file-only
+    me.count    # ✅ OK: internal accessible in same module
     me.capacity  # ✅ OK: public
 }
 ```
@@ -332,8 +332,8 @@ import Collections/List
 
 # Extension method in different module
 public routine List.my_helper<T>() {
-    me._buffer   # ❌ CE: private
-    me._count    # ❌ CE: local not accessible
+    me.buffer   # ❌ CE: private
+    me.count    # ❌ CE: internal not accessible
     me.capacity  # ✅ OK: public
 }
 ```
@@ -342,7 +342,7 @@ public routine List.my_helper<T>() {
 
 1. **`private`** - Never accessible (file-only)
 2. **`family`** - Only accessible if the extension method file declares an inheritor (entity only)
-3. **`local`** - Accessible in same module
+3. **`internal`** - Accessible in same module
 4. **`public`** - Always accessible
 
 ```razorforge
@@ -356,7 +356,7 @@ public entity Dog from Animal {
 
 # Extension method in file that declares inheritor
 public routine Animal.extended_operation() {
-    me._family_field  # ✅ OK: This file declares Dog, an inheritor of Animal
+    me.family_field  # ✅ OK: This file declares Dog, an inheritor of Animal
 }
 ```
 
@@ -366,7 +366,7 @@ import stdlib/Animal
 
 # Extension method in file that does NOT declare an inheritor
 public routine Animal.helper() {
-    me._family_field  # ❌ CE: This file doesn't declare an inheritor
+    me.family_field  # ❌ CE: This file doesn't declare an inheritor
     me.public_field   # ✅ OK: public
 }
 ```
@@ -405,23 +405,23 @@ The setter access MUST be equal to or more restrictive than the getter access.
 ### Access Hierarchy for Validation
 
 ```
-private < family < local < public
+private < family < internal < public
 ```
 
 ### The 10 Valid Combinations
 
-| #  | Syntax                | Getter Access | Setter Access | Use Case                            |
-|----|-----------------------|---------------|---------------|-------------------------------------|
-| 1  | `public`              | public        | public        | Fully mutable public field          |
-| 2  | `public local(set)`   | public        | local         | Public read, module write           |
-| 3  | `public family(set)`  | public        | family        | Public read, inheritor write        |
-| 4  | `public private(set)` | public        | private       | Public read, private write (common) |
-| 5  | `local`               | local         | local         | Module-internal mutable field       |
-| 6  | `local family(set)`   | local         | family        | Module read, inheritor write        |
-| 7  | `local private(set)`  | local         | private       | Module read, private write          |
-| 8  | `family`              | family        | family        | Inheritor-only mutable field        |
-| 9  | `family private(set)` | family        | private       | Inheritor read, private write       |
-| 10 | `private`             | private       | private       | Fully private field                 |
+| #  | Syntax                  | Getter Access | Setter Access | Use Case                            |
+|----|-------------------------|---------------|---------------|-------------------------------------|
+| 1  | `public`                | public        | public        | Fully mutable public field          |
+| 2  | `public internal(set)`  | public        | internal      | Public read, module write           |
+| 3  | `public family(set)`    | public        | family        | Public read, inheritor write        |
+| 4  | `public private(set)`   | public        | private       | Public read, private write (common) |
+| 5  | `internal`              | internal      | internal      | Module-internal mutable field       |
+| 6  | `internal family(set)`  | internal      | family        | Module read, inheritor write        |
+| 7  | `internal private(set)` | internal      | private       | Module read, private write          |
+| 8  | `family`                | family        | family        | Inheritor-only mutable field        |
+| 9  | `family private(set)`   | family        | private       | Inheritor read, private write       |
+| 10 | `private`               | private       | private       | Fully private field                 |
 
 ### Examples
 
@@ -431,23 +431,23 @@ public entity List<T> {
     public private(set) var count: uaddr
 
     # Module read, private write
-    local private(set) var _version: u32
+    internal private(set) var version: u32
 
     # Public read, module write (allows same-module optimization)
-    public local(set) var capacity: uaddr
+    public internal(set) var capacity: uaddr
 
     # Fully public (mutable)
     public var name: Text
 
     # Fully private
-    private var _buffer: pointer
+    private var buffer: pointer
 }
 ```
 
 ```razorforge
 public entity Shape {
     # Family read, private write (inheritors can read, only this file can write)
-    family private(set) var _bounds: Rect
+    family private(set) var bounds: Rect
 
     # Public read, family write (anyone can read, inheritors can write)
     public family(set) var transform: Mat4
@@ -456,15 +456,15 @@ public entity Shape {
 
 ### Validation Rules
 
-**Valid combinations** follow the hierarchy `private < family < local < public`:
+**Valid combinations** follow the hierarchy `private < family < internal < public`:
 
 ```razorforge
 # ✅ Valid: Setter is more restrictive than getter
 public private(set) var x: s32      # public read, private write
 public family(set) var y: s32       # public read, family write
-public local(set) var z: s32        # public read, local write
-local private(set) var a: s32       # local read, private write
-local family(set) var b: s32        # local read, family write
+public internal(set) var z: s32        # public read, internal write
+internal private(set) var a: s32       # internal read, private write
+internal family(set) var b: s32        # internal read, family write
 family private(set) var c: s32      # family read, private write
 ```
 
@@ -473,9 +473,9 @@ family private(set) var c: s32      # family read, private write
 ```razorforge
 # ❌ CE: Setter cannot be less restrictive than getter
 private public(set) var x: s32      # ❌ Compile Error
-private local(set) var y: s32       # ❌ Compile Error
+private internal(set) var y: s32       # ❌ Compile Error
 private family(set) var z: s32      # ❌ Compile Error
-family local(set) var a: s32        # ❌ Compile Error
+family internal(set) var a: s32        # ❌ Compile Error
 family public(set) var b: s32       # ❌ Compile Error
 local public(set) var c: s32        # ❌ Compile Error
 ```
@@ -508,8 +508,8 @@ namespace Collections
 
 public entity List<T> {
     # External code can read, same module can write
-    public local(set) var capacity: uaddr
-    local private(set) var _version: u32  # Module read, private write
+    public internal(set) var capacity: uaddr
+    internal private(set) var version: u32  # Module read, private write
 }
 
 # File: stdlib/Collections/List.Algorithms.rf
@@ -517,7 +517,7 @@ namespace Collections
 
 routine List.optimize<T>() {
     me.capacity = me.capacity * 2  # ✅ OK: same module
-    me._version = me._version + 1  # ❌ CE: setter is private (different file)
+    me.version = me.version + 1  # ❌ CE: setter is private (different file)
 }
 ```
 
@@ -529,7 +529,7 @@ public entity Shape {
     public family(set) var layer: u32
 
     # Inheritors can read, only base type can write
-    family private(set) var _internal_id: u64
+    family private(set) var internal_id: u64
 }
 
 public entity Circle from Shape {
@@ -541,11 +541,11 @@ routine Circle.move_to_layer(new_layer: u32) {
 }
 
 routine Circle.get_id() -> u64 {
-    return me._internal_id  # ✅ OK: family getter
+    return me.internal_id  # ✅ OK: family getter
 }
 
 routine Circle.set_id(id: u64) {
-    me._internal_id = id  # ❌ CE: setter is private
+    me.internal_id = id  # ❌ CE: setter is private
 }
 ```
 
@@ -562,8 +562,8 @@ public entity Animal {
 
 # ❌ CE: record cannot use family
 public record Point {
-    family var x: s32  # ❌ Compile Error: 'family' only valid for entity
-    public family(set) var y: s32  # ❌ Compile Error: 'family' only valid for entity
+    family x: s32  # ❌ Compile Error: 'family' only valid for entity
+    y: s32  # ❌ Compile Error: 'family' only valid for entity
 }
 ```
 
@@ -588,7 +588,7 @@ control than traditional "protected" modifiers.
 
 1. **`private` (file-only)** — Tightest encapsulation, prevents misuse even within module
 2. **`family` (inheritor declarations)** — Protected access for type hierarchies
-3. **`local` (module-wide)** — Multi-file organization with encapsulation
+3. **`internal` (module-wide)** — Multi-file organization with encapsulation
 4. **`public` (global)** — Explicit public API
 
 ### Why Inheritor-Declaration-Scoped `family`?
@@ -608,7 +608,7 @@ control than traditional "protected" modifiers.
 
 - `namespace Collections` in all files → same module
 - Enables multi-file organization with clear boundaries
-- Aligns with `local` access control
+- Aligns with `internal` access control
 
 ---
 
@@ -622,13 +622,13 @@ namespace Collections
 
 public entity Deque<T> {
     # Private implementation details
-    private var _buffer: pointer
-    private var _mask: uaddr
+    private var buffer: pointer
+    private var mask: uaddr
 
     # Module-internal state for algorithms
-    local var _head: uaddr
-    local var _tail: uaddr
-    local var _count: uaddr
+    internal var head: uaddr
+    internal var tail: uaddr
+    internal var count: uaddr
 
     # Public API
     public var capacity: uaddr
@@ -638,10 +638,10 @@ public entity Deque<T> {
 namespace Collections
 
 public routine Deque.rotate_left<T>(positions: uaddr) {
-    # Can access local state
-    me._head = (me._head + positions) & me._mask  # ❌ CE: _mask is private
+    # Can access internal state
+    me.head = (me.head + positions) & me.mask  # ❌ CE: mask is private
 
-    # Need to use public API or make _mask local
+    # Need to use public API or make mask local
 }
 ```
 
@@ -652,8 +652,8 @@ public routine Deque.rotate_left<T>(positions: uaddr) {
 namespace Graphics
 
 public entity Shape {
-    family var _bounds: Rect    # Accessible to inheritors
-    family var _transform: Mat4
+    family var bounds: Rect    # Accessible to inheritors
+    family var transform: Mat4
 }
 
 routine Shape.draw() {
@@ -665,7 +665,7 @@ public entity Rectangle from Shape {
 }
 
 private routine Rectangle.internal_update() {
-    me._bounds = calculate_bounds()  # ✅ OK: inheritor in base file
+    me.bounds = calculate_bounds()  # ✅ OK: inheritor in base file
 }
 ```
 
@@ -678,8 +678,8 @@ public entity CustomCircle from Shape {
 }
 
 routine CustomCircle.resize(radius: f64) {
-    me._bounds = Rect.from_circle(radius)  # ✅ OK: declares inheritor
-    me._transform = Mat4.scale(radius)     # ✅ OK: declares inheritor
+    me.bounds = Rect.from_circle(radius)  # ✅ OK: declares inheritor
+    me.transform = Mat4.scale(radius)     # ✅ OK: declares inheritor
 }
 ```
 
@@ -690,9 +690,9 @@ routine CustomCircle.resize(radius: f64) {
 namespace Collections
 
 public entity Dict<K, V> {
-    private var _buckets: pointer
-    local var _count: uaddr
-    local var _capacity: uaddr
+    private var buckets: pointer
+    internal var count: uaddr
+    internal var capacity: uaddr
     public var length: uaddr
 }
 
@@ -700,8 +700,8 @@ public entity Dict<K, V> {
 namespace Collections
 
 routine Dict.internal_resize<K, V>() {
-    # Can access local members
-    let new_capacity = me._capacity * 2uaddr
+    # Can access internal members
+    let new_capacity = me.capacity * 2uaddr
     # ...
 }
 
@@ -709,8 +709,8 @@ routine Dict.internal_resize<K, V>() {
 namespace Collections
 
 routine Dict.internal_rehash<K, V>() {
-    # Can access local members
-    for i in 0uaddr..me._capacity {
+    # Can access internal members
+    for i in 0uaddr..me.capacity {
         # ...
     }
 }
@@ -724,7 +724,7 @@ routine Dict.internal_rehash<K, V>() {
 |----------------|-------------------------------|-------------------------------------|--------------|-------------------|-------------|
 | File-only      | `private`                     | `private` (file in partial classes) | `pub(self)`  | —                 | —           |
 | Protected      | `family` (declaration-scoped) | `protected`                         | —            | `protected`       | `protected` |
-| Module/Package | `local`                       | `internal`                          | `pub(crate)` | `package-private` | —           |
+| Module/Package | `internal`                    | `internal`                          | `pub(crate)` | `package-private` | —           |
 | Public         | `public`                      | `public`                            | `pub`        | `public`          | `public`    |
 
 **Key Difference:** RazorForge/Suflae's `family` is **declaration-scoped**, accessible only in files that
@@ -741,15 +741,15 @@ Suflae uses the same access modifiers with identical semantics:
 namespace Collections
 
 public entity List<T>:
-    private var _buffer: pointer       # File-only
-    local var _count: uaddr            # Module-wide
+    private var buffer: pointer       # File-only
+    internal var count: uaddr            # Module-wide
     public var capacity: uaddr         # Everywhere
 
 # Methods declared outside entity scope
 private routine List.internal_helper<T>():
     # File-only method
 
-local routine List.module_helper<T>():
+internal routine List.module_helper<T>():
     # Module-wide method
 
 routine List.push<T>(value: T):
@@ -765,12 +765,12 @@ Same four levels, same semantics, different syntax. Note that:
 
 ## Summary
 
-| Access Level              | Keyword   | Scope                      | Use Case                                  |
-|---------------------------|-----------|----------------------------|-------------------------------------------|
-| **File-only**             | `private` | This file only             | Implementation details, internal state    |
-| **Inheritor declaration** | `family`  | Files declaring inheritors | Protected members, type hierarchy         |
-| **Module-wide**           | `local`   | Same namespace/module      | Multi-file organization, module internals |
-| **Global**                | `public`  | Everywhere                 | Public API, exported functionality        |
+| Access Level              | Keyword    | Scope                      | Use Case                                  |
+|---------------------------|------------|----------------------------|-------------------------------------------|
+| **File-only**             | `private`  | This file only             | Implementation details, internal state    |
+| **Inheritor declaration** | `family`   | Files declaring inheritors | Protected members, type hierarchy         |
+| **Module-wide**           | `internal` | Same namespace/module      | Multi-file organization, module internals |
+| **Global**                | `public`   | Everywhere                 | Public API, exported functionality        |
 
 **Design Principles:**
 

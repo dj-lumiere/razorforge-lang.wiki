@@ -8,7 +8,7 @@
 | `class`             | `entity`          | Reference type (reference on assign) |
 | `struct`            | `record`          | Value type (copy on assign)          |
 | `enum`              | `choice`          | Enumeration                          |
-| `enum` (rust)       | `variant`         | Tagged union (only records)          |
+| `enum` (rust)       | `variant`         | Tagged union (immediate dismantling) |
 | `union`             | `mutant`          | Untagged union (danger zone only)    |
 | `interface`/`trait` | `protocol`        | Interface/trait definition           |
 | `self`/`this`       | `me`              | Current instance reference           |
@@ -21,8 +21,8 @@
 | `static` (file)     | `global`          | File-level static                    |
 | `const`             | `preset`          | Constant/compile-time value          |
 | `switch`/`match`    | `when`            | Pattern matching                     |
-| `protected`         | `public(family)`  | Family access modifier               |
-| `internal`          | `public(module)`  | Module access modifier               |
+| `protected`         | `family`          | Family access modifier               |
+| `internal`          | `internal`        | Module access modifier               |
 | `alias`/`typedef`   | `define`          | Type alias                           |
 | `static_assert`     | `requires`        | Compile-time assertion               |
 | `assert`            | `verify`          | Runtime assertion                    |
@@ -31,8 +31,8 @@
 | `await`             | `waitfor`         | Wait for async result                |
 | `unsafe`            | `danger`          | Unsafe code block                    |
 | `null`              | `None`            | Absence of value                     |
-| `void`              | `Blank`           | Absence of value                     |
-| `main`              | `start`           | Absence of value                     |
+| `void`              | `Blank`           | Unit type / No return value          |
+| `main`              | `start`           | Program entry point                  |
 
 ## Memory Allocation Terminology
 
@@ -63,7 +63,7 @@
 | `is`/`isnot`          | Type checking                       |
 | `true`/`false`/`none` | Boolean/null literals               |
 | `private`/`public`    | Access modifiers                    |
-| `external`            | External/foreign function           |
+| `imported`            | External/foreign function           |
 | `pass`                | No-op statement                     |
 | `then`                | Conditional then clause             |
 | `unless`              | Negative conditional                |

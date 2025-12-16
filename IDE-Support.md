@@ -51,15 +51,15 @@ highlights the exact line and presents the compiler's suggestion as a refactorin
 see the solution, and you fix it with a single click. This is "Developer Happiness" in action.
 
 ```
-// Before: Compiler Error
+# Before: Compiler Error
 let doc = Document("Report", [])
-spawn_task(worker, doc) // <- Error: Document is not thread-safe.
+spawn_task(worker, doc)  # <- Error: Document is not thread-safe.
 ```
 
 IDE Suggestion: `Change to 'shared let doc ...'` [Click to Apply]
 
 ```
-// After: Correct Code
+# After: Correct Code
 shared let doc = Document("Report", [])
 spawn_task(worker, doc)
 ```

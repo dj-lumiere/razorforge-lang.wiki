@@ -1,4 +1,4 @@
-# Suflae Code Style Guide
+﻿# Suflae Code Style Guide
 
 ## Table of Contents
 
@@ -20,7 +20,7 @@
     - [No Block Syntax](#no-block-syntax)
 - [Method Chaining](#method-chaining)
     - [One Element Per Line](#one-element-per-line)
-- [Lambda Expressions](#lambda-expressions)
+- [Lambda Expressions](#lambda-expressions---single-expression-only)
 - [Named Arguments](#named-arguments)
 - [Indentation Amount](#indentation-amount)
 - [Consistency Rules](#consistency-rules)
@@ -127,12 +127,12 @@ Use PascalCase:
 
 ```suflae
 entity UserAccount:
-    user_id: Integer
-    created_at: DateTime
-    
-    public routine __create__(id: Integer):
-        me.user_id = id
-        me.created_at = DateTime.now()
+    var user_id: Integer
+    let created_at: DateTime
+
+public routine UserAccount.__create__(id: Integer):
+    me.user_id = id
+    me.created_at = DateTime.now()
 
 record Point:
     x: Decimal
@@ -220,8 +220,8 @@ routine start():
 ```suflae
 # ✅ GOOD - Type shows structure, methods declared separately
 public entity List<T>:
-    private var _buffer: pointer
-    private var _count: uaddr
+    private var buffer: pointer
+    private var count: uaddr
     public var capacity: uaddr
 
 routine List<T>.push(value: T):
@@ -232,7 +232,7 @@ routine List<T>.pop!() -> T:
 
 # ❌ BAD - In-scope methods not allowed
 public entity List<T>:
-    private var _buffer: pointer
+    private var buffer: pointer
 
     routine push(value: T):  # ❌ Compile Error
         # ...
@@ -251,8 +251,8 @@ public entity List<T>:
 ```suflae
 # File: stdlib/Collections/List.sf
 public entity List<T>:
-    private var _buffer: pointer
-    local var _count: uaddr
+    private var buffer: pointer
+    internal var count: uaddr
 
 routine List<T>.push(value: T):
     # Core method
@@ -270,8 +270,8 @@ Use `__create__` routine for constructors (declared outside type scope):
 
 ```suflae
 entity Person:
-    name: Text
-    age: Integer
+    var name: Text
+    var age: Integer
 
 routine Person.__create__(name: Text, age: Integer):
     me.name = name
@@ -585,32 +585,57 @@ process_data(source: get_data(), transformer: transform, error_handler: handle_e
 
 ## Named Arguments
 
-### Strong Recommendation for 2+ Parameters
+### REQUIRED for 2+ Parameters (Compile Error)
 
-For routines with 2 or more parameters, **always use named arguments**:
+For routines with 2 or more parameters, named arguments are **REQUIRED** - positional arguments are a **compile error**:
 
 ```suflae
-# ❌ BAD - Positional arguments
-create_user("Alice", 30, true, "admin")
+# ❌ COMPILE ERROR - Positional arguments for 2+ parameters
+create_user("Alice", 30, true, "admin")  # CE: Named arguments required
 
-# ✅ GOOD - Named arguments
+# ✅ CORRECT - Named arguments required for 2+ parameters
 create_user(name: "Alice", age: 30, active: true, role: "admin")
 
-# OK - Single parameter doesn't need naming
+# ✅ OK - Single parameter doesn't require naming
 show("Hello")
 items.select(x => x * 2)
+
+# ✅ OK - Varargs are positional, other parameters must be named
+format_list(1, 2, 3, separator: ", ")
 ```
 
-### Why Named Arguments?
+### Exceptions (No Naming Required)
 
-1. **Self-documenting** - Clear what each argument means
+1. **Single-parameter routines** - Naming optional
+2. **Varargs parameters** - Always positional (but other params after must be named)
+3. **Lambdas** - Parameters passed to higher-order functions
+
+### Why Named Arguments Are Enforced?
+
+1. **Self-documenting** - Clear what each argument means at call site
 2. **Refactoring-safe** - Parameter order changes don't break call sites
 3. **Prevents bugs** - Can't accidentally swap arguments of same type
-4. **IDE support** - Better autocomplete and documentation
+4. **Consistency** - One clear way to call multi-parameter routines
 
-### Exceptions
+### Examples
 
-- Single-parameter routines
+```suflae
+# ✅ Constructor with multiple fields
+let point = Point(x: 10.0, y: 20.0)
+
+# ❌ CE - positional not allowed
+# let bad_point = Point(10.0, 20.0)  # COMPILE ERROR
+
+# ✅ Method calls with multiple parameters
+rect.resize(width: 100, height: 50)
+
+# ❌ CE - positional not allowed
+# rect.resize(100, 50)  # COMPILE ERROR
+
+# ✅ Optional parameters can be omitted (but still named when provided)
+create_window(title: "App", width: 800, height: 600)
+create_window(title: "App")  # Uses default width and height
+```
 
 ## Indentation Amount
 
@@ -761,13 +786,13 @@ Suflae uses automatic message passing for `shared` entities (actor model). Follo
 ```suflae
 # ✅ GOOD - Message passing (actor model)
 entity Counter:
-    count: Integer
+    var count: Integer
 
-    routine increment():
-        me.count += 1
+routine Counter.increment():
+    me.count += 1
 
-    routine get_count() -> Integer:
-        return me.count
+routine Counter.get_count() -> Integer:
+    return me.count
 
 # Automatic message passing - shared at instantiation level
 shared let counter = Counter(count: 0)
@@ -783,25 +808,29 @@ let local_counter = Counter(count: 0)  # Regular, no message passing
 ```suflae
 # ❌ BAD - Blocking in actor
 entity Worker:
-    routine do_work():
-        # This blocks the actor's message queue!
-        let result = expensive_blocking_call()
-        process(result)
+    pass
+
+routine Worker.do_work():
+    # This blocks the actor's message queue!
+    let result = expensive_blocking_call()
+    process(result)
 
 shared let worker = Worker()  # Used as actor
 
 # ✅ GOOD - Delegate blocking work
 entity Worker:
-    routine task():
-        let result = expensive_blocking_call()
-        me.process_result(result: result)  # Send result back as message
-    
-    routine do_work():
-        # Spawn separate task for blocking work
-        spawn_task(task)
+    pass
 
-    routine process_result(result: Data):
-        process(result)
+routine Worker.task():
+    let result = expensive_blocking_call()
+    me.process_result(result: result)  # Send result back as message
+
+routine Worker.do_work():
+    # Spawn separate task for blocking work
+    spawn_task(task)
+
+routine Worker.process_result(result: Data):
+    process(result)
 
 shared let worker = Worker()
 ```
@@ -811,19 +840,19 @@ shared let worker = Worker()
 ```suflae
 # ❌ BAD - Public mutable state
 entity BadActor:
-    public count: Integer  # Breaks actor encapsulation!
+    public var count: Integer  # Breaks actor encapsulation!
 
 shared let bad = BadActor()  # Public state accessible across threads!
 
 # ✅ GOOD - Private state, public accessors
 entity GoodActor:
-    private count: Integer
+    private var count: Integer
 
-    public routine get_count() -> Integer:
-        return me.count
+public routine GoodActor.get_count() -> Integer:
+    return me.count
 
-    public routine increment():
-        me.count += 1
+public routine GoodActor.increment():
+    me.count += 1
 
 shared let good = GoodActor(count: 0)  # State protected by message passing
 ```
@@ -1028,16 +1057,16 @@ Point(x: 10, y: 20)
 
 #### Default `to_text` vs `to_debug`
 
-| Method     | Default Visibility                              | Shows           |
-|------------|-------------------------------------------------|-----------------|
-| `to_text`  | public, public(module), public(family)          | "Public" fields |
-| `to_debug` | public, public(module), public(family), private | All fields      |
+| Method     | Default Visibility                | Shows           |
+|------------|-----------------------------------|-----------------|
+| `to_text`  | public, internal, family          | "Public" fields |
+| `to_debug` | public, internal, family, private | All fields      |
 
 ```suflae
 entity User:
-    public name: Text
-    public(family) age: Integer
-    private password_hash: Text
+    public var name: Text
+    family age: Integer
+    private var password_hash: Text
 
 let user = User(name: "Alice", age: 30, password_hash: "abc123")
 
@@ -1049,16 +1078,16 @@ f"{user:!d}"    # to_debug: "User(name: Alice, age: 30, password_hash: abc123)"
 
 ```suflae
 entity User:
-    public name: Text
-    private password_hash: Text
+    public var name: Text
+    private var password_hash: Text
 
-    # Custom to_text - show only what you want
-    routine to_text() -> Text:
-        return f"User({me.name})"
+# Custom to_text - show only what you want
+routine User.to_text() -> Text:
+    return f"User({me.name})"
 
-    # Custom to_debug - maybe mask sensitive data
-    routine to_debug() -> Text:
-        return f"User(name: {me.name}, password_hash: [REDACTED])"
+# Custom to_debug - maybe mask sensitive data
+routine User.to_debug() -> Text:
+    return f"User(name: {me.name}, password_hash: [REDACTED])"
 
 let user = User(name: "Alice", password_hash: "abc123")
 
@@ -1068,12 +1097,12 @@ f"{user:!d}"    # "User(name: Alice, password_hash: [REDACTED])"
 
 #### Summary
 
-| Aspect         | `to_text`                              | `to_debug`                    |
-|----------------|----------------------------------------|-------------------------------|
-| Used by        | `f"{value}"`                           | `f"{value:!d}"`               |
-| Default fields | public, public(module), public(family) | All including private         |
-| Format         | `Typename(field: value, ...)`          | `Typename(field: value, ...)` |
-| Customizable   | Yes                                    | Yes                           |
+| Aspect         | `to_text`                     | `to_debug`                    |
+|----------------|-------------------------------|-------------------------------|
+| Used by        | `f"{value}"`                  | `f"{value:!d}"`               |
+| Default fields | public, internal, family      | All including private         |
+| Format         | `Typename(field: value, ...)` | `Typename(field: value, ...)` |
+| Customizable   | Yes                           | Yes                           |
 
 ## Attribute Placement
 
@@ -1104,7 +1133,6 @@ routine internal_op!(value: Integer) -> Integer:
 ```suflae
 # ✅ Recommended
 routine process(
-    @erased
     handler: Callable,
     config: Config
 ):
@@ -1112,16 +1140,14 @@ routine process(
 
 # ✅ Multiple attributed parameters
 routine dispatch(
-    @erased
     source: Handler,
-    @erased
     target: Handler,
     options: Options
 ):
     ...
 
 # ⚠️ Valid but not recommended
-routine process(@erased handler: Callable, config: Config):
+routine process(handler: Callable, config: Config):
     ...
 ```
 
@@ -1131,15 +1157,14 @@ routine process(@erased handler: Callable, config: Config):
 # ✅ Recommended
 record Config:
     @deprecated("Use 'timeout_ms' instead")
-    timeout: Integer
+    let timeout: Integer
 
-    @[public get, private set]
-    timeout_ms: Integer
+    public private(set) timeout_ms: Integer
 
 # ⚠️ Valid but not recommended
 record Config:
     @deprecated("Use 'timeout_ms' instead") timeout: Integer
-    @[public get, private set] timeout_ms: Integer
+    public private(set) timeout_ms: Integer
 ```
 
 ## Empty Blocks

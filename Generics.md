@@ -16,7 +16,7 @@ routine Container<T>.process(item: T) -> T {
 
 ```suflae
 entity Container<T>:
-    value: T
+    var value: T
 
 routine Container<T>.process(item: T) -> T:
     return item
@@ -71,11 +71,10 @@ record Processor<T> where T: T follows Container
 # ✅ GOOD - where clause on separate line, not indented
 entity Processor<T>
 where T follows Container:
-    items: List<T>
-
+    var items: List<T>
 # ✅ GOOD - Simple single constraint can be inline with body
 record Simple<T> where T follows Integral:
-    value: T
+    var value: T
 
 # ❌ BAD - where clause inline without body (must have body or use separate line)
 record Simple<T> where T follows Integral
@@ -83,11 +82,11 @@ record Simple<T> where T follows Integral
 # ❌ BAD - Indented (looks like a block)
 entity Processor<T>
     where T follows Container:
-    items: List<T>
+    var items: List<T>
 
 # ❌ BAD - Multiple/combined constraints on one line (too long, unreadable)
 entity Widget<T> where T from Base follows Drawable, Clickable:
-    component: T
+    var component: T
 ```
 
 **Why no indentation?**
@@ -122,7 +121,7 @@ follows Flyable,
 entity Hero
 from Person
 follows Brave, Strong {
-    name: Text
+    var name: Text
 }
 ```
 
@@ -175,8 +174,7 @@ let car_zoo = Zoo<Car>()      # ❌ ERROR: Car not from Animal
 ```suflae
 entity Zoo<T>
 where T from Animal:
-    animals: List<T>
-
+    var animals: List<T>
 # Usage
 let dog_zoo = Zoo<Dog>()      # ✅ OK: Dog from Animal
 let car_zoo = Zoo<Car>()      # ❌ ERROR: Car not from Animal
@@ -195,7 +193,7 @@ where T follows Comparable {
 # Multiple protocols
 entity IndexedSet<T>
 where T follows Hashable, Comparable, Serializable {
-    items: Dict<s32, T>
+    var items: Dict<s32, T>
 }
 ```
 
@@ -227,8 +225,7 @@ where U follows Serializable {
 entity Processor<T, U>
 where T follows Container
 where U follows Serializable:
-    input: T
-    output: U
+    var input: T    output: U
 ```
 
 ### Combined Constraints
@@ -252,11 +249,10 @@ record InteractiveWidget<T> where T from Widget follows Drawable, Clickable {
 # ✅ GOOD - Combined constraints on separate line
 entity InteractiveWidget<T>
 where T from Widget follows Drawable, Clickable:
-    component: T
-
+    var component: T
 # ❌ BAD - Combined constraints on one line (too long)
 entity InteractiveWidget<T> where T from Widget follows Drawable, Clickable:
-    component: T
+    var component: T
 ```
 
 **Alternative:** Use separate `where` clauses for better readability:
@@ -380,8 +376,7 @@ In Suflae, the syntax is similar but follows Suflae conventions:
 ```suflae
 entity SortedContainer<T>
 where T follows Comparable:
-    items: List<T>
-    
+    var items: List<T>    
 routine SortedContainer<T>.add(item: T):
     items.push(item)
     items.sort()  # Can use because T follows Comparable
@@ -412,7 +407,7 @@ routine SortedContainer<T>.add(item: T):
 
 ```razorforge
 entity Stack<T> {
-    items: List<T>
+    var items: List<T>
 }
     
 routine Stack<T>.push(item: T) {

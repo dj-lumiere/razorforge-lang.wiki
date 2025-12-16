@@ -2,7 +2,8 @@
 
 ## Overview
 
-RazorForge distinguishes between **handles** (owning references) and **tokens** (non-owning temporary access). This distinction is fundamental to understanding what can be stored, returned, and used as variant payloads.
+RazorForge distinguishes between **handles** (owning references) and **tokens** (non-owning temporary access). This
+distinction is fundamental to understanding what can be stored, returned, and used as variant payloads.
 
 ## Handles (Owning/Storable)
 
@@ -48,7 +49,8 @@ RazorForge distinguishes between **handles** (owning references) and **tokens** 
 
 **Notes:**
 
-- **\* No Migration in iteration**: `Hijacked<T>` and `Seized<T>` cannot be migrated when obtained from container iteration
+- **\* No Migration in iteration**: `Hijacked<T>` and `Seized<T>` cannot be migrated when obtained from container
+  iteration
 
 ## Why This Matters
 
@@ -78,15 +80,15 @@ Only **handles** can be stored in struct fields:
 ```razorforge
 # ✅ Valid - handles can be fields
 entity Container {
-    data: MyEntity                   # Handle - OK
-    shared: Shared<Resource>         # Handle - OK
-    retained: Retained<Node>         # Handle - OK
+    var data: MyEntity                   # Handle - OK
+    var shared: Shared<Resource>         # Handle - OK
+    var retained: Retained<Node>         # Handle - OK
 }
 
 # ❌ Invalid - tokens cannot be fields
 entity BadContainer {
-    hijacked: Hijacked<Node>         # ERROR: Token cannot be stored
-    viewed: Viewed<Buffer>           # ERROR: Token cannot be stored
+    var hijacked: Hijacked<Node>         # ERROR: Token cannot be stored
+    var viewed: Viewed<Buffer>           # ERROR: Token cannot be stored
 }
 ```
 
@@ -114,20 +116,24 @@ routine get_hijacked(node: Node) -> Hijacked<Node> {
 ## Single-threaded vs Multi-threaded Types
 
 ### Single-threaded Handles
+
 - **Owned Entity** - Direct ownership
 - **Retained<T>** - Reference counted (Rc)
 - **Tracked<Retained<T>>** - Weak reference to Retained
 - **Snatched<T>** - Unsafe raw pointer (danger blocks only)
 
 ### Multi-threaded Handles
+
 - **Shared<T, Policy>** - Thread-safe shared ownership (Arc)
 - **Tracked<Shared<T, Policy>>** - Weak reference to Shared
 
 ### Single-threaded Tokens
+
 - **Viewed<T>** - Read-only temporary access (from `.view()`)
 - **Hijacked<T>** - Exclusive temporary access (from `.hijack()`)
 
 ### Multi-threaded Tokens
+
 - **Inspected<T>** - Read-only scoped access (from `inspecting` blocks)
 - **Seized<T>** - Exclusive scoped access (from `seizing` blocks)
 

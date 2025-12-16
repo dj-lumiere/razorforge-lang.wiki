@@ -13,8 +13,8 @@ information about thread-safety and async programming.
 Key points:
 
 - Entities are single-threaded (RC) by default
-- Use `shared` keyword for thread-safe entities (Arc + Mutex)
-- Message passing via channels is recommended over shared state
+- Use `.share()` method to create thread-safe actors (Arc + mailbox)
+- Message passing via actor model is used for concurrency
 
 ## How It Works
 
@@ -42,7 +42,7 @@ p2.x = 3     # p1.x is still 1
 
 ```suflae
 entity Document:
-    title: Text
+    var title: Text
     
     public routine __create__(title: Text):
         me.title = title
@@ -58,8 +58,8 @@ doc2.title = "New"  # doc1.title is also "New"
 
 ```suflae
 entity Node:
-    next: Node?
-    prev: Node?
+    var next: Node?
+    var prev: Node?
 
 let node1 = Node()
 let node2 = Node()

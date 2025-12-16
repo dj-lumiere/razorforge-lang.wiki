@@ -113,11 +113,11 @@ compile time.
 ```razorforge
 resident SystemLogger {
     var log_count: s32
+}
 
-    routine log(message: Text<letter32>) {
-        me.log_count += 1
-        # Logging logic here
-    }
+routine SystemLogger.log(message: Text<letter32>) {
+    me.log_count += 1
+    # Logging logic here
 }
 
 global var logger = SystemLogger(log_count: 0)
@@ -137,16 +137,16 @@ let p2 = p1  # Copies the entire value
 
 # Entity: Reference semantics, dynamic size, heap-allocated
 entity Document {
-    title: Text<letter32>,
-    tags: List<Text<letter32>>
+    var title: Text<letter32>,
+    var tags: List<Text<letter32>>
 }
 let doc1 = Document(title: "Hello", tags: List())
 # let doc2 = doc1  # ERROR: Must be explicit (.retain(), .share(), hijacking, etc.)
 
 # Resident: Reference semantics, fixed size, persistent space
 resident SystemLogger {
-    buffer: FixedTextBuffer<letter8, 4096>,  # Fixed size buffer
-    write_pos: u32
+    var buffer: FixedTextBuffer<letter8, 4096>,  # Fixed size buffer
+    var write_pos: u32
 }
 global var logger = SystemLogger(
     buffer: FixedTextBuffer(),
@@ -303,7 +303,7 @@ routine create_local() {
 
 # 3. Resident in entity → dynamic space
 entity Container {
-    fixed_data: SomeResident  # Allocated inline with the entity
+    var fixed_data: SomeResident  # Allocated inline with the entity
 }
 ```
 
@@ -360,11 +360,11 @@ system allows it to be embedded in other contexts where it follows the container
 ```razorforge
 resident SystemLogger {
     var log_count: s32
+}
 
-    routine log(message: Text<letter32>) {
-        me.log_count += 1
-        # Logging logic here
-    }
+routine SystemLogger.log(message: Text<letter32>) {
+    me.log_count += 1
+    # Logging logic here
 }
 
 global var logger = SystemLogger(log_count: 0)
@@ -445,7 +445,7 @@ Residents provide **stable memory addresses**:
 
 ```razorforge
 resident HardwareBuffer {
-    data: ValueList<u8, 1024>  # Fixed-size array of 1024 bytes
+    var data: ValueList<u8, 1024>  # Fixed-size array of 1024 bytes
 
     routine get_ptr() -> uaddr {
         return me.data[0].get_address()
@@ -520,4 +520,4 @@ It is essential for:
 - [RazorForge Records](RazorForge-Records)—Value types
 - [RazorForge Entities](RazorForge-Entities)—Dynamic reference types
 - [RazorForge Data Types](RazorForge-Data-Types)—Overview of the type system
-- [Collections](Collections)—Fixed collections and performance characteristics
+- [Collections](RazorForge-Collections)—Fixed collections and performance characteristics

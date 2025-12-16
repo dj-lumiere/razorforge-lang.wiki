@@ -154,6 +154,35 @@ viewing node as v {
 }
 ```
 
+### Multiple Scoped Access — Comma Syntax
+
+When you need to access **multiple entities** simultaneously, use comma-separated syntax:
+
+```razorforge
+let a = Node(1)
+let b = Node(2)
+let c = Node(3)
+
+# Access multiple entities with comma syntax
+viewing a as av, b as bv, c as cv {
+    process(av, bv, cv)
+    show(f"Values: {av.value}, {bv.value}, {cv.value}")
+}  # All tokens die here, originals usable again
+
+# Mix viewing and hijacking
+viewing a as av, hijacking b as bh {
+    bh.value = av.value * 2
+    show(f"Doubled: {bh.value}")
+}
+
+# All hijacking for multiple writes
+hijacking a as ah, b as bh, c as ch {
+    ah.value = 10
+    bh.value = 20
+    ch.value = 30
+}
+```
+
 ### `.consume()` — Ownership Transfer
 
 **Syntax:** `entity.consume()`
@@ -188,7 +217,7 @@ list.push(node.consume())  # Explicit ownership transfer
 
 ```razorforge
 entity Counter {
-    value: s32
+    var value: s32
 }
 
 let counter = Counter(value: 0)
@@ -468,9 +497,9 @@ this matrix. They exist only within the current scope and cannot be converted to
 
 ```razorforge
 entity Node {
-    value: s32,
-    next: Retained<Node>?,
-    prev: Tracked<Retained<Node>>?  # Weak to prevent cycles
+    var value: s32,
+    var next: Retained<Node>?,
+    var prev: Tracked<Retained<Node>>?  # Weak to prevent cycles
 }
 
 routine link_two_nodes(n1: Retained<Node>, n2: Retained<Node>) {
@@ -496,10 +525,10 @@ routine process_list() -> List<Node> {
 }
 
 # Reference-counted container - for multiple access
-routine retained_cache() -> Dict<ValueText<letter32, 64>, Retained<Document>> {
+routine retained_cache() -> Dict<ValueText<64>, Retained<Document>> {
     let cache = Dict()
 
-    let key: ValueText<letter32, 64> = "report"
+    let key: ValueText<64> = "report"
     let doc = Document()
 
     cache.insert(key, doc.retain())  # Both retained

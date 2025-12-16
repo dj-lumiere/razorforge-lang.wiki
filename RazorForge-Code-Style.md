@@ -1,4 +1,4 @@
-# RazorForge Code Style Guide
+﻿# RazorForge Code Style Guide
 
 ## Table of Contents
 
@@ -196,7 +196,7 @@ record Letter {
 preset LETTER_A: Letter = Letter(value: 0x41)
 
 entity Counter {
-    private count: s32
+    private var count: s32
 }
 
 # Same for entities
@@ -254,8 +254,8 @@ import ErrorHandling/Result
 ```razorforge
 # ✅ GOOD - Type shows structure, methods declared separately
 public entity List<T> {
-    private var _buffer: pointer
-    private var _count: uaddr
+    private var buffer: pointer
+    private var count: uaddr
     public var capacity: uaddr
 }
 
@@ -269,12 +269,11 @@ routine List<T>.pop!() -> T {
 
 # ❌ BAD - In-scope methods not allowed
 public entity List<T> {
-    private var _buffer: pointer
-
-    routine push(value: T) {  # ❌ Compile Error
+    private var buffer: pointer
+}
+routine List.push(value: T) {  # ❌ Compile Error
         # ...
     }
-}
 ```
 
 **Benefits:**
@@ -290,8 +289,8 @@ public entity List<T> {
 ```razorforge
 # File: stdlib/Collections/List.rf
 public entity List<T> {
-    private var _buffer: pointer
-    local var _count: uaddr
+    private var buffer: pointer
+    internal var count: uaddr
 }
 
 routine List<T>.push(value: T) {
@@ -312,8 +311,8 @@ Use `__create__` for constructors (declared outside type scope):
 
 ```razorforge
 entity Person {
-    name: Text
-    age: s32
+    var name: Text
+    var age: s32
 }
 
 routine Person.__create__(name: Text, age: s32) {
@@ -330,7 +329,7 @@ Use `__destroy__` for destructors (declared outside type scope):
 
 ```razorforge
 entity FileHandle {
-    fd: cint
+    var fd: cint
 }
 
 routine FileHandle.__create__(path: Text) {
@@ -930,32 +929,57 @@ process_data(source: get_data(), transformer: transform, error_handler: handle_e
 
 ## Named Arguments
 
-### Strong Recommendation for 2+ Parameters
+### REQUIRED for 2+ Parameters (Compile Error)
 
-For routines with 2 or more parameters, **always use named arguments**:
+For routines with 2 or more parameters, named arguments are **REQUIRED** - positional arguments are a **compile error**:
 
 ```razorforge
-# ❌ BAD - Positional arguments
-create_user("Alice", 30, true, "admin")
+# ❌ COMPILE ERROR - Positional arguments for 2+ parameters
+create_user("Alice", 30, true, "admin")  # CE: Named arguments required
 
-# ✅ GOOD - Named arguments
+# ✅ CORRECT - Named arguments required for 2+ parameters
 create_user(name: "Alice", age: 30, active: true, role: "admin")
 
-# OK - Single parameter doesn't need naming
+# ✅ OK - Single parameter doesn't require naming
 show("Hello")
 items.select((x) => x * 2)
+
+# ✅ OK - Varargs are positional, other parameters must be named
+format_list(1, 2, 3, separator: ", ")
 ```
 
-### Why Named Arguments?
+### Exceptions (No Naming Required)
 
-1. **Self-documenting** – Clear what each argument means
+1. **Single-parameter routines** - Naming optional
+2. **Varargs parameters** - Always positional (but other params after must be named)
+3. **Lambdas** - Parameters passed to higher-order functions
+
+### Why Named Arguments Are Enforced?
+
+1. **Self-documenting** – Clear what each argument means at call site
 2. **Refactoring-safe** – Parameter order changes don't break call sites
 3. **Prevents bugs** – Can't accidentally swap arguments of same type
-4. **IDE support** – Better autocomplete and documentation
+4. **Consistency** – One clear way to call multi-parameter routines
 
-### Exceptions
+### Examples
 
-- Single-parameter routines
+```razorforge
+# ✅ Constructor with multiple fields
+let point = Point(x: 10.0, y: 20.0)
+
+# ❌ CE - positional not allowed
+# let bad_point = Point(10.0, 20.0)  # COMPILE ERROR
+
+# ✅ Method calls with multiple parameters
+rect.resize(width: 100, height: 50)
+
+# ❌ CE - positional not allowed
+# rect.resize(100, 50)  # COMPILE ERROR
+
+# ✅ Optional parameters can be omitted (but still named when provided)
+create_window(title: "App", width: 800, height: 600)
+create_window(title: "App")  # Uses default width and height
+```
 
 ## Error Handling Style
 
@@ -1242,16 +1266,16 @@ Point(x: 10, y: 20)
 
 #### Default `to_text` vs `to_debug`
 
-| Method     | Default Visibility                              | Shows           |
-|------------|-------------------------------------------------|-----------------|
-| `to_text`  | public, public(module), public(family)          | "Public" fields |
-| `to_debug` | public, public(module), public(family), private | All fields      |
+| Method     | Default Visibility                | Shows           |
+|------------|-----------------------------------|-----------------|
+| `to_text`  | public, internal, family          | "Public" fields |
+| `to_debug` | public, internal, family, private | All fields      |
 
 ```razorforge
 entity User {
-    public name: Text
-    public(family) age: s32
-    private password_hash: Text
+    public var name: Text
+    family age: s32
+    private var password_hash: Text
 }
 
 let user = User(name: "Alice", age: 30, password_hash: "abc123")
@@ -1264,8 +1288,8 @@ f"{user:!d}"    # to_debug: "User(name: Alice, age: 30, password_hash: abc123)"
 
 ```razorforge
 entity User {
-    public name: Text
-    private password_hash: Text
+    public var name: Text
+    private var password_hash: Text
 
     # Custom to_text - show only what you want
     routine to_text() -> Text {
@@ -1286,12 +1310,12 @@ f"{user:!d}"    # "User(name: Alice, password_hash: [REDACTED])"
 
 #### Summary
 
-| Aspect         | `to_text`                              | `to_debug`                    |
-|----------------|----------------------------------------|-------------------------------|
-| Used by        | `f"{value}"`                           | `f"{value:!d}"`               |
-| Default fields | public, public(module), public(family) | All including private         |
-| Format         | `Typename(field: value, ...)`          | `Typename(field: value, ...)` |
-| Customizable   | Yes                                    | Yes                           |
+| Aspect         | `to_text`                     | `to_debug`                    |
+|----------------|-------------------------------|-------------------------------|
+| Used by        | `f"{value}"`                  | `f"{value:!d}"`               |
+| Default fields | public, internal, family      | All including private         |
+| Format         | `Typename(field: value, ...)` | `Typename(field: value, ...)` |
+| Customizable   | Yes                           | Yes                           |
 
 ## Attribute Placement
 
@@ -1351,15 +1375,13 @@ routine process(@erased handler: Callable, config: Config) { ... }
 record Config {
     @deprecated("Use 'timeout_ms' instead")
     timeout: s32,
-
-    @[public get, private set]
     timeout_ms: s64
 }
 
 # ⚠️ Valid but not recommended
 record Config {
     @deprecated("Use 'timeout_ms' instead") timeout: s32,
-    @[public get, private set] timeout_ms: s64
+    timeout_ms: s64
 }
 ```
 

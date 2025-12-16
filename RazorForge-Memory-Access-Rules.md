@@ -188,8 +188,8 @@ You cannot selectively view or hijack parts of an object.
 
 ```razorforge
 entity Config {
-    setting1: s32,
-    setting2: Text<letter32>
+    var setting1: s32,
+    var setting2: Text<letter32>
 }
 
 let config = Config(setting1: 42, setting2: "test")
@@ -384,9 +384,9 @@ routine validate_cache_integrity(cache_size: s32) {
 
 ```razorforge
 entity Document {
-    title: Text<letter32>,
-    content: Text<letter32>,
-    version: s32
+    var title: Text<letter32>,
+    var content: Text<letter32>,
+    var version: s32
 }
 
 routine process_document() {

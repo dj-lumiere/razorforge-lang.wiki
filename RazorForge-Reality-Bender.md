@@ -208,8 +208,8 @@ Reads the value of a private field by name, completely bypassing access controls
 
 ```razorforge
 entity BankAccount {
-    public account_number: Text
-    private balance: s64  # Should be protected!
+    public var account_number: Text
+    private var balance: s64  # Should be protected!
 }
 
 danger! {
@@ -381,9 +381,11 @@ Calls a private method, bypassing access controls completely.
 
 ```razorforge
 entity SecretService {
-    private routine classified_operation() -> Text {
-        return "TOP SECRET DATA"
-    }
+    pass
+}
+
+private routine SecretService.classified_operation() -> Text {
+    return "TOP SECRET DATA"
 }
 
 danger! {
@@ -781,8 +783,8 @@ danger! {
 ```razorforge
 # Safe wrapper around mutant
 entity SafeNumberUnion {
-    private data: NumberUnion
-    private active_member: Text
+    private var data: NumberUnion
+    private var active_member: Text
 
     routine set_int(value: s32) {
         danger! {
@@ -791,13 +793,13 @@ entity SafeNumberUnion {
         me.active_member = "as_int"
     }
 
-    routine get_int() -> s32? {
+    routine get_int!() -> s32 {
         if me.active_member == "as_int" {
             danger! {
                 return mutant.get_member<s32>(me.data, "as_int")
             }
         } else {
-            return none
+            absent
         }
     }
 }
@@ -936,30 +938,28 @@ If you have mutant code, consider safer alternatives:
 # Before (mutant):
 danger! {
     mutant IpAddress {
-        as_bytes: Array<u8, 4>,
+        as_bytes: ValueList<u8, 4>,
         as_u32: u32
     }
 }
 
 # After (safe record):
 record IpAddress {
-    public bytes: Array<u8, 4>
-
-    routine as_u32() -> u32 {
-        return u32(me.bytes[0]) << 24 |
-               u32(me.bytes[1]) << 16 |
-               u32(me.bytes[2]) << 8 |
-               u32(me.bytes[3])
-    }
-
-    routine from_u32(value: u32) -> IpAddress {
-        return IpAddress([
-            u8(value >> 24),
-            u8(value >> 16),
-            u8(value >> 8),
-            u8(value)
-        ])
-    }
+    bytes: ValueList<u8, 4>
+}
+routine u32.__create__(from: IpAddress) -> u32 {
+    return u32(from[0]) << 24 |
+           u32(from[1]) << 16 |
+           u32(from[2]) << 8 |
+           u32(from[3])
+}
+routine IpAddress.__create__(from: u32) -> IpAddress {
+    return IpAddress([
+        u8(from >> 24),
+        u8(from >> 16),
+        u8(from >> 8),
+        u8(from)
+    ])
 }
 ```
 

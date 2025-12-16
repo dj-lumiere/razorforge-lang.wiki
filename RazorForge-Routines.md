@@ -1,4 +1,4 @@
-# Routines in RazorForge
+﻿# Routines in RazorForge
 
 ## Overview
 
@@ -40,8 +40,8 @@ Methods are routines associated with a type. **Methods MUST be declared outside 
 
 ```razorforge
 record Point {
-    public x: s32
-    public y: s32
+    x: s32
+    y: s32
 }
 
 # ✅ Correct: Methods declared outside type scope
@@ -136,8 +136,7 @@ namespace Collections  # SAME namespace - this is key!
 
 # Extension methods for List<T>
 routine List.sort<T>()
-where T follows Comparable
-{
+where T follows Comparable {
     # Sorting algorithm
 }
 
@@ -184,8 +183,8 @@ routine process() {
 **Privacy Rules**: Extension methods follow the standard access modifier rules (
 see [Access Modifiers](Access-Modifiers.md)):
 
-- ✅ **Same file** - Can access `private`, `public(family)`, `public(module)`, and `public` members
-- ✅ **Same module, different file** - Can access `public(module)` and `public` members
+- ✅ **Same file** - Can access `private`, `family`, `internal`, and `public` members
+- ✅ **Same module, different file** - Can access `internal` and `public` members
 - ❌ **Different module** - Can only access `public` members
 
 ---
@@ -335,6 +334,96 @@ routine create_rect(width: s32, height: s32, x: s32 = 0, y: s32 = 0) -> Rect {
 let r = create_rect(width: 100, height: 50, y: 10)
 ```
 
+### Varargs (Variable Arguments)
+
+RazorForge supports varargs with specific rules:
+
+**Key Rules:**
+- Varargs parameter **MUST be FIRST** in the parameter list
+- Only **ONE varargs** parameter per routine
+- Varargs are **positional** (passed without names)
+- All other parameters **MUST be named** when calling
+
+```razorforge
+# Varargs parameter is first, followed by named parameters
+routine format_list(values...: s32, separator: ValueText<8> = ", ") -> Text {
+    let result = ""
+    for value, index in values.enumerate() {
+        if index > 0 {
+            result = result + separator.to_text()
+        }
+        result = result + value.to_text()
+    }
+    return result
+}
+
+# ✅ Correct usage - varargs positional, others named
+let output1 = format_list(1, 2, 3, separator: "; ")
+let output2 = format_list(10, 20, 30, 40, 50)
+let output3 = format_list(100)  # Single vararg value
+
+# ❌ COMPILE ERROR - varargs must be positional
+# let bad = format_list(values: [1, 2, 3])  # ERROR
+
+# ❌ COMPILE ERROR - non-varargs must be named
+# let bad = format_list(1, 2, 3, ", ")  # ERROR: separator must be named
+```
+
+**Varargs with required named parameters:**
+
+```razorforge
+routine print_with_prefix(items...: Text, prefix: Text, uppercase: bool = false) {
+    for item in items {
+        let output = if uppercase then item.to_uppercase() else item
+        show(f"{prefix}{output}")
+    }
+}
+
+# ✅ All calls require named parameters after varargs
+print_with_prefix("apple", "banana", "cherry", prefix: "Item: ")
+print_with_prefix("hello", "world", prefix: ">> ", uppercase: true)
+
+# ❌ COMPILE ERROR - missing required named parameter
+# print_with_prefix("test")  # ERROR: 'prefix' is required
+```
+
+**Empty varargs:**
+
+```razorforge
+routine log_errors(errors...: Text, severity: ValueText<16> = ValueText("ERROR")) {
+    if errors.is_empty() {
+        show("No errors")
+        return
+    }
+    for error in errors {
+        show(f"[{severity.to_text()}] {error}")
+    }
+}
+
+# ✅ Can call with zero varargs (just named parameters)
+log_errors(severity: "WARNING")
+
+# ✅ Or with varargs
+log_errors("Connection failed", "Timeout", severity: "CRITICAL")
+```
+
+**Type of varargs parameter:**
+
+The varargs parameter is always a `List<T>` inside the routine:
+
+```razorforge
+routine sum_all(numbers...: s32) -> s32 {
+    let total = 0
+    # numbers is List<s32>
+    for num in numbers {
+        total += num
+    }
+    return total
+}
+
+let result = sum_all(1, 2, 3, 4, 5)  # Output: 15
+```
+
 ---
 
 ## Generic Routines
@@ -452,21 +541,21 @@ Declare external routines to link with C or other foreign code:
 ### Basic External
 
 ```razorforge
-external routine strlen(s: uaddr) -> uaddr
+imported routine strlen(s: uaddr) -> uaddr
 ```
 
 ### With Calling Convention
 
 ```razorforge
-external("C") routine malloc(size: u64) -> pointer
-external("C") routine free(ptr: pointer) -> void
+imported("C") routine malloc(size: u64) -> Snatched<u8>
+imported("C") routine free(ptr: Snatched<u8>) -> cvoid
 ```
 
 ### Generic External
 
 ```razorforge
-external("C") routine generic_alloc<T>(size: u64) -> pointer where T: record
-external routine generic_free<T>(ptr: pointer) -> void where T: record
+imported("C") routine generic_alloc<T>(size: u64) -> Snatched<u8> where T: record
+imported routine generic_free<T>(ptr: Snatched<u8>) -> cvoid where T: record
 ```
 
 ---
@@ -681,7 +770,7 @@ routine get_item!(index: s32) -> Item {
 | Generic           | `routine name<T>()`          | Type parameter          |
 | Constraint        | `where T follows P`          | Generic constraint      |
 | Lambda            | `x => x * 2`                 | Anonymous function      |
-| External          | `external routine name()`    | FFI declaration         |
+| External          | `imported routine name()`    | FFI declaration         |
 | Constructor       | `__create__`                 | Custom construction     |
 | Method-chain ctor | `"42".s32!()`                | Fluent constructor call |
 | Destructor        | `__destroy__`                | Cleanup on destroy      |

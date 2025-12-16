@@ -2,217 +2,273 @@
 
 ## Overview
 
-A `variant` in RazorForge represents a value that can take one of several different **structures** or **forms**, where
-each form can carry a different data payload.
+A `variant` is a **random box** - you open it immediately to see what's inside, extract the contents, and move on.
+Simple.
+
+It represents a value that can be one of several different forms, each carrying different data. You create it, pattern
+match it, extract what you need, and that's it.
+
+## The "Random Box" Metaphor
+
+A `variant` is like receiving a random box at your door:
+
+- You don't know what's inside until you open it
+- You open it right away - obviously you don't store unopened boxes
+- You take out the contents - the actual thing you care about
+- The box itself? Gone. You just needed what was inside.
+
+This is just how variants work - they're temporary containers for unpacking multi-shaped data.
+
+## How Variants Work (Both RazorForge and Suflae)
+
+Variants are **local-only unpacking tools**:
+
+### 1. **Create Locally**
+
+```razorforge
+routine process() {
+    let box = get_random_box()  # ✅ Local variable
+    # Open it right away...
+}
+```
+
+### 2. **Open Immediately**
+
+```razorforge
+let box = get_random_box()
+
+# Open it right away
+when box {
+    is Option1 data => use(data)
+    is Option2 value => process(value)
+}
+# Box is gone, you have the real data now
+```
+
+### 3. **Return to Consumer (Producer-Consumer)**
+
+```razorforge
+# ✅ Natural producer-consumer flow
+routine parse(input: Text) -> ParseResult {
+    # ... logic ...
+    return ParseResult.SUCCESS(data)  # Return variant
+}
+
+routine process() {
+    let result = parse("data")  # Receive variant locally
+
+    # MUST unpack immediately
+    when result {
+        is SUCCESS data => use(data)
+        is ERROR msg => log(msg)
+    }
+}
+```
+
+### 4. **Don't Store, Pass as Parameter, Copy, or Reassign**
+
+```razorforge
+# These don't make sense - why would you?
+
+# ❌ Store unopened boxes? No.
+entity Container {
+    var box: RandomBox  # Compile error
+}
+
+# ❌ Pass as parameter? No, return it instead.
+routine forward(box: RandomBox) {  # Compile error
+    # ...
+}
+
+# ❌ Copy unopened boxes? No.
+let box2 = box1  # Compile error
+
+# ❌ Replace unopened boxes? No, open them.
+box = another_box()  # Compile error
+```
+
+### The Point
+
+Variants exist for one thing: **unpacking multi-shaped data on the spot**.
+
+Need to store data? Use an entity or record.
+Need to pass data between functions? Return it, then unpack.
+Need to share data? Use handles (Retained<T>, Shared<T>).
+
+Variants aren't containers. They're **unpacking tools**.
 
 ## The "Why" of Variants
 
-Use a `variant` when you need:
+Use a `variant` ONLY when:
 
-- A type that can be one of several different forms
-- Each form carries different data
-- Type-safe tagged unions
-- Exhaustive pattern matching on structure
-
-## The Shape-Shifter Analogy
-
-Think of a `variant` as a **shape-shifter**:
-
-- It can take different forms
-- Each form has its own structure and data
-- The compiler ensures you handle all possible forms
-- Type-safe and memory-efficient
+- You need to immediately unpack data that can be one of several forms
+- The unpacking happens at the variant's creation site
+- You won't store, pass, or reuse the variant itself
 
 ## Core Semantics
 
-### Tagged Union of Concrete Types
+### Tagged Union of Storable Types
 
-A `variant` is a tagged union where the compiler enforces that you handle all possible forms. Each case can hold:
+Each case can hold any **storable type**:
+
 - **Records** (value types)
 - **Residents** (fixed-size reference types)
-- **Entities** (dynamic reference types)
+- **Entities** (owned dynamic reference types)
+- **Handles** (`Retained<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Snatched<T>`)
 - **None** (no data)
 
 **Restrictions:**
+
 - **Cannot hold variants** - Nesting variants would create confusing syntax
-- **Cannot hold tokens** - Hijacked, Viewed, Seized, Inspected are temporary and unsuitable for storage
+- **Cannot hold tokens** - `Hijacked<T>`, `Viewed<T>`, `Seized<T>`, `Inspected<T>` are temporary access only
 
 ```razorforge
-# ✅ Valid - records, residents, entities, None
+# ✅ Valid - records, residents, entities, handles, None
 variant Message {
-    Text(content: Text)              # Entity - OK
-    Image(data: ImageData)           # Resident - OK
-    Location(coords: Point)          # Record - OK
-    Empty(None)                      # No data - OK
+    Text(content: Text)                    # Entity - OK
+    Image(data: ImageData)                 # Resident - OK
+    Location(coords: Point)                # Record - OK
+    SharedBuffer(buf: Retained<Buffer>)    # Handle (RC) - OK
+    WeakRef(ref: Tracked<Retained<Node>>)  # Handle (Weak) - OK
+    ThreadSafe(data: Shared<Data, Mutex>)  # Handle (Arc) - OK
+    Empty                                  # No data - OK
 }
 
-# ❌ Invalid - cannot hold variants
+# ❌ Invalid - cannot hold variants (no nesting)
 variant Nested {
     Option(value: Maybe<s32>)        # ERROR: Cannot hold variant
     Result(value: Result<Text>)      # ERROR: Cannot hold variant
 }
 
-# ❌ Invalid - cannot hold tokens
+# ❌ Invalid - cannot hold tokens (temporary access only)
 variant BadState {
     Processing(data: Hijacked<List>) # ERROR: Cannot hold token
     Reading(view: Viewed<Buffer>)    # ERROR: Cannot hold token
+    Locked(access: Seized<Data>)     # ERROR: Cannot hold token
 }
 ```
 
-## Key Rules
+## Usage Pattern: Immediate Dismantling
 
-* A tagged union - can be one of several different forms
-* Each case can hold records, residents, entities, or None
-* **Cannot hold variants** - no nested variants (for syntax clarity)
-* **Cannot hold tokens** - no Hijacked/Viewed/Seized/Inspected tokens
-* The compiler enforces exhaustive pattern matching
-* Fixed size (tag + max size of any case)
-* Cases with entity/resident types store references (pointer-sized)
-
-## Available Methods and Operators
-
-| Method / Operator  | Type            | Description                                                                                                                                                                              |
-|--------------------|-----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `==`, `!=`         | Operator        | Checks if two variants are the same case and their data payloads are equal by value.                                                                                                     |
-| `is`, `isnot`      | Operator        | Type check - verifies if a value is of a specific variant type.                                                                                                                          |
-| `to_text()`        | Instance Method | Returns a string showing both the case and its payload data (e.g., `"DATA_RECEIVED(payload: [...])"`).                                                                                   |
-| `to_debug()`       | Instance Method | Returns a debug string showing both the case and its payload data (e.g., `"DATA_RECEIVED(payload: [...])"`).                                                                             |
-| `hash()`           | Instance Method | Provides a hash value if all contained records are hashable, making the variant usable as a dictionary key.                                                                              |
-| `is_<case>()`      | Instance Method | A boolean convenience method for each case. For a `NetworkEvent` with a `CONNECT` case, you would get `my_event.is_connect()`.                                                           |
-| `try_get_<case>()` | Instance Method | A safe way to get the payload. For a `DATA_RECEIVED(payload)` case, `my_event.try_get_data_received()` would return the payload record if the case matches, otherwise it returns `None`. |
-
-## Example Usage
+The ONLY valid pattern for variants is immediate pattern matching:
 
 ```razorforge
 variant NetworkEvent {
-    CONNECT(None)
-    DISCONNECT(None)
+    CONNECT
+    DISCONNECT
     DATA_RECEIVED(payload: ValueText<letter8, 1024>)
 }
 
-let event = NetworkEvent.DATA_RECEIVED(some_payload)
+routine handle_network() {
+    # Create variant
+    let event = NetworkEvent.DATA_RECEIVED(some_payload)
 
-# Using instance methods
-show(event.to_text())   # Output: "NetworkEvent.DATA_RECEIVED(payload: [...])"
-show(event.to_debug())  # Output: "NetworkEvent.DATA_RECEIVED(payload: [...])"
-show(event.hash())      # Output: (some hash value)
-
-# Using convenience methods
-show(event.is_connect())        # Output: false
-show(event.is_data_received())  # Output: true
-
-# Safe payload extraction
-let maybe_payload = event.try_get_data_received()
-when maybe_payload {
-    is None => show("Not a DATA_RECEIVED event")
-    else payload => process_data(payload)
-}
-
-# Equality checks
-let event2 = NetworkEvent.DATA_RECEIVED(some_payload)
-show(event == event2)  # Output: true (same case and equal payload)
-
-let event3 = NetworkEvent.CONNECT(None)
-show(event == event3)  # Output: false (different cases)
-```
-
-## Complete Example: State Machine
-
-```razorforge
-record Position {
-    x: s32
-    y: s32
-}
-
-record PlayerStats {
-    health: s32
-    score: s32
-}
-
-variant GameState {
-    MENU(None)
-    PLAYING(stats: PlayerStats, position: Position)
-    PAUSED(stats: PlayerStats, position: Position)
-    GAME_OVER(final_score: s32)
-}
-
-routine update_game(state: GameState) -> GameState {
-    when state {
-        is MENU => {
-            # Start new game
-            return PLAYING(
-                stats: PlayerStats(health: 100, score: 0),
-                position: Position(x: 0, y: 0)
-            )
-        },
-        is PLAYING (stats, pos) => {
-            # Update game logic
-            var new_stats = stats
-            new_stats.score += 10
-            return PLAYING(stats: new_stats, position: pos)
-        },
-        is PAUSED (stats, pos) => {
-            # Resume game
-            return PLAYING(stats: stats, position: pos)
-        },
-        is GAME_OVER => {
-            # Return to menu
-            return MENU
+    # IMMEDIATELY dismantle with pattern matching
+    when event {
+        is CONNECT => {
+            show("Connected")
+        }
+        is DISCONNECT => {
+            show("Disconnected")
+        }
+        is DATA_RECEIVED payload => {
+            # Extract the data and work with it
+            process_data(payload)  # payload is ValueText, not a variant
         }
     }
-}
 
-routine start() {
-    var game = GameState.MENU(None)
-
-    # Start game
-    game = update_game(game)
-    show(game.to_debug())
-    # Output: "PLAYING(stats: PlayerStats(health: 100, score: 0), position: Position(x: 0, y: 0))"
-
-    # Update game (increment score)
-    game = update_game(game)
-
-    # Check state
-    if game.is_playing() {
-        let maybe_data = game.try_get_playing()
-        when maybe_data {
-            is None => pass
-            else data => show(f"Score: {data.stats.score}")
-        }
-    }
-    # Output: "Score: 10"
+    # event is gone - variant has been dismantled
 }
 ```
 
-## Pattern Matching
+## Invalid Patterns
 
-Variants are designed for exhaustive pattern matching:
+All of these are compile errors:
 
 ```razorforge
-record FileData {
-    content: Text
+variant Box {
+    OPTION1(data: Text)
+    OPTION2(value: s32)
 }
 
-record ErrorDetails {
-    reason: Text
+# ❌ Cannot store in entity field
+entity Container {
+    var box: Box  # COMPILE ERROR
 }
 
-variant FileResult {
-    SUCCESS(data: FileData)
-    NOT_FOUND(None)
-    PERMISSION_DENIED(None)
-    ERROR(details: ErrorDetails)
+# ❌ Cannot pass as parameter
+routine process(box: Box) {  # COMPILE ERROR
+    # ...
 }
 
-routine handle_file_result(result: FileResult) {
+# ❌ Cannot reassign
+routine test() {
+    let box = Box.OPTION1("first")
+    box = Box.OPTION2(42)  # COMPILE ERROR
+}
+
+# ❌ Cannot copy
+routine test() {
+    let box1 = Box.OPTION1("data")
+    let box2 = box1  # COMPILE ERROR
+}
+
+# ❌ Cannot store for later use
+routine test() {
+    let box = Box.OPTION1("data")
+    # Do some other work...
+    # Try to use box later...
+    when box {  # Already too late - should dismantle immediately
+        # ...
+    }
+}
+```
+
+## Producer-Consumer Pattern
+
+Variants support natural producer-consumer flow by allowing returns:
+
+```razorforge
+variant ParseResult {
+    SUCCESS(value: s32)
+    ERROR(message: Text)
+}
+
+# ✅ Producer: Return variant
+routine parse_number(input: Text) -> ParseResult {
+    if input.is_empty() {
+        return ERROR("Empty input")
+    }
+    let num = try_parse(input)
+    return SUCCESS(num)
+}
+
+# ✅ Consumer: Receive and immediately unpack
+routine process() {
+    let result = parse_number("123")  # Receive variant
+
+    # MUST dismantle immediately
     when result {
-        is SUCCESS data => show(f"Content: {data.content}")
-        is NOT_FOUND => show("File not found")
-        is PERMISSION_DENIED => show("Permission denied")
-        is ERROR details => show(f"Error: {details.reason}")
+        is SUCCESS value => show(f"Got: {value}")
+        is ERROR msg => show(f"Error: {msg}")
     }
-    # Compiler ensures all cases are handled
+}
+```
+
+**Or extract and return the data instead:**
+
+```razorforge
+routine parse!(input: Text) -> s32 {
+    let result = parse_number(input)  # Get variant
+
+    # Dismantle and return extracted data
+    when result {
+        is SUCCESS value => return value
+        is ERROR msg => {
+            log(msg)
+            absent
+        }
+    }
 }
 ```
 
@@ -230,20 +286,221 @@ record Large {
 }
 
 variant Data {
-    SMALL(small: Small)      # 1 byte
-    LARGE(large: Large)      # 1024 bytes
+    SMALL(small: Small)           # 1 byte
+    LARGE(large: Large)           # 1024 bytes
+    SHARED(ref: Retained<Large>)  # Pointer size (8 bytes on 64-bit)
 }
 
-let small = Data.SMALL(Small(value: 42))
-let large = Data.LARGE(Large(data: ...))
+let data = Data.LARGE(Large(data: ...))
 
-# Both allocations use the same size (1024 bytes + tag)
-show(small.memory_size())  # Output: 1025 (tag + largest variant)
-show(large.memory_size())  # Output: 1025 (tag + largest variant)
+# All variants use the same size (1024 bytes + tag)
+show(data.memory_size())  # Output: 1025 (tag + largest variant)
 ```
+
+## Pattern Matching
+
+Variants exist solely for exhaustive pattern matching:
+
+```razorforge
+record FileData {
+    content: ValueText<1024>
+}
+
+record ErrorDetails {
+    reason: ValueText<256>
+}
+
+variant FileResult {
+    SUCCESS(data: FileData)
+    NOT_FOUND
+    PERMISSION_DENIED
+    ERROR(details: ErrorDetails)
+}
+
+routine handle_file() {
+    let result = read_file_internal("data.txt")
+
+    # IMMEDIATELY dismantle with exhaustive matching
+    when result {
+        is SUCCESS data => {
+            show(f"Content: {data.content}")
+            store_data(data)  # Store extracted FileData, not variant
+        }
+        is NOT_FOUND => show("File not found")
+        is PERMISSION_DENIED => show("Permission denied")
+        is ERROR details => show(f"Error: {details.reason}")
+    }
+    # Compiler ensures all cases are handled
+}
+```
+
+## When NOT to Use Variants
+
+**Don't use variants for:**
+
+1. **Data that needs to live beyond immediate scope**
+    - Use entity or record instead
+
+2. **Data passed between functions**
+    - Extract the payload and pass that instead
+
+3. **Data stored in fields**
+    - Use entity or record with optional fields
+
+4. **State machines that evolve over time**
+    - Use entity with regular fields that change
+
+5. **Return values from functions**
+    - Return the extracted data (entity/record/handle), not the variant
+
+## Alternative: Use Entities for Persistent State
+
+```razorforge
+# ❌ Bad: Trying to use variant for persistent state
+variant GameState {
+    MENU
+    PLAYING(score: s32)
+    PAUSED(score: s32)
+}
+
+# Cannot store, pass, or reuse this!
+
+# ✅ Good: Use entity with state fields
+entity GameState {
+    var current_mode: GameMode  # choice type
+    var score: s32
+    var world: Retained<GameWorld>
+}
+
+choice GameMode {
+    MENU
+    PLAYING
+    PAUSED
+    GAME_OVER
+}
+
+routine update_game(state: Retained<GameState>) {
+    hijacking state as s {
+        when s.current_mode {
+            is MENU => {
+                s.current_mode = PLAYING
+                s.score = 0
+            }
+            is PLAYING => {
+                s.score += 10
+            }
+            else => pass
+        }
+    }
+}
+```
+
+## Key Rules Summary
+
+**What variants are:**
+
+* Random boxes - you open them immediately
+* Tagged unions - can be one of several forms
+* Local variables only
+* Unpacking tools, not containers
+
+**What goes inside:**
+
+* Records (value types)
+* Residents (fixed-size ref types)
+* Entities (owned ref types)
+* Handles (Retained<T>, Shared<T, Policy>, Tracked<T>, Snatched<T>)
+* None (no data)
+
+**What can't go inside:**
+
+* Other variants (no nesting)
+* Tokens (Hijacked<T>, Viewed<T>, Seized<T>, Inspected<T>)
+
+**Pattern matching:**
+
+* Exhaustive - compiler ensures all cases handled
+* Immediate - dismantle right away
+
+**Memory:**
+
+* Fixed size - tag + max size of any case
+
+## Available Methods and Operators
+
+**Variants have ABSOLUTELY NO methods or operators:**
+
+- ❌ No `==`, `!=` operators
+- ❌ No `to_text()`, `to_debug()` methods
+- ❌ No `hash()` method
+- ❌ No comparison operators
+- ❌ No arithmetic operators
+- ✅ **ONLY pattern matching with `when`**
+
+```razorforge
+variant Message {
+    Text(content: Text)
+    Number(value: s32)
+}
+
+let msg = Message.Text("hello")
+
+# ❌ COMPILE ERROR - No operators on variants
+# if msg == another_msg { }      # ERROR: No == operator
+# show(msg.to_text())             # ERROR: No to_text() method
+# let h = msg.hash()              # ERROR: No hash() method
+
+# ✅ CORRECT - Use pattern matching ONLY
+when msg {
+    is Text(content) => show(content)
+    is Number(value) => show(f"{value}")
+}
+```
+
+**Why no methods?**
+
+Variants are **unpacking tools**, not data objects. You're supposed to immediately extract the payload and work with that. The payload has all the methods you need.
+
+```razorforge
+variant Result {
+    SUCCESS(data: Text)
+    ERROR(msg: Text)
+}
+
+let result = Result.SUCCESS("done")
+
+# ❌ Wrong approach - trying to use variant as object
+# show(result.to_text())  # ERROR: No to_text()
+
+# ✅ Correct approach - extract and use the payload
+when result {
+    is SUCCESS data => show(data.to_text())  # Text has to_text()
+    is ERROR msg => show(msg.to_text())      # Text has to_text()
+}
+```
+
+## Philosophy
+
+Variants are **unpacking tools**, not data containers.
+
+Other languages let you pass enums/variants around, store them, and reuse them. That's fine for their design, but it
+leads to "mystery types" floating through codebases - values that could be one of several things, and you don't know
+which until you check.
+
+We keep it simple: variants are random boxes. You open them immediately, extract what's inside, and work with the real
+data.
+
+If you need to store something → entity or record
+If you need to pass something → entity or record
+If you need state that changes → entity with proper fields
+
+Variants? Just for unpacking on the spot.
 
 ## See Also
 
-- [RazorForge Choices](RazorForge-Choices.md) - Simple enumerations without data
-- [RazorForge Records](RazorForge-Records.md) - Value types (used in variant branches)
+- [RazorForge Choices](RazorForge-Choices.md) - Simple enumerations without data (can be stored, passed, copied)
+- [RazorForge Records](RazorForge-Records.md) - Value types for persistent data
+- [RazorForge Entities](RazorForge-Entities.md) - Reference types for persistent state
+- [RazorForge Handles vs Tokens](RazorForge-Handles-vs-Tokens.md) - Handle/token distinction
+- [RazorForge Memory Model](RazorForge-Memory-Model.md) - Memory management and handles
 - [RazorForge Data Types](RazorForge-Data-Types.md) - Overview of the type system

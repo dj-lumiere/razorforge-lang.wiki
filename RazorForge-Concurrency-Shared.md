@@ -213,11 +213,10 @@ strategy.
 
 ```razorforge
 entity Counter {
-    value: s32
-
-    routine increment() {
-        me.value += 1
-    }
+    var value: s32
+}
+routine Counter.increment() {
+    me.value += 1
 }
 
 let counter = Counter(value: 0)
@@ -320,7 +319,7 @@ let retained = node.retain()              # Retained<Node>
 let weak1 = retained.track()              # Tracked<Retained<Node>>
 
 when weak1.try_recover() {
-    is None => show("Node deallocated"),
+    is None => show("Node deallocated")
     else strong => {
         # strong is Retained<Node>
         strong.value = 42
@@ -335,7 +334,7 @@ let weak2 = shared.track()                           # Tracked<Shared<Counter, M
 when weak2.try_recover() {
     is None => {
         show("Data was deallocated")
-    },
+    }
     else strong => {
         # strong is Shared<Counter, Mutex>
         seizing strong as s {

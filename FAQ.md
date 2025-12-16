@@ -84,7 +84,7 @@ Use the `shared` keyword:
 
 ```suflae
 entity Counter:
-    value: Integer = 0
+    var value: Integer = 0
 
     routine increment():
         me.value += 1

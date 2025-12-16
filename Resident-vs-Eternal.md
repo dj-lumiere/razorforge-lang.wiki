@@ -34,9 +34,9 @@ approaches that match each language's philosophy.
 ```razorforge
 # Define a resident type
 resident AppCore {
-    logger: SystemLogger
-    config: Config
-    metrics: MetricsBuffer
+    var logger: SystemLogger
+    let config: Config
+    var metrics: MetricsBuffer
 }
 
 # Declare as global
@@ -54,9 +54,9 @@ global var APP_CORE = AppCore(
 ```razorforge
 resident AppCore {
     # ✅ OK - Fixed size types
-    logger: SystemLogger
-    config: Config
-    buffer: FixedList<u8, 1024>
+    var logger: SystemLogger
+    let config: Config
+    var buffer: FixedList<u8, 1024>
 
     # ❌ CE: Cannot use dynamic types
     # messages: List<Text>  # Error: entity type in resident
@@ -119,15 +119,13 @@ Example:
 
 ```razorforge
 resident HardwareUART {
-    tx_buffer: FixedList<u8, 256>
-    rx_buffer: FixedList<u8, 256>
-    baud_rate: u32
+    var tx_buffer: FixedList<u8, 256>
+    var rx_buffer: FixedList<u8, 256>
+    var baud_rate: u32
 }
 
 global var UART0 = HardwareUART(
-    tx_buffer: FixedList(),
-    rx_buffer: FixedList(),
-    baud_rate: 115200
+    var tx_buffer: FixedList(),    var rx_buffer: FixedList(),    baud_rate: 115200
 )
 
 routine write_uart(data: ValueSlice<u8>) {
@@ -251,8 +249,8 @@ routine handle_user_request(user_id: Integer):
 
 ```razorforge
 resident SystemLogger {
-    buffer: FixedList<u8, 4096>  # Fixed size
-    write_pos: u32
+    var buffer: FixedList<u8, 4096>  # Fixed size
+    var write_pos: u32
 
     routine write(msg: Text<letter8>) {
         # Manual buffer management
@@ -297,7 +295,7 @@ routine log_event(msg: Text):
 
 ```razorforge
 resident MetricsBuffer {
-    counters: FixedDict<Text<letter32>, u64, 32>  # Max 32 metrics
+    var counters: FixedDict<Text<letter32>, u64, 32>  # Max 32 metrics
 }
 
 global var METRICS = MetricsBuffer(

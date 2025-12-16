@@ -1,4 +1,4 @@
-# RazorForge danger! Blocks
+﻿# RazorForge danger! Blocks
 
 ## Overview
 
@@ -292,7 +292,7 @@ danger! {
     let c_str = ptr.obtain_as<s8>()
 
     # Call external C function
-    external("C") routine c_function(ptr: Snatched<s8>, len: s32) -> s32
+    imported("C") routine c_function(ptr: Snatched<s8>, len: s32) -> s32
     let result = c_function(c_str, 256)
 
     # Interpret result

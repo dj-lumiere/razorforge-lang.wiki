@@ -137,8 +137,8 @@ let moved = boxed;  // Moves the Box handle, invalidates source
 ```razorforge
 # Value type - always copied
 record Point {
-    var x: f32
-    var y: f32
+    x: f32
+    y: f32
 }
 let p1 = Point(x: 1.0, y: 2.0)
 let p2 = p1  # Always copies
@@ -267,9 +267,8 @@ let node2 = Node { value: 2, next: Some(Box::new(node1)) };
 
 ```razorforge
 entity Node {
-    value: s32,
-    next: Retained<Node>?  # Retained wrapper for reference counting
-}
+    var value: s32,
+    var next: Retained<Node>?  # Retained wrapper for reference counting}
 
 let node1 = Node(value: 1, next: None)
 let node2 = Node(value: 2, next: node1.retain())

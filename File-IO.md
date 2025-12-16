@@ -9,9 +9,9 @@ The `FileIO` choice defines the modes for file operations:
 
 ```razorforge
 choice FileIO {
-    Read,    # Open file for reading
-    Write,   # Open file for writing (truncates existing)
-    Append   # Open file for appending
+    Read    # Open file for reading
+    Write   # Open file for writing (truncates existing)
+    Append  # Open file for appending
 }
 ```
 

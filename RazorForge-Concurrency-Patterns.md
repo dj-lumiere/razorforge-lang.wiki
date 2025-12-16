@@ -13,9 +13,7 @@
 
 ```razorforge
 # Spawn a thread
-let handle = spawn({
-    show("Hello from thread!")
-})
+let handle = spawn(() => show("Hello from thread!"))
 
 # Wait for thread to finish
 handle.join()
@@ -24,17 +22,19 @@ handle.join()
 **With shared state:**
 
 ```razorforge
+routine increment_worker(shared: Shared<Counter, Mutex>) {
+    seizing shared as c {
+        c.increment()
+    }
+}
+
 let counter = Counter(value: 0).share()  # Uses default Mutex policy
 
 let handles = List<JoinHandle>()
 
 for i in 0 to 10 {
     let shared = counter  # Shared can be copied (clones Arc)
-    let handle = spawn({
-        seizing shared as c {
-            c.increment()
-        }
-    })
+    let handle = spawn(() => increment_worker(shared))
     handles.push(handle)
 }
 
@@ -54,8 +54,20 @@ seizing counter as c {
 
 ```razorforge
 record Task {
-    id: s32,
-    data: Text
+    id: s32
+    data: ValueText<512>
+}
+
+routine task_worker(receiver: ChannelReceiver<Task>) {
+    loop {
+        when receiver.receive() {
+            is None => break,
+            else task => {
+                show("Processing task {task.id}")
+                process(task)
+            }
+        }
+    }
 }
 
 let (tx, rx) = Channel<Task>()
@@ -64,17 +76,7 @@ let (tx, rx) = Channel<Task>()
 let handles = List<JoinHandle>()
 for i in 0 to 4 {
     let receiver = rx  # Channel can be cloned
-    let handle = spawn({
-        loop {
-            when receiver.receive() {
-                is None => break,
-                else task => {
-                    show("Processing task {task.id}")
-                    process(task)
-                }
-            }
-        }
-    })
+    let handle = spawn(() => task_worker(receiver))
     handles.push(handle)
 }
 
@@ -84,7 +86,7 @@ for task in tasks {
 }
 
 # Cleanup
-drop(tx)  # Close channel
+tx.close() # Close channel
 for handle in handles {
     handle.join()
 }
@@ -94,7 +96,7 @@ for handle in handles {
 
 ```razorforge
 entity Cache {
-    data: Dict<FixedText<letter32, 32>, Text<letter32>>
+    var data: Dict<Text<letter32>, Text<letter32>>
 }
 
 let cache = Cache(data: Dict()).share()  # Default Mutex policy
@@ -116,10 +118,16 @@ seizing cache as c {
 
 ```razorforge
 entity Logger {
-    file: File
+    var file: File
+}
 
-    routine log(message: Text<letter32>) {
-        me.file.write(message)
+routine Logger.log(message: Text<letter32>) {
+    me.file.write(message)
+}
+
+routine log_worker(logger: Shared<Logger, Mutex>, message: Text<letter32>) {
+    seizing logger as l {
+        l.log(message)
     }
 }
 
@@ -129,17 +137,8 @@ let logger = Logger(file: File.open("log.txt")).share()  # Default Mutex
 let logger1 = logger
 let logger2 = logger
 
-spawn({
-    seizing logger1 as l {
-        l.log("Thread 1")
-    }
-})
-
-spawn({
-    seizing logger2 as l {
-        l.log("Thread 2")
-    }
-})
+spawn(() => log_worker(logger1, "Thread 1"))
+spawn(() => log_worker(logger2, "Thread 2"))
 
 # Logger is dropped when last reference is dropped
 ```
@@ -167,17 +166,18 @@ spawn({
     - Hide `Shared` inside entity methods
     - Provide clean API without exposing locks
     - Example:
-   ```razorforge
-   entity ThreadSafeCounter {
-       inner: Shared<Counter, Mutex>
-
-       routine increment() {
-           seizing me.inner as c {
-               c.value += 1
-           }
-       }
-   }
-   ```
+    
+    ```razorforge
+    entity ThreadSafeCounter {
+        var inner: Shared<Counter, Mutex>
+    }
+    
+    routine ThreadSafeCounter.increment() {
+        seizing me.inner as c {
+            c.value += 1
+        }
+    }
+    ```
 
 5. **Use atomics for simple cases**
     - Counters, flags, reference counts
@@ -216,7 +216,7 @@ spawn({
 
 ```razorforge
 seizing shared as c {
-    crash!("Something went wrong!")
+    stop!("Something went wrong!")
 }  # Lock is poisoned
 
 # Other threads detect poisoning
@@ -225,8 +225,8 @@ when shared.check_seize() {
         # Lock was poisoned, but can still access data
         let guard = err.into_inner()
         # Recover or propagate error
-    },
-    else seized => { /* Normal access */ }
+    }
+    else seized => { # Normal access }
 }
 ```
 
@@ -266,19 +266,19 @@ RazorForge's concurrency model is split between core and stdlib:
 
 **Benefits:**
 
-✅ **Focused**—3 core types + 1 lock-free + 2 stdlib tools (simple!)
-✅ **Flexible**—One `Shared<T, Policy>` type with 3 policies
-✅ **Choice at creation**—Pick `Mutex`, `MultiReadLock`, or `RejectEdit` based on workload
-✅ **Zero-overhead immutability**—`RejectEdit` policy for lock-free read-only data
-✅ **Explicit control**—Lock scope is always visible (`seizing`, `inspecting`)
-✅ **Scoped safety**—Automatic unlock prevents leaks (via core syntax)
-✅ **Concurrent reads**—Multiple threads can read simultaneously with `MultiReadLock` policy
-✅ **Type safety**—`inspecting` only compiles with `MultiReadLock` policy
-✅ **Unified weak refs**—`Tracked` wraps both `Retained` and `Shared` with explicit types
-✅ **Predictable**—No hidden overhead or surprises
+✅ **Focused**—3 core types + 1 lock-free + 2 stdlib tools (simple!)  
+✅ **Flexible**—One `Shared<T, Policy>` type with 3 policies  
+✅ **Choice at creation**—Pick `Mutex`, `MultiReadLock`, or `RejectEdit` based on workload  
+✅ **Zero-overhead immutability**—`RejectEdit` policy for lock-free read-only data  
+✅ **Explicit control**—Lock scope is always visible (`seizing`, `inspecting`)  
+✅ **Scoped safety**—Automatic unlock prevents leaks (via core syntax)  
+✅ **Concurrent reads**—Multiple threads can read simultaneously with `MultiReadLock` policy  
+✅ **Type safety**—`inspecting` only compiles with `MultiReadLock` policy  
+✅ **Unified weak refs**—`Tracked` wraps both `Retained` and `Shared` with explicit types  
+✅ **Predictable**—No hidden overhead or surprises  
 ✅ **Thread-safety explicit**—Syntax distinguishes single vs multi-threaded (`viewing`/`hijacking` vs `inspecting`/
-`seizing`)
-✅ **Data race prevention**—Four complementary strategies ensure thread safety
+`seizing`)  
+✅ **Data race prevention**—Four complementary strategies ensure thread safety  
 ✅ **Heist-themed consistency**—Naming parallels single-threaded memory model
 
 **Core pattern:**

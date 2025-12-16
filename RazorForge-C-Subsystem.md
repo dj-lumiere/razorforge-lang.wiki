@@ -1,4 +1,4 @@
-# C Subsystem (FFI)
+﻿# C Subsystem (FFI)
 
 ## RazorForge C Interop
 
@@ -63,7 +63,7 @@ C-allocated memory is properly freed even if errors occur.
 ### Declaring External Functions
 
 ```razorforge
-external "C" {
+imported("C") {
     routine malloc(size: uaddr) -> Snatched<cvoid>
     routine free(ptr: Snatched<cvoid>)
     routine strlen(s: cstr) -> uaddr
@@ -74,8 +74,8 @@ external "C" {
 ### Creating C-Compatible Functions
 
 ```razorforge
-#[no_mangle]
-external "C" routine razorforge_add(a: cint, b: cint) -> cint {
+@[no_mangle]
+imported("C") routine razorforge_add(a: cint, b: cint) -> cint {
     return a + b
 }
 ```
@@ -93,7 +93,7 @@ Example:
 
 ```razorforge
 # math_wrapper.rf
-external "C" {
+imported("C") {
     routine c_sqrt(x: f64) -> f64
 }
 

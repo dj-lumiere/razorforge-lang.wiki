@@ -286,15 +286,15 @@ for item in list.consume() {
     - **RWM** = Read + Write + Migratable (Hijacked outside iteration, or owned containers)
 3. **Consistency** - Same rules for single-threaded (Hijacked) and multi-threaded (Seized).
 4. **Direct field access works** - Inside entity methods, direct field access doesn't create tokens:
-   ```razorforge
-   entity MyEntity {
+    ```razorforge
+    entity MyEntity {
        var items: List<T>
-   }
-
-   routine MyEntity.add_item(item: T) {
-       me.items.push(item)  # ✅ Direct field access, not a token, always RWM
-   }
-   ```
+    }
+    
+    routine MyEntity.add_item(item: T) {
+        me.items.push(item)  # ✅ Direct field access, not a token, always RWM
+    }
+    ```
 
 ### Iterator Summary
 

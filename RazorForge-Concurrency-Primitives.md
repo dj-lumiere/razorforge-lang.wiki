@@ -21,15 +21,14 @@ For simple counters and flags, use lock-free atomics:
 
 ```razorforge
 entity AtomicCounter {
-    count: Atomic<s32>
+    var count: Atomic<s32>
+}
 
-    routine increment() {
-        me.count.fetch_add(1)  # Lock-free!
-    }
-
-    routine get() -> s32 {
-        return me.count.load()
-    }
+routine AtomicCounter.increment() {
+    me.count.fetch_add(1)  # Lock-free!
+}
+routine AtomicCounter.get() -> s32 {
+    return me.count.load()
 }
 
 let counter = AtomicCounter(count: Atomic(0))

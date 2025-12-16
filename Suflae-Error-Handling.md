@@ -181,13 +181,24 @@ routine check_divide(a: Integer, b: Integer) -> Result<Integer>:
 All error types must implement the `Crashable` protocol:
 
 ```suflae
+# From stdlib/errors/Crashable.rf
 protocol Crashable:
+    # Required fields (compiler enforces these exist)
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
+
+    # Required routine
     routine crash_message() -> Text
 
 # Custom error type
 record FileError follows Crashable:
-    path: Text
-    reason: Text
+    var path: Text
+    var reason: Text
 
     routine crash_message() -> Text:
         return f"File error at '{me.path}': {me.reason}"
@@ -718,8 +729,8 @@ record CacheError follows Crashable:
         return f"Cache error: {me.message}"
 
 record Cache:
-    items: dict<Text, Value>
-    connected: Boolean
+    items: Dict<Text, Value>
+    connected: bool
 
     # Base function with absent keyword
     routine get!(key: Text) -> Value:

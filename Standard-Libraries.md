@@ -1,4 +1,4 @@
-# Standard Library Reference
+﻿# Standard Library Reference
 
 ## Overview
 
@@ -272,17 +272,19 @@ let censored = email_regex.replace_all(text, "[EMAIL]")
 
 ```suflae
 entity Regex:
-    routine matches(text: Text) -> bool
-    routine find(text: Text) -> Maybe<Match>
-    routine find_all(text: Text) -> List<Match>
-    routine replace(text: Text, replacement: Text) -> Text
-    routine replace_all(text: Text, replacement: Text) -> Text
+    pass
+
+routine Regex.matches(text: Text) -> bool
+routine Regex.find(text: Text) -> Maybe<Match>
+routine Regex.find_all(text: Text) -> List<Match>
+routine Regex.replace(text: Text, replacement: Text) -> Text
+routine Regex.replace_all(text: Text, replacement: Text) -> Text
 
 entity Match:
-    text: Text
-    start: Integer
-    end: Integer
-    groups: List<Text>
+    var text: Text
+    var start: Integer
+    var end: Integer
+    var groups: List<Text>
 ```
 
 ---
@@ -392,13 +394,15 @@ let response = waitfor client.request("GET", url, body: None)
 
 ```suflae
 entity HttpClient:
-    public routine __create__(timeout: Duration, headers: Dict<Text, Text>)
-    suspended routine request(method: Text, url: Text, body: Maybe<Text>) -> Result<Response>
+    pass
+
+public routine HttpClient.__create__(timeout: Duration, headers: Dict<Text, Text>)
+suspended routine HttpClient.request(method: Text, url: Text, body: Maybe<Text>) -> Result<Response>
 
 entity Response:
-    status: Integer
-    headers: Dict<Text, Text>
-    body: Text
+    var status: Integer
+    var headers: Dict<Text, Text>
+    var body: Text
 ```
 
 ### http/server
@@ -428,23 +432,27 @@ suspended routine start():
 
 ```suflae
 entity Server:
-    public routine __create__(port: Integer)
-    routine route(path: Text, handler: Handler)
-    routine static_files(path: Text, directory: Text)
-    routine middleware(mw: Middleware)
-    suspended routine listen()
+    pass
+
+public routine Server.__create__(port: Integer)
+routine Server.route(path: Text, handler: Handler)
+routine Server.static_files(path: Text, directory: Text)
+routine Server.middleware(mw: Middleware)
+suspended routine Server.listen()
 
 type Handler = suspended routine(Request) -> Response
 
 entity Request:
-    method: Text
-    path: Text
-    headers: Dict<Text, Text>
-    body: Text
-    params: Dict<Text, Text>
+    var method: Text
+    var path: Text
+    var headers: Dict<Text, Text>
+    var body: Text
+    var params: Dict<Text, Text>
 
 entity Response:
-    public routine __create__(status: Integer, body: Text, headers: Dict<Text, Text>)
+    pass
+
+public routine Response.__create__(status: Integer, body: Text, headers: Dict<Text, Text>)
 ```
 
 ### websocket
@@ -674,19 +682,23 @@ db.close()
 
 ```suflae
 entity Database:
-    routine open(path: Text) -> Result<Database>
-    routine execute(sql: Text, params: List<Value>) -> Result<Void>
-    routine query(sql: Text, params: List<Value>) -> Result<List<Row>>
-    routine begin_transaction()
-    routine commit()
-    routine rollback()
-    routine close()
+    pass
+
+routine Database.open(path: Text) -> Result<Database>
+routine Database.execute(sql: Text, params: List<Value>) -> Result<Void>
+routine Database.query(sql: Text, params: List<Value>) -> Result<List<Row>>
+routine Database.begin_transaction()
+routine Database.commit()
+routine Database.rollback()
+routine Database.close()
 
 entity Row:
-    routine get(column: Text) -> Value
-    routine get_int(column: Text) -> Integer
-    routine get_text(column: Text) -> Text
-    routine get_real(column: Text) -> Decimal
+    pass
+
+routine Row.get(column: Text) -> Value
+routine Row.get_int(column: Text) -> Integer
+routine Row.get_text(column: Text) -> Text
+routine Row.get_real(column: Text) -> Decimal
 ```
 
 ---
@@ -723,9 +735,11 @@ if task.is_done():
 
 ```suflae
 entity Task<T>:
-    suspended routine wait() -> T  # Called via 'waitfor task'
-    routine is_done() -> Boolean
-    routine cancel()
+    pass
+
+suspended routine Task<T>.wait() -> T  # Called via 'waitfor task'
+routine Task<T>.is_done() -> bool
+routine Task<T>.cancel()
 
 routine spawn_task<T>(routine: routine, ...args) -> Task<T>
 suspended routine join_all<T>(tasks: List<Task<T>>) -> List<T>
@@ -766,13 +780,17 @@ sender.close()
 
 ```suflae
 entity Sender<T>:
-    routine send(value: T)
-    routine try_send(value: T) -> Result<Void>
-    routine close()
+    pass
+
+routine Sender<T>.send(value: T)
+routine Sender<T>.try_send(value: T) -> Result<Void>
+routine Sender<T>.close()
 
 entity Receiver<T>:
-    suspended routine receive() -> Result<T>
-    routine try_receive() -> Maybe<T>
+    pass
+
+suspended routine Receiver<T>.receive() -> Result<T>
+routine Receiver<T>.try_receive() -> Maybe<T>
 ```
 
 ### RazorForge Threading
@@ -929,15 +947,15 @@ danger! {
 ```razorforge
 import C_subsystem
 
-external "C" {
+imported("C") {
     routine malloc(size: uaddr) -> cptr<cvoid>
     routine free(ptr: cptr<cvoid>)
     routine strlen(s: cptr<cchar>) -> uaddr
 }
 
 # Create C-compatible functions
-#[no_mangle]
-external "C" routine add(a: cint, b: cint) -> cint {
+@[no_mangle]
+imported("C") routine add(a: cint, b: cint) -> cint {
     return a + b
 }
 ```

@@ -43,7 +43,6 @@ A minimal RazorForge program:
 
 ```razorforge
 # hello.rf
-import Console/{show}
 
 routine start() {
     show("Hello from RazorForge! ⚔️")
@@ -52,7 +51,7 @@ routine start() {
 
 **Syntax Notes:**
 
-- `import Console/{show}` - Explicit import required (RazorForge is explicit by design)
+- `show()` - Available without import (marked with `@prelude` in stdlib)
 - `routine start()` - Entry point function (must be named `start`)
 - Curly braces `{}` required for function bodies
 - Explicit types usually needed (here inferred from string literal)
@@ -86,26 +85,22 @@ razorforge build hello.rf -o my_program
 ### Suflae—With User Input
 
 ```suflae
-import Console/{show, input_line}
-
 routine start():
-    show("What's your name?")
-    let name = input_line()
-    
+    show("What's your name?")  # @prelude - no import needed
+    let name = input_line()  # @prelude - no import needed
+
     unless name:
         show("No name provided!")
         return
-    
+
     show(f"Hello, {name}! Welcome to Suflae!")
 ```
 
 ### RazorForge—With Error Handling
 
 ```razorforge
-import Console/{show, input_line}
-
 routine start() {
-    show("What's your name?")
+    show("What's your name?")  # @prelude - no import needed
 
     # Unhappy path first
     when check_input_line() {
@@ -134,9 +129,8 @@ routine start() {
 
 **For Suflae:**
 
-1. [Suflae Overview](Suflae-Overview) - Language introduction
-2. [Suflae Core](Suflae-Core) - Core prelude and built-in types
-3. [Console IO](Console-IO) - Input/output functions
+1. [Suflae Core](Suflae-Core) - Core prelude and built-in types
+2. [Console IO](Console-IO) - Input/output functions
 
 **For RazorForge:**
 

@@ -1,4 +1,4 @@
-# RazorForge Freestanding Mode
+﻿# RazorForge Freestanding Mode
 
 This is the guide to bare-metal programming with RazorForge. It covers everything from enabling freestanding
 mode to creating shareable Hardware Abstraction Packages.
@@ -292,7 +292,7 @@ This is your entry point—the first RazorForge code that runs.
 
 # Entry point specified in declare.toml
 @disable_name_mangling
-@external("C")
+@imported("C")
 routine _start() -> None {
     # 1. Initialize the dynamic memory allocator (if it exists)
     dynamic.initialize()
@@ -316,7 +316,7 @@ routine kernel_main() {
 # target/entry.rf
 
 @disable_name_mangling
-@external("C")
+@imported("C")
 routine _start() -> None {
     # 1. Initialize hardware (board-specific)
     hardware_init()
@@ -856,7 +856,7 @@ Handle early initialization:
 # target/entry.rf
 
 @disable_name_mangling
-@external("C")
+@imported("C")
 routine _start() -> None {
     # 1. Initialize hardware (board-specific)
     hardware_init()

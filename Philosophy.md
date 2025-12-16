@@ -68,8 +68,8 @@ Even the language itself costs:
 **Tradeoffs are explicit:**
 
 ```razorforge
-let retained = doc.retain()             // Pay: RC overhead (visible)
-let shared = doc.share(policy: Mutex)   // Pay: atomic overhead (visible)
+let retained = doc.retain()  # Pay: RC overhead (visible)
+let shared = doc.share(policy: Mutex)  # Pay: atomic overhead (visible)
 ```
 
 You choose. You control. You know the cost.
@@ -248,8 +248,8 @@ let doc: Document = ...      # Guaranteed: never None
 ```razorforge
 routine divide!(a: s32, b: s32) -> s32 {
     if b == 0:
-        throw
-    return ok(a / b)
+        throw DivisionError(message: "Division by zero")
+    return a // b
 }
 
 # Error handling is visible

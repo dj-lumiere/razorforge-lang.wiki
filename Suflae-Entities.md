@@ -31,7 +31,7 @@ When you assign an entity, you automatically create a **shared reference** to th
 
 ```suflae
 entity User:
-    name: Text
+    var name: Text
 
 let u1 = User("Alice")
 
@@ -61,7 +61,7 @@ Entities support both value equality and reference equality:
 
 ```suflae
 entity Document:
-    title: Text
+    var title: Text
 
 let doc1 = Document("Title")
 let doc2 = Document("Title")
@@ -84,6 +84,47 @@ entity User:
     pass
 ```
 
+## Field Mutability
+
+Entity fields **MUST** declare `var` or `let` for mutability:
+
+- **`var`** - Mutable field (can be modified after construction)
+- **`let`** - Immutable field (set once at construction, cannot be modified)
+
+```suflae
+entity Document:
+    let id: Integer          # Immutable - set once at construction
+    var title: Text          # Mutable - can be changed
+    var version: Integer     # Mutable
+
+let doc = Document(id: 1, title: "Draft", version: 1)
+
+# ✅ Allowed - modifying var fields
+doc.title = "Final Version"
+doc.version = 2
+
+# ❌ Compile Error - cannot modify let field
+doc.id = 2  # ERROR: Cannot mutate immutable field 'id'
+```
+
+### Example with Multiple Fields
+
+```suflae
+entity User:
+    let user_id: Integer     # Immutable
+    var name: Text           # Mutable
+    var email: Text          # Mutable
+
+let user = User(user_id: 42, name: "Alice", email: "alice@example.com")
+
+# ✅ Modify mutable fields
+user.name = "Alice Smith"
+user.email = "alice.smith@example.com"
+
+# ❌ ERROR: Cannot modify immutable field
+# user.user_id = 100  # Compile error
+```
+
 ## Thread Safety
 
 ### Single-Threaded by Default
@@ -92,10 +133,10 @@ Entities are **not thread-safe by default** for performance:
 
 ```suflae
 entity Counter:
-    value: Integer = 0
+    var value: Integer = 0
 
-    public routine increment():
-        me.value += 1  # Fast, but not thread-safe
+public routine Counter.increment():
+    me.value += 1  # Fast, but not thread-safe
 ```
 
 ### Opt-In Thread Safety
@@ -104,10 +145,10 @@ Use the `shared` keyword to make entities thread-safe:
 
 ```suflae
 entity ThreadSafeCounter:
-    value: Integer = 0
+    var value: Integer = 0
 
-    public routine increment():
-        me.value += 1  # Automatically thread-safe with Arc + Mutex
+public routine ThreadSafeCounter.increment():
+    me.value += 1  # Automatically thread-safe with Arc + Mutex
 
 shared let thread_safe_counter = ThreadSafeCounter()
 thread_safe_counter.increment()
@@ -143,17 +184,17 @@ entity ShoppingCart:
     private var total: Decimal = 0.0
     public var customer: Text
 
-    public routine add_item(item: Item):
-        me.items.append(item)
-        me.total += item.price
+public routine ShoppingCart.add_item(item: Item):
+    me.items.append(item)
+    me.total += item.price
 
-    public routine get_total() -> Decimal:
-        return me.total
+public routine ShoppingCart.get_total() -> Decimal:
+    return me.total
 
-    public routine checkout():
-        # Process checkout
-        me.items.clear()
-        me.total = 0.0
+public routine ShoppingCart.checkout():
+    # Process checkout
+    me.items.clear()
+    me.total = 0.0
 
 # Usage
 let cart = ShoppingCart(customer: "Alice")
@@ -178,10 +219,10 @@ show(cart.get_total())  # Output: 32.98 (both references see the same cart)
 
 ```suflae
 entity UserEntity:
-    name: Text
+    var name: Text
 
 record UserRecord:
-    name: Text
+    var name: Text
 
 let e1 = UserEntity("Alice")
 let e2 = e1  # Shared reference
@@ -203,17 +244,17 @@ Entities can be inherited (subclassed) without any special modifier. Use `sealed
 ```suflae
 # Base entity - can be inherited
 entity Animal:
-    name: Text
+    var name: Text
 
-    routine speak():
-        show("...")
+routine Animal.speak():
+    show("...")
 
 # Derived entity
 entity Dog from Animal:
-    breed: Text
+    var breed: Text
 
-    override routine speak():
-        show("Woof!")
+override routine Dog.speak():
+    show("Woof!")
 
 # Sealed entity - cannot be inherited
 sealed entity FinalClass:
@@ -234,19 +275,23 @@ explicitly override.
 
 ```suflae
 entity Vehicle:
-    open routine start():
-        show("Starting vehicle")
+    pass
 
-    routine stop():  # Final - cannot be overridden
-        show("Stopping vehicle")
+open routine Vehicle.start():
+    show("Starting vehicle")
+
+routine Vehicle.stop():  # Final - cannot be overridden
+    show("Stopping vehicle")
 
 entity Car from Vehicle:
-    override routine start():
-        show("Starting car engine")
+    pass
 
-    # ❌ CE: Cannot override final routine
-    # override routine stop():
-    #     pass
+override routine Car.start():
+    show("Starting car engine")
+
+# ❌ CE: Cannot override final routine
+# override routine Car.stop():
+#     pass
 ```
 
 ### Inheritance Keywords
@@ -267,7 +312,7 @@ entity Car from Vehicle:
 
 ## See Also
 
-- [Entity Access Modifiers](Entity-Access-Modifiers.md)—Detailed guide on access control
+- [Access Modifiers](Access-Modifiers.md)—Detailed guide on access control
 - [Suflae Data Types](Suflae-Data-Types.md)—Overview of the three-type system
 - [Suflae Memory Model](Suflae-Memory-Model.md)—Details on ARC and garbage collection
 - [Suflae Concurrency Model](Suflae-Concurrency-Model.md)—Thread safety with `shared` keyword

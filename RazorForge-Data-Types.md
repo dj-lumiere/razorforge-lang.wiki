@@ -10,13 +10,13 @@ Mastering these types is the key to writing sharp, performant, and safe system-l
 
 ## The Five Data Types of RazorForge
 
-| Keyword        | The "Why" (Intent)    | Semantics                   | Size    | Memory Space            |
-|:---------------|:----------------------|:----------------------------|:--------|:------------------------|
-| **`record`**   | Temporary **Values**  | Value (Copy)                | Fixed   | Mostly **`temporary`**  |
-| **`resident`** | Permanent **Objects** | Reference (Share)           | Fixed   | Mostly **`persistent`** |
-| **`entity`**   | Dynamic **Objects**   | Reference (Share)           | Dynamic | **`dynamic`**           |
-| **`choice`**   | A set of **States**   | Enumeration                 | Fixed   | Mostly **`temporary`**  |
-| **`variant`**  | A set of **Forms**    | Tagged Union of **Records** | Fixed   | Mostly **`temporary`**  |
+| Keyword        | The "Why" (Intent)    | Semantics                           | Size    | Memory Space            |
+|:---------------|:----------------------|:------------------------------------|:--------|:------------------------|
+| **`record`**   | Temporary **Values**  | Value (Copy)                        | Fixed   | Mostly **`temporary`**  |
+| **`resident`** | Permanent **Objects** | Reference (Share)                   | Fixed   | Mostly **`persistent`** |
+| **`entity`**   | Dynamic **Objects**   | Reference (Share)                   | Dynamic | **`dynamic`**           |
+| **`choice`**   | A set of **States**   | Enumeration                         | Fixed   | Mostly **`temporary`**  |
+| **`variant`**  | A set of **Forms**    | Tagged Union, Local-only random box | Fixed   | Mostly **`temporary`**  |
 
 ---
 
@@ -118,23 +118,30 @@ let mode = FileAccess.READ
 
 ---
 
-### `variant`: The Shape-Shifter (For Forms)
+### `variant`: The Random Box (For Unpacking)
 
-**Use when:** A value can take one of several different structures, each carrying different data.
+**Use when:** You need to get data that can be one of several forms.
 
-**Key behavior:** Tagged union of records. Exhaustive pattern matching enforced.
+**Key behavior:** Local-only random boxes. Can return from functions (producer-consumer). Can't store, pass as
+parameter, copy, or reassign.
 
 ```razorforge
 variant NetworkEvent {
-    CONNECT(None),
-    DISCONNECT(None),
+    CONNECT
+    DISCONNECT
     DATA_RECEIVED(payload: ValueText<letter8, 1024>)
 }
 
-when event {
-    is NetworkEvent.CONNECT => show("Connected!")
-    is NetworkEvent.DATA_RECEIVED(p) => process(p)
-    is NetworkEvent.DISCONNECT => show("Disconnected")
+routine handle_network() {
+    let event = get_event()  # Create locally
+
+    # Open immediately
+    when event {
+        is CONNECT => show("Connected!")
+        is DATA_RECEIVED p => process(p)  # Extract the data
+        is DISCONNECT => show("Disconnected")
+    }
+    # event is gone - box dismantled
 }
 ```
 
@@ -217,7 +224,7 @@ when opt {
 | Global state with stable address     | `resident` | Only type that can be global           |
 | Dynamic collections or complex state | `entity`   | Heap-allocated, dynamic size           |
 | Simple enumeration without data      | `choice`   | Type-safe states                       |
-| Multiple forms with different data   | `variant`  | Tagged union, pattern matching         |
+| Multiple forms with different data   | `variant`  | Random box, immediate dismantling      |
 | Hardware buffers or FFI              | `resident` | Stable address, fixed size             |
 | Math operations on small data        | `record`   | Fast, predictable memory layout        |
 

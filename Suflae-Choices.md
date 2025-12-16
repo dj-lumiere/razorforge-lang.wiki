@@ -30,9 +30,9 @@ state.
 
 ```suflae
 choice AppStatus:
-    LOADING,
-    RUNNING,
-    PAUSED,
+    LOADING
+    RUNNING
+    PAUSED
     ERROR
 
 var current_status = AppStatus.LOADING
@@ -68,9 +68,9 @@ when current_status:
 
 ```suflae
 choice AppStatus:
-    LOADING,
-    RUNNING,
-    PAUSED,
+    LOADING
+    RUNNING
+    PAUSED
     ERROR
 
 let status = AppStatus.RUNNING
@@ -98,41 +98,41 @@ show(status != AppStatus.ERROR)    # Output: true
 
 ```suflae
 choice UserRole:
-    ADMIN,
-    EDITOR,
-    VIEWER,
+    ADMIN
+    EDITOR
+    VIEWER
     GUEST
 
 choice Permission:
-    READ,
-    WRITE,
-    DELETE,
+    READ
+    WRITE
+    DELETE
     MANAGE_USERS
 
 entity User:
     public var name: Text
     public var role: UserRole
 
-    public routine has_permission(perm: Permission) -> Boolean:
-        when me.role:
-            is UserRole.ADMIN => return true,  # Admins can do anything
-            is UserRole.EDITOR => return perm != Permission.MANAGE_USERS,
-            is UserRole.VIEWER => return perm == Permission.READ,
-            is UserRole.GUEST => return false
+public routine User.has_permission(perm: Permission) -> bool:
+    when me.role:
+        is ADMIN => return true,  # Admins can do anything
+        is EDITOR => return perm != MANAGE_USERS,
+        is VIEWER => return perm == READ,
+        is GUEST => return false
 
 # Using choices
-let alice = User("Alice", UserRole.ADMIN)
-let bob = User("Bob", UserRole.EDITOR)
+let alice = User("Alice", ADMIN)
+let bob = User("Bob", EDITOR)
 
-show(alice.has_permission(Permission.DELETE))       # Output: true
-show(bob.has_permission(Permission.MANAGE_USERS))   # Output: false
+show(alice.has_permission(DELETE))       # Output: true
+show(bob.has_permission(MANAGE_USERS))   # Output: false
 
 # Choices as dictionary keys
 let role_colors: Dict<UserRole, Text> = {}
-role_colors[UserRole.ADMIN] = "red"
-role_colors[UserRole.EDITOR] = "blue"
-role_colors[UserRole.VIEWER] = "green"
-role_colors[UserRole.GUEST] = "gray"
+role_colors[ADMIN] = "red"
+role_colors[EDITOR] = "blue"
+role_colors[VIEWER] = "green"
+role_colors[GUEST] = "gray"
 
 # Logging all roles
 for role in UserRole.all_cases:
@@ -145,17 +145,17 @@ Choices work seamlessly with `when` expressions:
 
 ```suflae
 choice HttpStatus:
-    OK,
-    NOT_FOUND,
-    SERVER_ERROR,
+    OK
+    NOT_FOUND
+    SERVER_ERROR
     UNAUTHORIZED
 
 routine handle_response(status: HttpStatus):
     when status:
-        is HttpStatus.OK => show("Success!"),
-        is HttpStatus.NOT_FOUND => show("Page not found"),
-        is HttpStatus.SERVER_ERROR => show("Server error occurred"),
-        is HttpStatus.UNAUTHORIZED => show("Please log in")
+        is OK => show("Success!"),
+        is NOT_FOUND => show("Page not found"),
+        is SERVER_ERROR => show("Server error occurred"),
+        is UNAUTHORIZED => show("Please log in")
 ```
 
 ## See Also

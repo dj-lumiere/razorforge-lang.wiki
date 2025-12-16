@@ -28,9 +28,9 @@
 - [Protocols](Suflae-Protocols)
 
 **Data Structures**
+
 - [Collections](Suflae-Collections)
 - [Text](Suflae-Text)
-
 
 **Memory & Concurrency**
 
@@ -58,6 +58,7 @@
 - [Protocols](RazorForge-Protocols)
 
 **Data Structures**
+
 - [Collections](RazorForge-Collections)
 - [Text](RazorForge-Text)
 
@@ -86,7 +87,6 @@ _Core Concepts (read in order)_
 - [Freestanding Mode](RazorForge-Freestanding-Mode)
 - [C Subsystem](RazorForge-C-Subsystem)
 - [Reality Bender](RazorForge-Reality-Bender)
-
 
 ## Language Features
 

@@ -40,11 +40,11 @@ Inverted conditional - executes when condition is false:
 
 ```suflae
 unless value.is_valid():
-    return Error("Invalid value")
+    return ValidationError(message: "Invalid value")
 
 # Equivalent to:
 if not value.is_valid():
-    return Error("Invalid value")
+    return ValidationError(message: "Invalid value")
 ```
 
 **`unless` with `else`** is allowed:
@@ -108,16 +108,16 @@ when value:
 ```suflae
 # Choice matching
 when status:
-    is Status.PENDING => "Waiting..."
-    is Status.ACTIVE => "In progress"
-    is Status.COMPLETED => "Done!"
-    is Status.CANCELLED => "Cancelled"
+    is PENDING => "Waiting..."
+    is ACTIVE => "In progress"
+    is COMPLETED => "Done!"
+    is CANCELLED => "Cancelled"
 
 # Variant destructuring
 when message:
-    is Message.Text(content) => process(content)
-    is Message.Number(n) => compute(n)
-    is Message.Quit => exit()
+    is TEXT (content) => process(content)
+    is NUMBER (n) => compute(n)
+    is QUIT => exit()
 ```
 
 ### Guard Clauses with `where`
@@ -136,7 +136,7 @@ For complex logic, the last expression is the arm's value:
 
 ```suflae
 let result = when value:
-    is A =>
+    is A:
         let x = compute()
         transform(x)  # Last expression is the return value
     else => default()
@@ -175,17 +175,13 @@ while count < 10:
 **Range-based iteration:**
 
 ```suflae
-# Exclusive range (0, 1, 2, ..., 9)
-for i in 0 to 10:
-    show(i)
-
 # Inclusive range (0, 1, 2, ..., 10)
-for i in 0 through 10:
+for i in 0 to 10:
     show(i)
 
 # With by
 for i in 0 to 100 by 5:
-    show(i)  # 0, 5, 10, 15, ...
+    show(i)  # 0, 5, 10, 15, ..., 100
 
 # Reverse iteration
 for i in 10 downto 0:
@@ -254,11 +250,11 @@ else:
 Exit from the current routine:
 
 ```suflae
-routine find_index(items: List<Integer>, target: Integer) -> Integer?:
+routine get_index!(items: List<Integer>, target: Integer) -> Integer:
     for (index, item) in items.enumerate():
         if item == target:
             return index
-    return None
+    absent
 ```
 
 ### `absent`
@@ -292,14 +288,14 @@ routine get_user!(id: Integer) -> User:
 When `absent` is used in a `!` function, it triggers compiler generation of `try_` (and `find_` if `throw` is also
 present). See [Suflae Error Handling](Suflae-Error-Handling.md) for details.
 
-### `crash!`
+### `stop!`
 
 Terminate execution with an error:
 
 ```suflae
 routine divide(a: Integer, b: Integer) -> Integer:
     if b == 0:
-        crash!("Division by zero")
+        stop!("Division by zero")
     return a // b
 ```
 
@@ -369,18 +365,28 @@ routine validate(value: Integer) -> Integer:
 ### Exception Hierarchy
 
 ```suflae
-# Base exception type
-entity Exception:
-    message: Text
+# From stdlib/errors/Crashable.rf
+protocol Crashable:
+    # Required fields (compiler enforces these exist)
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
 
-# Standard exception types
-entity ValueError follows Exception
-entity TypeError follows Exception
-entity IOError follows Exception
-entity FileNotFoundError follows IOError
-entity PermissionError follows IOError
-entity NetworkError follows Exception
-entity TimeoutError follows NetworkError
+    # Required routine
+    routine crash_message() -> Text
+
+# Standard crashable types
+entity ValueError follows Crashable
+entity TypeError follows Crashable
+entity IOError follows Crashable
+entity FileNotFoundError follows Crashable
+entity PermissionError follows Crashable
+entity NetworkError follows Crashable
+entity TimeoutError follows Crashable
 ```
 
 ### `try` as Expression
@@ -406,7 +412,6 @@ The following prefixes are **reserved** and cannot be used for user-defined rout
 | `try_`   | Fallible operation returning Maybe  | Compiler     |
 | `check_` | Fallible operation returning Result | Compiler     |
 | `find_`  | Fallible operation returning Lookup | Compiler     |
-| `catch_` | Exception catching helpers          | Compiler     |
 
 ```suflae
 # These are ALL COMPILE ERRORS:
@@ -417,9 +422,6 @@ routine check_validate():    # Reserved prefix
     pass
 
 routine find_user():         # Reserved prefix
-    pass
-
-routine catch_error():       # Reserved prefix
     pass
 
 # These are OK:
@@ -503,11 +505,9 @@ using open("input.txt") as input, open("output.txt", mode: Write) as output:
 # Both files closed in reverse order
 
 # Nested using for complex resource management
-using acquire_lock() as lock:
-    using open_connection() as conn:
-        process(conn)
-    # connection closed
-# lock released
+using acquire_lock() as lock, open_connection() as conn:
+    process(conn)
+# connection closed, lock released
 ```
 
 **Note:** There is no `defer` keyword. Use `using` for all resource management needs.
@@ -526,27 +526,27 @@ suspended routine process_file(path: Text):
 
 ## Summary
 
-| Construct            | Purpose                 | Notes                               |
-|----------------------|-------------------------|-------------------------------------|
-| `if`/`elseif`/`else` | Conditional execution   | Uses colons and indentation         |
-| `unless`             | Inverted conditional    | Supports `else`                     |
-| `when`               | Pattern matching        | Exhaustive by default               |
-| `loop`               | Infinite loop           | Use `break` to exit                 |
-| `while`              | Conditional loop        | Checks before each iter             |
-| `for`                | Iteration               | `to` exclusive, `through` inclusive |
-| `break`/`continue`   | Loop control            | No labeled loops                    |
-| `else` on loops      | Runs if no break        | Python-style                        |
-| `return`             | Exit routine with value |                                     |
-| `absent`             | Exit routine with None  | Value not found                     |
-| `stop!`              | Terminate with error    | Unrecoverable crash                 |
-| `verify!`            | Assert condition        | Crashes if false                    |
-| `breach!`            | Mark unreachable code   | Crashes if reached                  |
-| `try`/`catch`        | Exception handling      | Suflae-only                         |
-| `finally`            | Cleanup after try       | Always runs                         |
-| `raise`              | Throw exception         | Suflae-only                         |
-| `using`              | Resource management     | Only cleanup mechanism              |
-| `suspended`          | Async routine           | Use with `waitfor`                  |
-| `waitfor`            | Await async operation   | Blocks until complete               |
+| Construct            | Purpose                 | Notes                       |
+|----------------------|-------------------------|-----------------------------|
+| `if`/`elseif`/`else` | Conditional execution   | Uses colons and indentation |
+| `unless`             | Inverted conditional    | Supports `else`             |
+| `when`               | Pattern matching        | Exhaustive by default       |
+| `loop`               | Infinite loop           | Use `break` to exit         |
+| `while`              | Conditional loop        | Checks before each iter     |
+| `for`                | Iteration               | `to` inclusive              |
+| `break`/`continue`   | Loop control            | No labeled loops            |
+| `else` on loops      | Runs if no break        | Python-style                |
+| `return`             | Exit routine with value |                             |
+| `absent`             | Exit routine with None  | Value not found             |
+| `stop!`              | Terminate with error    | Unrecoverable crash         |
+| `verify!`            | Assert condition        | Crashes if false            |
+| `breach!`            | Mark unreachable code   | Crashes if reached          |
+| `try`/`catch`        | Exception handling      | Suflae-only                 |
+| `finally`            | Cleanup after try       | Always runs                 |
+| `raise`              | Throw exception         | Suflae-only                 |
+| `using`              | Resource management     | Only cleanup mechanism      |
+| `suspended`          | Async routine           | Use with `waitfor`          |
+| `waitfor`            | Await async operation   | Blocks until complete       |
 
 ## Comparison with RazorForge
 

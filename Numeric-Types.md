@@ -24,6 +24,44 @@ let ratio = 1 / 3        # Fraction (exact 1/3, not 0.333...)
 let big = 999999999999999999999999  # No overflow!
 ```
 
+### Implicit View for Arithmetic Operators
+
+`Integer`, `Decimal`, and `Fraction` are **entity types**, meaning they follow entity memory semantics (require
+`.view()`, `.retain()`, etc. for assignment). However, **arithmetic operators have special implicit viewing**:
+
+```razorforge
+let a: Integer = 100
+let b: Integer = 200
+let c = a + b  # ✅ Compiler implicitly inserts .view() for operators
+```
+
+```suflae
+let a: Integer = 100
+let b: Integer = 200
+let c = a + b  # ✅ Compiler implicitly inserts .view() for operators
+```
+
+**Assignment still requires explicit handling:**
+
+```razorforge
+let a: Integer = 100
+let b = a           # ❌ CE: Must use .view()/.retain()/.consume()
+let b = a.retain()  # ✅ RC copy
+let b = a.view()    # ✅ Read-only access
+```
+
+**Why this design?**
+
+- **Operators feel natural**: Math expressions work without explicit `.view()` calls
+- **Assignment remains explicit**: Copying large numbers requires intentional `.retain()`
+- **Performance clarity**: Assignment semantics are clear (retain vs view vs consume)
+
+This applies to:
+
+- **Arithmetic**: `+`, `-`, `*`, `/`, `//`, `%`, `**`
+- **Comparison**: `==`, `!=`, `<`, `>`, `<=`, `>=`
+- **Bitwise** (Integer only): `&`, `|`, `^`, `<<`, `>>`
+
 ### Fixed-Width Types (via import)
 
 In Suflae, fixed-width types are available with explicit import:

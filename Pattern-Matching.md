@@ -237,16 +237,28 @@ when find_get_config(name) {
 
 ### Variant Destructuring
 
+When the variant type is known from context (e.g., from the variable's type), you can **omit the type prefix**:
+
 ```razorforge
 variant Message {
-    Text(content: Text)
-    Number(value: s32)
-    Quit
+    TEXT(content: Text)
+    NUMBER(value: s32)
+    QUIT
 }
 
+let msg: Message = get_message()
+
+# ✅ Type prefix can be omitted when variant type is known
 when msg {
-    is Message.Text(content) => process_text(content)
-    is Message.Number(value) => process_number(value)
+    is TEXT content => process_text(content)      # No Message. prefix needed
+    is NUMBER value => process_number(value)       # No Message. prefix needed
+    is Quit => exit()                               # No Message. prefix needed
+}
+
+# ✅ Type prefix can still be included for clarity
+when msg {
+    is Message.TEXT content => process_text(content)
+    is Message.NUMBER value => process_number(value)
     is Message.Quit => exit()
 }
 ```
@@ -274,15 +286,28 @@ when status {
 
 ```razorforge
 variant Shape {
-    Circle(center: Point, radius: f64)
-    Rectangle(top_left: Point, size: Size)
+    CIRCLE(center: Point, radius: f64)
+    RECTANGLE(top_left: Point, size: Size)
 }
 
+let shape: Shape = get_shape()
+
+# Type prefix omitted when Shape type is known
 when shape {
-    is Shape.Circle(center, r) => {
+    is CIRCLE (center, r) => {
         show(f"Circle at ({center.x}, {center.y}) with radius {r}")
     }
-    is Shape.Rectangle(corner, size) => {
+    is RECTANGLE (corner, size) => {
+        show(f"Rectangle at ({corner.x}, {corner.y}), {size.width}x{size.height}")
+    }
+}
+
+# With explicit prefix (also valid)
+when shape {
+    is Shape.CIRCLE (center, r) => {
+        show(f"Circle at ({center.x}, {center.y}) with radius {r}")
+    }
+    is Shape.RECTANGLE (corner, size) => {
         show(f"Rectangle at ({corner.x}, {corner.y}), {size.width}x{size.height}")
     }
 }
@@ -349,13 +374,13 @@ The underscore `_` matches anything and discards the value:
 
 ```razorforge
 when result {
-    is Crashable _ => absent  # Don't care about error details
+    is Crashable => absent  # Don't care about error details
     else value => value
 }
 
 # In variant destructuring
 when shape {
-    is Shape.Circle(_, radius) => {
+    is CIRCLE (_, radius) => {
         # Don't care about center, only radius
         show(f"Radius: {radius}")
     }
@@ -394,23 +419,23 @@ The compiler enforces that all cases are handled:
 ```razorforge
 # ✅ Exhaustive - all choice cases handled
 when status {
-    is Status.PENDING => ...
-    is Status.ACTIVE => ...
-    is Status.COMPLETED => ...
-    is Status.CANCELLED => ...
+    is PENDING => ...
+    is ACTIVE => ...
+    is COMPLETED => ...
+    is CANCELLED => ...
 }
 
 # ❌ COMPILE ERROR - missing Status.CANCELLED
 when status {
-    is Status.PENDING => ...
-    is Status.ACTIVE => ...
-    is Status.COMPLETED => ...
+    is PENDING => ...
+    is ACTIVE => ...
+    is COMPLETED => ...
     # ERROR: Non-exhaustive pattern
 }
 
 # ✅ Use else to catch remaining cases
 when status {
-    is Status.ACTIVE => process()
+    is ACTIVE => process()
     else => wait()  # Handles PENDING, COMPLETED, CANCELLED
 }
 ```

@@ -213,6 +213,64 @@ query.force()                       # Execute all operations
 query.cache()                       # Execute and cache results
 ```
 
+### Lazy Iterator Scope Rules
+
+**Lazy iterators cannot escape their scope** - they must be materialized within the scope where the underlying
+collection is accessible.
+
+```razorforge
+# ✅ Materialize inside scope
+viewing users as u {
+    let active = u.where(is_active).to_list()  # ✅ Materialized inside scope
+    let count = u.where(is_admin).count()      # ✅ Terminal operation inside scope
+}
+# 'active' list can be used outside the scope
+
+# ❌ Cannot store lazy iterator
+var saved: Iterator<User>
+viewing users as u {
+    saved = u.where(is_active)  # ❌ CE: Cannot escape scope
+}
+```
+
+**Why this restriction?**
+
+- Lazy iterators hold references to the underlying collection
+- The collection's access token (Viewed, Hijacked, etc.) expires at scope end
+- Iterators must complete before the access token becomes invalid
+
+**Materialization Methods:**
+
+| Method              | Returns      | Description                        |
+|---------------------|--------------|------------------------------------|
+| `.to_list()`        | `List<T>`    | Collect into a list                |
+| `.to_dict(key_rtn)` | `Dict<K, V>` | Collect into a dictionary          |
+| `.to_set()`         | `Set<T>`     | Collect into a set                 |
+| `.count()`          | `uaddr`      | Count elements (terminal)          |
+| `.first()`          | `T?`         | Get first element (terminal)       |
+| `.last()`           | `T?`         | Get last element (terminal)        |
+| `.any()`            | `bool`       | Check if any match (terminal)      |
+| `.all()`            | `bool`       | Check if all match (terminal)      |
+| `.sum()`            | `T`          | Sum elements (terminal)            |
+| `.force()`          | `()`         | Force execution without collecting |
+
+**Correct pattern:**
+
+```razorforge
+routine get_active_users(users: Retained<List<User>>) -> List<User> {
+    viewing users as u {
+        return u.where(is_active).to_list()  # ✅ Materialize before return
+    }
+}
+
+# ❌ Incorrect - would try to return lazy iterator
+routine bad(users: Retained<List<User>>) -> Iterator<User> {
+    viewing users as u {
+        return u.where(is_active)  # ❌ CE: Iterator cannot escape
+    }
+}
+```
+
 ## Memory Model Integration
 
 Itertools respect RazorForge's memory model:

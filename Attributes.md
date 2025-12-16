@@ -31,8 +31,8 @@ routine debug_only() { }
 Multiple modifiers in a single attribute using `@[...]`:
 
 ```razorforge
-@[public get, private set]
-var name: Text
+@[readonly, crash_only]
+routine foo!()
 ```
 
 ---
@@ -68,10 +68,13 @@ Use `@crash_only` for internal operations where you don't want to expose safe va
 
 ### `@prelude`
 
-Marks a routine or type as part of the prelude - automatically available everywhere without import or qualification.
+Marks a routine or type as part of the prelude - automatically available everywhere **without import and without
+namespace qualification**.
 
 ```razorforge
 # In stdlib/Console.rf
+namespace Console
+
 @prelude
 routine Console.show(value: Text) { ... }
 
@@ -81,18 +84,32 @@ routine Console.get_line() -> Text { ... }
 @prelude
 routine Console.get_word() -> Text { ... }
 
-# Not in prelude - requires qualification or import
+# Not in prelude - requires import
 routine Console.set_color(color: Color) { ... }
 ```
 
 ```razorforge
-# In user code - @prelude routines are always available
+# In user code - @prelude routines work without import or qualification
 routine start() {
-    show("Hello!")              # Works - @prelude
-    let name = get_line()       # Works - @prelude
-    let word = get_word()       # Works - @prelude
+    show("Hello!")              # ✅ @prelude - no import, no Console. prefix
+    let name = get_line()       # ✅ @prelude - just call directly
+    let word = get_word()       # ✅ @prelude - just call directly
 
-    Console.set_color(Red)      # Requires qualification or import
+    # set_color(Red)            # ❌ ERROR - not @prelude, needs import
+}
+```
+
+**Even if you import the namespace, @prelude items are used WITHOUT the namespace prefix:**
+
+```razorforge
+import Console  # For non-@prelude items
+
+routine start() {
+    show("Hello!")           # @prelude - still no Console. prefix
+    Console.set_color(Red)   # Non-@prelude - needs import, should use prefix
+
+    # Or call without prefix after import (unqualified):
+    set_color(Red)           # Also works after import
 }
 ```
 
@@ -172,52 +189,6 @@ routine debug_log(msg: Text) {
 routine record_metric(name: Text, value: f64) {
     metrics_system.record(name, value)
 }
-```
-
----
-
-## Visibility Attributes
-
-### Field Visibility
-
-```razorforge
-record Person {
-    public name: Text           # Accessible everywhere
-    private ssn: Text           # Only within this type
-    public(family) age: s32     # Accessible to subtypes
-}
-```
-
-### Compound Visibility for Fields
-
-```razorforge
-entity Account {
-    # Public getter, private setter
-    @[public get, private set]
-    var balance: Decimal
-
-    # Family getter, private setter
-    @[public(family) get, private set]
-    var internal_state: s32
-}
-```
-
-### Routine Visibility (Suflae)
-
-In Suflae, visibility modifiers appear before the routine:
-
-```suflae
-entity Counter:
-    var count: s32
-
-    public routine increment():
-        me.count += 1
-
-    private routine reset():
-        me.count = 0
-
-    public(family) routine adjust(delta: s32):
-        me.count += delta
 ```
 
 ---
@@ -341,18 +312,16 @@ routine linux_specific():
 
 ## Summary
 
-| Attribute        | Purpose                          | Applies To       |
-|------------------|----------------------------------|------------------|
-| `@crash_only`    | Suppress safe variant generation | `!` routines     |
-| `@config(...)`   | Conditional compilation          | Any declaration  |
-| `public`         | Public visibility                | Fields, routines |
-| `private`        | Private visibility               | Fields, routines |
-| `public(family)` | Family visibility (subtypes)     | Fields, routines |
-| `@[...]`         | Compound modifiers               | Fields           |
-| `@intrinsic.*`   | Low-level LLVM operations        | Within `danger!` |
-| `@native.*`      | Native library calls             | Within `danger!` |
-| `@params`        | Document parameter value         | Routines         |
-| `@return`        | Document return value            | Routines         |
+| Attribute      | Purpose                               | Applies To       |
+|----------------|---------------------------------------|------------------|
+| `@prelude`     | Make item available without namespace | Routines, Types  |
+| `@crash_only`  | Suppress safe variant generation      | `!` routines     |
+| `@config(...)` | Conditional compilation               | Any declaration  |
+| `@[...]`       | Compound modifiers                    | Fields           |
+| `@intrinsic.*` | Low-level LLVM operations             | Within `danger!` |
+| `@native.*`    | Native library calls                  | Within `danger!` |
+| `@params`      | Document parameter value              | Routines         |
+| `@return`      | Document return value                 | Routines         |
 
 ## See Also
 

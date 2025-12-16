@@ -1,4 +1,4 @@
-# Routines in Suflae
+﻿# Routines in Suflae
 
 ## Overview
 
@@ -87,7 +87,7 @@ p.is_origin()  # true
 
 ### Extension Methods
 
-In Suflae, most types (entity, resident, record) are **open by default**, meaning you can add methods to any type from
+In Suflae, most types (entity, record) are **open by default**, meaning you can add methods to any type from
 anywhere using the same `Type.method_name` syntax:
 
 ```suflae
@@ -180,8 +180,8 @@ routine process():
 **Privacy Rules**: Extension methods follow the standard access modifier rules (
 see [Access Modifiers](Access-Modifiers.md)):
 
-- ✅ **Same file** - Can access `private`, `public(family)`, `public(module)`, and `public` members
-- ✅ **Same module, different file** - Can access `public(module)` and `public` members
+- ✅ **Same file** - Can access `private`, `family`, `internal`, and `public` members
+- ✅ **Same module, different file** - Can access `internal` and `public` members
 - ❌ **Different module** - Can only access `public` members
 
 ---
@@ -314,6 +314,86 @@ routine create_rect(width: s32, height: s32, x: s32 = 0, y: s32 = 0) -> Rect:
 
 # Usage with named arguments
 let r = create_rect(width: 100, height: 50, y: 10)
+```
+
+### Varargs (Variable Arguments)
+
+Suflae supports varargs with specific rules:
+
+**Key Rules:**
+- Varargs parameter **MUST be FIRST** in the parameter list
+- Only **ONE varargs** parameter per routine
+- Varargs are **positional** (passed without names)
+- All other parameters **MUST be named** when calling
+
+```suflae
+# Varargs parameter is first, followed by named parameters
+routine format_list(values...: Integer, separator: Text = ", ") -> Text:
+    let result = ""
+    for value, index in values.enumerate():
+        if index > 0:
+            result = result + separator
+        result = result + value.to_text()
+    return result
+
+# ✅ Correct usage - varargs positional, others named
+let output1 = format_list(1, 2, 3, separator: "; ")
+let output2 = format_list(10, 20, 30, 40, 50)
+let output3 = format_list(100)  # Single vararg value
+
+# ❌ COMPILE ERROR - varargs must be positional
+# let bad = format_list(values: [1, 2, 3])  # ERROR
+
+# ❌ COMPILE ERROR - non-varargs must be named
+# let bad = format_list(1, 2, 3, ", ")  # ERROR: separator must be named
+```
+
+**Varargs with required named parameters:**
+
+```suflae
+routine print_with_prefix(items...: Text, prefix: Text, uppercase: bool = false):
+    for item in items:
+        let output = if uppercase then item.to_uppercase() else item
+        show(f"{prefix}{output}")
+
+# ✅ All calls require named parameters after varargs
+print_with_prefix("apple", "banana", "cherry", prefix: "Item: ")
+print_with_prefix("hello", "world", prefix: ">> ", uppercase: true)
+
+# ❌ COMPILE ERROR - missing required named parameter
+# print_with_prefix("test")  # ERROR: 'prefix' is required
+```
+
+**Empty varargs:**
+
+```suflae
+routine log_errors(errors...: Text, severity: Text = "ERROR"):
+    if errors.is_empty():
+        show("No errors")
+        return
+    for error in errors:
+        show(f"[{severity}] {error}")
+
+# ✅ Can call with zero varargs (just named parameters)
+log_errors(severity: "WARNING")
+
+# ✅ Or with varargs
+log_errors("Connection failed", "Timeout", severity: "CRITICAL")
+```
+
+**Type of varargs parameter:**
+
+The varargs parameter is always a `List<T>` inside the routine:
+
+```suflae
+routine sum_all(numbers...: Integer) -> Integer:
+    let total = 0
+    # numbers is List<Integer>
+    for num in numbers:
+        total += num
+    return total
+
+let result = sum_all(1, 2, 3, 4, 5)  # Output: 15
 ```
 
 ---

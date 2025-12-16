@@ -12,7 +12,8 @@ Suflae is an application programming language designed for developer happiness a
 
 ## Overview
 
-The `core` namespace in Suflae is the **always-loaded prelude** that provides high-level types for application programming. It is automatically available in every Suflae file without requiring an import statement.
+The `core` namespace in Suflae is the **always-loaded prelude** that provides high-level types for application
+programming. It is automatically available in every Suflae file without requiring an import statement.
 
 **Design Philosophy:** High-level abstractions, ease of use, safety, and developer productivity.
 
@@ -26,8 +27,8 @@ Entities use reference counting automatically. No manual token management requir
 
 ```suflae
 entity Document:
-    title: Text
-    content: Text
+    var title: Text
+    var content: Text
 
 let doc = Document("Title", "Content")
 let copy = doc  # Automatic reference counting
@@ -67,10 +68,10 @@ routine calculate() -> s32:
 Built-in async/await and threading:
 
 ```suflae
-suspended routine fetch_user(id: Integer) -> Result<User>:
+suspended routine fetch_user!(id: Integer) -> User:
     let response = waitfor http.get(f"/users/{id}")
     unless response:
-        return Error("Network error")
+        throw NetworkError(message: "Network error")
     return parse_user(response)
 
 # Spawn concurrent tasks
@@ -121,7 +122,7 @@ routine calculate_factorial(n: Integer) -> Integer
 routine start()
     # No overflow even with huge numbers!
     let result = calculate_factorial(100)
-    Console.show(result)  # Works perfectly
+    show(result)  # @prelude - no Console. prefix
 ```
 
 ### Text Processing
@@ -143,15 +144,15 @@ routine greet(name: Text) -> Text
 
 routine start()
     let message = greet("Alice")
-    Console.show(message)
+    show(message)  # @prelude - no Console. prefix
 ```
 
 ### Console I/O
 
-- `Console.show()` - Print output
-- `Console.show_line()` - Print with newline
-- `Console.get_*()` - Get user input
-- `Console.alert()` - Print to stderr
+- `show()` - Print output (@prelude - no import or qualification needed)
+- `show_line()` - Print with newline (@prelude)
+- `get_*()` - Get user input (@prelude - e.g., `get_line()`, `get_word()`)
+- `alert()` - Print to stderr (@prelude)
 
 **Why in core:**
 
@@ -163,9 +164,9 @@ routine start()
 
 ```suflae
 routine start()
-    Console.show("What's your name? ")
-    let name = Console.ask()
-    Console.show_line("Hello, {name}!")
+    show("What's your name? ")  # @prelude
+    let name = get_line()  # @prelude
+    show_line("Hello, {name}!")  # @prelude
 ```
 
 ### Collections (Entity-Based)
@@ -193,7 +194,7 @@ routine process_data()
         "Bob": 87
     }
 
-    Console.show_line(doubled)
+    show_line(doubled)  # @prelude
 ```
 
 ### Error Handling Types
@@ -221,13 +222,13 @@ routine process_data()
 routine divide(a: Integer, b: Integer) -> Maybe<Decimal>:
     if b == 0:
         return None
-    return a / b
+    return a // b
 
 routine start():
     let result = divide(10, 2)
     when result:
-        is None => Console.show_line("Cannot divide by zero")
-        else value => Console.show_line(f"Result: {value}")
+        is None => show_line("Cannot divide by zero")  # @prelude
+        else value => show_line(f"Result: {value}")  # @prelude
 ```
 
 ---
@@ -306,11 +307,11 @@ routine start()
     let items: List<Decimal> = [10.50, 25.99, 5.75]
     let total = calculate_total(items)
 
-    Console.show_line("Total: ${total}")
+    show_line("Total: ${total}")  # @prelude
 
     # Text processing
     let message: Text = "Hello, World!"
-    Console.show_line(message)
+    show_line(message)  # @prelude
 
     # Collections
     let numbers: List<Integer> = [1, 2, 3, 4, 5]
@@ -403,7 +404,7 @@ Unlike systems languages with manual memory control, Suflae:
 
 - **Hides hardware details** - `Integer` not `s64`
 - **Manages memory automatically** - Collections grow as needed
-- **Provides high-level I/O** - `Console.show()` in core
+- **Provides high-level I/O** - `show()` available via @prelude
 - **Favors safety over control** - No overflow, no manual memory
 
 ### Comparison: RazorForge vs Suflae Core
@@ -425,20 +426,18 @@ Unlike systems languages with manual memory control, Suflae:
 
 ```suflae
 routine start()
-    Console.show_line("Hello, World!")
+    show_line("Hello, World!")  # @prelude - no import needed
 ```
 
-**RazorForge** (1 import):
+**RazorForge** (0 imports):
 
 ```razorforge
-import Console
-
 routine start() {
-    Console.show_line("Hello, World!")
+    show_line("Hello, World!")  # @prelude - no import needed
 }
 ```
 
-This illustrates Suflae's philosophy: **common operations should require zero ceremony**.
+This illustrates the @prelude philosophy: **common operations should require zero ceremony** in both languages.
 
 ---
 

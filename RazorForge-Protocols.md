@@ -232,7 +232,7 @@ protocol Describable {
 }
 
 record Person follows Describable {
-    name: ValueText<letter32>
+    name: ValueText
     age: s32
 }
 
@@ -288,9 +288,9 @@ Protocols can provide **state** through fields. Types implementing the protocol 
 ```razorforge
 protocol Cached<T> {
     # Protocol provides cache state
-    private var _cache: Dict<Text<letter32>, T>?
-    private var _cache_hits: uaddr
-    private var _cache_misses: uaddr
+    private var cache: Dict<Text<letter32>, T>?
+    private var cache_hits: uaddr
+    private var cache_misses: uaddr
 
     # Abstract - must implement
     @readonly
@@ -300,12 +300,12 @@ protocol Cached<T> {
 # Default implementation outside (uses protocol fields)
 @readonly
 routine Cached<T>.get_cached(key: Text<letter32>) -> T {
-    when me._cache {
+    when me.cache {
         is None => {
-            me._cache = Dict()
+            me.cache = Dict()
             let value = me.compute_value(key)
-            me._cache.insert(key, value)
-            me._cache_misses += 1
+            me.cache.insert(key, value)
+            me.cache_misses += 1
             return value
         }
         else cache => {
@@ -313,11 +313,11 @@ routine Cached<T>.get_cached(key: Text<letter32>) -> T {
                 is None => {
                     let value = me.compute_value(key)
                     cache.insert(key, value)
-                    me._cache_misses += 1
+                    me.cache_misses += 1
                     return value
                 }
                 else hit => {
-                    me._cache_hits += 1
+                    me.cache_hits += 1
                     return hit
                 }
             }
@@ -327,7 +327,7 @@ routine Cached<T>.get_cached(key: Text<letter32>) -> T {
 
 @readonly
 routine Cached<T>.cache_stats() -> (uaddr, uaddr) {
-    return (me._cache_hits, me._cache_misses)
+    return (me.cache_hits, me.cache_misses)
 }
 
 # Using the protocol
@@ -336,9 +336,9 @@ entity ExpensiveCalculator follows Cached<f64> {
     var precision: s32
 
     # Inherits from Cached<f64>:
-    # - private var _cache: Dict<Text<letter32>, f64>?
-    # - private var _cache_hits: uaddr
-    # - private var _cache_misses: uaddr
+    # - private var cache: Dict<Text<letter32>, f64>?
+    # - private var cache_hits: uaddr
+    # - private var cache_misses: uaddr
 }
 
 # Only need to implement compute_value
@@ -377,19 +377,19 @@ routine Container<T>.is_empty() -> bool {
 }
 
 @readonly
-routine Container<T>.first() -> Maybe<T> {
+routine Container<T>.first!() -> T {
     if me.count > 0 {
         return me[0]
     }
-    return None
+    absent
 }
 
 @readonly
-routine Container<T>.last() -> Maybe<T> {
+routine Container<T>.last!() -> T {
     if me.count > 0 {
         return me[^1]
     }
-    return None
+    absent
 }
 ```
 
@@ -397,14 +397,16 @@ routine Container<T>.last() -> Maybe<T> {
 
 ```razorforge
 entity List<T> follows Container<T> {
-    private var _buffer: DynamicSlice
-    # Inherits: private var _count: uaddr
+    private var buffer: DynamicSlice
+    # Inherits: private var count: uaddr
 }
 
 # Must implement abstract methods
 @readonly
-routine List<T>.get!(index: uaddr) -> T {
-    return me._buffer.read_as<T>(offset: index)
+routine List<T>.get(index: uaddr) -> T {
+    danger! {
+        return me.buffer.read_as<T>(offset: index)
+    }
 }
 
 routine List<T>.push(value: T) {
@@ -415,7 +417,7 @@ routine List<T>.push(value: T) {
 # Can optionally override for efficiency:
 @readonly
 routine List<T>.is_empty() -> bool {
-    return me._count == 0  # Same as default, but explicit
+    return me.count == 0  # Same as default, but explicit
 }
 ```
 
@@ -445,9 +447,9 @@ protocol Updateable {
 }
 
 entity Sprite follows Drawable, Collidable, Updateable {
-    position: Point
-    texture: Texture
-    size: Point
+    var position: Point
+    var texture: Texture
+    var size: Point
 }
 
 @readonly
@@ -493,9 +495,9 @@ protocol Comparable {
 }
 
 # Generic function constrained by protocol
-routine find_max<T follows Comparable>(items: List<T>) -> Maybe<T> {
+routine get_max!<T follows Comparable>(items: List<T>) -> T {
     if items.count() == 0 {
-        return None
+        absent
     }
 
     var max = items.get!(0)
@@ -563,7 +565,7 @@ record Point {
 
 # Manual implementation
 record CustomKey follows Hashable {
-    id: ValueText<letter32, 128>
+    id: ValueText<128>
 }
 
 @readonly
@@ -635,14 +637,24 @@ routine Version.__ge__(other: Version) -> bool {
 For custom error types (see [RazorForge Error Handling](RazorForge-Error-Handling.md)):
 
 ```razorforge
+# From stdlib/errors/Crashable.rf
 protocol Crashable {
-    @readonly
-    routine Me.crash_message() -> Text<letter32>
+    # Required fields (compiler enforces these exist)
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
+
+    # Required routine
+    routine crash_message() -> Text<letter32>
 }
 
 record ValidationError follows Crashable {
-    field_name: ValueText<letter32, 128>
-    reason: ValueText<letter32, 128>
+    field_name: ValueText<128>
+    reason: ValueText<128>
 }
 
 @readonly
@@ -678,8 +690,8 @@ protocol Displayable {
 # Custom implementation:
 record User follows Displayable {
     id: u64
-    name: ValueText<letter32, 128>
-    email: ValueText<letter32, 128>
+    name: ValueText<128>
+    email: ValueText<128>
 }
 
 @readonly
@@ -690,6 +702,56 @@ routine User.to_text() -> Text<letter32> {
 @readonly
 routine User.to_debug() -> Text<letter32> {
     return f"User(id: {me.id}, name: \"{me.name}\", email: \"{me.email}\")"
+}
+```
+
+#### Default Field Visibility in to_text() and to_debug()
+
+When types don't provide custom implementations, the compiler generates default `to_text()` and `to_debug()`
+implementations with **different field visibility**:
+
+| Method       | Includes Fields                           | Purpose               |
+|--------------|-------------------------------------------|-----------------------|
+| `to_text()`  | `public`, `internal`, `family`            | User-facing display   |
+| `to_debug()` | `public`, `internal`, `family`, `private` | Debugging/diagnostics |
+
+**Output Format:** Both use constructor syntax: `TypeName(field: value, ...)`
+
+```razorforge
+entity Account {
+    public var balance: Decimal
+    internal var transaction_count: u32
+    family var audit_log_id: u64
+    private var encryption_key: ValueText<64>
+}
+
+# Default to_text() output:
+# Account(balance: 100.50, transaction_count: 42, audit_log_id: 7890)
+# (Excludes 'encryption_key' which is private)
+
+# Default to_debug() output:
+# Account(balance: 100.50, transaction_count: 42, audit_log_id: 7890, encryption_key: "****")
+# (Includes all fields, even private ones)
+```
+
+**String Interpolation:**
+
+```razorforge
+let account = Account(...)
+
+# Uses to_text() by default
+show(f"{account}")        # Account(balance: 100.50, ...)
+
+# Uses to_debug() with :!d format
+show(f"{account:!d}")     # Account(balance: 100.50, ..., encryption_key: "****")
+```
+
+**Custom implementations override this behavior:**
+
+```razorforge
+@readonly
+routine Account.to_text() -> Text<letter32> {
+    return f"Account: {me.balance}"  # Custom format, any fields
 }
 ```
 
@@ -715,8 +777,8 @@ protocol DetailedPrintable follows Printable {
 }
 
 record Article follows DetailedPrintable {
-    title: ValueText<letter32, 128>
-    content: ValueText<letter32, 128>
+    title: ValueText<128>
+    content: ValueText<128>
 }
 
 @readonly
@@ -752,7 +814,7 @@ protocol Serializable {
 }
 
 record Config follows Serializable {
-    host: ValueText<letter32, 128>
+    host: ValueText<128>
     port: s32
 }
 
@@ -814,8 +876,8 @@ protocol Saveable {
 }
 
 entity Document follows Saveable {
-    path: ValueText<letter32, 256>
-    content: Text<letter32>  # Dynamic text for file contents
+    var path: ValueText<256>
+    var content: Text<letter32>  # Dynamic text for file contents
 }
 
 routine Document.save!() {
@@ -875,17 +937,17 @@ protocol Timestamped {
 
 protocol Taggable {
     @readonly
-    routine Me.tags() -> List<ValueText<letter32, 64>>
+    routine Me.tags() -> List<ValueText<64>>
 }
 
 # Compose multiple protocols
 entity BlogPost follows Identifiable, Timestamped, Taggable {
-    post_id: u64
-    title: ValueText<letter32, 256>
-    content: Text<letter32>  # Dynamic text for blog content
-    created: DateTime
-    updated: DateTime
-    tag_list: List<ValueText<letter32, 64>>
+    var post_id: u64
+    var title: ValueText<256>
+    var content: Text<letter32>  # Dynamic text for blog content
+    var created: DateTime
+    var updated: DateTime
+    var tag_list: List<ValueText<64>>
 }
 
 @readonly
@@ -904,7 +966,7 @@ routine BlogPost.updated_at() -> DateTime {
 }
 
 @readonly
-routine BlogPost.tags() -> List<ValueText<letter32, 64>> {
+routine BlogPost.tags() -> List<ValueText<64>> {
     return me.tag_list
 }
 ```

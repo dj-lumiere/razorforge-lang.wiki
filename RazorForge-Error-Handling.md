@@ -188,8 +188,8 @@ Use `Result<T>` when:
 
 ```razorforge
 record DivisionError follows Crashable {
-    message: Text
-    routine crash_message() -> Text {
+    message: ValueText<256>
+    routine crash_message() -> Text<letter32> {
         return me.message
     }
 }
@@ -199,7 +199,7 @@ routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
         throw DivisionError(message: "Division by zero")
     }
-    return a / b
+    return a // b
 }
 
 # Compiler automatically generates:
@@ -215,14 +215,25 @@ see [Error Handling Code Generation](RazorForge-Compiler-Analysis#error-handling
 All error types must implement the `Crashable` protocol:
 
 ```razorforge
+# From stdlib/errors/Crashable.rf
 protocol Crashable {
-    routine crash_message() -> Text
+    # Required fields (compiler enforces these exist)
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
+
+    # Required routine
+    routine crash_message() -> Text<letter32>
 }
 
 # Custom error type
 record FileError follows Crashable {
-    path: ValueText<letter32, 256>
-    reason: ValueText<letter32, 256>
+    path: ValueText<256>
+    reason: ValueText<256>
 
     routine crash_message() -> Text {
         return f"File error at '{me.path}': {me.reason}"
@@ -244,8 +255,8 @@ routine open_file!(path: Text) -> File {
 
 ```razorforge
 record ValidationError follows Crashable {
-    field_name: ValueText<letter32, 256>,
-    reason: ValueText<letter32, 256>,
+    field_name: ValueText<256>,
+    reason: ValueText<256>,
     code: s32
 
     routine crash_message() -> Text {
@@ -307,7 +318,7 @@ routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
         throw DivisionError(message: "Division by zero")
     }
-    return a / b
+    return a // b
 }
 
 # Usage:
@@ -342,7 +353,7 @@ let result = divide!(10, 0)  # Program crashes with DivisionError
 
 ```razorforge
 record MyError follows Crashable {
-    message: ValueText<letter32, 256>
+    message: ValueText<256>
 
     routine crash_message() -> Text<letter32> {
         return me.message.to_text()
@@ -366,7 +377,7 @@ when result1 {
     else value => show(f"Value: {value}")
 }
 
-let result2 = crash_operation!()  # Program terminates if error occurs
+let result2 = crash_operation!()  # Program crashes if error occurs
 ```
 
 ### Multiple Error Types via Crashable
@@ -376,7 +387,7 @@ Because all errors implement `Crashable`, you can return different error types:
 ```razorforge
 record NetworkError follows Crashable {
     code: s32
-    message: ValueText<letter32, 256>
+    message: ValueText<256>
 
     routine crash_message() -> Text {
         return f"Network error {me.code}: {me.message}"
@@ -386,7 +397,7 @@ record NetworkError follows Crashable {
 record ParseError follows Crashable {
     line: s32
     column: s32
-    reason: ValueText<letter32, 256>
+    reason: ValueText<256>
 
     routine crash_message() -> Text {
         return f"Parse error at {me.line}:{me.column} - {me.reason}"
@@ -634,7 +645,7 @@ routine get_logger!(name: Text) -> SystemLogger {
 
 ```razorforge
 record CacheError follows Crashable {
-    message: ValueText<letter32, 256>
+    message: ValueText<256>
 
     routine crash_message() -> Text {
         return f"Cache error: {me.message}"
@@ -642,19 +653,19 @@ record CacheError follows Crashable {
 }
 
 record Cache {
-    items: Dict<ValueText<letter32, 256>, Value>,
+    items: Dict<ValueText<256>, Value>,
     connected: bool
 
     # User writes the ! function with absent keyword
-    routine get!(key: ValueText<letter32, 256>) -> Value {
+    routine get!(key: ValueText<256>) -> Value {
         unless me.connected {
             throw CacheError(message: "Cache disconnected")
         }
-    
+
         unless me.items.has(key) {
             absent  # Triggers Lookup<T> generation
         }
-    
+
         return me.items.get(key)
     }
 }
@@ -664,7 +675,7 @@ record Cache {
 # - find_get(key) -> Lookup<Value>
 
 # Usage
-let cache = Cache(items: Dict<ValueText<letter32, 256>, Value>(), connected: true)
+let cache = Cache(items: Dict<ValueText<256>, Value>(), connected: true)
 
 # Use find_ for three-way handling (compiler-generated)
 let result = cache.find_get("user_42")
@@ -708,7 +719,7 @@ show(f"Value: {value}")
 | **Compiler generates** | `try_` only (if only `absent`)                               | `try_foo()`, `check_foo()`              | `try_foo()`, `find_foo()`                  | Nothing (user provides `!`)     |
 | **Trigger**            | `absent` only in `!` function                                | `throw` only in `!` function            | `throw` AND `absent` in `!` function       | `throw` or `absent` in function |
 | **Error info**         | No error information                                         | Rich error via `Crashable` protocol     | Rich error via `Crashable` protocol        | Crash with error info           |
-| **Pattern match**      | `None` or value                                              | `is Crashable e` or `else value`        | `is Crashable e` / `is None` / `else v`    | N/A (program terminates)        |
+| **Pattern match**      | `None` or value                                              | `is Crashable e` or `else value`        | `is Crashable e` / `is None` / `else v`    | N/A (program crashes)           |
 | **Use case**           | Optional data, simple lookups                                | Expected failures                       | Queries, caches, complex lookups           | Unrecoverable errors            |
 | **Coalescing (`??`)**  | `val ?? default` on None                                     | `val ?? default` on Error               | `val ?? default` on Error or None          | N/A                             |
 | **Auto-unwrap**        | After `unless` check                                         | In `else` branch                        | In `else` branch                           | N/A                             |
@@ -718,8 +729,8 @@ show(f"Value: {value}")
 
 ```razorforge
 record FileError follows Crashable {
-    path: ValueText<letter32, 256>
-    reason: ValueText<letter32, 256>
+    path: ValueText<256>
+    reason: ValueText<256>
 
     routine crash_message() -> Text {
         return f"File error at '{me.path}': {me.reason}"
@@ -728,7 +739,7 @@ record FileError follows Crashable {
 
 record ParseError follows Crashable {
     line: s32
-    message: ValueText<letter32, 256>
+    message: ValueText<256>
 
     routine crash_message() -> Text {
         return f"Parse error at line {me.line}: {me.message}"
@@ -795,12 +806,12 @@ routine check_load_config() -> Result<Config> {
     }
 }
 
-# raise version - crashes on error
+# ! version - crashes on error
 routine load_config!() -> Config {
     let path = try_get_config_path() ?? "./config.txt"
 
     unless File.exists(path) {
-        raise FileError(path: path, reason: "Not found")  # Crashes
+        throw FileError(path: path, reason: "Not found")  # Crashes
     }
 
     let content = File.read!(path)  # Crashes on I/O error
