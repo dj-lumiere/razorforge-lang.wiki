@@ -11,16 +11,16 @@ corresponding dunder methods (`__add__`, `__eq__`, etc.).
 
 ### Standard Arithmetic
 
-| Operator | Name           | Method         | Example  |
-|----------|----------------|----------------|----------|
-| `+`      | Addition       | `__add__`      | `a + b`  |
-| `-`      | Subtraction    | `__sub__`      | `a - b`  |
-| `*`      | Multiplication | `__mul__`      | `a * b`  |
-| `/`      | Division       | `__truediv__`  | `a / b`  |
-| `//`     | Floor Division | `__floordiv__` | `a // b` |
-| `%`      | Remainder      | `__mod__`      | `a % b`  |
-| `**`     | Power          | `__pow__`      | `a ** b` |
-| `-`      | Negation       | `__neg__`      | `-a`     |
+| Operator | Name           | Method         | Example  | Applicable To                                            |
+|----------|----------------|----------------|----------|----------------------------------------------------------|
+| `+`      | Addition       | `__add__`      | `a + b`  | `sN`, `uN`, `fN`, `dN`, `Integer`, `Fraction`, `Decimal` |
+| `-`      | Subtraction    | `__sub__`      | `a - b`  | `sN`, `uN`, `fN`, `dN`, `Integer`, `Fraction`, `Decimal` |
+| `*`      | Multiplication | `__mul__`      | `a * b`  | `sN`, `uN`, `fN`, `dN`, `Integer`, `Fraction`, `Decimal` |
+| `/`      | Division       | `__truediv__`  | `a / b`  | `fN`, `dN`, `Integer`, `Fraction`, `Decimal`             |
+| `//`     | Floor Division | `__floordiv__` | `a // b` | `sN`, `uN`, `Integer`                                    |
+| `%`      | Remainder      | `__mod__`      | `a % b`  | `sN`, `uN`, `Integer`                                    |
+| `**`     | Power          | `__pow__`      | `a ** b` | `sN`, `uN`, `fN`, `dN`, `Integer`, `Fraction`, `Decimal` |
+| `-`      | Negation       | `__neg__`      | `-a`     | `sN`, `fN`, `dN`, `Integer`, `Fraction`, `Decimal`       |
 
 **Note:** Standard arithmetic on integers can crash on overflow or division by zero. Use variant arithmetic for explicit
 error handling.
@@ -29,12 +29,12 @@ error handling.
 
 Wrapping arithmetic wraps around on overflow (modular arithmetic):
 
-| Operator | Name              | Method         | Example   |
-|----------|-------------------|----------------|-----------|
-| `+%`     | Wrapping Add      | `__add_wrap__` | `a +% b`  |
-| `-%`     | Wrapping Subtract | `__sub_wrap__` | `a -% b`  |
-| `*%`     | Wrapping Multiply | `__mul_wrap__` | `a *% b`  |
-| `**%`    | Wrapping Power    | `__pow_wrap__` | `a **% b` |
+| Operator | Name              | Method         | Example   | Applicable To |
+|----------|-------------------|----------------|-----------|---------------|
+| `+%`     | Wrapping Add      | `__add_wrap__` | `a +% b`  | `sN`, `uN`    |
+| `-%`     | Wrapping Subtract | `__sub_wrap__` | `a -% b`  | `sN`, `uN`    |
+| `*%`     | Wrapping Multiply | `__mul_wrap__` | `a *% b`  | `sN`, `uN`    |
+| `**%`    | Wrapping Power    | `__pow_wrap__` | `a **% b` | `sN`, `uN`    |
 
 ```razorforge
 let a: u8 = 250
@@ -46,12 +46,12 @@ let result = a +% b  # 4 (wraps around: 260 % 256)
 
 Saturating arithmetic clamps to min/max on overflow:
 
-| Operator | Name                | Method        | Example   |
-|----------|---------------------|---------------|-----------|
-| `+^`     | Saturating Add      | `__add_sat__` | `a +^ b`  |
-| `-^`     | Saturating Subtract | `__sub_sat__` | `a -^ b`  |
-| `*^`     | Saturating Multiply | `__mul_sat__` | `a *^ b`  |
-| `**^`    | Saturating Power    | `__pow_sat__` | `a **^ b` |
+| Operator | Name                | Method        | Example   | Applicable To |
+|----------|---------------------|---------------|-----------|---------------|
+| `+^`     | Saturating Add      | `__add_sat__` | `a +^ b`  | `sN`, `uN`    |
+| `-^`     | Saturating Subtract | `__sub_sat__` | `a -^ b`  | `sN`, `uN`    |
+| `*^`     | Saturating Multiply | `__mul_sat__` | `a *^ b`  | `sN`, `uN`    |
+| `**^`    | Saturating Power    | `__pow_sat__` | `a **^ b` | `sN`, `uN`    |
 
 ```razorforge
 let a: u8 = 250
@@ -63,14 +63,14 @@ let result = a +^ b  # 255 (clamped to max)
 
 Checked arithmetic returns `Maybe<T>`:
 
-| Operator | Name                   | Method                 | Example   |
-|----------|------------------------|------------------------|-----------|
-| `+?`     | Checked Add            | `__add_checked__`      | `a +? b`  |
-| `-?`     | Checked Subtract       | `__sub_checked__`      | `a -? b`  |
-| `*?`     | Checked Multiply       | `__mul_checked__`      | `a *? b`  |
-| `//?`    | Checked Floor Division | `__floordiv_checked__` | `a //? b` |
-| `%?`     | Checked Remainder      | `__mod_checked__`      | `a %? b`  |
-| `**?`    | Checked Power          | `__pow_checked__`      | `a **? b` |
+| Operator | Name                   | Method                 | Example   | Applicable To |
+|----------|------------------------|------------------------|-----------|---------------|
+| `+?`     | Checked Add            | `__add_checked__`      | `a +? b`  | `sN`, `uN`    |
+| `-?`     | Checked Subtract       | `__sub_checked__`      | `a -? b`  | `sN`, `uN`    |
+| `*?`     | Checked Multiply       | `__mul_checked__`      | `a *? b`  | `sN`, `uN`    |
+| `//?`    | Checked Floor Division | `__floordiv_checked__` | `a //? b` | `sN`, `uN`    |
+| `%?`     | Checked Remainder      | `__mod_checked__`      | `a %? b`  | `sN`, `uN`    |
+| `**?`    | Checked Power          | `__pow_checked__`      | `a **? b` | `sN`, `uN`    |
 
 ```razorforge
 let a: s32 = S32_MAX
@@ -88,18 +88,70 @@ let div_result = 10 //? 0  # None
 
 ---
 
+## Text Operators
+
+Text types support concatenation and repetition operators:
+
+| Operator | Name          | Method    | Example         | Description                 |
+|----------|---------------|-----------|-----------------|-----------------------------|
+| `+`      | Concatenation | `__add__` | `text1 + text2` | Concatenate two text values |
+| `*`      | Repetition    | `__mul__` | `text * count`  | Repeat text count times     |
+
+### Text Concatenation
+
+```razorforge
+let greeting = "Hello, " + "World!"  # "Hello, World!"
+let path = "/home/" + username + "/documents"
+
+# Works with Text<Letter> types
+let msg: Text<letter32> = base_msg + suffix
+```
+
+### Text Repetition
+
+```razorforge
+let separator = "-" * 40  # "----------------------------------------"
+let indent = " " * 4      # "    "
+let banner = "=" * 80
+
+# count must be Integral type
+let repeated: Text = "abc" * 5  # "abcabcabcabcabc"
+```
+
+**Note:** Only `Text * Integral` is supported (not `Integral * Text`). Implement `Integral.__mul__(you: Text)` if you
+need the reverse order.
+
+**Alternative:** For more explicit code, use the `.repeat(count)` method:
+
+```razorforge
+let separator = "-".repeat(40)
+```
+
+---
+
 ## Comparison Operators
 
-### Equality (Non-overloadable)
+### Equality (Overloadable)
 
-| Operator | Name          | Example   |
-|----------|---------------|-----------|
-| `==`     | Equal         | `a == b`  |
-| `!=`     | Not Equal     | `a != b`  |
-| `===`    | Identical     | `a === b` |
-| `!==`    | Not Identical | `a !== b` |
+| Operator | Name      | Method   | Example  |
+|----------|-----------|----------|----------|
+| `==`     | Equal     | `__eq__` | `a == b` |
+| `!=`     | Not Equal | `__ne__` | `a != b` |
 
-Equality operators are **non-overloadable** to ensure predictable, reliable behavior.
+Equality operators can be overloaded for custom equality semantics. If you implement `__eq__`, the compiler
+automatically generates `__ne__`.
+
+**Available for:** records, residents, entities, choices  
+**NOT available for:** variants
+
+### Identity (Non-overloadable)
+
+| Operator | Name          | Example   | Applicable To   |
+|----------|---------------|-----------|-----------------|
+| `===`    | Identical     | `a === b` | Entity/Resident |
+| `!==`    | Not Identical | `a !== b` | Entity/Resident |
+
+Identity operators are **non-overloadable** - they always check if two references point to the same instance.
 
 ### Ordering (Overloadable)
 
@@ -117,11 +169,9 @@ Ordering operators can be overloaded for custom sorting and comparison logic.
 ```razorforge
 let a = User(name: "Alice")
 let b = User(name: "Alice")
-let c = a
 
 a == b   # true (same values - structural equality)
 a === b  # false (different instances)
-a === c  # true (same instance)
 ```
 
 | Operator    | Checks              | Use Case                   |
@@ -135,8 +185,9 @@ a === c  # true (same instance)
 - **Record, Choice, Variant**: Only `==` is present
 - **Resident**: `==` compares field values, `===` checks same instance
 
-(`Variant` and `Resident` is razorforge only)
-**Note:** For custom equality logic, use named methods like `.equals()` or `.matches()`.
+(`Resident` is RazorForge only)
+
+**Note:** For custom equality logic, implement `__eq__` and `__ne__` dunder methods.
 
 ### Chained Comparisons
 
@@ -159,11 +210,11 @@ info.
 
 ## Logical Operators
 
-| Operator | Name        | Example   |
-|----------|-------------|-----------|
-| `and`    | Logical AND | `a and b` |
-| `or`     | Logical OR  | `a or b`  |
-| `not`    | Logical NOT | `not a`   |
+| Operator | Name        | Example   | Applicable To |
+|----------|-------------|-----------|---------------|
+| `and`    | Logical AND | `a and b` | bool          |
+| `or`     | Logical OR  | `a or b`  | bool          |
+| `not`    | Logical NOT | `not a`   | bool          |
 
 **Note:** Use `and`, `or`, `not` keywords (not `&&`, `||`, `!`).
 
@@ -197,12 +248,12 @@ if a() or b() { ... }
 
 ## Bitwise Operators
 
-| Operator | Name        | Method    | Example  |
-|----------|-------------|-----------|----------|
-| `&`      | Bitwise AND | `__and__` | `a & b`  |
-| `\|`     | Bitwise OR  | `__or__`  | `a \| b` |
-| `^`      | Bitwise XOR | `__xor__` | `a ^ b`  |
-| `~`      | Bitwise NOT | `__not__` | `~a`     |
+| Operator | Name        | Method    | Example  | Available On          |
+|----------|-------------|-----------|----------|-----------------------|
+| `&`      | Bitwise AND | `__and__` | `a & b`  | `sN`, `uN`, `Integer` |
+| `\|`     | Bitwise OR  | `__or__`  | `a \| b` | `sN`, `uN`, `Integer` |
+| `^`      | Bitwise XOR | `__xor__` | `a ^ b`  | `sN`, `uN`, `Integer` |
+| `~`      | Bitwise NOT | `__not__` | `~a`     | `sN`, `uN`, `Integer` |
 
 ```razorforge
 let flags: u32 = 0b1010
@@ -367,7 +418,7 @@ when value {
 ```razorforge
 # Member access
 point.x
-point.distance_to(other)
+point.distance_to(you)
 
 # Index access
 array[0]
@@ -429,12 +480,12 @@ record Vector2 {
     y: f64
 }
 
-routine Vector2.__add__(other: Vector2) -> Vector2 {
-    return Vector2(x: me.x + other.x, y: me.y + other.y)
+routine Vector2.__add__(you: Vector2) -> Vector2 {
+    return Vector2(x: me.x + you.x, y: me.y + you.y)
 }
 
-routine Vector2.__sub__(other: Vector2) -> Vector2 {
-    return Vector2(x: me.x - other.x, y: me.y - other.y)
+routine Vector2.__sub__(you: Vector2) -> Vector2 {
+    return Vector2(x: me.x - you.x, y: me.y - you.y)
 }
 
 routine Vector2.__mul__(scalar: f64) -> Vector2 {
@@ -483,6 +534,8 @@ let v5 = -v1            # Vector2(x: -1.0, y: -2.0)
 |            | `__floordiv_checked__` | `//?`       |
 |            | `__mod_checked__`      | `%?`        |
 |            | `__pow_checked__`      | `**?`       |
+| Equality   | `__eq__`               | `==`        |
+|            | `__ne__`               | `!=`        |
 | Ordering   | `__lt__`               | `<`         |
 |            | `__le__`               | `<=`        |
 |            | `__gt__`               | `>`         |
@@ -507,10 +560,11 @@ let v5 = -v1            # Vector2(x: -1.0, y: -2.0)
 | Category        | Operators                            | Overloadable |
 |-----------------|--------------------------------------|--------------|
 | Standard Math   | `+`, `-`, `*`, `/`, `//`, `%`, `**`  | Yes          |
+| Text            | `+` (concat), `*` (repeat)           | Yes          |
 | Wrapping Math   | `+%`, `-%`, `*%`, `**%`              | Yes          |
 | Saturating Math | `+^`, `-^`, `*^`, `**^`              | Yes          |
 | Checked Math    | `+?`, `-?`, `*?`, `//?`, `%?`, `**?` | Yes          |
-| Equality        | `==`, `!=`                           | No           |
+| Equality        | `==`, `!=`                           | Yes          |
 | Identity        | `===`, `!==`                         | No           |
 | Ordering        | `<`, `<=`, `>`, `>=`                 | Yes          |
 | Logical         | `and`, `or`, `not`                   | No           |
@@ -524,6 +578,8 @@ let v5 = -v1            # Vector2(x: -1.0, y: -2.0)
 
 ## See Also
 
+- [RazorForge Operator Overloading](RazorForge-Operator-Overloading.md) - Complete guide to operator overloading
+- [Suflae Operator Overloading](Suflae-Operator-Overloading.md) - Complete guide to operator overloading
 - [RazorForge Routines](RazorForge-Routines.md) - Operator overloading methods
 - [Numeric Types](Numeric-Types.md) - Numeric type operations
 - [Pattern Matching](Pattern-Matching.md) - `is` operator in patterns

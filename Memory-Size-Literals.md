@@ -206,9 +206,9 @@ let download_time = file_size / download_rate  # 56 seconds
 
 ```razorforge
 # Get platform-specific sizes
-let page_size = runtime.compilerservice.page_size()      # Usually 4kib
-let cache_line = runtime.compilerservice.cache_line()    # Usually 64b
-let word_size = runtime.compilerservice.word_size()      # 4b or 8b
+let page_size = Runtime/CompilerService.page_size()      # Usually 4kib
+let cache_line = Runtime/CompilerService.cache_line()    # Usually 64b
+let word_size = Runtime/CompilerService.word_size()      # 4b or 8b
 
 # Align allocations
 let aligned_size = (size + page_size - 1) / page_size * page_size

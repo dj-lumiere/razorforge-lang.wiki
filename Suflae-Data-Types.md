@@ -76,14 +76,14 @@ show(u1 === u2)  # true (same instance)
 
 ```suflae
 choice AppStatus:
-    LOADING,
-    RUNNING,
-    PAUSED,
+    LOADING
+    RUNNING
+    PAUSED
     ERROR
 
 when status:
-    is AppStatus.LOADING => show("Please wait..."),
-    is AppStatus.RUNNING => show("Welcome!"),
+    is LOADING => show("Please wait...")
+    is RUNNING => show("Welcome!")
     else => alert("Error occurred")
 ```
 

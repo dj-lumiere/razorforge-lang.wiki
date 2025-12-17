@@ -77,7 +77,7 @@ let value: User? = try_find(42)
 
 # Alternative with is None
 when value:
-    is None => show("Not found"),
+    is None => show("Not found")
     else user => show(f"Found: {user.name}")
 ```
 
@@ -157,56 +157,61 @@ Use `Result<T>` when:
 2. Compiler automatically generates the `check_` variant returning `Result<T>`
 
 ```suflae
-record DivisionError follows Crashable:
-    message: Text
+# Error type - just your custom data
+entity DivisionError follows Crashable:
+    msg: Text
 
-    routine crash_message() -> Text:
-        return me.message
+# Extension method implementing Crashable
+@readonly
+routine DivisionError.message() -> Text:
+    return me.msg
 
 # ✅ CORRECT - User writes ! function with throw
 routine divide!(a: Integer, b: Integer) -> Integer:
     if b == 0:
-        throw DivisionError(message: "Division by zero")  # Crashes on error
+        throw DivisionError(msg: "Division by zero")
+        # Compiler at 'throw' site automatically:
+        # - Captures stack trace
+        # - Records file/line/column location
+        # - Calls console.alert() with error.message() + debug info
     return a // b
 # Compiler generates: check_divide(a: Integer, b: Integer) -> Result<Integer>
 #                     try_divide(a: Integer, b: Integer) -> Integer?
-
-# ❌ WRONG - Never manually write Result<T> return type
-routine check_divide(a: Integer, b: Integer) -> Result<Integer>:
-    # COMPILE ERROR: check_ functions are compiler-generated only
 ```
+
+**Note:** Users NEVER manually return `Result<T>`, `Maybe<T>`, or `Lookup<T>` - these are compiler-generated only.
 
 ### The Crashable Protocol
 
-All error types must implement the `Crashable` protocol:
+All error types must implement the `Crashable` protocol with one method:
 
 ```suflae
 # From stdlib/errors/Crashable.rf
 protocol Crashable:
-    # Required fields (compiler enforces these exist)
-    message_handle: MessageHandle
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
+    @readonly
+    routine Me.message() -> Text
+```
 
-    # Required routine
-    routine crash_message() -> Text
+### Error Types
 
+Error types are entities with your custom data, implementing `Crashable` via extension method:
+
+```suflae
 # Custom error type
-record FileError follows Crashable:
-    var path: Text
-    var reason: Text
+entity FileError follows Crashable:
+    path: Text
+    reason: Text
 
-    routine crash_message() -> Text:
-        return f"File error at '{me.path}': {me.reason}"
+# Extension method implementing protocol
+@readonly
+routine FileError.message() -> Text:
+    return f"File error at '{me.path}': {me.reason}"
 
 # User writes ! function with throw
 routine open_file!(path: Text) -> File:
     unless File.exists(path):
         throw FileError(path: path, reason: "Not found")
+        # Compiler at 'throw' automatically generates debug info
     return File.open!(path)
 # Compiler generates: check_open_file(path: Text) -> Result<File>
 #                     try_open_file(path: Text) -> File?
@@ -215,13 +220,16 @@ routine open_file!(path: Text) -> File:
 ### Custom Error Types
 
 ```suflae
-record ValidationError follows Crashable:
+# Error type with custom fields
+entity ValidationError follows Crashable:
     field_name: Text
     reason: Text
     code: Integer
 
-    routine crash_message() -> Text:
-        return f"Validation failed for {me.field_name}: {me.reason} (code: {me.code})"
+# Extension method
+@readonly
+routine ValidationError.message() -> Text:
+    return f"Validation failed for {me.field_name}: {me.reason} (code: {me.code})"
 
 # User writes ! function with throw
 routine validate_email!(email: Text) -> Text:
@@ -244,18 +252,53 @@ routine validate_email!(email: Text) -> Text:
 #                     try_validate_email(email: Text) -> Text?
 ```
 
-### Pattern Matching on Result
+### Working with Result
+
+**IMPORTANT: Result<T> has NO API** - it can ONLY be dismantled via language constructs:
+
+**The ONLY operations on Result<T>**:
+
+- ✅ `??` operator - provides default value on error
+- ✅ `when` pattern matching - exhaustive handling of error vs value
+- ✅ `if is` type narrowing - early return on error with auto-unwrapping
+
+**Result<T> has NO methods**:
+
+- ❌ No `.or()`, `.select()`, `.is_valid()`, `.is_error()`, or any other methods
+- ❌ No API whatsoever - must be dismantled/filtered before use
+
+**Examples**:
 
 ```suflae
-# Constructor does the parsing - use check_ prefix since it can fail
-let result = check_Integer("42")
+let result: Result<Integer> = check_Integer("invalid")
 
-# Pattern match - check for Crashable types
-when result:
-    is Crashable e => show(f"Error: {e.crash_message()}")
-    else value => show(f"Parsed: {value}")  # Auto-unwrapped
+# ✅ Pattern 1: ?? operator for simple default
+let num: Integer = result ?? 0  # Returns 0 if error
 
-# Match specific error types
+# ✅ Chainable with multiple attempts
+let parsed: Integer = check_Integer(input) ?? check_Integer(fallback) ?? 0
+
+# ✅ Pattern 2: if is - early return pattern (cleanest for control flow)
+routine process_input(input: Text):
+    let result = check_Integer(input)
+    if result is Crashable e:
+        show(f"Error: {e.crash_message()}")
+        return
+    # result is auto-unwrapped to Integer here
+    show(f"Success: {result}")
+    use(result)
+
+# ✅ Pattern 3: when - exhaustive pattern matching (when you need all branches)
+let num = when result:
+    is Crashable e:
+        show(f"Error: {e.crash_message()}")
+        0  # Return default
+    else value:
+        # value is Integer, auto-unwrapped in else branch
+        show(f"Success: {value}")
+        value
+
+# ✅ Match specific error types
 when result:
     is ValidationError e => show(f"Validation: {e.crash_message()}")
     is ParseError e => show(f"Parse error: {e.crash_message()}")
@@ -336,12 +379,14 @@ routine divide!(a: Integer, b: Integer) -> Integer:
     return a // b
 
 # Raise custom exception
-record InvalidConfigError follows Crashable:
+entity InvalidConfigError follows Crashable:
     key: Text
     reason: Text
 
-    routine crash_message() -> Text:
-        return f"Invalid config for '{me.key}': {me.reason}"
+# Extension method
+@readonly
+routine InvalidConfigError.message() -> Text:
+    return f"Invalid config for '{me.key}': {me.reason}"
 
 routine load_config!(path: Text) -> Config:
     unless File.exists(path):
@@ -373,22 +418,24 @@ routine connect!(url: Text) -> Connection
 ### Difference: `return` vs `throw`
 
 ```suflae
-record MyError follows Crashable:
-    message: Text
+entity MyError follows Crashable:
+    msg: Text
 
-    routine crash_message() -> Text:
-        return me.message
+# Extension method
+@readonly
+routine MyError.message() -> Text:
+    return me.msg
 
-# Throw error - caller handles it
-routine check_operation() -> Result<Integer>:
-    return MyError(message: "Failed")  # Returns error, doesn't fail
-
-# Throw error - exception propagates
+# User writes ! function with throw
 routine crash_operation!() -> Integer:
-    throw MyError(message: "Failed")  # throws error, crashes the app
+    throw MyError(msg: "Failed")  # Throws error, crashes the app
 
-# Usage
-let result1 = check_operation()  # Gets Result<Integer>, can handle error
+# Compiler automatically generates (throw only → check_ + try_):
+# - check_crash_operation() -> Result<Integer>  (returns error)
+# - try_crash_operation() -> Integer?           (returns None on error)
+
+# Usage: Using compiler-generated check_ variant
+let result1 = check_crash_operation()  # Returns Result<Integer>
 when result1:
     is MyError e => show("Handled error")
     is Crashable e => breach!()
@@ -624,32 +671,67 @@ let config: Config = find_config("prod") ?? find_config("default") ?? Config.emp
 let user: User = find_get_user(id) ?? stop!(f"User {id} must exist!")
 ```
 
-### Built-in Methods
+### Working with Lookup
+
+**IMPORTANT: Lookup<T> has NO API** - it can ONLY be dismantled via language constructs:
+
+**The ONLY operations on Lookup<T>**:
+
+- ✅ `??` operator - provides default value on error OR absent (ignores both)
+- ✅ `when` pattern matching - exhaustive three-way handling (error vs absent vs value)
+- ✅ `if is` type narrowing - early return with auto-unwrapping
+
+**Lookup<T> has NO methods**:
+
+- ❌ No `.or()`, `.select()`, `.is_valid()`, `.is_none()`, `.is_error()`, `.to_maybe()`, `.to_result()`, or any other
+  methods
+- ❌ No API whatsoever - must be dismantled/filtered before use
+
+**Examples**:
 
 ```suflae
 let result: Lookup<User> = find_get_user(42)
 
-# Check status
-if result.is_valid():
-    show("Has value")
+# ✅ Pattern 1: ?? operator for simple default (ignores both error and absent)
+let user: User = result ?? User.guest()  # Returns guest if error OR not found
 
-if result.is_none():
-    show("Not found")
+# ✅ Chainable with multiple lookups
+let config: Config = find_config("prod") ?? find_config("default") ?? Config.empty()
 
-if result.is_error():
-    show("Error occurred")
+# ✅ Pattern 2: if is - early return pattern (cleanest for control flow)
+routine process_user(id: Integer):
+    let result = find_get_user(id)
 
-# Get with default (method form - ?? operator is preferred)
-let user = result.or(User.guest())
+    if result is Crashable e:
+        show(f"Database error: {e.crash_message()}")
+        return
+    # result narrowed to: None | User
 
-# Transform value if present
-let name: Lookup<Text> = result.select((u) => u.name)
+    if result is None:
+        show("User not found")
+        return
+    # result is auto-unwrapped to User here
 
-# Convert to Maybe (treats errors as None)
-let maybe: User? = result.to_maybe()
+    show(f"Found: {result.name}")
+    use(result)
 
-# Convert to Result (treats None as error)
-let as_result: Result<User> = result.to_result(NotFoundError(message: "User not found"))
+# ✅ Pattern 3: when - exhaustive three-way pattern matching
+when result:
+    is Crashable e:
+        show(f"Error: {e.crash_message()}")
+    is None:
+        show("User not found")
+    else user:
+        # user is User, auto-unwrapped in else branch
+        show(f"Found: {user.name}")
+
+# ✅ Match specific error types
+when result:
+    is DatabaseError e => show(f"DB error: {e.crash_message()}")
+    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    is None => show("Not found")
+    else user => show(f"User: {user.name}")
 ```
 
 ### Combining find_ with try_
@@ -722,11 +804,13 @@ routine get_session(token: Text) -> Session:
 ### Complete Example: Cache with Lookup
 
 ```suflae
-record CacheError follows Crashable:
-    message: Text
+entity CacheError follows Crashable:
+    msg: Text
 
-    routine crash_message() -> Text:
-        return f"Cache error: {me.message}"
+# Extension method
+@readonly
+routine CacheError.message() -> Text:
+    return f"Cache error: {me.msg}"
 
 record Cache:
     items: Dict<Text, Value>
@@ -794,12 +878,14 @@ show(f"Value: {value}")
 ## Combining All Three
 
 ```suflae
-record ValidationError follows Crashable:
+entity ValidationError follows Crashable:
     field_name: Text
     reason: Text
 
-    routine crash_message() -> Text:
-        return f"Validation error in {me.field_name}: {me.reason}"
+# Extension method
+@readonly
+routine ValidationError.message() -> Text:
+    return f"Validation error in {me.field_name}: {me.reason}"
 
 # Maybe: Optional environment variable
 routine try_get_config_path() -> Text?:

@@ -17,7 +17,7 @@ Ranges are implemented as records for performance, containing:
 
 ```razorforge
 # RazorForge syntax
-var index_range = 0 to 10
+var index_range = 0 to 10         # [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 var stepped_range = 2 to 20 by 2  # [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
 
 # Suflae syntax

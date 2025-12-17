@@ -8,9 +8,8 @@ capture copyable or sharable objects from their environment, and chain fluently.
 ### Lambda Capture Rules
 
 A key feature of `Itertools` is the ability for lambdas (anonymous routines) to "capture" variables from their
-surrounding
-scope. This allows for concise and readable code. The safety of these captures is guaranteed by the core memory model of
-each language.
+surrounding scope. This allows for concise and readable code. The safety of these captures is guaranteed by the core
+memory model of each language.
 
 Example:
 
@@ -27,16 +26,13 @@ let large_numbers = numbers.where(n => n > threshold)
 In Suflae, the capture behavior is automatic and safe:
 
 - Capturing a `record`: The `record` is copied by value into the lambda. The lambda works with an independent copy,
-  ensuring
-  no side effects.
+  ensuring no side effects.
 
 - Capturing an `entity`: The reference to the `entity` is shared (via reference counting). The lambda holds a reference
-  to the
-  original object.
+  to the original object.
 
 - Capturing a `shared entity`: The thread-safe reference is shared (via atomic reference counting), allowing the lambda
-  to
-  be used safely across concurrent tasks.
+  to be used safely across concurrent tasks.
 
 #### Capture Semantics in RazorForge
 
@@ -44,12 +40,9 @@ In RazorForge, captures must be explicit and align with the memory token system:
 
 - A lambda cannot capture raw, owned `entity`. This would violate the ownership model.
 
-- A lambda can only capture `Retained<T>`, `Shared<T, Policy>`, `Tracked<Retained<T>>`, `Tracked<Shared<T, Policy>>`.
-  The token itself dictates
-  how
-  the captured
-  variable can be accessed, preserving RazorForge's memory safety guarantees. Note that `Hijacked<T>` CANNOT be
-  captured.
+- A lambda can only capture `Retained<T>`, `Shared<T, Policy>`, `Tracked<Retained<T>>`, `Tracked<Shared<T, Policy>>`,
+  `Snatched<T>`. The token itself dictates how the captured variable can be accessed, preserving RazorForge's memory
+  safety guarantees. Note that `Hijacked<T>`, `Viewed<T>`, `Seized<T>`, `Inspected<T>` CANNOT be captured.
 
 ```
 let data = MyData().share() # Create a shared token
@@ -178,9 +171,9 @@ list.permutations()                 # All permutations of full list
 list.permutations(pick: 3)                # All 3-element permutations
 
 # Examples
-[1,2,3].combinations(pick: 2)             # [(1,2), (1,3), (2,3)]
-[1,2,3].permutations(pick: 2)             # [(1,2), (2,1), (1,3), (3,1), (2,3), (3,2)]
-[1,2].combinations_with_replacement(pick: 2)  # [(1,1), (1,2), (2,2)]
+[1, 2, 3].combinations(pick: 2)             # [(1, 2), (1, 3), (2, 3)]
+[1, 2, 3].permutations(pick: 2)             # [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]
+[1, 2].combinations_with_replacement(pick: 2)  # [(1, 1), (1, 2), (2, 2)]
 ```
 
 ## Partitioning and Chunking
@@ -258,16 +251,12 @@ viewing users as u {
 
 ```razorforge
 routine get_active_users(users: Retained<List<User>>) -> List<User> {
-    viewing users as u {
-        return u.where(is_active).to_list()  # ✅ Materialize before return
-    }
+    return users.where(is_active).to_list()  # ✅ Materialize before return
 }
 
 # ❌ Incorrect - would try to return lazy iterator
 routine bad(users: Retained<List<User>>) -> Iterator<User> {
-    viewing users as u {
-        return u.where(is_active)  # ❌ CE: Iterator cannot escape
-    }
+    return users.where(is_active)  # ❌ CE: Iterator cannot escape
 }
 ```
 
@@ -331,18 +320,6 @@ routine analyze_data(data: Referred<List<DataPoint>>) -> Stats {
             .order_by(key: d => d.value)
             .percentiles(at: [25, 50, 75])
     )
-}
-```
-
-### Batch Processing
-
-```razorforge
-routine batch_process(items: Hijacked<List<Item>>) {
-    items
-        .chunk(size: 100)           # Process in batches of 100
-        .for_each_parallel(action: batch => {
-            batch.for_each(action: item => item.process!())
-        })
 }
 ```
 

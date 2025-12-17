@@ -297,7 +297,7 @@ let retained = node.retain()
 let weak = retained.track()  # Tracked<Retained<Node>>
 
 when weak.try_recover() {
-    is None => show("Node was deallocated"),
+    is None => show("Node was deallocated")
     else strong => {
         # strong is Retained<Node>
         strong.value = 42
@@ -405,7 +405,7 @@ let weak = retained.track()       # Tracked<Retained<Node>> - weak ref to retain
 
 # Using weak references
 when weak.try_recover() {
-    is None => show("Dropped"),
+    is None => show("Dropped")
     else strong => {
         # strong is Retained<Node>
         strong.value = 100
@@ -525,10 +525,10 @@ routine process_list() -> List<Node> {
 }
 
 # Reference-counted container - for multiple access
-routine retained_cache() -> Dict<ValueText<64>, Retained<Document>> {
+routine retained_cache() -> Dict<ValueText<letter32, 64>, Retained<Document>> {
     let cache = Dict()
 
-    let key: ValueText<64> = "report"
+    let key: ValueText<letter32, 64> = "report"
     let doc = Document()
 
     cache.insert(key, doc.retain())  # Both retained
@@ -661,4 +661,4 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 - **[Entities](RazorForge-Entities)** - Dynamic reference types using this model
 - **[Residents](RazorForge-Residents)** - Fixed-size reference types
-- **[Collections](Collections)** - Container types with memory model
+- **[Collections](RazorForge-Collections)** - Container types with memory model

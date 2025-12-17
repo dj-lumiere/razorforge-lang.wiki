@@ -43,9 +43,9 @@ record Point:
     y: s32
 
 # ✅ Correct: Methods declared outside type scope
-routine Point.distance_to(other: Point) -> f64:
-    let dx = f64(me.x - other.x)
-    let dy = f64(me.y - other.y)
+routine Point.distance_to(you: Point) -> f64:
+    let dx = f64(me.x - you.x)
+    let dy = f64(me.y - you.y)
     return (dx * dx + dy * dy).sqrt()
 
 routine Point.abs() -> f64:
@@ -60,7 +60,7 @@ record Point:
     x: s32
     y: s32
 
-    routine distance_to(other: Point) -> f64:  # ❌ NOT ALLOWED
+    routine distance_to(you: Point) -> f64:  # ❌ NOT ALLOWED
         # ...
 ```
 
@@ -321,6 +321,7 @@ let r = create_rect(width: 100, height: 50, y: 10)
 Suflae supports varargs with specific rules:
 
 **Key Rules:**
+
 - Varargs parameter **MUST be FIRST** in the parameter list
 - Only **ONE varargs** parameter per routine
 - Varargs are **positional** (passed without names)
@@ -526,8 +527,8 @@ public routine Animal.__create__(name: Text, species: Text) -> Animal:
 Custom copy behavior:
 
 ```suflae
-routine Buffer.__copy__(other: Buffer) -> Buffer:
-    let new_buffer = Buffer.__create__(other.size)
+routine Buffer.__copy__(you: Buffer) -> Buffer:
+    let new_buffer = Buffer.__create__(you.size)
     # Copy data...
     return new_buffer
 ```
@@ -535,11 +536,11 @@ routine Buffer.__copy__(other: Buffer) -> Buffer:
 ### Operator Overloads
 
 ```suflae
-routine Point.__add__(other: Point) -> Point:
-    return Point(x: me.x + other.x, y: me.y + other.y)
+routine Point.__add__(you: Point) -> Point:
+    return Point(x: me.x + you.x, y: me.y + you.y)
 
-routine Point.__eq__(other: Point) -> bool:
-    return me.x == other.x and me.y == other.y
+routine Point.__eq__(you: Point) -> bool:
+    return me.x == you.x and me.y == you.y
 
 routine Point.__neg__() -> Point:
     return Point(x: -me.x, y: -me.y)

@@ -80,7 +80,7 @@ routine get_user!(id: u64) -> User {
 
 ---
 
-## Maybe<T> Pattern Matching
+## `Maybe<T>` Pattern Matching
 
 `Maybe<T>` (shorthand: `T?`) represents an optional value - either a value or `None`.
 
@@ -121,7 +121,7 @@ routine process(data: Data?) {
 
 ---
 
-## Result<T> Pattern Matching
+## `Result<T>` Pattern Matching
 
 `Result<T>` represents either a success value or an error (any type implementing `Crashable`).
 
@@ -160,7 +160,7 @@ when check_http_request(url) {
 
 ---
 
-## Lookup<T> Pattern Matching
+## `Lookup<T>` Pattern Matching
 
 `Lookup<T>` is a **three-way result** type that distinguishes between:
 
@@ -251,8 +251,8 @@ let msg: Message = get_message()
 # ✅ Type prefix can be omitted when variant type is known
 when msg {
     is TEXT content => process_text(content)      # No Message. prefix needed
-    is NUMBER value => process_number(value)       # No Message. prefix needed
-    is Quit => exit()                               # No Message. prefix needed
+    is NUMBER value => process_number(value)      # No Message. prefix needed
+    is Quit => exit()                             # No Message. prefix needed
 }
 
 # ✅ Type prefix can still be included for clarity

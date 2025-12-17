@@ -30,8 +30,8 @@ A `choice` is a simple enumeration of named states:
 
 ```razorforge
 choice FileAccess {
-    READ,
-    WRITE,
+    READ
+    WRITE
     READ_WRITE
 }
 
@@ -44,24 +44,84 @@ let mode = FileAccess.READ
 * Compile-time type safety.
 * Perfect for pattern matching with `when` expressions.
 
-## Available Methods and Operators
+## User-Defined Methods on Choices
 
-| Method / Operator | Type            | Description                                                                                                                |
-|-------------------|-----------------|----------------------------------------------------------------------------------------------------------------------------|
-| `==`, `!=`        | Operator        | Checks for equality between two cases.                                                                                     |
-| `is`, `isnot`     | Operator        | Type check - verifies if a value is of a specific choice type.                                                             |
-| `to_text()`       | Instance Method | Returns the name of the case as a string (e.g., `"READ"`).                                                                 |
-| `hash()`          | Instance Method | Provides a hash value, making choice usable as a dictionary key.                                                           |
-| `to_integer()`    | Instance Method | Returns the zero-based integer value of the case (e.g., `READ -> 0`).                                                      |
-| `all_cases()`     | Common Method   | Returns a list of all possible cases of the choice, allowing for iteration.                                                |
-| `from_text(Text)` | Common Method   | Parses a string into a choice case (e.g., `"READ" -> FileAccess.READ`). Returns `None` if the string doesn't match a case. |
+**Choices CAN have methods!** You can add custom behavior to choice types using extension methods:
+
+```razorforge
+choice Direction {
+    NORTH
+    SOUTH
+    EAST
+    WEST
+}
+
+# Add user-defined methods
+routine Direction.opposite(me: Direction) -> Direction {
+    when me {
+        is NORTH => SOUTH
+        is SOUTH => NORTH
+        is EAST => WEST
+        is WEST => EAST
+    }
+}
+
+routine Direction.turn_right(me: Direction) -> Direction {
+    when me {
+        is NORTH => EAST
+        is EAST => SOUTH
+        is SOUTH => WEST
+        is WEST => NORTH
+    }
+}
+
+# Usage:
+let dir = Direction.NORTH
+let opposite = dir.opposite()      # SOUTH
+let right = dir.turn_right()       # EAST
+```
+
+**Why this works:**
+
+- ✅ Choices have a **stable structure** (fixed set of cases, no payloads)
+- ✅ Methods can safely switch on `me` to provide functionality
+- ✅ Like Java enums - very useful pattern
+
+**Why variants CANNOT have methods:**
+
+- ❌ Variants are **local-only boxes** for immediate unpacking
+- ❌ Variant structure is **unstable** (different payloads per case)
+- ❌ The **payload** has the methods you need, not the variant
+- ✅ Variants force pattern matching (good practice!)
+
+## Compiler-Generated Methods and Operators
+
+All choices automatically get these built-in methods:
+
+| Method Signature                                             | Type     | Description                                                                                 |
+|--------------------------------------------------------------|----------|---------------------------------------------------------------------------------------------|
+| `ChoiceType.__eq__(you: Me)`                                 | Operator | Equality operator `==` - compares two choice values                                         |
+| `ChoiceType.__ne__(you: Me)`                                 | Operator | Inequality operator `!=` - checks if two choice values differ                               |
+| `is`, `isnot`                                                | Operator | Type check - verifies if a value is of a specific choice type                               |
+| `to_text(me: ChoiceType) -> Text`                            | Instance | Returns the name of the case as a string (e.g., `"READ"`)                                   |
+| `ChoiceType.hash() -> s64`                                   | Instance | Provides a hash value, making choice usable as a dictionary key                             |
+| `ChoiceType.s32() -> s32`                                    | Instance | Returns the zero-based integer value (e.g., `READ -> 0`, `WRITE -> 1`)                      |
+| `ChoiceType.__create__!(from: Text<letter32>) -> ChoiceType` | Instance | Parses a string into a choice case (e.g., `"READ" -> FileAccess.READ`). Crashes if invalid. |
+| `all_cases() -> List<ChoiceType>`                            | Common   | Returns a list of all possible cases, allowing iteration                                    |
+
+**Note:**
+
+- Operator overloads use `__eq__`, `__ne__` syntax
+- `__create__` replaces the older `from_text()` pattern
+- All instance methods receive `me` as the first parameter
+- Common methods are called on the type itself (e.g., `FileAccess.__create__("READ")` or `FileAccess.all_cases()`)
 
 ## Example Usage
 
 ```razorforge
 choice FileAccess {
-    READ,
-    WRITE,
+    READ
+    WRITE
     READ_WRITE
 }
 
@@ -73,8 +133,11 @@ show(mode.to_integer())   # Output: 1
 show(mode.hash())         # Output: (some hash value)
 
 # Using common methods
-let parsed = FileAccess.from_text("READ")
-show(parsed)  # Output: FileAccess.READ
+let parsed = FileAccess.__create__("READ")
+when parsed {
+    is None => show("Invalid")
+    else access => show(access)  # Output: FileAccess.READ
+}
 
 # Iterating all cases
 for access_mode in FileAccess.all_cases {
@@ -91,36 +154,36 @@ show(mode != READ)       # Output: true
 
 ```razorforge
 choice FileAccess {
-    READ,
-    WRITE,
+    READ
+    WRITE
     READ_WRITE
 }
 
 choice FileStatus {
-    OPEN,
-    CLOSED,
+    OPEN
+    CLOSED
     ERROR
 }
 
 entity File {
-    var path: Text,
-    var access: FileAccess,
+    var path: Text
+    var access: FileAccess
     var status: FileStatus
 }
 
 routine File.can_read() -> bool {
-        when me.access {
-            is READ => return me.status == OPEN,
-            is READ_WRITE => return me.status == OPEN,
-            is WRITE => return false
-        }
+    when me.access {
+        is READ => return me.status == OPEN
+        is READ_WRITE => return me.status == OPEN
+        is WRITE => return false
+    }
+}
 
-    routine can_write() -> bool {
-        when me.access {
-            is WRITE => return me.status == OPEN,
-            is READ_WRITE => return me.status == OPEN,
-            is READ => return false
-        }
+routine File.can_write() -> bool {
+    when me.access {
+        is WRITE => return me.status == OPEN
+        is READ_WRITE => return me.status == OPEN
+        is READ => return false
     }
 }
 
@@ -135,7 +198,7 @@ routine start() {
     show(file.can_write())  # Output: true
 
     # Choices as dictionary keys
-    let access_descriptions: Dict<FileAccess, ValueText<64>> = {}
+    let access_descriptions: Dict<FileAccess, ValueText<letter32, 64>> = {}
     access_descriptions[READ] = "Read only"
     access_descriptions[WRITE] = "Write only"
     access_descriptions[READ_WRITE] = "Read and write"
@@ -150,17 +213,17 @@ Choices work seamlessly with `when` expressions for exhaustive pattern matching:
 
 ```razorforge
 choice NetworkState {
-    CONNECTING,
-    CONNECTED,
-    DISCONNECTED,
+    CONNECTING
+    CONNECTED
+    DISCONNECTED
     ERROR
 }
 
-routine handle_network_state(state: NetworkState) {
-    when state {
-        is CONNECTING => show("Connecting..."),
-        is CONNECTED => show("Connected!"),
-        is DISCONNECTED => show("Disconnected"),
+routine NetworkState.handle_network_state() {
+    when me {
+        is CONNECTING => show("Connecting...")
+        is CONNECTED => show("Connected!")
+        is DISCONNECTED => show("Disconnected")
         is ERROR => show("Network error occurred")
     }
     # Compiler ensures all cases are handled
@@ -169,21 +232,21 @@ routine handle_network_state(state: NetworkState) {
 
 ## Parsing from Strings
 
-The `from_text()` method allows parsing strings into choices:
+The `__create__` common method allows parsing strings into choices:
 
 ```razorforge
 choice LogLevel {
-    DEBUG,
-    INFO,
-    WARNING,
+    DEBUG
+    INFO
+    WARNING
     ERROR
 }
 
-routine parse_log_level(input: Text) -> LogLevel {
-    let maybe_level = LogLevel.from_text(input)
+routine parse_log_level(input: Text<letter32>) -> LogLevel {
+    let maybe_level = LogLevel.__create__(input)
     when maybe_level {
-        None => return LogLevel.INFO,  # Default
-        level => return level
+        is None => return LogLevel.INFO  # Default
+        else level => return level
     }
 }
 
@@ -199,9 +262,9 @@ Use `all_cases` to iterate through all possible values:
 
 ```razorforge
 choice Priority {
-    LOW,
-    MEDIUM,
-    HIGH,
+    LOW
+    MEDIUM
+    HIGH
     CRITICAL
 }
 
@@ -220,8 +283,77 @@ routine print_all_priorities() {
 #   3: CRITICAL
 ```
 
+## Additional Examples
+
+### Choice Methods for State Management
+
+```razorforge
+choice LogLevel {
+    DEBUG
+    INFO
+    WARN
+    ERROR
+}
+
+# User-defined methods
+routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> bool {
+    return me.to_integer() >= threshold.to_integer()
+}
+
+routine LogLevel.color_code(me: LogLevel) -> Text<letter32> {
+    when me {
+        is DEBUG => "gray"
+        is INFO => "blue"
+        is WARN => "yellow"
+        is ERROR => "red"
+    }
+}
+
+# Usage
+let current_level = LogLevel.WARN
+let threshold = LogLevel.INFO
+
+if current_level.should_log(threshold) {
+    show(f"[{current_level.to_text()}] Message")  # Colored based on level
+}
+```
+
+### Choice Operators
+
+```razorforge
+choice HttpStatus {
+    OK
+    NOT_FOUND
+    SERVER_ERROR
+}
+
+# User-defined comparison methods
+routine HttpStatus.is_success(me: HttpStatus) -> bool {
+    return me == OK
+}
+
+routine HttpStatus.is_error(me: HttpStatus) -> bool {
+    return me != OK
+}
+
+routine HttpStatus.to_code(me: HttpStatus) -> s32 {
+    when me {
+        is OK => 200
+        is NOT_FOUND => 404
+        is SERVER_ERROR => 500
+    }
+}
+
+# Usage
+let status = HttpStatus.NOT_FOUND
+if status.is_error() {
+    show(f"HTTP {status.to_code()}: {status.to_text()}")
+}
+```
+
 ## See Also
 
-- [RazorForge Variants](RazorForge-Variants.md)—Tagged unions with data payloads
+- [RazorForge Variants](RazorForge-Variants.md)—Tagged unions with data payloads (NO methods allowed!)
 - [RazorForge Records](RazorForge-Records.md)—Value types with custom data
 - [RazorForge Data Types](RazorForge-Data-Types.md)—Overview of the type system
+- [RazorForge Operator Overloading](RazorForge-Operator-Overloading.md)—How `__eq__`, `__ne__` work

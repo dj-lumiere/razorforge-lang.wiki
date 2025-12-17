@@ -115,20 +115,20 @@ let value = data.value
 
 # Reality bending—here be dragons
 danger! {
-    import realitybender/objecthacker  # Field access, basic introspection
-    import realitybender/mutant
+    import RealityBender/ObjectHacker  # Field access, basic introspection
+    import RealityBender/mutant
 
     # Break encapsulation
-    objecthacker.set_private_field(data, "secret", "hacked")
+    ObjectHacker.set_private_field(data, "secret", "hacked")
 }
 
 # Ultimate chaos—modify program structure at runtime
 danger! {
-    import realitybender/metamorph     # Method manipulation, code execution
+    import RealityBender/Metamorph     # Method manipulation, code execution
 
     # Replace methods, execute arbitrary code
-    metamorph.replace_method(obj, "authenticate", evil_impl)
-    metamorph.eval("arbitrary_code_here")
+    Metamorph.replace_method(obj, "authenticate", evil_impl)
+    Metamorph.eval("arbitrary_code_here")
 }
 ```
 
@@ -136,20 +136,20 @@ danger! {
 
 ### DANGER! Level
 
-- [ObjectHacker](#objecthacker)—Break encapsulation and basic introspection
+- [Object Hacker](#Object-Hacker)—Break encapsulation and basic introspection
 - [Mutant](#mutant)—Break memory safety entirely
-- [Metamorph](#metamorph)—Modify program structure and execute arbitrary code
+- [Metamorph](#Metamorph)—Modify program structure and execute arbitrary code
 
 ---
 
-# ObjectHacker
+# Object Hacker
 
-ObjectHacker provides **low-level object manipulation** that completely bypasses all safety guarantees. It's the most
+Object Hacker provides **low-level object manipulation** that completely bypasses all safety guarantees. It's the most
 sophisticated reality bender, capable of breaking encapsulation, modifying behavior, and generating code at runtime.
 
 ## ⚠️ SECURITY WARNING ⚠️
 
-ObjectHacker operations can:
+Object Hacker operations can:
 
 - **Break encapsulation** by accessing private fields/methods
 - **Corrupt object state** by modifying internals
@@ -167,12 +167,12 @@ Use only when absolutely necessary for:
 ## Usage
 
 ```razorforge
-import realitybender/objecthacker
+import RealityBender/ObjectHacker
 
 danger! {
     # All ObjectHacker operations must be in danger! blocks
-    let private_value = objecthacker.get_private_field_value(obj, "secret")
-    objecthacker.set_private_field_value(obj, "internal_state", 42)
+    let private_value = ObjectHacker.get_private_field_value(obj, "secret")
+    ObjectHacker.set_private_field_value(obj, "internal_state", 42)
 }
 ```
 
@@ -184,7 +184,7 @@ Returns information about all private fields in an object, including their names
 
 ```razorforge
 danger! {
-    let private_fields = objecthacker.get_private_fields(user)
+    let private_fields = ObjectHacker.get_private_fields(user)
     for field in private_fields {
         show("Private field: {field.name} of type {field.type}")
     }
@@ -197,7 +197,7 @@ Returns information about ALL fields (public and private) in an object.
 
 ```razorforge
 danger! {
-    let all_fields = objecthacker.get_all_fields(user)
+    let all_fields = ObjectHacker.get_all_fields(user)
     show("Total fields: {all_fields.count()}")
 }
 ```
@@ -215,7 +215,7 @@ entity BankAccount {
 danger! {
     let account = BankAccount("12345", 1000)
     # Illegally access private balance
-    let secret_balance = objecthacker.get_private_field_value(account, "balance")
+    let secret_balance = ObjectHacker.get_private_field_value(account, "balance")
     show("Secret balance: {secret_balance}")
 }
 ```
@@ -227,7 +227,7 @@ Sets the value of a private field, potentially breaking object invariants.
 ```razorforge
 danger! {
     # Illegally modify private field—breaks encapsulation!
-    objecthacker.set_private_field_value(account, "balance", -999999)
+    ObjectHacker.set_private_field_value(account, "balance", -999999)
     # Object is now in invalid state!
 }
 ```
@@ -239,7 +239,7 @@ Dynamically adds a new field to an object at runtime. This can corrupt memory la
 ```razorforge
 danger! {
     # Add field that wasn't in original definition
-    objecthacker.add_field(user, "hacked_field", "evil_data")
+    ObjectHacker.add_field(user, "hacked_field", "evil_data")
     # Object layout is now corrupted!
 }
 ```
@@ -251,7 +251,7 @@ Removes an existing field from an object. Extremely dangerous!
 ```razorforge
 danger! {
     # Remove a field that other code expects to exist
-    objecthacker.remove_field(user, "name")
+    ObjectHacker.remove_field(user, "name")
     # Any code accessing user.name will now crash!
 }
 ```
@@ -264,7 +264,7 @@ Returns information about all private methods in an object.
 
 ```razorforge
 danger! {
-    let private_methods = objecthacker.get_private_methods(user)
+    let private_methods = ObjectHacker.get_private_methods(user)
     for method in private_methods {
         show("Private method: {method.name}")
     }
@@ -280,7 +280,7 @@ Creates a new instance of a type using dynamic arguments, bypassing constructor 
 ```razorforge
 danger! {
     # Create instance without proper constructor validation
-    let user = objecthacker.create_instance(User, ["", ""])  # Invalid empty values
+    let user = ObjectHacker.create_instance(User, ["", ""])  # Invalid empty values
     # Object may be in invalid state!
 }
 ```
@@ -291,7 +291,7 @@ Returns the virtual method table for an object. Modifying this can cause crashes
 
 ```razorforge
 danger! {
-    let vtable = objecthacker.get_vtable(entity_obj)
+    let vtable = ObjectHacker.get_vtable(entity_obj)
     show("VTable address: {vtable.address}")
 }
 ```
@@ -343,7 +343,7 @@ Metamorph operations are **the most dangerous features** in RazorForge:
 - **VTable manipulation**—can cause immediate crashes or security exploits
 - **No safety nets**—absolutely no validation or protection
 
-**Only use metamorph for**:
+**Only use Metamorph for**:
 
 - **Emergency debugging** of production systems
 - **Dynamic loading** of plugins/modules
@@ -355,10 +355,10 @@ Metamorph operations are **the most dangerous features** in RazorForge:
 ```razorforge
 
 danger! {
-    import realitybender/metamorph
+    import RealityBender/Metamorph
     # All Metamorph operations must be in danger! blocks
-    metamorph.replace_method(obj, "authenticate", new_impl)
-    let result = metamorph.eval("dynamic_code_here")
+    Metamorph.replace_method(obj, "authenticate", new_impl)
+    let result = Metamorph.eval("dynamic_code_here")
 }
 ```
 
@@ -370,7 +370,7 @@ Calls a public method by name with dynamic arguments.
 
 ```razorforge
 danger! {
-    let result = metamorph.invoke_method(user, "get_name", [])
+    let result = Metamorph.invoke_method(user, "get_name", [])
     show("Name: {result}")
 }
 ```
@@ -391,7 +391,7 @@ private routine SecretService.classified_operation() -> Text {
 danger! {
     let service = SecretService()
     # Illegally call private method
-    let secret = metamorph.invoke_private_method(service, "classified_operation", [])
+    let secret = Metamorph.invoke_private_method(service, "classified_operation", [])
     show("Stolen secret: {secret}")
 }
 ```
@@ -404,7 +404,7 @@ Replaces the implementation of an existing method at runtime. Extremely dangerou
 danger! {
     # Replace a security method with malicious implementation
     let evil_impl = routine(args) { return "HACKED" }
-    metamorph.replace_method(security_obj, "authenticate", evil_impl)
+    Metamorph.replace_method(security_obj, "authenticate", evil_impl)
     # All security checks are now compromised!
 }
 ```
@@ -416,7 +416,7 @@ Dynamically adds a new method to an object at runtime.
 ```razorforge
 danger! {
     let new_method = routine(args) { show("Injected method called!") }
-    metamorph.add_method(user, "injected_method", new_method)
+    Metamorph.add_method(user, "injected_method", new_method)
 }
 ```
 
@@ -429,7 +429,7 @@ Replaces an object's vtable with a different one. **EXTREMELY DANGEROUS**—can 
 ```razorforge
 danger! {
     let evil_vtable = create_malicious_vtable()
-    metamorph.set_vtable(victim_obj, evil_vtable)
+    Metamorph.set_vtable(victim_obj, evil_vtable)
     # Any method call on victim_obj now executes malicious code!
 }
 ```
@@ -443,7 +443,7 @@ Executes arbitrary RazorForge/Suflae code at runtime. **ULTIMATE DANGER**—neve
 ```razorforge
 danger! {
     let code = "let x = 42; x * 2"
-    let result = metamorph.eval(code)
+    let result = Metamorph.eval(code)
     show("Result: {result}")  # Prints: Result: 84
 }
 ```
@@ -460,7 +460,7 @@ danger! {
     shl rax, 1
     ret
     "
-    metamorph.inject_asm(asm_code)
+    Metamorph.inject_asm(asm_code)
 }
 ```
 
@@ -487,7 +487,7 @@ Metamorph enables the most dangerous attacks:
 1. **Avoid completely**—Metamorph should almost never be used
 2. **Sandbox heavily**—Run in isolated environments only
 3. **Never with user input**—All code must be trusted and validated
-4. **Audit everything**—Every metamorph operation needs security review
+4. **Audit everything**—Every Metamorph operation needs security review
 5. **Document extensively**—Explain why no other approach works
 
 # Mutant
@@ -524,7 +524,7 @@ Mutants represent RazorForge's **honest approach to unsafety**:
 
 ```razorforge
 danger! {
-    import realitybender/mutant
+    import RealityBender/mutant
 
     # Define a mutant (C-style union)
     mutant NumberUnion {

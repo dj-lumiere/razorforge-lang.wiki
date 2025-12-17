@@ -125,26 +125,26 @@ Each case can hold any **storable type**:
 ```razorforge
 # ✅ Valid - records, residents, entities, handles, None
 variant Message {
-    Text(content: Text)                    # Entity - OK
-    Image(data: ImageData)                 # Resident - OK
-    Location(coords: Point)                # Record - OK
-    SharedBuffer(buf: Retained<Buffer>)    # Handle (RC) - OK
-    WeakRef(ref: Tracked<Retained<Node>>)  # Handle (Weak) - OK
-    ThreadSafe(data: Shared<Data, Mutex>)  # Handle (Arc) - OK
-    Empty                                  # No data - OK
+    TEXT(content: Text)                    # Entity - OK
+    IMAGE(data: ImageData)                 # Resident - OK
+    LOCATION(coords: Point)                # Record - OK
+    SHARED_BUFFER(buf: Retained<Buffer>)   # Handle (RC) - OK
+    WEAK_REF(ref: Tracked<Retained<Node>>) # Handle (Weak) - OK
+    THREAD_SAFE(data: Shared<Data, Mutex>) # Handle (Arc) - OK
+    EMPTY                                  # No data - OK
 }
 
 # ❌ Invalid - cannot hold variants (no nesting)
 variant Nested {
-    Option(value: Maybe<s32>)        # ERROR: Cannot hold variant
-    Result(value: Result<Text>)      # ERROR: Cannot hold variant
+    OPTION(value: Maybe<s32>)        # ERROR: Cannot hold variant
+    RESULT(value: Result<Text>)      # ERROR: Cannot hold variant
 }
 
 # ❌ Invalid - cannot hold tokens (temporary access only)
 variant BadState {
-    Processing(data: Hijacked<List>) # ERROR: Cannot hold token
-    Reading(view: Viewed<Buffer>)    # ERROR: Cannot hold token
-    Locked(access: Seized<Data>)     # ERROR: Cannot hold token
+    PROCESSING(data: Hijacked<List>) # ERROR: Cannot hold token
+    READING(view: Viewed<Buffer>)    # ERROR: Cannot hold token
+    LOCKED(access: Seized<Data>)     # ERROR: Cannot hold token
 }
 ```
 
@@ -303,11 +303,11 @@ Variants exist solely for exhaustive pattern matching:
 
 ```razorforge
 record FileData {
-    content: ValueText<1024>
+    content: ValueText<letter32, 1024>
 }
 
 record ErrorDetails {
-    reason: ValueText<256>
+    reason: ValueText<letter32, 256>
 }
 
 variant FileResult {
@@ -380,17 +380,13 @@ choice GameMode {
 }
 
 routine update_game(state: Retained<GameState>) {
-    hijacking state as s {
-        when s.current_mode {
-            is MENU => {
-                s.current_mode = PLAYING
-                s.score = 0
-            }
-            is PLAYING => {
-                s.score += 10
-            }
-            else => pass
+    when s.current_mode {
+        is MENU => {
+            s.current_mode = PLAYING
+            s.score = 0
         }
+        is PLAYING => s.score += 10
+        else => pass
     }
 }
 ```
@@ -428,14 +424,15 @@ routine update_game(state: Retained<GameState>) {
 
 ## Available Methods and Operators
 
-**Variants have ABSOLUTELY NO methods or operators:**
+**Variants have ABSOLUTELY NO methods, only pattern matching operators:**
 
 - ❌ No `==`, `!=` operators
 - ❌ No `to_text()`, `to_debug()` methods
 - ❌ No `hash()` method
 - ❌ No comparison operators
 - ❌ No arithmetic operators
-- ✅ **ONLY pattern matching with `when`**
+- ✅ `is`, `isnot` - Type checking and pattern matching (built-in operators)
+- ✅ **Pattern matching with `when` and `if is`**
 
 ```razorforge
 variant Message {
@@ -445,27 +442,65 @@ variant Message {
 
 let msg = Message.Text("hello")
 
-# ❌ COMPILE ERROR - No operators on variants
+# ❌ COMPILE ERROR - No value comparison operators or methods
 # if msg == another_msg { }      # ERROR: No == operator
 # show(msg.to_text())             # ERROR: No to_text() method
 # let h = msg.hash()              # ERROR: No hash() method
 
-# ✅ CORRECT - Use pattern matching ONLY
+# ✅ CORRECT - Use pattern matching with `is` operator
 when msg {
     is Text(content) => show(content)
     is Number(value) => show(f"{value}")
 }
+
+# ✅ CORRECT - Type checking with `is`
+if msg is Text(content) {
+    show(f"Text message: {content}")
+}
+
+# ✅ CORRECT - Type checking with `isnot`
+if msg isnot Number {
+    show("Not a number")
+}
 ```
 
-**Why no methods?**
+**Why no methods? And can I add my own methods?**
 
-Variants are **unpacking tools**, not data objects. You're supposed to immediately extract the payload and work with that. The payload has all the methods you need.
+❌ **NO! Variants CANNOT have user-defined methods** (unlike `choice`).
+
+Variants are **unpacking tools**, not data objects. You're supposed to immediately extract the payload and work with
+that. The payload has all the methods you need.
+
+**Choice vs Variant:**
+
+| Type      | Can Have Methods? | Why?                                                             |
+|-----------|-------------------|------------------------------------------------------------------|
+| `choice`  | ✅ YES             | Stable structure (fixed set of cases, no payloads)               |
+| `variant` | ❌ NO              | Unstable structure (different payloads per case, local-only box) |
 
 ```razorforge
+# ✅ Choice CAN have user-defined methods
+choice Direction { NORTH, SOUTH, EAST, WEST }
+
+routine Direction.opposite(me: Direction) -> Direction {
+    when me {
+        is NORTH => SOUTH
+        is SOUTH => NORTH
+        is EAST => WEST
+        is WEST => EAST
+    }
+}
+let dir = Direction.NORTH
+show(dir.opposite())  # SOUTH - works!
+
+# ❌ Variant CANNOT have user-defined methods
 variant Result {
     SUCCESS(data: Text)
     ERROR(msg: Text)
 }
+
+# This would be a COMPILE ERROR:
+# routine Result.is_success(me: Result) -> bool { ... }  # ERROR!
 
 let result = Result.SUCCESS("done")
 

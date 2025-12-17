@@ -176,17 +176,15 @@ hijacking list as h {
     h.remove(0)
 }
 
-# RW for Retained (supports scoped syntax)
+# RW for Retained (direct access)
 let retained = list.retain()
-hijacking retained as h {
-    for item in h {
-        item.increment()  # ✅ Can mutate elements
-    }
-    # h.push(x)  # ❌ BANNED during iteration
+for item in retained {
+    item.increment()  # ✅ Can mutate elements
 }
+# retained.push(x)  # ❌ BANNED during iteration - structure is locked
 
-# Migratable operations on Retained via direct access or outside iteration
-retained.push(x)   # ✅ OK - direct field access on Retained<List<T>>
+# Migratable operations on Retained allowed outside iteration
+retained.push(x)   # ✅ OK - direct access on Retained<List<T>>
 retained.pop()
 retained.remove(0)
 
@@ -205,21 +203,18 @@ for item in list.consume() {
 | `Hijacked<List<T>>`  | RW (iterating) / RWM (not iterating) | `Hijacked<T>` | ❌ During iteration / ✅ Outside iteration |
 | `List<T>` (.consume) | RWM                                  | `T` (owned)   | ✅ Consuming - empties list               |
 
-**Note:** `Retained<T>` supports the same access patterns as owned entities:
+**Note:** `Retained<T>` allows direct access (no scoped syntax needed):
 
 ```razorforge
 let retained = list.retain()
 
-# Direct field access (no tokens needed)
+# Direct field access
 retained.count  # ✅ Direct access to fields
 
-# Scoped iteration
-hijacking retained as h {
-    for item in h { ... }  # ✅ h is Hijacked<List<T>>
-}
-
-viewing retained as v {
-    for item in v { ... }  # ✅ v is Viewed<List<T>>
+# Direct iteration
+for item in retained {
+    show(item)         # ✅ Read access
+    item.increment()   # ✅ Mutate elements
 }
 ```
 

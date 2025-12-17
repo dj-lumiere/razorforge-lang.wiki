@@ -55,13 +55,13 @@ seizing counter as c {
 ```razorforge
 record Task {
     id: s32
-    data: ValueText<512>
+    data: ValueText<letter32, 512>
 }
 
 routine task_worker(receiver: ChannelReceiver<Task>) {
     loop {
         when receiver.receive() {
-            is None => break,
+            is None => break
             else task => {
                 show("Processing task {task.id}")
                 process(task)
@@ -108,7 +108,7 @@ seizing cache as c {
 
 seizing cache as c {
     when c.data.get("key") {
-        is None => show("Not found"),
+        is None => show("Not found")
         else value => show(value)
     }
 }
@@ -166,7 +166,7 @@ spawn(() => log_worker(logger2, "Thread 2"))
     - Hide `Shared` inside entity methods
     - Provide clean API without exposing locks
     - Example:
-    
+
     ```razorforge
     entity ThreadSafeCounter {
         var inner: Shared<Counter, Mutex>
@@ -226,7 +226,7 @@ when shared.check_seize() {
         let guard = err.into_inner()
         # Recover or propagate error
     }
-    else seized => { # Normal access }
+    else seized => { pass # Normal access }
 }
 ```
 

@@ -192,7 +192,7 @@ when shared.try_seize(timeout: 1000ms) {
     is None => {
         show("Lock unavailable")
         return
-    },
+    }
     else seized => {
         seized.value = 100
     }  # Lock released automatically

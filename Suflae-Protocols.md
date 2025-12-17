@@ -28,29 +28,31 @@ Think of a `protocol` as a **contract**:
 ```suflae
 # Define a protocol
 protocol Drawable:
-    routine draw() -> None
+    routine draw()
     routine bounds() -> Rectangle
 
 # Implement the protocol
-record Circle follows Drawable:
+entity Circle follows Drawable:
     center: Point
     radius: Decimal
 
-    routine draw() -> None:
-        # Drawing implementation
-        pass
+# Extension methods implementing protocol
+routine Circle.draw():
+    # Drawing implementation
+    pass
 
-    routine bounds() -> Rectangle:
-        # Calculate bounding box
-        pass
+routine Circle.bounds() -> Rectangle:
+    # Calculate bounding box
+    pass
 ```
 
 ## Key Rules
 
 * A `protocol` defines method signatures without implementation
+* Protocols **cannot have fields** - they only define method contracts
 * Types implement protocols using the `follows` keyword
 * A type can follow multiple protocols: `record Foo follows A, B, C:`
-* Protocols can require both instance methods and common methods
+* Protocols can require both instance methods and type-level methods
 * The compiler verifies all protocol methods are implemented
 * Protocols work with **user-defined types**: `record`, `entity`
 * **`choice` does NOT implement protocols** - it has compiler-provided built-in methods instead
@@ -66,37 +68,42 @@ protocol Describable:
     # Instance method - requires 'me'
     routine describe() -> Text
 
-record Person follows Describable:
+entity Person follows Describable:
     name: Text
     age: Integer
 
-    routine describe() -> Text:
-        return f"{me.name} is {me.age} years old"
+# Extension method
+routine Person.describe() -> Text:
+    return f"{me.name} is {me.age} years old"
 ```
 
-### Common Methods
+### Type-Level Methods
 
-Static methods associated with the type:
+Methods associated with the type itself (not instances):
 
 ```suflae
 protocol Parseable:
-    # Common method - no 'me', acts like static method
-    common routine parse(input: Text) -> Result<me>
+    # Type-level method - uses 'Me' as receiver
+    routine Me.__create__!(input: Text) -> Me
 
-record Point follows Parseable:
+entity Point follows Parseable:
     x: Decimal
     y: Decimal
 
-common routine Point.__create__!(input: Text) -> Point:
+# Extension method (type-level)
+routine Point.__create__!(input: Text) -> Point:
     # Parse "x,y" format
     let parts = input.split(",")
     unless parts.length() == 2:
         throw ParseError(message: "Invalid format")
 
-    return Point(
-        x: parts[0].Decimal()?,
-        y: parts[1].Decimal()?
-    )
+    unless parts[0].try_Decimal!() is Decimal dec0:
+        throw ParseError(message: "Invalid format")
+
+    unless parts[1].try_Decimal!() is Decimal dec1:
+        throw ParseError(message: "Invalid format")
+
+    return Point(x: dec0, y: dec1)
 ```
 
 ## Multiple Protocols
@@ -105,34 +112,35 @@ Types can implement multiple protocols:
 
 ```suflae
 protocol Drawable:
-    routine draw() -> None
+    routine draw()
 
 protocol Collidable:
-    routine collides_with(other: me) -> bool
+    routine collides_with(you: me) -> bool
     routine bounds() -> Rectangle
 
 protocol Updateable:
-    routine update(delta_time: Decimal) -> None
+    routine update(delta_time: Decimal)
 
 entity Sprite follows Drawable, Collidable, Updateable:
     var position: Point
     var texture: Texture
     var size: Point
 
-    routine draw() -> None:
-        # Render sprite
-        pass
+# Extension methods
+routine Sprite.draw():
+    # Render sprite
+    pass
 
-    routine collides_with(other: Sprite) -> bool:
-        # Collision detection
-        pass
+routine Sprite.collides_with(you: Sprite) -> bool:
+    # Collision detection
+    pass
 
-    routine bounds() -> Rectangle:
-        return Rectangle(me.position, me.size)
+routine Sprite.bounds() -> Rectangle:
+    return Rectangle(me.position, me.size)
 
-    routine update(delta_time: Decimal) -> None:
-        # Update logic
-        pass
+routine Sprite.update(delta_time: Decimal):
+    # Update logic
+    pass
 ```
 
 ## Generic Constraints
@@ -141,26 +149,37 @@ Protocols are commonly used to constrain generic type parameters:
 
 ```suflae
 protocol Comparable:
-    routine compare_to(other: me) -> Integer
+    @readonly
+    routine Me.__cmp__(you: Me) -> ComparisonSign
+
+choice ComparisonSign:
+    LEFT_SMALL   # me < you
+    EQUAL        # me == you
+    RIGHT_SMALL  # me > you
 
 # Generic function constrained by protocol
-routine find_max<T follows Comparable>(items: List<T>) -> T?:
+routine get_max!<T follows Comparable>(items: List<T>) -> T:
     unless items.length() > 0:
         absent
 
     var max = items[0]
     for item in items:
-        if item.compare_to(max) > 0:
+        if item > max:  # Uses compiler-generated __gt__ from __cmp__
             max = item
 
     return max
 
 # Usage
-record Score follows Comparable:
+entity Score follows Comparable:
     value: Integer
 
-    routine compare_to(other: Score) -> Integer:
-        return me.value - other.value
+@readonly
+routine Score.__cmp__(you: Score) -> ComparisonSign:
+    if me.value < you.value:
+        return LEFT_SMALL
+    if me.value > you.value:
+        return RIGHT_SMALL
+    return EQUAL
 
 let scores = List<Score>()
 scores.append(Score(value: 100))
@@ -180,40 +199,52 @@ For types that can be hashed (used as dictionary keys):
 protocol Hashable:
     routine hash() -> Integer
 
-# Records automatically implement Hashable if all fields are hashable
-record Point:
+# Entities automatically implement Hashable if all fields are hashable
+entity Point:
     x: Integer
     y: Integer
 # Point is automatically Hashable (Integer is hashable)
 
 # Manual implementation
-record CustomKey follows Hashable:
+entity CustomKey follows Hashable:
     id: Text
 
-    routine hash() -> Integer:
-        return me.id.hash()
+# Extension method
+routine CustomKey.hash() -> Integer:
+    return me.id.hash()
 ```
 
 ### Comparable
 
-For types that can be ordered:
+For types that can be ordered using three-way comparison:
 
 ```suflae
 protocol Comparable:
-    routine compare_to(other: me) -> Integer
-    # Returns: negative if less, 0 if equal, positive if greater
+    @readonly
+    routine Me.__cmp__(you: Me) -> ComparisonSign
+    # Returns: LEFT_SMALL if me < you, EQUAL if equal, RIGHT_SMALL if me > you
 
-record Version follows Comparable:
+choice ComparisonSign:
+    LEFT_SMALL
+    EQUAL
+    RIGHT_SMALL
+
+entity Version follows Comparable:
     major: Integer
     minor: Integer
     patch: Integer
 
-    routine compare_to(other: Version) -> Integer:
-        if me.major != other.major:
-            return me.major - other.major
-        if me.minor != other.minor:
-            return me.minor - other.minor
-        return me.patch - other.patch
+@readonly
+routine Version.__cmp__(you: Version) -> ComparisonSign:
+    if me.major != you.major:
+        return if me.major < you.major then LEFT_SMALL else RIGHT_SMALL
+    if me.minor != you.minor:
+        return if me.minor < you.minor then LEFT_SMALL else RIGHT_SMALL
+    if me.patch < you.patch:
+        return LEFT_SMALL
+    if me.patch > you.patch:
+        return RIGHT_SMALL
+    return EQUAL
 ```
 
 ### Crashable
@@ -223,24 +254,18 @@ For custom error types (see [Suflae Error Handling](Suflae-Error-Handling.md)):
 ```suflae
 # From stdlib/errors/Crashable.rf
 protocol Crashable:
-    # Required fields (compiler enforces these exist)
-    message_handle: MessageHandle
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
+    @readonly
+    routine Me.message() -> Text
 
-    # Required routine
-    routine crash_message() -> Text
-
-record ValidationError follows Crashable:
+# Custom error type
+entity ValidationError follows Crashable:
     field_name: Text
     reason: Text
 
-    routine crash_message() -> Text:
-        return f"Validation failed for {me.field_name}: {me.reason}"
+# Extension method implementing protocol
+@readonly
+routine ValidationError.message() -> Text:
+    return f"Validation failed for {me.field_name}: {me.reason}"
 
 routine validate_email!(email: Text) -> Text:
     unless email.contains("@"):
@@ -248,6 +273,7 @@ routine validate_email!(email: Text) -> Text:
             field_name: "email",
             reason: "Missing @ symbol"
         )
+        # Compiler at 'throw' generates stack trace + debug info
     return email
 ```
 
@@ -262,25 +288,27 @@ protocol Displayable:
 
 # Most types automatically implement Displayable
 # Custom implementation:
-record User follows Displayable:
+entity User follows Displayable:
     id: Integer
     name: Text
     email: Text
 
-    routine to_text() -> Text:
-        return f"{me.name} ({me.email})"
+# Extension methods implementing protocol
+routine User.to_text() -> Text:
+    return f"{me.name} ({me.email})"
 
-    routine to_debug() -> Text:
-        return f"User(id: {me.id}, name: \"{me.name}\", email: \"{me.email}\")"
+routine User.to_debug() -> Text:
+    return f"User(id: {me.id}, name: \"{me.name}\", email: \"{me.email}\")"
 ```
 
 #### Default Field Visibility in to_text() and to_debug()
 
-When types don't provide custom implementations, the compiler generates default `to_text()` and `to_debug()` implementations with **different field visibility**:
+When types don't provide custom implementations, the compiler generates default `to_text()` and `to_debug()`
+implementations with **different field visibility**:
 
-| Method | Includes Fields | Purpose |
-|--------|-----------------|---------|
-| `to_text()` | `public`, `internal`, `family` | User-facing display |
+| Method       | Includes Fields                           | Purpose               |
+|--------------|-------------------------------------------|-----------------------|
+| `to_text()`  | `public`, `internal`, `family`            | User-facing display   |
 | `to_debug()` | `public`, `internal`, `family`, `private` | Debugging/diagnostics |
 
 **Output Format:** Both use constructor syntax: `TypeName(field: value, ...)`
@@ -333,18 +361,19 @@ protocol DetailedPrintable follows Printable:
     routine to_json() -> Text
     # Also requires to_text() from Printable
 
-record Article follows DetailedPrintable:
+entity Article follows DetailedPrintable:
     title: Text
     content: Text
 
-    routine to_text() -> Text:
-        return me.title
+# Extension methods implementing protocol
+routine Article.to_text() -> Text:
+    return me.title
 
-    routine to_debug() -> Text:
-        return f"Article(title: \"{me.title}\", content_length: {me.content.length()})"
+routine Article.to_debug() -> Text:
+    return f"Article(title: \"{me.title}\", content_length: {me.content.length()})"
 
-    routine to_json() -> Text:
-        return f"{{\"title\": \"{me.title}\", \"content\": \"{me.content}\"}}"
+routine Article.to_json() -> Text:
+    return f"{{\"title\": \"{me.title}\", \"content\": \"{me.content}\"}}"
 ```
 
 ## Protocols with Error Handling
@@ -353,14 +382,14 @@ Protocols integrate seamlessly with `Result<T>` for error handling:
 
 ```suflae
 protocol Serializable:
-    common routine check_deserialize(data: Text) -> Result<me>
-    routine check_serialize() -> Result<Text>
+    routine Text.deserialize!() -> Me
+    routine Me.serialize() -> Text
 
-record Config follows Serializable:
+entity Config follows Serializable:
     host: Text
     port: Integer
 
-common routine Text.deserialize!() -> Config:
+routine Text.deserialize!() -> Config:
     # Parse JSON-like format
     let parts = me.split(",")
     unless parts.length() == 2:
@@ -391,7 +420,7 @@ Protocols work with all Suflae types:
 protocol Transformable:
     routine scale(factor: Decimal) -> me
 
-record Point follows Transformable:
+entity Point follows Transformable:
     x: Decimal
     y: Decimal
 
@@ -410,10 +439,11 @@ entity Document follows Saveable:
     var path: Text
     var content: Text
 
-routine save():
+# Extension methods implementing protocol
+routine Document.save():
     write_file(me.path, me.content)
 
-routine load():
+routine Document.load():
     let content = check_read_file(me.path)?
     me.content = content
 ```
@@ -422,7 +452,7 @@ routine load():
 
 ```suflae
 protocol MessageProcessor:
-    routine process_message(msg: Text) -> None
+    routine process_message(msg: Text)
 
 shared entity MessageHandler follows MessageProcessor:
     message_count: Integer
@@ -430,7 +460,7 @@ shared entity MessageHandler follows MessageProcessor:
 public routine MessageHandler.__create__():
     me.message_count = 0
 
-public routine MessageHandler.process_message(msg: Text) -> None:
+public routine MessageHandler.process_message(msg: Text):
     me.message_count += 1
     show(f"Processing message {me.message_count}: {msg}")
 
@@ -485,7 +515,7 @@ Protocols work seamlessly with Suflae's automatic message passing:
 
 ```suflae
 protocol TaskQueue:
-    routine enqueue(task: Task) -> None
+    routine enqueue(task: Task)
     routine dequeue() -> Task?
     routine size() -> Integer
 
@@ -495,7 +525,7 @@ shared entity WorkQueue follows TaskQueue:
 public routine WorkQueue.__create__():
     me.tasks = List<Task>()
 
-public routine WorkQueue.enqueue(task: Task) -> None:
+public routine WorkQueue.enqueue(task: Task):
     me.tasks.append(task)
 
 public routine WorkQueue.dequeue() -> Task?:

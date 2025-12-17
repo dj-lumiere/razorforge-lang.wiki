@@ -119,15 +119,15 @@ Each case can hold any **storable type**:
 ```suflae
 # ✅ Valid - records, entities, handles, None
 variant Message:
-    Text(content: Text)                # Entity - OK
-    Location(coords: Point)            # Record - OK
-    Actor(handler: Shared<Handler>)    # Handle (actor) - OK
-    Empty                              # No data - OK
+    TEXT(content: Text)                # Entity - OK
+    LOCATION(coords: Point)            # Record - OK
+    ACTOR(handler: Shared<Handler>)    # Handle (actor) - OK
+    EMPTY                              # No data - OK
 
 # ❌ Invalid - cannot hold variants (no nesting)
 variant Nested:
-    Option(value: Maybe<Integer>)     # ERROR: Cannot hold variant
-    Result(value: Result<Text>)       # ERROR: Cannot hold variant
+    OPTION(value: Maybe<Integer>)     # ERROR: Cannot hold variant
+    RESULT(value: Result<Text>)       # ERROR: Cannot hold variant
 ```
 
 ## Usage Pattern: Immediate Dismantling
@@ -365,45 +365,85 @@ routine update_game(state: Shared<GameState>):
 
 ## Available Methods and Operators
 
-**Variants have ABSOLUTELY NO methods or operators:**
+**Variants have ABSOLUTELY NO methods, only pattern matching operators:**
 
 - ❌ No `==`, `!=` operators
 - ❌ No `to_text()`, `to_debug()` methods
 - ❌ No `hash()` method
 - ❌ No comparison operators
 - ❌ No arithmetic operators
-- ✅ **ONLY pattern matching with `when`**
+- ✅ `is`, `isnot` - Type checking and pattern matching (built-in operators)
+- ✅ **Pattern matching with `when` and `if is`**
 
 ```suflae
 variant Message:
-    Text(content: Text)
-    Number(value: Integer)
+    TEXT(content: Text)
+    NUMBER(value: Integer)
 
-let msg = Message.Text("hello")
+let msg = Message.TEXT("hello")
 
-# ❌ COMPILE ERROR - No operators on variants
+# ❌ COMPILE ERROR - No value comparison operators or methods
 # if msg == another_msg:          # ERROR: No == operator
 #     pass
 # show(msg.to_text())              # ERROR: No to_text() method
 # let h = msg.hash()               # ERROR: No hash() method
 
-# ✅ CORRECT - Use pattern matching ONLY
+# ✅ CORRECT - Use pattern matching with `is` operator
 when msg:
     is TEXT content:
         show(content)
     is NUMBER value:
         show(f"{value}")
+
+# ✅ CORRECT - Type checking with `is`
+if msg is TEXT content:
+    show(f"Text message: {content}")
+
+# ✅ CORRECT - Type checking with `isnot`
+if msg isnot NUMBER:
+    show("Not a number")
 ```
 
-**Why no methods?**
+**Why no methods? And can I add my own methods?**
+
+❌ **NO! Variants CANNOT have user-defined methods** (unlike `choice`).
 
 Variants are **unpacking tools**, not data objects. You're supposed to immediately extract the payload and work with
 that. The payload has all the methods you need.
 
+**Choice vs Variant:**
+
+| Type      | Can Have Methods? | Why?                                                             |
+|-----------|-------------------|------------------------------------------------------------------|
+| `choice`  | ✅ YES             | Stable structure (fixed set of cases, no payloads)               |
+| `variant` | ❌ NO              | Unstable structure (different payloads per case, local-only box) |
+
 ```suflae
+# ✅ Choice CAN have user-defined methods
+choice Direction:
+    NORTH
+    SOUTH
+    EAST
+    WEST
+
+routine Direction.opposite(me: Direction) -> Direction:
+    when me:
+        is NORTH => SOUTH
+        is SOUTH => NORTH
+        is EAST => WEST
+        is WEST => EAST
+
+let dir = Direction.NORTH
+show(dir.opposite())  # SOUTH - works!
+
+# ❌ Variant CANNOT have user-defined methods
 variant Result:
     SUCCESS(data: Text)
     ERROR(msg: Text)
+
+# This would be a COMPILE ERROR:
+# routine Result.is_success(me: Result) -> bool:  # ERROR!
+#     ...
 
 let result = Result.SUCCESS("done")
 

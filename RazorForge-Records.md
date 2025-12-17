@@ -27,7 +27,8 @@ Think of a `record` as a **brick**:
 
 ### Value Semantics (Always Copied)
 
-In RazorForge, `record`s have **value semantics**. Assignment copies the entire value. Records are **immutable** - use the `with` statement to create modified copies.
+In RazorForge, `record`s have **value semantics**. Assignment copies the entire value. Records are **immutable** - use
+the `with` statement to create modified copies.
 
 ```razorforge
 record Point {
@@ -71,33 +72,113 @@ record Point {
 * Has **value semantics**. Assignment copies the entire value.
 * **Immutable** - Use the `with` statement (lens syntax) to create modified copies.
 * Fields declared **without** `var`/`let` keywords (entities/residents use `var`/`let` for field mutability).
-* Mostly lives in the **`temporary`** memory space (the stack), but `record` inside `entity` lives in `dynamic` and `record` inside `resident` lives in `persistent`.
+* Mostly lives in the **`temporary`** memory space (the stack), but `record` inside `entity` lives in `dynamic` and
+  `record` inside `resident` lives in `persistent`.
 * Must have a **fixed size** known at compile time.
 * Can **only** contain:
-  - Numeric types (u8-u128, s8-s128, f16-f128, d32-d128)
-  - Bool type
-  - Other `record`s
-  - Fixed-size value types like `ValueText<Letter, Size>`
+    - Numeric types (u8-u128, s8-s128, f16-f128, d32-d128)
+    - Bool type
+    - Other `record`s
+    - Fixed-size value types like `ValueText<Letter, Size>`
 * **Cannot** contain:
-  - Entity types (`Text`, `Integer`, etc.)
-  - Handles (`Retained<T>`, `Shared<T>`, `Tracked<T>`, `Snatched<T>`)
-  - Tokens (`Viewed<T>`, `Hijacked<T>`, `Inspected<T>`, `Seized<T>`)
-  - Any reference types
+    - Entity types (`Text`, `Integer`, etc.)
+    - Handles (`Retained<T>`, `Shared<T>`, `Tracked<T>`, `Snatched<T>`)
+    - Tokens (`Viewed<T>`, `Hijacked<T>`, `Inspected<T>`, `Seized<T>`)
+    - Any reference types
 
-## Available Methods and Operators
+## Compiler-Generated Methods (Overridable)
 
-| Method / Operator | Type            | Description                                                                                                         |
-|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the record's content. Essential for showing the record.                          |
-| `to_debug()`      | Instance Method | Returns a detailed debug string showing the record's internal structure and values.                                 |
-| `memory_size()`   | Instance Method | Returns the size of the record in bytes. Useful for memory-conscious systems programming.                           |
-| `hash()`          | Instance Method | Returns a content-based hash value. Essential for using records as dictionary keys since they are immutable values. |
-| `==`, `!=`        | Operator        | Value equality - compares records by their content. Returns `true` if all fields are equal.                         |
-| `is`, `isnot`     | Operator        | Type check - verifies if a value is of a specific record type.                                                      |
+All records automatically get these methods with default implementations. You can override any of them:
+
+| Method Signature                         | Type     | Default Behavior                         | When to Override                    |
+|------------------------------------------|----------|------------------------------------------|-------------------------------------|
+| `RecordType.to_text() -> Text`           | Instance | Constructor syntax with all fields       | Custom display format               |
+| `RecordType.to_debug() -> Text`          | Instance | Same as `to_text()` (all fields visible) | Custom debug info                   |
+| `RecordType.memory_size() -> MemorySize` | Instance | `sizeof(RecordType)` - fixed size        | Rarely needed                       |
+| `RecordType.hash() -> s64`               | Instance | Hash of all fields combined              | Custom hash strategy                |
+| `RecordType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison          | Custom equality logic               |
+| `RecordType.__ne__(you: Me) -> bool`     | Operator | `not (me == you)`                        | Never override (Compiler Generated) |
+| `is`, `isnot`                            | Operator | Type check                               | Built-in, cannot override           |
+
+### Default Implementations
+
+```razorforge
+record Point {
+    x: f32
+    y: f32
+}
+
+# Compiler generates (you can override any of these):
+
+# 1. to_text() - User-facing display
+routine Point.to_text() -> Text {
+    return f"Point(x: {me.x}, y: {me.y})"  # Constructor syntax
+}
+
+# 2. to_debug() - Debug display (same as to_text for records)
+routine Point.to_debug() -> Text {
+    return f"Point(x: {me.x}, y: {me.y})"
+}
+
+# 3. memory_size() - Fixed size
+routine Point.memory_size() -> MemorySize {
+    return MemorySize(8)  # sizeof(Point) = 2 * sizeof(f32) = 8 bytes
+}
+
+# 4. hash() - Content hash
+routine Point.hash() -> s64 {
+    # Combines hash of all fields
+    let h1 = me.x.hash()
+    let h2 = me.y.hash()
+    return combine_hash(h1, h2)
+}
+
+# 5. __eq__() - Value equality
+routine Point.__eq__(you: Point) -> bool {
+    return me.x == you.x and me.y == you.y
+}
+
+# 6. __ne__() - Not equal
+routine Point.__ne__(you: Point) -> bool {
+    return not (me == you)
+}
+```
+
+### Overriding Methods
+
+Override when the default behavior isn't suitable:
+
+```razorforge
+record Temperature {
+    celsius: f32
+}
+
+# Override to_text() for custom format
+routine Temperature.to_text() -> Text {
+    let fahrenheit = me.celsius * 9.0 / 5.0 + 32.0
+    return f"{me.celsius}°C ({fahrenheit}°F)"
+}
+# Default would be: "Temperature(celsius: 25.0)"
+# Custom: "25.0°C (77.0°F)"
+
+record FloatPair {
+    a: f32
+    b: f32
+}
+
+# Override __eq__ for approximate equality
+routine FloatPair.__eq__(you: FloatPair) -> bool {
+    let epsilon = 0.0001
+    return abs(me.a - you.a) < epsilon and abs(me.b - you.b) < epsilon
+}
+# Default would be exact comparison
+# Custom allows small floating-point differences
+```
 
 ## The `with` Statement (Lens Syntax)
 
-The `with` statement creates a modified copy of a record using **lens syntax**, similar to C#'s record `with` expressions. This is the idiomatic way to create variations of records:
+The `with` statement creates a modified copy of a record using **lens syntax**, similar to C#'s record `with`
+expressions. This is the idiomatic way to create variations of records:
 
 ```razorforge
 record Point {
@@ -211,7 +292,7 @@ show(p1 == p2)  # Output: false (different content)
 show(p1 is Point)  # Output: true
 
 # Records are perfect as dictionary keys
-let positions: Dict<Point, ValueText<64>> = {}
+let positions: Dict<Point, ValueText<letter32, 64>> = {}
 positions[p1] = ValueText("Player 1")
 positions[Point(5.0, 15.0)] = ValueText("Player 2")
 ```

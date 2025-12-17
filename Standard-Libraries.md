@@ -576,12 +576,12 @@ waitfor compression.decompress_file("large.txt.gz", "large.txt")
 
 ```suflae
 choice CompressionFormat:
-    Gzip
-    Bzip2
-    Xz
-    Zip
-    Tar
-    SevenZip
+    GZIP
+    BZIP2
+    XZ
+    ZIP
+    TAR
+    SEVEN_ZIP
 ```
 
 ---
@@ -643,7 +643,7 @@ let num = random.int_range(1, 100)
 
 # Random from list
 let items = ["a", "b", "c"]
-let choice = random.choice(items)
+let selected = random.choose(items)
 ```
 
 ---

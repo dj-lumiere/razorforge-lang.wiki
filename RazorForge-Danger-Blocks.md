@@ -82,7 +82,7 @@ danger! {
 
     # Check if none
     when ptr.is_none() {
-        true => show("Pointer is none"),
+        true => show("Pointer is none")
         false => show("Valid pointer")
     }
 }
@@ -366,7 +366,7 @@ T.reveal_as<U>() -> U             # Type-pun read (any type)
 .reveal_as<U>() -> U              # Type-pun read
 .obtain_as<U>() -> Snatched<U>    # Cast pointer type
 .offset(bytes: MemorySize) -> Snatched<T>  # Pointer arithmetic
-.ptr_eq(other: Snatched<T>) -> bool        # Compare addresses
+.ptr_eq(you: Snatched<T>) -> bool        # Compare addresses
 .is_none() -> bool                # Check if none
 ```
 

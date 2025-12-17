@@ -126,7 +126,7 @@ copied when assigned.
 
 ```razorforge
 # Generic syntax - explicit type parameters required
-let name: ValueText<32> = "Alice"      # 32-bit, 32 chars max (UTF-32 default)
+let name: ValueText<letter32, 32> = "Alice"      # 32-bit, 32 chars max (UTF-32 default)
 let ascii: ValueText<letter8, 32> = "Hello"    # 8-bit, 32 chars max (UTF-8 default)
 let utf16: ValueText<letter16, 32> = "World"   # 16-bit, 32 chars max (UTF-16 default)
 

@@ -133,18 +133,155 @@ list.push(node.consume())  # Explicit: node becomes deadref
 * Follows the **Theatrical Memory Model**: all sharing and ownership transfers must be explicit. Simple assignment is a
   compile error.
 
-## Available Methods and Operators
+## Compiler-Generated Methods (Overridable)
 
-| Method / Operator | Type            | Description                                                                                                                                 |
-|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the entity's state, typically showing the type and unique ID. Essential for displaying objects.          |
-| `to_debug()`      | Instance Method | Returns a detailed debug string showing the entity's internal state and identity.                                                           |
-| `memory_size()`   | Instance Method | Returns the current size of the entity in bytes. Can be dynamic since entities can contain collections.                                     |
-| `id()`            | Instance Method | Returns the entity's unique identity. Essential since entities are defined by their unique identity.                                        |
-| `copy()`          | Instance Method | Creates a deep copy of the entity, providing an independent duplicate. Essential for when you need a separate object with the same content. |
-| `==`, `!=`        | Operator        | Value equality: compares entities by their content. More intuitive default for equality checks.                                             |
-| `is`, `isnot`     | Operator        | Type check - verifies if a value is of a specific entity type.                                                                              |
-| `===`, `!==`      | Operator        | Reference equality - checks if two variables point to the exact same object instance. Essential for explicit identity checks.               |
+All entities automatically get these methods with default implementations. You can override any of them:
+
+| Method Signature                         | Type     | Default Behavior                                           | When to Override                    |
+|------------------------------------------|----------|------------------------------------------------------------|-------------------------------------|
+| `EntityType.to_text() -> Text`           | Instance | Type name with public/internal/family fields only          | Custom display format               |
+| `EntityType.to_debug() -> Text`          | Instance | All fields including private, with ID                      | Deep inspection format              |
+| `EntityType.memory_size() -> MemorySize` | Instance | Shallow size (struct only, not heap data)                  | Deep memory accounting              |
+| `EntityType.hash() -> s64`               | Instance | **NOT AVAILABLE** (entities not hashable except `Text<T>`) | N/A                                 |
+| `EntityType.id() -> u64`                 | Instance | Unique object identity (memory address-based)              | Never override                      |
+| `EntityType.copy!() -> EntityType`       | Instance | Deep copy of all fields                                    | Custom copy logic                   |
+| `EntityType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison                            | Custom equality logic               |
+| `EntityType.__ne__(you: Me) -> bool`     | Operator | `not (me == you)`                                          | Never override (Compiler Generated) |
+| `===`, `!==`                             | Operator | Reference equality/inequality check                        | Special compiler operator           |
+| `is`, `isnot`                            | Operator | Type check                                                 | Built-in, cannot override           |
+
+**Important Notes:**
+
+- **Entities are NOT hashable** and cannot be used as `Dict` keys or in `Set` collections
+- **Exception:** `Text<T>` is the only hashable entity (immutable, extremely common use case)
+- Use `===` and `!==` for reference equality (same object instance)
+- Use `==` and `!=` for value equality (same content)
+
+### Default Implementations
+
+```razorforge
+entity Document {
+    let id: u64
+    var title: Text
+    var content: Text
+    private var internal_state: s32
+}
+
+# Compiler generates (you can override any of these):
+
+# 1. to_text() - User-facing display (public/internal/family fields only)
+routine Document.to_text() -> Text {
+    return f"Document(id: {me.id}, title: {me.title})"
+    # Note: internal_state is private, not shown
+}
+
+# 2. to_debug() - Debug display (ALL fields including private)
+routine Document.to_debug() -> Text {
+    return f"Document@{me.id()}(id: {me.id}, title: {me.title}, content: {me.content}, internal_state: {me.internal_state})"
+}
+
+# 3. memory_size() - Shallow size (struct only, not heap allocations)
+routine Document.memory_size() -> MemorySize {
+    return MemorySize(32)  # Size of Document struct itself (not Text heap data)
+}
+
+# 4. id() - Unique identity (NEVER override this)
+routine Document.id() -> u64 {
+    return internal_object_id(me)  # Based on memory address
+}
+
+# 5. copy!() - Deep copy
+routine Document.copy!() -> Document {
+    return Document(
+        id: me.id,
+        title: me.title.copy!(),
+        content: me.content.copy!(),
+        internal_state: me.internal_state
+    )
+}
+
+# 6. __eq__() - Value equality (field comparison)
+routine Document.__eq__(you: Document) -> bool {
+    return me.id == you.id and
+           me.title == you.title and
+           me.content == you.content and
+           me.internal_state == you.internal_state
+}
+
+# 7. __ne__() - Not equal
+routine Document.__ne__(you: Document) -> bool {
+    return not (me == you)
+}
+
+# Note: ===, !==, is, isnot are special compiler operators and cannot be overridden
+```
+
+### Overriding Methods
+
+Override when the default behavior isn't suitable:
+
+```razorforge
+entity User {
+    let user_id: u64
+    var name: Text
+    var email: Text
+    private var password_hash: Text
+}
+
+# Override to_text() for security (hide sensitive data)
+routine User.to_text() -> Text {
+    return f"User(id: {me.user_id}, name: {me.name})"
+    # Don't show email or password_hash
+}
+
+# Override to_debug() to show more context
+routine User.to_debug() -> Text {
+    return f"User@{me.id()}(user_id: {me.user_id}, name: {me.name}, email: {me.email}, has_password: {me.password_hash.length() > 0})"
+    # Show whether password exists, but not the hash itself
+}
+
+# Override memory_size() for deep accounting
+entity DocumentTree {
+    var root: Document
+    var children: List<Document>
+}
+
+routine DocumentTree.memory_size() -> MemorySize {
+    var total = MemorySize(16)  # Struct overhead
+    total += me.root.memory_size()
+    for child in me.children {
+        total += child.memory_size()
+    }
+    return total
+}
+
+# Override __eq__() for custom equality (e.g., by ID only)
+entity Product {
+    let product_id: u64
+    var name: Text
+    var price: f64
+}
+
+routine Product.__eq__(you: Product) -> bool {
+    # Consider products equal if they have the same ID
+    # (ignore name/price changes)
+    return me.product_id == you.product_id
+}
+
+# Override copy!() for custom copy logic
+entity Connection {
+    var socket: SocketHandle
+    var buffer: List<u8>
+}
+
+routine Connection.copy!() -> Connection {
+    # Don't copy the socket - create a new one
+    return Connection(
+        socket: create_new_socket(),
+        buffer: me.buffer.copy!()
+    )
+}
+```
 
 ## Hashing and Collections
 

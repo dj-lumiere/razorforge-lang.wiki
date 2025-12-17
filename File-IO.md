@@ -9,9 +9,9 @@ The `FileIO` choice defines the modes for file operations:
 
 ```razorforge
 choice FileIO {
-    Read    # Open file for reading
-    Write   # Open file for writing (truncates existing)
-    Append  # Open file for appending
+    READ    # Open file for reading
+    WRITE   # Open file for writing (truncates existing)
+    APPEND  # Open file for appending
 }
 ```
 
@@ -23,17 +23,17 @@ Use the `using open!(filename, mode: FileIO.Mode)` syntax for safe file handling
 
 ```razorforge
 # Read entire file content
-using open!("data.txt", mode: FileIO.Read) as file {
+using open!("data.txt", mode: READ) as file {
     let content = file.read_all!()  # Crashes if not valid UTF-8
 }
 
 # Read with specific encoding
-using open!("old.txt", mode: FileIO.Read, encoding: CP949) as file {
+using open!("old.txt", mode: READ, encoding: CP949) as file {
     let content = file.read_all!()
 }
 
 # Read line by line
-using open!("input.txt", mode: FileIO.Read) as file {
+using open!("input.txt", mode: READ) as file {
     while let line = file.read_line!() {
         process(line)
     }
@@ -44,12 +44,12 @@ using open!("input.txt", mode: FileIO.Read) as file {
 
 ```razorforge
 # Write text to file (overwrites existing)
-using open!("output.txt", mode: FileIO.Write) as file {
+using open!("output.txt", mode: WRITE) as file {
     file.write!("Hello, world!")
 }
 
 # Write with explicit encoding
-using open!("legacy.txt", mode: FileIO.Write, encoding: CP949) as file {
+using open!("legacy.txt", mode: WRITE, encoding: CP949) as file {
     file.write!(text)
 }
 ```
@@ -58,7 +58,7 @@ using open!("legacy.txt", mode: FileIO.Write, encoding: CP949) as file {
 
 ```razorforge
 # Append to existing file
-using open!("log.txt", mode: FileIO.Append) as file {
+using open!("log.txt", mode: APPEND) as file {
     file.write!("New log entry\n")
 }
 ```
@@ -69,12 +69,12 @@ For binary data, use byte operations:
 
 ```razorforge
 # Read binary data
-using open!("data.bin", mode: FileIO.Read) as file {
+using open!("data.bin", mode: READ) as file {
     let bytes = file.read_bytes!(1024)  # Read up to 1024 bytes
 }
 
 # Write binary data
-using open!("output.bin", mode: FileIO.Write) as file {
+using open!("output.bin", mode: WRITE) as file {
     file.write_bytes!(byte_data)
 }
 ```
@@ -85,7 +85,7 @@ File operations use the `!` suffix to indicate they can crash. For non-crashing 
 
 ```razorforge
 # Using optional return values (safer alternative)
-using check_open("uncertain.txt", mode: FileIO.Read) as file {
+using check_open("uncertain.txt", mode: READ) as file {
     when file {
         is Crashable error => handle_error(error)
         _ => {
@@ -102,15 +102,15 @@ In Suflae, file I/O is even simpler:
 
 ```suflae
 # Read file
-using open("data.txt", mode: FileIO.Read) as file:
+using open("data.txt", mode: READ) as file:
     let content = file.read_all()
 
 # Write file  
-using open("output.txt", mode: FileIO.Write) as file:
+using open("output.txt", mode: WRITE) as file:
     file.write("Hello from Suflae!")
 
 # Append to file
-using open("log.txt", mode: FileIO.Append) as file:
+using open("log.txt", mode: APPEND) as file:
     file.write("Log entry\n")
 ```
 

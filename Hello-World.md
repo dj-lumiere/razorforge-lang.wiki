@@ -104,7 +104,7 @@ routine start() {
 
     # Unhappy path first
     when check_input_line() {
-        is Error e => show(f"Error reading input: {e}"),
+        is Error e => show(f"Error reading input: {e}")
         name => show(f"Hello, {name}! Welcome to RazorForge!")
     }
 }

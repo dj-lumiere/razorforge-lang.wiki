@@ -339,17 +339,126 @@ system allows it to be embedded in other contexts where it follows the container
 
 ---
 
-## Available Methods and Operators
+## Compiler-Generated Methods (Overridable)
 
-| Method / Operator | Type            | Description                                                                                                                     |
-|-------------------|-----------------|---------------------------------------------------------------------------------------------------------------------------------|
-| `to_text()`       | Instance Method | Returns a string representation of the resident's state. Essential for displaying the object.                                   |
-| `to_debug()`      | Instance Method | Returns a detailed debug string showing the resident's internal state and identity.                                             |
-| `memory_size()`   | Instance Method | Returns the size of the resident in bytes. Must be fixed at compile time.                                                       |
-| `id()`            | Instance Method | Returns the resident's unique identity. Essential since residents have stable addresses and identities.                         |
-| `==`, `!=`        | Operator        | Value equality - compares residents by their content. Two residents are equal if all their fields are equal.                    |
-| `is`, `isnot`     | Operator        | Type check - verifies if a value is of a specific resident type.                                                                |
-| `===`, `!==`      | Operator        | Reference equality - checks if two variables point to the exact same resident instance. Essential for explicit identity checks. |
+All residents automatically get these methods with default implementations. You can override any of them:
+
+| Method Signature                           | Type     | Default Behavior                                          | When to Override                    |
+|--------------------------------------------|----------|-----------------------------------------------------------|-------------------------------------|
+| `ResidentType.to_text() -> Text`           | Instance | Type name with all fields                                 | Custom display format               |
+| `ResidentType.to_debug() -> Text`          | Instance | All fields with ID and memory location                    | Deep inspection format              |
+| `ResidentType.memory_size() -> MemorySize` | Instance | `sizeof(ResidentType)` - fixed size known at compile time | Rarely needed                       |
+| `ResidentType.hash() -> s64`               | Instance | **NOT AVAILABLE** (residents not hashable)                | N/A                                 |
+| `ResidentType.id() -> u64`                 | Instance | Unique object identity (stable memory address)            | Never override                      |
+| `ResidentType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison                           | Custom equality logic               |
+| `ResidentType.__ne__(you: Me) -> bool`     | Operator | `not (me == you)`                                         | Never override (Compiler Generated) |
+| `===`, `!==`                               | Operator | Reference equality/inequality check                       | Special compiler operator           |
+| `is`, `isnot`                              | Operator | Type check                                                | Built-in, cannot override           |
+
+**Important Notes:**
+
+- **Residents are NOT hashable** and cannot be used as `Dict` keys or in `Set` collections
+- Residents have **fixed size** known at compile time (cannot contain dynamic collections)
+- Use `===` and `!==` for reference equality (same instance/address)
+- Use `==` and `!=` for value equality (same content)
+- `.id()` returns stable memory address (guaranteed not to move)
+
+### Default Implementations
+
+```razorforge
+resident SystemLogger {
+    var log_count: s32
+    var max_entries: s32
+}
+
+# Compiler generates (you can override any of these):
+
+# 1. to_text() - User-facing display (all fields)
+routine SystemLogger.to_text() -> Text {
+    return f"SystemLogger(log_count: {me.log_count}, max_entries: {me.max_entries})"
+}
+
+# 2. to_debug() - Debug display (all fields with ID and address)
+routine SystemLogger.to_debug() -> Text {
+    return f"SystemLogger@{me.id()}[0x{me.id():x}](log_count: {me.log_count}, max_entries: {me.max_entries})"
+}
+
+# 3. memory_size() - Fixed size (known at compile time)
+routine SystemLogger.memory_size() -> MemorySize {
+    return MemorySize(8)  # sizeof(SystemLogger) = 2 * sizeof(s32) = 8 bytes
+}
+
+# 4. id() - Unique identity (stable memory address) - NEVER override
+routine SystemLogger.id() -> u64 {
+    return memory_address_of(me) as u64
+}
+
+# 5. __eq__() - Value equality (field comparison)
+routine SystemLogger.__eq__(you: SystemLogger) -> bool {
+    return me.log_count == you.log_count and
+           me.max_entries == you.max_entries
+}
+
+# 6. __ne__() - Not equal
+routine SystemLogger.__ne__(you: SystemLogger) -> bool {
+    return not (me == you)
+}
+
+# Note: ===, !==, is, isnot are special compiler operators and cannot be overridden
+```
+
+### Overriding Methods
+
+Override when the default behavior isn't suitable:
+
+```razorforge
+resident HardwareRegister {
+    var control: u32
+    var status: u32
+    var data: u32
+}
+
+# Override to_text() for hardware-friendly display
+routine HardwareRegister.to_text() -> Text {
+    return f"HardwareReg[CTRL=0x{me.control:08x}, STATUS=0x{me.status:08x}, DATA=0x{me.data:08x}]"
+}
+
+# Override to_debug() for bit-level debugging
+routine HardwareRegister.to_debug() -> Text {
+    return f"HardwareRegister@{me.id()}\n" +
+           f"  Control: 0b{me.control:032b}\n" +
+           f"  Status:  0b{me.status:032b}\n" +
+           f"  Data:    0b{me.data:032b}"
+}
+
+# Override __eq__() for custom equality (e.g., ignore status register)
+resident CachedConfig {
+    var config_value: s32
+    var last_update_tick: u64  # Timestamp, not part of equality
+}
+
+routine CachedConfig.__eq__(you: CachedConfig) -> bool {
+    # Only compare config_value, ignore timestamp
+    return me.config_value == you.config_value
+}
+
+# Example with nested records
+record Point {
+    x: f32
+    y: f32
+}
+
+resident Viewport {
+    var top_left: Point
+    var bottom_right: Point
+    var zoom_level: f32
+}
+
+# Override to_text() for compact display
+routine Viewport.to_text() -> Text {
+    return f"Viewport[({me.top_left.x},{me.top_left.y}) to ({me.bottom_right.x},{me.bottom_right.y}), zoom: {me.zoom_level}x]"
+}
+```
 
 ---
 

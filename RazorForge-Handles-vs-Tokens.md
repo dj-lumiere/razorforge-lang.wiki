@@ -61,15 +61,15 @@ Variants can only hold **handles**, not **tokens**:
 ```razorforge
 # ✅ Valid - handles can be variant payloads
 variant Data {
-    Owned(entity: MyEntity)          # Handle - OK
-    Retained(ref: Retained<Node>)    # Handle - OK
-    Shared(shared: Shared<Buffer>)   # Handle - OK
+    OWNED(entity: MyEntity)          # Handle - OK
+    RETAINED(ref: Retained<Node>)    # Handle - OK
+    SHARED(shared: Shared<Buffer>)   # Handle - OK
 }
 
 # ❌ Invalid - tokens cannot be variant payloads
 variant BadData {
-    Hijacked(access: Hijacked<Node>) # ERROR: Token cannot be stored
-    Viewed(view: Viewed<Buffer>)     # ERROR: Token cannot be stored
+    HIJACKED(access: Hijacked<Node>) # ERROR: Token cannot be stored
+    VIEWED(view: Viewed<Buffer>)     # ERROR: Token cannot be stored
 }
 ```
 

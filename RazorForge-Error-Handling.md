@@ -17,7 +17,6 @@ see [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis#error-handling-c
 **Related documentation:**
 
 - [RazorForge Compiler Analysis](RazorForge-Compiler-Analysis) - How the compiler generates error handling variants
-- [RazorForge Protocols](RazorForge-Protocols) - The `Crashable` protocol
 - [Pattern Matching](Pattern-Matching) - Using `when` with Maybe/Result
 
 ## Maybe<T> - Optional Values
@@ -187,17 +186,25 @@ Use `Result<T>` when:
 **Critical:** Users write the `!` function with `throw`, and the compiler automatically generates safe variants:
 
 ```razorforge
-record DivisionError follows Crashable {
-    message: ValueText<256>
-    routine crash_message() -> Text<letter32> {
-        return me.message
-    }
+# Error type - just your custom data
+entity DivisionError follows Crashable {
+    msg: Text<letter32>
+}
+
+# Extension method implementing Crashable
+@readonly
+routine DivisionError.message() -> Text<letter32> {
+    return me.msg
 }
 
 # User writes the crashable version:
 routine divide!(a: s32, b: s32) -> s32 {
     if b == 0 {
-        throw DivisionError(message: "Division by zero")
+        throw DivisionError(msg: "Division by zero")
+        # Compiler at 'throw' site automatically:
+        # - Captures stack trace
+        # - Records file/line/column location
+        # - Calls console.alert() with error.message() + debug info
     }
     return a // b
 }
@@ -212,38 +219,41 @@ see [Error Handling Code Generation](RazorForge-Compiler-Analysis#error-handling
 
 ### The Crashable Protocol
 
-All error types must implement the `Crashable` protocol:
+All error types must implement the `Crashable` protocol with one method:
 
 ```razorforge
 # From stdlib/errors/Crashable.rf
 protocol Crashable {
-    # Required fields (compiler enforces these exist)
-    message_handle: MessageHandle
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
+    @readonly
+    routine Me.message() -> Text<letter32>
+}
+```
 
-    # Required routine
-    routine crash_message() -> Text<letter32>
+### Error Types
+
+Error types are entities with your custom data, implementing `Crashable` via extension method:
+
+```razorforge
+# Custom error type - just your data
+entity FileError follows Crashable {
+    path: Text<letter32>
+    reason: Text<letter32>
 }
 
-# Custom error type
-record FileError follows Crashable {
-    path: ValueText<256>
-    reason: ValueText<256>
-
-    routine crash_message() -> Text {
-        return f"File error at '{me.path}': {me.reason}"
-    }
+# Extension method implementing Crashable protocol
+@readonly
+routine FileError.message() -> Text<letter32> {
+    return f"File error at '{me.path}': {me.reason}"
 }
 
 # User writes ! function with throw
 routine open_file!(path: Text) -> File {
     unless File.exists(path) {
         throw FileError(path: path, reason: "Not found")
+        # Compiler at 'throw' site automatically:
+        # - Captures stack trace
+        # - Records file/line/column location
+        # - Calls console.alert() with error.message() + debug info
     }
     return File.open(path)
 }
@@ -254,14 +264,16 @@ routine open_file!(path: Text) -> File {
 ### Custom Error Types
 
 ```razorforge
-record ValidationError follows Crashable {
-    field_name: ValueText<256>,
-    reason: ValueText<256>,
+entity ValidationError follows Crashable {
+    field_name: Text<letter32>
+    reason: Text<letter32>
     code: s32
+}
 
-    routine crash_message() -> Text {
-        return f"Validation failed for {me.field_name}: {me.reason} (code: {me.code})"
-    }
+# Extension method
+@readonly
+routine ValidationError.message() -> Text<letter32> {
+    return f"Validation failed for {me.field_name}: {me.reason} (code: {me.code})"
 }
 
 # User writes ! function with throw
@@ -352,32 +364,39 @@ let result = divide!(10, 0)  # Program crashes with DivisionError
 ### Difference: `return` vs `throw`
 
 ```razorforge
-record MyError follows Crashable {
-    message: ValueText<256>
-
-    routine crash_message() -> Text<letter32> {
-        return me.message.to_text()
-    }
+entity MyError follows Crashable {
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
+    message: Text<letter32>
 }
 
-# Return error - caller handles it
-routine check_operation() -> Result<s32> {
-    return MyError(message: "Failed")  # Returns error, doesn't crash
-} # Compiler generated
+@readonly
+routine MyError.crash_message() -> Text<letter32> {
+    return me.message
+}
 
-# Fail - program crashes
+# User writes the ! function with throw only
 routine crash_operation!() -> s32 {
-    throw MyError(message: "Failed")  # Crashes immediately
+    throw MyError(message: "Failed")  # Crashes on error
 }
 
-# Usage
-let result1 = check_operation()  # Gets Result<s32>, can handle error
+# Compiler automatically generates (throw only → check_ + try_):
+# - check_crash_operation() -> Result<s32>  (returns error)
+# - try_crash_operation() -> s32?           (returns None on error)
+
+# Usage of compiler-generated variants
+let result1 = check_crash_operation()  # Returns Result<s32>
 when result1 {
     is MyError e => show("Handled error")
     else value => show(f"Value: {value}")
 }
 
-let result2 = crash_operation!()  # Program crashes if error occurs
+let result2 = crash_operation!()  # Crashes if error occurs
 ```
 
 ### Multiple Error Types via Crashable
@@ -385,94 +404,123 @@ let result2 = crash_operation!()  # Program crashes if error occurs
 Because all errors implement `Crashable`, you can return different error types:
 
 ```razorforge
-record NetworkError follows Crashable {
+entity NetworkError follows Crashable {
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
     code: s32
-    message: ValueText<256>
-
-    routine crash_message() -> Text {
-        return f"Network error {me.code}: {me.message}"
-    }
+    message: Text<letter32>
 }
 
-record ParseError follows Crashable {
+@readonly
+routine NetworkError.crash_message() -> Text<letter32> {
+    return f"Network error {me.code}: {me.message}"
+}
+
+entity ParseError follows Crashable {
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
     line: s32
     column: s32
-    reason: ValueText<256>
-
-    routine crash_message() -> Text {
-        return f"Parse error at {me.line}:{me.column} - {me.reason}"
-    }
+    reason: Text<letter32>
 }
 
-routine check_fetch_and_parse(url: Text) -> Result<Data> {
-    let response = check_http_get(url)
-    when response {
-        is Crashable e => {
-            # Can wrap or transform errors
-            return NetworkError(
-                code: 500,
-                message: e.crash_message()
-            )
-        },
-        else data => {
-            let parsed = check_Data(data)  # Constructor parses
-            when parsed {
-                is Crashable e => return e,  # Propagate parse error directly
-                else result => return result
-            }
-        }
-    }
+@readonly
+routine ParseError.crash_message() -> Text<letter32> {
+    return f"Parse error at {me.line}:{me.column} - {me.reason}"
+}
+
+# ✅ User writes ! function - compiler generates check_ variant
+routine fetch_and_parse!(url: Text) -> Data {
+    let data = http_get!(url)  # Throws NetworkError on failure
+    return Data!(data)  # Throws ParseError if invalid
+}
+
+# Compiler automatically generates:
+# - check_fetch_and_parse(url: Text) -> Result<Data>
+# - try_fetch_and_parse(url: Text) -> Data?
+
+# Usage: Using the compiler-generated check_ variant
+let result = check_fetch_and_parse(url)
+when result {
+    is NetworkError e => show(f"Network error: {e.crash_message()}")
+    is ParseError e => show(f"Parse error: {e.crash_message()}")
+    else data => process(data)
 }
 ```
 
-### None Coalescing Operator (??)
+### Working with Result
 
-The `??` operator works with Result to provide a default when there's an error:
+**IMPORTANT: Result<T> has NO API** - it can ONLY be dismantled via language constructs:
+
+**The ONLY operations on Result<T>**:
+
+- ✅ `??` operator - provides default value on error
+- ✅ `when` pattern matching - exhaustive handling of error vs value
+- ✅ `if is` type narrowing - early return on error with auto-unwrapping
+
+**Result<T> has NO methods**:
+
+- ❌ No `.or()`, `.select()`, `.is_valid()`, `.is_error()`, or any other methods
+- ❌ No API whatsoever - must be dismantled/filtered before use
+
+**Examples**:
 
 ```razorforge
 let result: Result<s32> = check_s32("invalid")
 
-# Using ?? for default value on error
-let num: s32 = result ?? 0       # Returns value or 0 if Error
+# ✅ Pattern 1: ?? operator for simple default
+let num: s32 = result ?? 0  # Returns 0 if error
 
-# Chainable with multiple attempts
+# ✅ Chainable with multiple attempts
 let parsed: s32 = check_s32(input) ?? check_s32(fallback) ?? 0
 
-# Crash with message if Error
-let port: s32 = check_s32(port_str) ?? stop!("Invalid port number!")
-```
-
-### Built-in Methods
-
-```razorforge
-let result: Result<s32> = check_s32("42")
-
-# Check if successful
-if result.is_valid() {
-    show("Success")
+# ✅ Pattern 2: if is - early return pattern (cleanest for control flow)
+routine process_input(input: Text) {
+    let result = check_s32(input)
+    if result is Crashable e {
+        show(f"Error: {e.crash_message()}")
+        return
+    }
+    # result is auto-unwrapped to s32 here
+    show(f"Success: {result}")
+    use(result)
 }
 
-# Check if error
+# ✅ Pattern 3: when - exhaustive pattern matching (when you need all branches)
+let num = when result {
+    is Crashable e => {
+        show(f"Error: {e.crash_message()}")
+        0  # Return default
+    }
+    else value => {
+        # value is s32, auto-unwrapped in else branch
+        show(f"Success: {value}")
+        value
+    }
+}
+
+# ✅ Match specific error types
 when result {
-    is Crashable => show("Is error")
-    else => show("Is value")
+    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is ParseError e => show(f"Parse error: {e.crash_message()}")
+    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    else n => show(f"Number: {n}")
 }
-
-# Unwrap with default (method form - ?? operator is preferred)
-let value = result.or(0)
-
-# Transform value if Ok
-let doubled: Result<s32> = result.select((x) => x * 2)
-
-# Transform error
-let mapped_error: Result<s32> = result.select((e) => {
-    return CustomError(message: e.crash_message())
-})
 ```
 
 ### Combining Maybe and Result
 
-It is not possible.
+`Result<T>` can only be handled via `when` pattern matching. It cannot be combined with Maybe or converted to Maybe.
 
 ## Lookup<T> - Three-Way Results
 
@@ -540,12 +588,26 @@ when result {
 
 ### Function Naming Convention
 
-Use the `find_` prefix for functions returning `Lookup<T>`:
+**Compiler generates `find_` variants** when your `!` function has both `throw` and `absent`:
 
 ```razorforge
-routine find_user(id: u64) -> Lookup<User>
-routine find_cache_entry(key: Text) -> Lookup<Value>
-routine find_config(name: Text) -> Lookup<Config>
+# ✅ User writes ! function with both throw and absent
+routine get_user!(id: u64) -> User {
+    unless database.connected() {
+        throw DatabaseError(message: "Database offline")
+    }
+    unless database.has_user(id) {
+        absent  # Triggers Lookup<T> generation
+    }
+    return database.fetch_user(id)
+}
+
+# Compiler automatically generates:
+# - find_get_user(id: u64) -> Lookup<User>  (returns error, None, or value)
+# - try_get_user(id: u64) -> User?          (returns None on error/absent)
+
+# ❌ NEVER manually write find_ functions
+# routine find_user(...) -> Lookup<User> { ... }  # COMPILE ERROR
 ```
 
 ### None Coalescing Operator (??)
@@ -565,35 +627,75 @@ let config: Config = find_config("prod") ?? find_config("default") ?? Config.emp
 let user: User = find_user(id) ?? stop!(f"User {id} must exist!")
 ```
 
-### Built-in Methods
+### Working with Lookup
+
+**IMPORTANT: Lookup<T> has NO API** - it can ONLY be dismantled via language constructs:
+
+**The ONLY operations on Lookup<T>**:
+
+- ✅ `??` operator - provides default value on error OR absent (ignores both)
+- ✅ `when` pattern matching - exhaustive three-way handling (error vs absent vs value)
+- ✅ `if is` type narrowing - early return with auto-unwrapping
+
+**Lookup<T> has NO methods**:
+
+- ❌ No `.or()`, `.select()`, `.is_valid()`, `.is_none()`, `.is_error()`, `.to_maybe()`, `.to_result()`, or any other
+  methods
+- ❌ No API whatsoever - must be dismantled/filtered before use
+
+**Examples**:
 
 ```razorforge
 let result: Lookup<User> = find_user(42)
 
-# Check status
-if result.is_valid() {
-    show("Has value")
+# ✅ Pattern 1: ?? operator for simple default (ignores both error and absent)
+let user: User = result ?? User.guest()  # Returns guest if error OR not found
+
+# ✅ Chainable with multiple lookups
+let config: Config = find_config("prod") ?? find_config("default") ?? Config.empty()
+
+# ✅ Pattern 2: if is - early return pattern (cleanest for control flow)
+routine process_user(id: u64) {
+    let result = find_user(id)
+
+    if result is Crashable e {
+        show(f"Database error: {e.crash_message()}")
+        return
+    }
+    # result narrowed to: None | User
+
+    if result is None {
+        show("User not found")
+        return
+    }
+    # result is auto-unwrapped to User here
+
+    show(f"Found: {result.name}")
+    use(result)
 }
 
-if result.is_none() {
-    show("Not found")
+# ✅ Pattern 3: when - exhaustive three-way pattern matching
+when result {
+    is Crashable e => {
+        show(f"Error: {e.crash_message()}")
+    }
+    is None => {
+        show("User not found")
+    }
+    else user => {
+        # user is User, auto-unwrapped in else branch
+        show(f"Found: {user.name}")
+    }
 }
 
-if result.is_error() {
-    show("Error occurred")
+# ✅ Match specific error types
+when result {
+    is DatabaseError e => show(f"DB error: {e.crash_message()}")
+    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    is None => show("Not found")
+    else user => show(f"User: {user.name}")
 }
-
-# Get with default (method form - ?? operator is preferred)
-let user = result.or(User.guest())
-
-# Transform value if present
-let name: Lookup<Text> = result.select((u) => u.name)
-
-# Convert to Maybe (treats errors as None)
-let maybe: User? = result.to_maybe()
-
-# Convert to Result (treats None as error)
-let as_result: Result<User> = result.to_result(UserNotFoundError(message: "User not found"))
 ```
 
 ### Working with All Type Categories
@@ -644,20 +746,28 @@ routine get_logger!(name: Text) -> SystemLogger {
 ### Complete Example: Cache with Lookup
 
 ```razorforge
-record CacheError follows Crashable {
-    message: ValueText<256>
+entity CacheError follows Crashable {
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
+    message: Text<letter32>
+}
 
-    routine crash_message() -> Text {
-        return f"Cache error: {me.message}"
-    }
+@readonly
+routine CacheError.crash_message() -> Text<letter32> {
+    return f"Cache error: {me.message}"
 }
 
 record Cache {
-    items: Dict<ValueText<256>, Value>,
+    items: Dict<ValueText<letter32, 256>, Value>,
     connected: bool
 
     # User writes the ! function with absent keyword
-    routine get!(key: ValueText<256>) -> Value {
+    routine get!(key: ValueText<letter32, 256>) -> Value {
         unless me.connected {
             throw CacheError(message: "Cache disconnected")
         }
@@ -666,7 +776,7 @@ record Cache {
             absent  # Triggers Lookup<T> generation
         }
 
-        return me.items.get(key)
+        return me.items[key]
     }
 }
 
@@ -675,7 +785,7 @@ record Cache {
 # - find_get(key) -> Lookup<Value>
 
 # Usage
-let cache = Cache(items: Dict<ValueText<256>, Value>(), connected: true)
+let cache = Cache(items: Dict<ValueText<letter32, 256>, Value>(), connected: true)
 
 # Use find_ for three-way handling (compiler-generated)
 let result = cache.find_get("user_42")
@@ -728,108 +838,92 @@ show(f"Value: {value}")
 ## Complete Example: File Processing
 
 ```razorforge
-record FileError follows Crashable {
-    path: ValueText<256>
-    reason: ValueText<256>
-
-    routine crash_message() -> Text {
-        return f"File error at '{me.path}': {me.reason}"
-    }
+entity FileError follows Crashable {
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
+    path: Text<letter32>
+    reason: Text<letter32>
 }
 
-record ParseError follows Crashable {
+@readonly
+routine FileError.crash_message() -> Text<letter32> {
+    return f"File error at '{me.path}': {me.reason}"
+}
+
+entity ParseError follows Crashable {
+    message_handle: MessageHandle
+    stack_trace: StackTrace
+    file_id: u32
+    routine_id: u32
+    line_no: u32
+    column_no: u32
+    error_code: u32
     line: s32
-    message: ValueText<256>
-
-    routine crash_message() -> Text {
-        return f"Parse error at line {me.line}: {me.message}"
-    }
+    message: Text<letter32>
 }
 
-# Maybe: Optional configuration
-routine try_get_config_path() -> Text? {
-    let env_path = Environment.try_get("CONFIG_PATH")
-    unless env_path {
-        return None
-    }
-    return env_path
+@readonly
+routine ParseError.crash_message() -> Text<letter32> {
+    return f"Parse error at line {me.line}: {me.message}"
 }
 
-# Result: File operations that can fail
-routine check_read_file(path: Text) -> Result<Text> {
+# ✅ User writes ! functions - compiler generates try_/check_ variants
+
+# Maybe: Optional configuration (absent only → try_ generated)
+routine get_config_path!() -> Text<letter32> {
+    unless Environment.has("CONFIG_PATH") {
+        absent  # Triggers try_ generation (returns None)
+    }
+    return Environment.get("CONFIG_PATH")
+}
+# Compiler generates: try_get_config_path() -> Text?
+
+# Result: File operations (throw only → check_ + try_ generated)
+routine read_file!(path: Text) -> Text {
     unless File.exists(path) {
-        return FileError(path: path, reason: "File not found")  # No Error() wrapper
+        throw FileError(path: path, reason: "File not found")
     }
-
-    let content = File.read(path)
-    unless content.is_valid() {
-        return FileError(path: path, reason: "Failed to read file")
-    }
-
-    return content
+    return File.read(path)
 }
+# Compiler generates: check_read_file(path) -> Result<Text>
+#                     try_read_file(path) -> Text?
 
-routine check_parse_config(content: Text) -> Result<Config> {
+routine parse_config!(content: Text) -> Config {
     let lines = content.split("\n")
-
     for line, index in lines.enumerate() {
         unless line.is_valid_config_line() {
-            return ParseError(
-                line: index + 1,
-                message: "Invalid config syntax"
-            )
+            throw ParseError(line: index + 1, message: "Invalid syntax")
         }
     }
-
-    # If Config constructor can fail, use check_Config
-    # If it cannot fail with validated lines, use Config()
-    return Config(lines)  # Assuming cannot fail with validated lines
+    return Config(lines)
 }
+# Compiler generates: check_parse_config(content) -> Result<Config>
+#                     try_parse_config(content) -> Config?
 
-# Combine Maybe and Result
-routine check_load_config() -> Result<Config> {
-    # Try to get path, use default if not found
-    let path = try_get_config_path() ?? "./config.txt"
-
-    # Read file (can fail)
-    let content_result = check_read_file(path)
-    when content_result {
-        is Crashable e => return e
-        else content => {
-            # Parse config (can fail)
-            let config_result = check_parse_config(content)
-            when config_result {
-                is Crashable e => return e
-                else config => return config
-            }
-        }
-    }
-}
-
-# ! version - crashes on error
+# Usage: Combine Maybe and Result
 routine load_config!() -> Config {
-    let path = try_get_config_path() ?? "./config.txt"
-
-    unless File.exists(path) {
-        throw FileError(path: path, reason: "Not found")  # Crashes
-    }
-
-    let content = File.read!(path)  # Crashes on I/O error
-    return Config!(content)  # Crashes if parse fails
+    let path = get_config_path!() ?? "./config.txt"  # Use default if absent
+    let content = read_file!(path)  # Throws FileError
+    return parse_config!(content)  # Throws ParseError
 }
+# Compiler generates: check_load_config() -> Result<Config>
+#                     try_load_config() -> Config?
 
-# Usage
-routine start() {
-    let result = check_load_config()
+# Usage example
+let result = check_load_config()
 
-    when result {
-        is FileError fe => show(f"File problem: {fe.path} - {fe.reason}"),
-        is ParseError pe => show(f"Parse problem at line {pe.line}"),
-        is Crashable e => show(f"Unknown error: {e.crash_message()}"),
-        else config => {
-            show("Config loaded successfully!")
-            config.apply()
-        }
+when result {
+    is FileError fe => show(f"File problem: {fe.path} - {fe.reason}")
+    is ParseError pe => show(f"Parse problem at line {pe.line}")
+    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    else config => {
+        show("Config loaded successfully!")
+        config.apply()
     }
 }
 ```
@@ -865,7 +959,7 @@ unless value {
 
 let result = check_compute()
 when result {
-    is Crashable e => handle(e),
+    is Crashable e => handle(e)
     else n => {
         # n is s32, not Result<s32>
     }

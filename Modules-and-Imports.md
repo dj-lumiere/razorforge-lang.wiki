@@ -86,7 +86,7 @@ Examples:
 
 ### Namespace-as-a-Module (NaaM) System
 
-RazorForge uses a **Namespace-as-a-Module** approach where:
+RazorForge/Suflae uses a **Namespace-as-a-Module** approach where:
 
 1. **Each file is a module** - Every `.rf` file is a self-contained module
 2. **Namespace = Module identity** - The namespace determines how the module is imported
@@ -95,8 +95,8 @@ RazorForge uses a **Namespace-as-a-Module** approach where:
 
 ### Implicit Namespaces (Automatic)
 
-If a file **does not** declare an explicit namespace, the compiler automatically assigns a namespace based on the file's
-location relative to the stdlib or project root:
+If a file **does not** declare an explicit namespace, the compiler automatically assigns a namespace based on the
+file's location relative to the stdlib or project root:
 
 ```razorforge
 # File: stdlib/Console.rf
@@ -111,13 +111,13 @@ routine Console.show(text: Text<letter8>) {
 
 ```razorforge
 # File: stdlib/NativeDataTypes/s64.rf
-# No namespace declaration - namespace is implicitly "NativeDataTypes/s64"
+namespace Core
 
 record s64 {
     value: LlvmNativeS64
 }
 
-# Import: import NativeDataTypes/s64
+# Import: import Core (although it would be automatically imported)
 ```
 
 ```razorforge

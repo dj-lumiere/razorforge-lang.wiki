@@ -62,7 +62,7 @@ when shared.try_seize() {
     is None => {
         show("Lock is busy or unavailable")
         return
-    },
+    }
     else seized => {
         # seized is Seized<T> - scope-bound to this block
         seized.value = 100
@@ -74,7 +74,7 @@ when shared.try_seize(timeout: 1000ms) {
     is None => {
         show("Could not acquire lock within 1 second")
         return
-    },
+    }
     else seized => {
         seized.value = 100
     }  # Lock released
@@ -82,7 +82,7 @@ when shared.try_seize(timeout: 1000ms) {
 
 # Same for try_inspect (MultiReadLock only)
 when shared.try_inspect(timeout: 500ms) {
-    is None => return,
+    is None => return
     else inspected => {
         show(inspected.value)
     }  # Read lock released
@@ -121,8 +121,8 @@ when shared.try_inspect(timeout: 500ms) {
 
 ```razorforge
 variant LockError {
-    TimeoutError,                   # Lock acquisition timed out
-    PoisonedLockError(PoisonInfo),  # Lock was poisoned by panic in another thread
+    TIMEOUT_ERROR                    # Lock acquisition timed out
+    POISONED_LOCK_ERROR(PoisonInfo)  # Lock was poisoned by panic in another thread
     # Other platform-specific errors...
 }
 
@@ -137,17 +137,17 @@ record PoisonInfo {
 ```razorforge
 # With full error discrimination
 when shared.check_seize(timeout: 1000ms) {
-    is TimeoutError error => {
+    is TIMEOUT_ERROR => {
         show("Timed out waiting for lock")
         return
-    },
-    is PoisonedLockError poison => {
+    }
+    is POISONED_LOCK_ERROR poison => {
         show("Lock was poisoned, recovering...")
         # Can recover and access data despite poison
         let seized = poison.inner_guard()
         seized.value = 100  # Fix corrupted state
         return
-    },
+    }
     else seized => {
         # seized is Seized<T> - successful acquisition
         seized.value = 100
@@ -156,10 +156,10 @@ when shared.check_seize(timeout: 1000ms) {
 
 # Handle all errors together
 when shared.check_seize(timeout: 1000ms) {
-    is Error err => {
-        show("Failed to acquire lock: {err.message}")
+    is Crashable e => {
+        show("Failed to acquire lock: {e.message}")
         return
-    },
+    }
     else seized => {
         seized.value = 100
     }
@@ -167,7 +167,7 @@ when shared.check_seize(timeout: 1000ms) {
 
 # Immediate try without timeout
 when shared.check_seize() {
-    is Error err => return,
+    is Crashable e => return
     else seized => {
         seized.value = 100
     }
@@ -175,10 +175,10 @@ when shared.check_seize() {
 
 # Same for check_inspect (MultiReadLock only)
 when shared.check_inspect(timeout: 500ms) {
-    is Error err => {
-        show("Cannot read: {err}")
+    is Crashable e => {
+        show("Cannot read: {e}")
         return
-    },
+    }
     else inspected => {
         show(inspected.value)
     }
@@ -209,7 +209,7 @@ single-threaded code.
 
 ```razorforge
 when shared.try_seize() {
-    is None => return,
+    is None => return
     else seized => {
         # seized is Seized<T> - scope-bound
 
@@ -257,13 +257,13 @@ when shared.check_seize(timeout: 1000ms) {
     is TimeoutError => {
         show("Timed out")
         return
-    },
+    }
     is PoisonedError poison => {
         # Recover from poison
         let s = poison.inner_guard()
         s.value = 100
         return
-    },
+    }
     else s => {
         s.value = 100
     }
@@ -307,7 +307,7 @@ for attempt in 0 to 5 {
             show("Attempt {attempt} failed, retrying in {delay}...")
             sleep(delay)
             delay = delay * 2
-        },
+        }
         else seized => {
             seized.value = 100
             return  # Success!
@@ -324,14 +324,14 @@ when cache.try_seize(timeout: 100ms) {
     is None => {
         # Cache is busy, compute directly instead
         return compute_expensive_value()
-    },
+    }
     else cache_guard => {
         when cache_guard.get(key) {
             is None => {
                 let value = compute_expensive_value()
                 cache_guard.insert(key, value)
                 return value
-            },
+            }
             else cached => return cached
         }
     }
@@ -345,7 +345,7 @@ when shared.check_seize(timeout: 1000ms) {
     is TimeoutError => {
         log_error("Lock timeout on critical section")
         return ServiceUnavailableError
-    },
+    }
     is Error Poisoned poison => {
         log_critical("Lock poisoned, attempting recovery")
         let seized = poison.into_inner()
@@ -355,7 +355,7 @@ when shared.check_seize(timeout: 1000ms) {
 
         log_info("Lock recovered successfully")
         absent
-    },
+    }
     else seized => {
         seized.process()
         absent
@@ -371,7 +371,7 @@ when cache.try_seize() {
     is None => {
         # Cache locked, skip optimization
         return slow_path()
-    },
+    }
     else cache_guard => {
         # Got cache, use fast path
         return fast_path_with_cache(cache_guard)

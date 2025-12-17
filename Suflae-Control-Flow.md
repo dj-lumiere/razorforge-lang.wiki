@@ -367,19 +367,10 @@ routine validate(value: Integer) -> Integer:
 ```suflae
 # From stdlib/errors/Crashable.rf
 protocol Crashable:
-    # Required fields (compiler enforces these exist)
-    message_handle: MessageHandle
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
+    @readonly
+    routine Me.message() -> Text
 
-    # Required routine
-    routine crash_message() -> Text
-
-# Standard crashable types
+# Standard crashable types (implement Crashable protocol)
 entity ValueError follows Crashable
 entity TypeError follows Crashable
 entity IOError follows Crashable
@@ -387,6 +378,8 @@ entity FileNotFoundError follows Crashable
 entity PermissionError follows Crashable
 entity NetworkError follows Crashable
 entity TimeoutError follows Crashable
+
+# Each standard error type has extension method implementing .message()
 ```
 
 ### `try` as Expression
