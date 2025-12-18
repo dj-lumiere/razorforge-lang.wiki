@@ -137,18 +137,18 @@ list.push(node.consume())  # Explicit: node becomes deadref
 
 All entities automatically get these methods with default implementations. You can override any of them:
 
-| Method Signature                         | Type     | Default Behavior                                           | When to Override                    |
-|------------------------------------------|----------|------------------------------------------------------------|-------------------------------------|
-| `EntityType.to_text() -> Text`           | Instance | Type name with public/internal/family fields only          | Custom display format               |
-| `EntityType.to_debug() -> Text`          | Instance | All fields including private, with ID                      | Deep inspection format              |
-| `EntityType.memory_size() -> MemorySize` | Instance | Shallow size (struct only, not heap data)                  | Deep memory accounting              |
-| `EntityType.hash() -> s64`               | Instance | **NOT AVAILABLE** (entities not hashable except `Text<T>`) | N/A                                 |
-| `EntityType.id() -> u64`                 | Instance | Unique object identity (memory address-based)              | Never override                      |
-| `EntityType.copy!() -> EntityType`       | Instance | Deep copy of all fields                                    | Custom copy logic                   |
-| `EntityType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison                            | Custom equality logic               |
-| `EntityType.__ne__(you: Me) -> bool`     | Operator | `not (me == you)`                                          | Never override (Compiler Generated) |
-| `===`, `!==`                             | Operator | Reference equality/inequality check                        | Special compiler operator           |
-| `is`, `isnot`                            | Operator | Type check                                                 | Built-in, cannot override           |
+| Method Signature                         | Type     | Default Behavior                                               | When to Override                    |
+|------------------------------------------|----------|----------------------------------------------------------------|-------------------------------------|
+| `EntityType.to_text() -> Text`           | Instance | Type name with public/internal/family fields only              | Custom display format               |
+| `EntityType.to_debug() -> Text`          | Instance | All fields including private, with ID                          | Deep inspection format              |
+| `EntityType.memory_size() -> MemorySize` | Instance | Shallow size (structural data only, not actual allocated data) | Deep memory accounting              |
+| `EntityType.hash() -> s64`               | Instance | **NOT AVAILABLE** (entities not hashable except `Text<T>`)     | N/A                                 |
+| `EntityType.id() -> u64`                 | Instance | Unique object identity (memory address-based)                  | Never override                      |
+| `EntityType.copy!() -> EntityType`       | Instance | Deep copy of all fields                                        | Custom copy logic                   |
+| `EntityType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison                                | Custom equality logic               |
+| `EntityType.__ne__(you: Me) -> bool`     | Operator | `not (me == you)`                                              | Never override (Compiler Generated) |
+| `===`, `!==`                             | Operator | Reference equality/inequality check                            | Special compiler operator           |
+| `is`, `isnot`                            | Operator | Type check                                                     | Built-in, cannot override           |
 
 **Important Notes:**
 
