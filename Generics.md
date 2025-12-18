@@ -63,8 +63,20 @@ record Widget<T> where T from Base follows Drawable, Clickable {
     component: T
 }
 
-# ❌ BAD - Colon adds noise
-record Processor<T> where T: T follows Container
+# ❌ BAD - Using colon instead of 'follows' keyword
+record Processor<T> where T: Container {
+    items: T
+}
+
+# ❌ BAD - Using colon instead of 'is' keyword
+record ValueBox<T> where T: record {
+    value: T
+}
+
+# ❌ BAD - Colon syntax is not supported
+record Container<T: Comparable> {
+    item: T
+}
 ```
 
 ```suflae
@@ -87,6 +99,18 @@ entity Processor<T>
 # ❌ BAD - Multiple/combined constraints on one line (too long, unreadable)
 entity Widget<T> where T from Base follows Drawable, Clickable:
     var component: T
+
+# ❌ BAD - Using colon instead of 'follows' keyword
+entity Processor<T> where T: Container:
+    var items: T
+
+# ❌ BAD - Using colon instead of 'is' keyword
+record ValueBox<T> where T: record:
+    var value: T
+
+# ❌ BAD - Colon syntax is not supported
+entity Container<T: Comparable>:
+    var item: T
 ```
 
 **Why no indentation?**
@@ -208,6 +232,72 @@ where T follows Hashable, Comparable, Serializable:
     items: Dict<s32, T>
 ```
 
+### Type Kind Constraints (`is`)
+
+Constrain generic parameters to specific type categories:
+
+```razorforge
+# Value type constraint - T must be a record (stack-allocated)
+record ValueContainer<T>
+where T is record {
+    value: T
+}
+
+# Reference type constraint - T must be an entity (heap-allocated)
+entity RefManager<T>
+where T is entity {
+    items: List<T>
+}
+
+# Resident type constraint - T must be a resident (permanent fixed-size reference)
+resident Cache<T>
+where T is resident {
+    data: T
+}
+
+# Inline syntax also supported
+record Wrapper<T is record> {
+    inner: T
+}
+
+# Usage examples
+let value_box = ValueContainer<Point>()      # ✅ OK: Point is record
+let value_box = ValueContainer<Player>()     # ❌ ERROR: Player is entity
+
+let ref_mgr = RefManager<Player>()           # ✅ OK: Player is entity
+let ref_mgr = RefManager<Point>()            # ❌ ERROR: Point is record
+
+let cache = Cache<Text>()                    # ✅ OK: Text is resident
+let cache = Cache<Player>()                  # ❌ ERROR: Player is entity
+```
+
+```suflae
+# Value type constraint - T must be a record (stack-allocated)
+record ValueContainer<T>
+where T is record:
+    var value: T
+
+# Reference type constraint - T must be an entity (heap-allocated)
+entity RefManager<T>
+where T is entity:
+    var items: List<T>
+
+# Resident type constraint - T must be a resident (permanent fixed-size reference)
+resident Cache<T>
+where T is resident:
+    var data: T
+
+# Inline syntax also supported
+record Wrapper<T is record>:
+    var inner: T
+```
+
+**When to use type kind constraints:**
+
+- **`is record`**: When you need stack allocation, copy semantics, or want to ensure no heap allocations
+- **`is entity`**: When you need polymorphism, reference semantics, or inheritance
+- **`is resident`**: When you need fixed-size reference types with permanent lifetime
+
 ### Multiple Type Parameters
 
 Each type parameter gets its own `where` clause:
@@ -219,57 +309,97 @@ where U follows Serializable {
     input: T
     output: U
 }
+
+# Mixing different constraint types
+record DataPair<K, V>
+where K is record
+where V is entity {
+    key: K
+    value: V
+}
 ```
 
 ```suflae
 entity Processor<T, U>
 where T follows Container
 where U follows Serializable:
-    var input: T    output: U
+    var input: T
+    var output: U
+
+# Mixing different constraint types
+record DataPair<K, V>
+where K is record
+where V is entity:
+    var key: K
+    var value: V
 ```
 
 ### Combined Constraints
 
-Inheritance and protocol constraints can be combined on the same `where` line:
+Multiple constraint types can be combined for the same type parameter:
 
 ```razorforge
-# ✅ GOOD - Combined constraints on separate line
+# Inheritance + protocol constraints
 record InteractiveWidget<T>
 where T from Widget follows Drawable, Clickable {
     component: T
 }
 
-# ❌ BAD - Combined constraints on one line (too long)
-record InteractiveWidget<T> where T from Widget follows Drawable, Clickable {
-    component: T
+# Type kind + protocol constraints
+record SortableValueList<T>
+where T is record
+where T follows Comparable {
+    items: List<T>
+}
+
+# All three constraint types
+entity CachedWidget<T>
+where T from Widget
+where T follows Serializable
+where T is entity {
+    cached: T
 }
 ```
 
 ```suflae
-# ✅ GOOD - Combined constraints on separate line
+# Inheritance + protocol constraints
 entity InteractiveWidget<T>
 where T from Widget follows Drawable, Clickable:
     var component: T
-# ❌ BAD - Combined constraints on one line (too long)
-entity InteractiveWidget<T> where T from Widget follows Drawable, Clickable:
-    var component: T
+
+# Type kind + protocol constraints
+record SortableValueList<T>
+where T is record
+where T follows Comparable:
+    var items: List<T>
+
+# All three constraint types (though mixing from + is entity is redundant)
+entity CachedWidget<T>
+where T from Widget
+where T follows Serializable
+where T is entity:
+    var cached: T
 ```
 
-**Alternative:** Use separate `where` clauses for better readability:
+**Best practices:**
+
+- ✅ Use separate `where` clauses for better readability
+- ✅ Group related constraints together (`from` and `follows` can be on same line)
+- ❌ Avoid very long combined constraints on one line
+- ❌ Avoid redundant constraints (e.g., `from Widget` already implies `is entity`)
 
 ```razorforge
+# ✅ GOOD - Clear and readable
 record InteractiveWidget<T>
 where T from Widget
 where T follows Drawable, Clickable {
     component: T
 }
-```
 
-```suflae
-entity InteractiveWidget<T>
-where T from Widget
-where T follows Drawable, Clickable:
+# ❌ BAD - Too long, hard to read
+record InteractiveWidget<T> where T from Widget follows Drawable, Clickable {
     component: T
+}
 ```
 
 ## Variance
