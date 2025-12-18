@@ -24,6 +24,7 @@
 - [Entities](Suflae-Entities)
 - [Eternal](Suflae-Eternal)
 - [Choices](Suflae-Choices)
+- [Variants](Suflae-Variants)
 - [Routines](Suflae-Routines)
 - [Protocols](Suflae-Protocols)
 
