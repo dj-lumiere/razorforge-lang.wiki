@@ -58,7 +58,7 @@ choice Direction {
 
 # Add user-defined methods
 routine Direction.opposite(me: Direction) -> Direction {
-    when me {
+    return when me {
         is NORTH => SOUTH
         is SOUTH => NORTH
         is EAST => WEST
@@ -67,7 +67,7 @@ routine Direction.opposite(me: Direction) -> Direction {
 }
 
 routine Direction.turn_right(me: Direction) -> Direction {
-    when me {
+    return when me {
         is NORTH => EAST
         is EAST => SOUTH
         is SOUTH => WEST
@@ -133,14 +133,14 @@ show(mode.to_integer())   # Output: 1
 show(mode.hash())         # Output: (some hash value)
 
 # Using common methods
-let parsed = FileAccess.__create__("READ")
+let parsed = try_FileAccess("READ")
 when parsed {
     is None => show("Invalid")
     else access => show(access)  # Output: FileAccess.READ
 }
 
 # Iterating all cases
-for access_mode in FileAccess.all_cases {
+for access_mode in FileAccess.all_cases() {
     show(access_mode.to_text())
 }
 # Output: "READ", "WRITE", "READ_WRITE"
@@ -243,9 +243,9 @@ choice LogLevel {
 }
 
 routine parse_log_level(input: Text<letter32>) -> LogLevel {
-    let maybe_level = LogLevel.__create__(input)
+    let maybe_level = try_LogLevel(input)
     when maybe_level {
-        is None => return LogLevel.INFO  # Default
+        is None => return INFO  # Default
         else level => return level
     }
 }
@@ -301,7 +301,7 @@ routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> bool {
 }
 
 routine LogLevel.color_code(me: LogLevel) -> Text<letter32> {
-    when me {
+    return when me {
         is DEBUG => "gray"
         is INFO => "blue"
         is WARN => "yellow"
@@ -337,7 +337,7 @@ routine HttpStatus.is_error(me: HttpStatus) -> bool {
 }
 
 routine HttpStatus.to_code(me: HttpStatus) -> s32 {
-    when me {
+    return when me {
         is OK => 200
         is NOT_FOUND => 404
         is SERVER_ERROR => 500

@@ -65,14 +65,14 @@ choice Direction:
 
 # Add user-defined methods
 routine Direction.opposite(me: Direction) -> Direction:
-    when me:
+    return when me:
         is NORTH => SOUTH
         is SOUTH => NORTH
         is EAST => WEST
         is WEST => EAST
 
 routine Direction.turn_right(me: Direction) -> Direction:
-    when me:
+    return when me:
         is NORTH => EAST
         is EAST => SOUTH
         is SOUTH => WEST
@@ -101,16 +101,16 @@ let right = dir.turn_right()       # EAST
 
 All choices automatically get these built-in methods:
 
-| Method Signature                        | Type     | Description                                                                                             |
-|-----------------------------------------|----------|---------------------------------------------------------------------------------------------------------|
-| `ChoiceType.__eq__(you: Me)`            | Operator | Equality operator `==` - compares two choice values                                                     |
-| `ChoiceType.__ne__(you: Me)`            | Operator | Inequality operator `!=` - checks if two choice values differ                                           |
-| `is`, `isnot`                           | Operator | Type check - verifies if a value is of a specific choice type                                           |
-| `to_text(me: ChoiceType) -> Text`       | Instance | Returns the name of the case as a string (e.g., `"LOADING"`)                                            |
-| `hash(me: ChoiceType) -> Integer`       | Instance | Provides a hash value, making choice usable as a dictionary key                                         |
-| `to_integer(me: ChoiceType) -> Integer` | Instance | Returns the zero-based integer value (e.g., `LOADING -> 0`, `RUNNING -> 1`)                             |
-| `all_cases() -> List<ChoiceType>`       | Common   | Returns a list of all possible cases, allowing iteration                                                |
-| `from_text(text: Text) -> ChoiceType?`  | Common   | Parses a string into a choice case (e.g., `"LOADING" -> AppStatus.LOADING`). Returns `None` if invalid. |
+| Method Signature                                   | Type     | Description                                                                                      |
+|----------------------------------------------------|----------|--------------------------------------------------------------------------------------------------|
+| `ChoiceType.__eq__(you: Me)`                       | Operator | Equality operator `==` - compares two choice values                                              |
+| `ChoiceType.__ne__(you: Me)`                       | Operator | Inequality operator `!=` - checks if two choice values differ                                    |
+| `is`, `isnot`                                      | Operator | Type check - verifies if a value is of a specific choice type                                    |
+| `to_text(me: ChoiceType) -> Text`                  | Instance | Returns the name of the case as a string (e.g., `"LOADING"`)                                     |
+| `hash(me: ChoiceType) -> Integer`                  | Instance | Provides a hash value, making choice usable as a dictionary key                                  |
+| `to_integer(me: ChoiceType) -> Integer`            | Instance | Returns the zero-based integer value (e.g., `LOADING -> 0`, `RUNNING -> 1`)                      |
+| `all_cases() -> List<ChoiceType>`                  | Common   | Returns a list of all possible cases, allowing iteration                                         |
+| `ChoiceType.__create__!(from: Text) -> ChoiceType` | Common   | Parses a string into a choice case (e.g., `"LOADING" -> AppStatus.LOADING`). Crashes if invalid. |
 
 **Note:**
 
@@ -135,17 +135,17 @@ show(status.to_integer())   # Output: 1
 show(status.hash())         # Output: (some hash value)
 
 # Using common methods
-let parsed = AppStatus.from_text("PAUSED")
+let parsed = try_AppStatus("PAUSED")
 show(parsed)  # Output: AppStatus.PAUSED
 
 # Iterating all cases
-for case in AppStatus.all_cases:
+for case in AppStatus.all_cases():
     show(case.to_text())
 # Output: "LOADING", "RUNNING", "PAUSED", "ERROR"
 
 # Equality checks
-show(status == AppStatus.RUNNING)  # Output: true
-show(status != AppStatus.ERROR)    # Output: true
+show(status == RUNNING)  # Output: true
+show(status != ERROR)    # Output: true
 ```
 
 ## Complete Example
@@ -228,7 +228,7 @@ routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> bool:
     return me.to_integer() >= threshold.to_integer()
 
 routine LogLevel.color_code(me: LogLevel) -> Text:
-    when me:
+    return when me:
         is DEBUG => "gray"
         is INFO => "blue"
         is WARN => "yellow"
@@ -258,7 +258,7 @@ routine HttpStatus.is_error(me: HttpStatus) -> bool:
     return me != OK
 
 routine HttpStatus.to_code(me: HttpStatus) -> Integer:
-    when me:
+    return when me:
         is OK => 200
         is NOT_FOUND => 404
         is SERVER_ERROR => 500

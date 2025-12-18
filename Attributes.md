@@ -115,6 +115,49 @@ routine start() {
 
 Use `@prelude` for fundamental operations that should be universally accessible, like I/O primitives.
 
+### `@reflectable`
+
+Marks a type for runtime reflection support. In RazorForge, reflection is opt-in - you must mark types with `@reflectable` to enable runtime introspection.
+
+```razorforge
+import Runtime/Reflection
+
+@reflectable
+entity User {
+    name: Text
+    age: s32
+}
+
+routine inspect_user(user: User) {
+    let type_name = Reflection.get_type_name(user)
+    let fields = Reflection.get_serializable_fields(user)
+    show("Type: {type_name}, Fields: {fields.count()}")
+}
+```
+
+**Without @reflectable:**
+```razorforge
+entity Person {  # No @reflectable
+    name: Text
+}
+
+let p = Person("Alice")
+# reflection.get_type_name(p)  # Throws ReflectionNotSupportedError
+```
+
+**Cost:**
+- Small memory overhead: Adds type metadata pointer to each instance
+- No performance cost unless reflection is actually used
+- Generated metadata includes: type name, field names/types, method signatures
+
+**When to use:**
+- Serialization/deserialization (JSON, binary formats)
+- ORM and database mapping
+- Generic debugging tools
+- Plugin systems that inspect types at runtime
+
+**Suflae difference:** In Suflae, all types inherit from `SuflaeObject` and are automatically reflectable.
+
 #### Implicit `@crash_only` Behavior
 
 Routines that contain calls to unrecoverable intrinsics are implicitly treated as `@crash_only`:
@@ -312,16 +355,17 @@ routine linux_specific():
 
 ## Summary
 
-| Attribute      | Purpose                               | Applies To       |
-|----------------|---------------------------------------|------------------|
-| `@prelude`     | Make item available without namespace | Routines, Types  |
-| `@crash_only`  | Suppress safe variant generation      | `!` routines     |
-| `@config(...)` | Conditional compilation               | Any declaration  |
-| `@[...]`       | Compound modifiers                    | Fields           |
-| `@intrinsic.*` | Low-level LLVM operations             | Within `danger!` |
-| `@native.*`    | Native library calls                  | Within `danger!` |
-| `@params`      | Document parameter value              | Routines         |
-| `@return`      | Document return value                 | Routines         |
+| Attribute       | Purpose                               | Applies To       |
+|-----------------|---------------------------------------|------------------|
+| `@prelude`      | Make item available without namespace | Routines, Types  |
+| `@reflectable`  | Enable runtime type introspection     | Entities, Records|
+| `@crash_only`   | Suppress safe variant generation      | `!` routines     |
+| `@config(...)`  | Conditional compilation               | Any declaration  |
+| `@[...]`        | Compound modifiers                    | Fields           |
+| `@intrinsic.*`  | Low-level LLVM operations             | Within `danger!` |
+| `@native.*`     | Native library calls                  | Within `danger!` |
+| `@params`       | Document parameter value              | Routines         |
+| `@return`       | Document return value                 | Routines         |
 
 ## See Also
 

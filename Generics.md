@@ -271,6 +271,40 @@ let cache = Cache<Text>()                    # ✅ OK: Text is resident
 let cache = Cache<Player>()                  # ❌ ERROR: Player is entity
 ```
 
+### Const Generic Constraints (`is <type>`)
+
+Constrain const generic parameters (compile-time values) to specific primitive types:
+
+```razorforge
+# Const generic with type constraint - N must be uaddr
+resident FixedList<T, N>
+where N is uaddr {
+    private count: uaddr
+    # Compiler allocates N slots of T inline
+}
+
+# Multiple const generics
+resident FixedArray<T, Rows, Cols>
+where Rows is uaddr
+where Cols is uaddr {
+    # 2D array with compile-time dimensions
+}
+
+# Mixing type parameters and const generics
+resident FixedDict<K, V, N>
+where K follows Hashable
+where N is uaddr {
+    private count: uaddr
+    # N slots of (K, V, u8, uaddr) stored inline
+}
+
+# Usage examples
+let buffer = FixedList<s32, 256>()           # ✅ OK: 256 is compile-time constant
+let matrix = FixedArray<f64, 3, 3>()         # ✅ OK: 3x3 matrix
+
+let cache = FixedDict<Text, s32, 64>()       # ✅ OK: Text follows Hashable, 64 is uaddr
+```
+
 ```suflae
 # Value type constraint - T must be a record (stack-allocated)
 record ValueContainer<T>
@@ -290,6 +324,19 @@ where T is resident:
 # Inline syntax also supported
 record Wrapper<T is record>:
     var inner: T
+
+# Const generic with type constraint - N must be uaddr
+resident FixedList<T, N>
+where N is uaddr:
+    private count: uaddr
+    # Compiler allocates N slots of T inline
+
+# Mixing type parameters and const generics
+resident FixedDict<K, V, N>
+where K follows Hashable
+where N is uaddr:
+    private count: uaddr
+    # N slots of (K, V, u8, uaddr) stored inline
 ```
 
 **When to use type kind constraints:**
@@ -297,6 +344,12 @@ record Wrapper<T is record>:
 - **`is record`**: When you need stack allocation, copy semantics, or want to ensure no heap allocations
 - **`is entity`**: When you need polymorphism, reference semantics, or inheritance
 - **`is resident`**: When you need fixed-size reference types with permanent lifetime
+
+**When to use const generic constraints:**
+
+- **`is uaddr`** (most common): For compile-time sizes, capacities, and buffer lengths
+- **`is s32/u32/etc.`**: When you need specific integer types for const values
+- Use const generics when the value must be known at compile time and affects memory layout
 
 ### Multiple Type Parameters
 
@@ -317,6 +370,22 @@ where V is entity {
     key: K
     value: V
 }
+
+# Mixing type parameters and const generics
+resident FixedCache<K, V, Size>
+where K follows Hashable
+where V is entity
+where Size is uaddr {
+    entries: FixedDict<K, V, Size>
+}
+
+# Multiple const generics
+resident Matrix<T, Rows, Cols>
+where T follows Numeric
+where Rows is uaddr
+where Cols is uaddr {
+    # Rows × Cols matrix stored inline
+}
 ```
 
 ```suflae
@@ -332,6 +401,20 @@ where K is record
 where V is entity:
     var key: K
     var value: V
+
+# Mixing type parameters and const generics
+resident FixedCache<K, V, Size>
+where K follows Hashable
+where V is entity
+where Size is uaddr:
+    entries: FixedDict<K, V, Size>
+
+# Multiple const generics
+resident Matrix<T, Rows, Cols>
+where T follows Numeric
+where Rows is uaddr
+where Cols is uaddr:
+    # Rows × Cols matrix stored inline
 ```
 
 ### Combined Constraints

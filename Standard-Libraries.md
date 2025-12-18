@@ -860,40 +860,40 @@ All tests passed (3/3)
 
 ## Reflection & Metadata
 
-### runtime/compilerservice
+### Runtime/CompilerService
 
 **Availability:** Both languages  
 **Implementation:** LLVM metadata
 
 ```suflae
-import runtime/compilerservice
+import Runtime/CompilerService
 
 # Type information (compile-time)
-let type_name = compilerservice.get_compile_type_name<List<s32>>()
-let size = compilerservice.size_of<s32>()
-let align = compilerservice.align_of<f64>()
+let type_name = CompilerService.get_compile_type_name<List<s32>>()
+let size = CompilerService.size_of<s32>()
+let align = CompilerService.align_of<f64>()
 
 # Field information
-let fields = compilerservice.field_names<Person>()
-let types = compilerservice.field_types<Person>()
-let count = compilerservice.field_count<Person>()
+let fields = CompilerService.field_names<Person>()
+let types = CompilerService.field_types<Person>()
+let count = CompilerService.field_count<Person>()
 
 # Method checking
-if compilerservice.has_method<List<s32>>("push"):
+if CompilerService.has_method<List<s32>>("push"):
     show("List has push method")
 
 # Source location (debugging)
-let line = compilerservice.get_line_number()
-let file = compilerservice.get_file_name()
-let caller = compilerservice.get_caller_name()
+let line = CompilerService.get_line_number()
+let file = CompilerService.get_file_name()
+let caller = CompilerService.get_caller_name()
 ```
 
-### runtime/reflection
+### Runtime/Reflection
 
 **Availability:** Both languages
 
 ```suflae
-import runtime/reflection
+import Runtime/Reflection
 
 # Runtime type info
 let type_name = reflection.get_type_name(obj)

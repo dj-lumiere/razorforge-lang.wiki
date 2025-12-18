@@ -25,80 +25,71 @@ compilation.
 ## Usage
 
 ```razorforge
-import runtime/compilerservice
+import Runtime/CompilerService
 
 routine debug_type<T>(value: T) {
-    let type_name = compilerservice.get_compile_type_name<T>()
-    let size = compilerservice.size_of<T>()
+    let type_name = type_name<T>()
+    let size = byte_size<T>()
     show("Type: {type_name}, Size: {size}")
 }
 ```
 
 ## Type Information
 
-### get_compile_type_name<T>() -> Text
+### type_name<T>() -> Text<letter32>
 
 Returns the compile-time type name as it appears in source code.
 
 ```razorforge
-let name = compilerservice.get_compile_type_name<List<s32>>()
+let name = type_name<List<s32>>()
 # Returns: "List<s32>"
 ```
 
-### field_names<T>() -> List<Text>
+### field_names<T>() -> List<Text<letter32>>
 
 Returns a list of field names for records and entities.
 
 ```razorforge
 record Person { name: Text, age: s32 }
-let fields = compilerservice.field_names<Person>()
+let fields = field_names<Person>()
 # Returns: ["name", "age"]
 ```
 
-### field_types<T>() -> List<Type>
-
-Returns compile-time type information for each field.
-
-```razorforge
-let types = compilerservice.field_types<Person>()
-# Returns: [Type("Text"), Type("s32")]
-```
-
-### field_count<T>() -> s32
+### field_count<T>() -> s64
 
 Returns the number of fields in the type.
 
 ```razorforge
-let count = compilerservice.field_count<Person>()
+let count = field_count<Person>()
 # Returns: 2
 ```
 
-### size_of<T>() -> Size
+### byte_size<T>() -> MemorySize
 
 Returns the memory size of the type in bytes.
 
 ```razorforge
-let size = compilerservice.size_of<s32>()
+let size = byte_size<s32>()
 # Returns: 4B
 ```
 
-### align_of<T>() -> Size
+### align_size<T>() -> MemorySize
 
 Returns the memory alignment requirement of the type.
 
 ```razorforge
-let align = compilerservice.align_of<s32>()
-# Returns: 8B
+let align = align_size<s32>()
+# Returns: 4B
 ```
 
 ## Method Inspection
 
-### has_method<T>(name: Text) -> bool
+### has_method<T>(name: Text<letter32>) -> bool
 
 Checks if a type has a method with the given name at compile time.
 
 ```razorforge
-let has_push = compilerservice.has_method<List<s32>>("push")
+let has_push = has_method<List<s32>>("push")
 # Returns: true
 ```
 
@@ -114,27 +105,27 @@ Returns the current line number in source code.
 
 Returns the current column position in source code.
 
-### get_file_name() -> Text
+### get_file_name() -> Text<letter32>
 
 Returns the current source file name.
 
-### get_caller_name() -> Text
+### get_caller_name() -> Text<letter32>
 
 Returns the name of the calling function.
 
-### get_variable_name<T>(var: T) -> Text
+### var_name<T>(value: T) -> Text<letter32>
 
 Returns the variable name as it appears in source code.
 
 ```razorforge
 let user_data = Person("John", 25)
-let var_name = compilerservice.get_variable_name(user_data)
+let var_name = var_name(user_data)
 # Returns: "user_data"
 ```
 
 ## Module and Attributes
 
-### get_current_module() -> Text
+### get_current_module() -> Text<letter32>
 
 Returns the current module name.
 
@@ -143,10 +134,11 @@ Returns the current module name.
 Returns compile-time attributes attached to a type.
 
 ```razorforge
-[Serializable, Debug]
+@Serializable
+@Debug
 record User { name: Text }
 
-let attrs = compilerservice.get_attributes<User>()
+let attrs = get_attributes<User>()
 # Returns: [Attribute("Serializable"), Attribute("Debug")]
 ```
 
@@ -157,17 +149,28 @@ requires explicit import) but always available in Suflae.
 
 ## Safety Model
 
-- **RazorForge**: Opt-in via `import runtime/reflection`—enables codegen and runtime type manipulation
+- **RazorForge**: Opt-in at two levels:
+  1. Types must be marked with `@reflectable` to enable reflection metadata
+  2. Reflection module must be imported to use reflection operations
 - **Suflae**: Always available—everything inherits from SuflaeObject
 - **Public only**: Reflection respects access modifiers—no private field/method access
 - **Type safe**: All operations return proper types or throw exceptions
 
 ## Usage in RazorForge
 
-```razorforge
-import runtime/reflection  # Enables reflection + codegen
+Types must be marked with `@reflectable` to enable reflection support:
 
-routine inspect_object(obj: Entity) {
+```razorforge
+import Runtime/Reflection
+
+@reflectable
+entity User {
+    name: Text
+    age: s32
+    email: Text
+}
+
+routine inspect_object(obj: User) {
     let type_name = reflection.get_type_name(obj)
     let fields = reflection.get_serializable_fields(obj)
 
@@ -179,10 +182,21 @@ routine inspect_object(obj: Entity) {
 }
 ```
 
+Without `@reflectable`, reflection operations will throw `ReflectionNotSupportedError`:
+
+```razorforge
+entity Person {  # Missing @reflectable
+    name: Text
+}
+
+let p = Person("Alice")
+# reflection.get_type_name(p)  # Error: ReflectionNotSupportedError
+```
+
 ## Usage in Suflae
 
 ```suflae
-import runtime/reflection
+import Runtime/Reflection
 
 routine inspect_anything(obj: SuflaeObject) {
     let type_name = reflection.get_type_name(obj)
@@ -301,11 +315,11 @@ Reflection provides built-in serialization capabilities for objects marked with 
 Returns only fields marked as serializable (via `[Serializable]` attribute or public fields by default).
 
 ```razorforge
-[Serializable]
+@Serializable
 entity User {
-    public var name: Text
-    public var email: Text
-    private var password_hash: Text  # Not serializable
+    name: Text
+    email: Text
+    private password_hash: Text  # Not serializable
 }
 
 let user = User("alice", "alice@example.com", "secret")
