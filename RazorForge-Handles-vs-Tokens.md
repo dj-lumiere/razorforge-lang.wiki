@@ -14,7 +14,7 @@ distinction is fundamental to understanding what can be stored, returned, and us
 - ✅ Can be used as variant payloads
 - ✅ Represent ownership or long-lived references
 
-**Examples:** Owned entities, `Retained<T>`, `Tracked<T>`, `Shared<T>`, `Snatched<T>`
+**Examples:** Owned entities, `Shared<T>`, `Tracked<T>`, `Shared<T, Policy>`, `Tracked<T, Policy>`, `Snatched<T>`
 
 ## Tokens (Non-owning/Temporary)
 
@@ -29,17 +29,18 @@ distinction is fundamental to understanding what can be stored, returned, and us
 
 ## Memory Access Type Properties
 
-| Type         | Group  | 1. Storable? (Field/Return) | 2. Variant-able? (Payload) | 3. Migratable? (RWM) |
-|--------------|--------|-----------------------------|----------------------------|----------------------|
-| Owned Entity | Handle | ✅ Yes                       | ✅ Yes                      | ✅ Yes                |
-| Retained     | Handle | ✅ Yes                       | ✅ Yes                      | ✅ Yes                |
-| Snatched     | Handle | ✅ Yes                       | ✅ Yes                      | ✅ Yes                |
-| Shared       | Handle | ✅ Yes                       | ✅ Yes                      | ❌ No                 |
-| Tracked      | Handle | ✅ Yes                       | ✅ Yes                      | ❌ No                 |
-| Hijacked     | Token  | ❌ No                        | ❌ No                       | ✅ Yes* (Contextual)  |
-| Seized       | Token  | ❌ No                        | ❌ No                       | ✅ Yes* (Contextual)  |
-| Viewed       | Token  | ❌ No                        | ❌ No                       | ❌ No                 |
-| Inspected    | Token  | ❌ No                        | ❌ No                       | ❌ No                 |
+| Type               | Group  | 1. Storable? (Field/Return) | 2. Variant-able? (Payload) | 3. Migratable? (RWM) |
+|--------------------|--------|-----------------------------|----------------------------|----------------------|
+| Owned Entity       | Handle | ✅ Yes                       | ✅ Yes                      | ✅ Yes                |
+| Shared<T>          | Handle | ✅ Yes                       | ✅ Yes                      | ✅ Yes                |
+| Tracked<T>         | Handle | ✅ Yes                       | ✅ Yes                      | ❌ No                 |
+| Shared<T, Policy>  | Handle | ✅ Yes                       | ✅ Yes                      | ❌ No                 |
+| Tracked<T, Policy> | Handle | ✅ Yes                       | ✅ Yes                      | ❌ No                 |
+| Snatched           | Handle | ✅ Yes                       | ✅ Yes                      | ✅ Yes                |
+| Hijacked           | Token  | ❌ No                        | ❌ No                       | ✅ Yes* (Contextual)  |
+| Seized             | Token  | ❌ No                        | ❌ No                       | ✅ Yes* (Contextual)  |
+| Viewed             | Token  | ❌ No                        | ❌ No                       | ❌ No                 |
+| Inspected          | Token  | ❌ No                        | ❌ No                       | ❌ No                 |
 
 **Column Definitions:**
 
@@ -49,7 +50,7 @@ distinction is fundamental to understanding what can be stored, returned, and us
 
 **Notes:**
 
-- **\* No Migration in iteration**: `Hijacked<T>` and `Seized<T>` cannot be migrated when obtained from container
+- **No Migration in iteration**: `Hijacked<T>` and `Seized<T>` cannot be migrated when obtained from container
   iteration
 
 ## Why This Matters
@@ -61,9 +62,9 @@ Variants can only hold **handles**, not **tokens**:
 ```razorforge
 # ✅ Valid - handles can be variant payloads
 variant Data {
-    OWNED(entity: MyEntity)          # Handle - OK
-    RETAINED(ref: Retained<Node>)    # Handle - OK
-    SHARED(shared: Shared<Buffer>)   # Handle - OK
+    OWNED(entity: MyEntity)              # Handle - OK
+    SHARED(ref: Shared<Node>)            # Handle - OK (single-threaded)
+    THREADSAFE(shared: Shared<Buffer, Mutex>)  # Handle - OK (multi-threaded)
 }
 
 # ❌ Invalid - tokens cannot be variant payloads
@@ -80,9 +81,9 @@ Only **handles** can be stored in struct fields:
 ```razorforge
 # ✅ Valid - handles can be fields
 entity Container {
-    var data: MyEntity                   # Handle - OK
-    var shared: Shared<Resource>         # Handle - OK
-    var retained: Retained<Node>         # Handle - OK
+    var data: MyEntity                       # Handle - OK
+    var shared: Shared<Node>                 # Handle - OK (single-threaded)
+    var threadsafe: Shared<Resource, Mutex>  # Handle - OK (multi-threaded)
 }
 
 # ❌ Invalid - tokens cannot be fields
@@ -102,9 +103,9 @@ routine get_entity() -> MyEntity {
     return MyEntity()
 }
 
-routine get_retained() -> Retained<Node> {
+routine get_shared() -> Shared<Node> {
     let node = Node()
-    return node.retain()
+    return node.share()
 }
 
 # ❌ Invalid - tokens cannot be returned
@@ -118,14 +119,14 @@ routine get_hijacked(node: Node) -> Hijacked<Node> {
 ### Single-threaded Handles
 
 - **Owned Entity** - Direct ownership
-- **Retained<T>** - Reference counted (Rc)
-- **Tracked<Retained<T>>** - Weak reference to Retained
+- **Shared<T>** - Reference counted (Rc)
+- **Tracked<T>** - Weak reference to Shared
 - **Snatched<T>** - Unsafe raw pointer (danger blocks only)
 
 ### Multi-threaded Handles
 
 - **Shared<T, Policy>** - Thread-safe shared ownership (Arc)
-- **Tracked<Shared<T, Policy>>** - Weak reference to Shared
+- **Tracked<T, Policy>** - Weak reference to Shared
 
 ### Single-threaded Tokens
 

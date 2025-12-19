@@ -63,7 +63,7 @@
 - [Collections](RazorForge-Collections)
 - [Text](RazorForge-Text)
 
-**Memory System** ⭐
+**Memory System** ⭐  
 _Core Concepts (read in order)_
 
 - [Memory Model](RazorForge-Memory-Model)
@@ -71,13 +71,14 @@ _Core Concepts (read in order)_
 - [Compiler Analysis](RazorForge-Compiler-Analysis)
 - [Design Philosophy](RazorForge-Design-Philosophy)
 
-  _Containers_
+_Containers_
 - [Containers & Iterators](RazorForge-Containers-And-Iterators)
 - [Memory Access Rules](RazorForge-Memory-Access-Rules)
 
-  _Concurrency (start here ↓)_
-- [Concurrency: Overview](RazorForge-Concurrency-Overview)
-- [Concurrency: Shared<T>](RazorForge-Concurrency-Shared)
+_Concurrency (start here ↓)_
+- [Concurrency Model](RazorForge-Concurrency-Model)
+- [Lock Policies](RazorForge-Lock-Policies)
+- [Concurrency: Shared<T,P>](RazorForge-Concurrency-Shared)
 - [Concurrency: Primitives](RazorForge-Concurrency-Primitives)
 - [Concurrency: Patterns](RazorForge-Concurrency-Patterns)
 - [Advanced Locking](RazorForge-Advanced-Locking)
