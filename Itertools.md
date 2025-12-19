@@ -145,7 +145,7 @@ iter.position()                     # Current position
 
 ```razorforge
 # Zip operations
-iter1.zip(with: iter2)              # Combine parallel elements into tuples
+iter1.zip(with: iter2)              # Combine parallel elements into records
 iter1.zip_longest(with: iter2, fill: default)   # Zip with default for shorter sequence
 iter1.zip_with(with: iter2, by: (a, b) => a + b)  # Zip with combiner routine
 

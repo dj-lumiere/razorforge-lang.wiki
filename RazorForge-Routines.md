@@ -571,7 +571,7 @@ Custom constructors for types:
 # Failable constructor
 routine s64.__create__!(from_text: Text) -> s64 {
     danger! {
-        return @parse_s64(from_text)
+        return @native.parse_s64(from_text)
     }
 }
 ```

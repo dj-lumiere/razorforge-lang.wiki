@@ -9,7 +9,6 @@ collection (GC).
 - [Overview](#overview)
 - [Collection Philosophy](#collection-philosophy)
 - [Entity Types](#entity-types)
-- [Tuple Types](#tuple-types)
 - [Performance Characteristics](#performance-characteristics)
 - [Usage Examples](#usage-examples)
 
@@ -437,56 +436,6 @@ let highest = tasks.peek()
 
 ---
 
-## Tuple Types
-
-### Tuple<T...>
-
-Heterogeneous fixed-size collection with reference semantics. Used when tuple contains entity types.
-
-**Example**:
-
-```suflae
-let mixed: Tuple<s32, Text, List<s32>> = (42, "hello", List<s32>())
-
-let num = mixed[0]     # 42
-let text = mixed[1]    # "hello"
-let list = mixed[2]    # List<s32>
-
-# Reference semantics
-let alias = mixed      # Both reference the same tuple
-```
-
-### ValueTuple<T...>
-
-Heterogeneous fixed-size collection with value semantics. Automatically used when all elements are record types.
-
-**Example**:
-
-```suflae
-let point: ValueTuple<s32, s32, f64> = (10, 20, 5.5)
-
-let x = point[0]  # 10
-let y = point[1]  # 20
-let z = point[2]  # 5.5
-
-# Value semantics
-let copy = point  # Full copy of all elements
-```
-
-**Automatic Selection**:
-
-The compiler automatically chooses between `Tuple` and `ValueTuple` based on element types:
-
-```suflae
-# All records -> ValueTuple (value semantics)
-let coords = (10, 20, 5.5)  # ValueTuple<s32, s32, f64>
-
-# Contains entity -> Tuple (reference semantics)
-let data = (42, List<s32>())  # Tuple<s32, List<s32>>
-```
-
----
-
 ## Performance Characteristics
 
 ### Hash-Based Collections (Dict, Set)
@@ -506,7 +455,7 @@ All use B-tree structures for balanced performance:
 - **Iteration**: O(n) in sorted order
 - **Space**: O(n)
 
-### Dynamic Arrays (List, BitList, Deque)
+### Dynamic Lists (List, BitList, Deque)
 
 - **Push/Pop (end)**: O(1) amortized
 - **Push/Pop (front, Deque only)**: O(1)

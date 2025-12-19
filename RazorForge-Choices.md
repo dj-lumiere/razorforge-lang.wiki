@@ -40,40 +40,51 @@ let mode = FileAccess.READ
 
 ### Explicit Value Assignment
 
-Choices can have explicit integer values assigned to each variant. This is useful when you need specific numeric codes (like HTTP status codes, error codes, etc.):
+Choices can have explicit integer values assigned to each case. This is useful when you need specific numeric codes (like HTTP status codes, error codes, etc.):
 
 ```razorforge
 choice HttpStatus {
-    OK(200)
-    CREATED(201)
-    BAD_REQUEST(400)
-    NOT_FOUND(404)
-    SERVER_ERROR(500)
+    OK: 200
+    CREATED: 201
+    BAD_REQUEST: 400
+    NOT_FOUND: 404
+    SERVER_ERROR: 500
 }
 
 let status = HttpStatus.OK
 show(status.to_integer())  # Output: 200
 ```
 
-**Rules for explicit values:**
+**Rules for explicit values (all-or-nothing):**
 
-- Values must be integer literals in parentheses: `VARIANT_NAME(value)`
-- If no value is specified, the choice uses zero-based auto-increment (0, 1, 2, ...)
-- You can mix explicit and implicit values (implicit values increment from the last explicit value)
-- Explicit values are accessible via the `to_integer()` method
-
-**Mixed explicit and implicit example:**
+- Values use colon syntax: `CASE_NAME: value`
+- If no values are specified, the choice uses zero-based auto-increment (0, 1, 2, ...)
+- **All-or-nothing:** Either ALL cases have explicit values, or NONE do (no mixing)
+- Explicit values are accessible via the `.s32()` method
 
 ```razorforge
-choice ErrorCode {
-    SUCCESS(0)
-    WARNING         # Implicitly 1
-    ERROR(100)
-    FATAL           # Implicitly 101
+# ✅ Valid: No explicit values (auto-increment: 0, 1, 2, 3)
+choice FileAccess {
+    READ
+    WRITE
+    EXECUTE
+    READ_WRITE
 }
 
-show(ErrorCode.WARNING.to_integer())  # Output: 1
-show(ErrorCode.FATAL.to_integer())    # Output: 101
+# ✅ Valid: All explicit values
+choice HttpStatus {
+    OK: 200
+    CREATED: 201
+    NOT_FOUND: 404
+    SERVER_ERROR: 500
+}
+
+# ❌ Invalid: Mixed explicit and implicit values
+choice ErrorCode {
+    SUCCESS: 0
+    WARNING         # ERROR: Must provide value for all cases
+    ERROR: 100
+}
 ```
 
 ## Key Rules
@@ -143,7 +154,7 @@ All choices automatically get these built-in methods:
 | `is`, `isnot`                                                | Operator | Type check - verifies if a value is of a specific choice type                               |
 | `to_text(me: ChoiceType) -> Text`                            | Instance | Returns the name of the case as a string (e.g., `"READ"`)                                   |
 | `ChoiceType.hash() -> s64`                                   | Instance | Provides a hash value, making choice usable as a dictionary key                             |
-| `ChoiceType.s32() -> s32`                                    | Instance | Returns the zero-based integer value (e.g., `READ -> 0`, `WRITE -> 1`)                      |
+| `ChoiceType.s32() -> s32`                                    | Instance | Returns the integer value (explicit or auto-increment)                                      |
 | `ChoiceType.__create__!(from: Text<letter32>) -> ChoiceType` | Instance | Parses a string into a choice case (e.g., `"READ" -> FileAccess.READ`). Crashes if invalid. |
 | `all_cases() -> List<ChoiceType>`                            | Common   | Returns a list of all possible cases, allowing iteration                                    |
 
@@ -167,7 +178,7 @@ let mode = FileAccess.WRITE
 
 # Using instance methods
 show(mode.to_text())      # Output: "WRITE"
-show(mode.to_integer())   # Output: 1
+show(mode.s32())          # Output: 1
 show(mode.hash())         # Output: (some hash value)
 
 # Using common methods
@@ -309,7 +320,7 @@ choice Priority {
 routine print_all_priorities() {
     show("Available priorities:")
     for priority in Priority.all_cases {
-        show(f"  {priority.to_integer()}: {priority.to_text()}")
+        show(f"  {priority.s32()}: {priority.to_text()}")
     }
 }
 
@@ -335,7 +346,7 @@ choice LogLevel {
 
 # User-defined methods
 routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> bool {
-    return me.to_integer() >= threshold.to_integer()
+    return me.s32() >= threshold.s32()
 }
 
 routine LogLevel.color_code(me: LogLevel) -> Text<letter32> {

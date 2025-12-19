@@ -39,8 +39,8 @@ let box = get_random_box()
 
 # Open it right away
 when box {
-    is Option1 data => use(data)
-    is Option2 value => process(value)
+    is OPTION1 data => use(data)
+    is OPTION2 value => process(value)
 }
 # Box is gone, you have the real data now
 ```
@@ -123,28 +123,29 @@ Each case can hold any **storable type**:
 - **Cannot hold tokens** - `Hijacked<T>`, `Viewed<T>`, `Seized<T>`, `Inspected<T>` are temporary access only
 
 ```razorforge
-# ✅ Valid - records, residents, entities, handles, None
+# ✅ Valid - records, residents, entities, handles, no data
 variant Message {
-    TEXT(content: Text)                    # Entity - OK
-    IMAGE(data: ImageData)                 # Resident - OK
-    LOCATION(coords: Point)                # Record - OK
-    SHARED_BUFFER(buf: Retained<Buffer>)   # Handle (RC) - OK
-    WEAK_REF(ref: Tracked<Retained<Node>>) # Handle (Weak) - OK
-    THREAD_SAFE(data: Shared<Data, Mutex>) # Handle (Arc) - OK
+    TEXT: Text                             # Entity - OK
+    IMAGE: ImageData                       # Resident - OK
+    LOCATION: Point                        # Record - OK
+    SHARED_BUFFER: Shared<Buffer>          # Handle (RC) - OK
+    THREAD_SAFE: Shared<Data, Mutex>       # Handle (Arc) - OK
+    WEAK_REF: Tracked<Node>                # Handle (Single thread Weak) - OK
+    THREAD_WEAK_REF: Tracked<Node, Mutex>  # Handle (Multi thread Weak) - OK
     EMPTY                                  # No data - OK
 }
 
 # ❌ Invalid - cannot hold variants (no nesting)
 variant Nested {
-    OPTION(value: Maybe<s32>)        # ERROR: Cannot hold variant
-    RESULT(value: Result<Text>)      # ERROR: Cannot hold variant
+    OPTION: Maybe<s32>        # ERROR: Cannot hold variant
+    RESULT: Result<Text>      # ERROR: Cannot hold variant
 }
 
 # ❌ Invalid - cannot hold tokens (temporary access only)
 variant BadState {
-    PROCESSING(data: Hijacked<List>) # ERROR: Cannot hold token
-    READING(view: Viewed<Buffer>)    # ERROR: Cannot hold token
-    LOCKED(access: Seized<Data>)     # ERROR: Cannot hold token
+    PROCESSING: Hijacked<List> # ERROR: Cannot hold token
+    READING: Viewed<Buffer>    # ERROR: Cannot hold token
+    LOCKED: Seized<Data>       # ERROR: Cannot hold token
 }
 ```
 
@@ -156,7 +157,7 @@ The ONLY valid pattern for variants is immediate pattern matching:
 variant NetworkEvent {
     CONNECT
     DISCONNECT
-    DATA_RECEIVED(payload: ValueText<letter8, 1024>)
+    DATA_RECEIVED: ValueText<letter8, 1024>
 }
 
 routine handle_network() {
@@ -187,8 +188,8 @@ All of these are compile errors:
 
 ```razorforge
 variant Box {
-    OPTION1(data: Text)
-    OPTION2(value: s32)
+    OPTION1: Text
+    OPTION2: s32
 }
 
 # ❌ Cannot store in entity field
@@ -230,8 +231,8 @@ Variants support natural producer-consumer flow by allowing returns:
 
 ```razorforge
 variant ParseResult {
-    SUCCESS(value: s32)
-    ERROR(message: Text)
+    SUCCESS: s32
+    ERROR: Text
 }
 
 # ✅ Producer: Return variant
@@ -286,9 +287,9 @@ record Large {
 }
 
 variant Data {
-    SMALL(small: Small)           # 1 byte
-    LARGE(large: Large)           # 1024 bytes
-    SHARED(ref: Retained<Large>)  # Pointer size (8 bytes on 64-bit)
+    SMALL: Small           # 1 byte
+    LARGE: Large           # 1024 bytes
+    SHARED: Retained<Large>  # Pointer size (8 bytes on 64-bit)
 }
 
 let data = Data.LARGE(Large(data: ...))
@@ -311,10 +312,10 @@ record ErrorDetails {
 }
 
 variant FileResult {
-    SUCCESS(data: FileData)
+    SUCCESS: FileData
     NOT_FOUND
     PERMISSION_DENIED
-    ERROR(details: ErrorDetails)
+    ERROR: ErrorDetails
 }
 
 routine handle_file() {
@@ -359,8 +360,8 @@ routine handle_file() {
 # ❌ Bad: Trying to use variant for persistent state
 variant GameState {
     MENU
-    PLAYING(score: s32)
-    PAUSED(score: s32)
+    PLAYING: s32
+    PAUSED: s32
 }
 
 # Cannot store, pass, or reuse this!
@@ -436,11 +437,11 @@ routine update_game(state: Retained<GameState>) {
 
 ```razorforge
 variant Message {
-    Text(content: Text)
-    Number(value: s32)
+    TEXT: Text
+    NUMBER: s32
 }
 
-let msg = Message.Text("hello")
+let msg = Message.TEXT("hello")
 
 # ❌ COMPILE ERROR - No value comparison operators or methods
 # if msg == another_msg { }      # ERROR: No == operator
@@ -449,17 +450,17 @@ let msg = Message.Text("hello")
 
 # ✅ CORRECT - Use pattern matching with `is` operator
 when msg {
-    is Text(content) => show(content)
-    is Number(value) => show(f"{value}")
+    is TEXT content => show(content)
+    is NUMBER value => show(f"{value}")
 }
 
 # ✅ CORRECT - Type checking with `is`
-if msg is Text(content) {
+if msg is TEXT content {
     show(f"Text message: {content}")
 }
 
 # ✅ CORRECT - Type checking with `isnot`
-if msg isnot Number {
+if msg isnot NUMBER {
     show("Not a number")
 }
 ```
@@ -483,7 +484,7 @@ that. The payload has all the methods you need.
 choice Direction { NORTH, SOUTH, EAST, WEST }
 
 routine Direction.opposite(me: Direction) -> Direction {
-    when me {
+    return when me {
         is NORTH => SOUTH
         is SOUTH => NORTH
         is EAST => WEST
@@ -495,8 +496,8 @@ show(dir.opposite())  # SOUTH - works!
 
 # ❌ Variant CANNOT have user-defined methods
 variant Result {
-    SUCCESS(data: Text)
-    ERROR(msg: Text)
+    SUCCESS: Text
+    ERROR: Text
 }
 
 # This would be a COMPILE ERROR:

@@ -129,7 +129,7 @@ parameter, copy, or reassign.
 variant NetworkEvent {
     CONNECT
     DISCONNECT
-    DATA_RECEIVED(payload: ValueText<letter8, 1024>)
+    DATA_RECEIVED: ValueText<letter8, 1024>
 }
 
 routine handle_network() {

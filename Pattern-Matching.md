@@ -241,8 +241,8 @@ When the variant type is known from context (e.g., from the variable's type), yo
 
 ```razorforge
 variant Message {
-    TEXT(content: Text)
-    NUMBER(value: s32)
+    TEXT: Text
+    NUMBER: s32
     QUIT
 }
 
@@ -284,33 +284,131 @@ when status {
 
 ### Nested Destructuring
 
+Destructuring is only allowed when **ALL fields of the type are public**. Types with any private or protected fields
+cannot be destructured in pattern matching.
+
 ```razorforge
+record Circle {
+    center: Point
+    radius: f64
+}
+
+record Rectangle {
+    top_left: Point
+    size: Size
+}
+
+record Point {
+    x: f64
+    y: f64
+}
+
+record Size {
+    width: f64
+    height: f64
+}
+
 variant Shape {
-    CIRCLE(center: Point, radius: f64)
-    RECTANGLE(top_left: Point, size: Size)
+    CIRCLE: Circle
+    RECTANGLE: Rectangle
 }
 
 let shape: Shape = get_shape()
 
+# If the field name is same with variable name, then you can use it
 # Type prefix omitted when Shape type is known
 when shape {
-    is CIRCLE (center, r) => {
+    is CIRCLE (center, radius) => {
+        show(f"Circle at ({center.x}, {center.y}) with radius {radius}")
+    }
+    is RECTANGLE (top_left, size) => {
+        show(f"Rectangle at ({top_left.x}, {top_left.y}), {size.width}x{size.height}")
+    }
+}
+
+# If you want to make an alias, then you can use this.
+when shape {
+    is CIRCLE (center: center, radius: r) => {
         show(f"Circle at ({center.x}, {center.y}) with radius {r}")
     }
-    is RECTANGLE (corner, size) => {
+    is RECTANGLE (top_left: corner, size: size) => {
         show(f"Rectangle at ({corner.x}, {corner.y}), {size.width}x{size.height}")
+    }
+}
+
+when shape {
+    is CIRCLE ((x, y), radius) => {
+        show(f"Circle at ({x}, {y}) with radius {r}")
+    }
+    is RECTANGLE ((x, y), (width, height)) => {
+        show(f"Rectangle at ({x}, {y}), {width}x{height}")
     }
 }
 
 # With explicit prefix (also valid)
 when shape {
-    is Shape.CIRCLE (center, r) => {
+    is Shape.CIRCLE (center: center, radius: r) => {
         show(f"Circle at ({center.x}, {center.y}) with radius {r}")
     }
-    is Shape.RECTANGLE (corner, size) => {
+    is Shape.RECTANGLE (top_left: corner, size: size) => {
         show(f"Rectangle at ({corner.x}, {corner.y}), {size.width}x{size.height}")
     }
 }
+```
+
+**Types with private fields cannot be destructured:**
+
+```razorforge
+record SecureData {
+    public_field: s32
+    hidden private_field: Text  # Private field
+}
+
+variant Container {
+    DATA: SecureData
+}
+
+when container {
+    # ❌ COMPILE ERROR - SecureData has private fields
+    is DATA (pub, priv) => { }
+
+    # ✅ Must extract the whole object instead
+    is DATA data => {
+        show(data.public_field)  # Access public field normally
+    }
+}
+```
+
+### Destructuring in `let` Bindings
+
+The same destructuring syntax works for regular `let` bindings, not just pattern matching:
+
+```razorforge
+record Circle {
+    center: Point
+    radius: f64
+}
+
+record Point {
+    x: f64
+    y: f64
+}
+
+# Field-name matching
+let (center, radius) = Circle(Point(5, 6), 7)
+show(center.x)  # 5
+show(radius)    # 7
+
+# Aliased destructuring
+let (center: c, radius: r) = Circle(Point(5, 6), 7)
+show(c.x)  # 5
+show(r)    # 7
+
+# Nested destructuring
+let ((x, y), radius) = Circle(Point(5, 6), 7)
+show(x)       # 5
+show(y)       # 6
+show(radius)  # 7
 ```
 
 ---

@@ -150,7 +150,7 @@ routine find_plateau(arr: List<s32>, i: uaddr) -> bool {
 }
 ```
 
-### Validating Sorted Arrays with Duplicates
+### Validating Sorted Lists with Duplicates
 
 ```suflae
 routine is_sorted_segment(arr: List<Integer>, i: Integer) -> bool:

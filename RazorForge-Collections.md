@@ -70,7 +70,7 @@ let z = coords[2]  # 3.0
 
 **Use Cases**:
 
-- Fixed-size coordinate tuples (2D/3D points)
+- Fixed-size coordinate arrays (2D/3D points)
 - Small configuration arrays
 - Embedded systems without heap
 - Return values from functions
@@ -102,31 +102,6 @@ let flags: ValueBitList<8> = ValueBitList()
 - Flag sets in embedded systems
 - Small bitmasks
 - State machines with fixed states
-
----
-
-### ValueTuple<T...>
-
-Heterogeneous fixed-size collection with value semantics. Automatically used when all tuple elements are records.
-
-**Example**:
-
-```razorforge
-let point: ValueTuple<s32, s32, f64> = (10, 20, 5.5)
-
-let x = point[0]  # 10
-let y = point[1]  # 20
-let z = point[2]  # 5.5
-
-# Value semantics
-let copy = point  # Full copy of all elements
-```
-
-**Use Cases**:
-
-- Return multiple values from functions
-- Struct-like data with heterogeneous types
-- Small data bundles
 
 ---
 
@@ -738,26 +713,6 @@ let next = tasks.pop!()  # Gets highest priority (lowest number)
 
 ---
 
-### Tuple<T...>
-
-Heterogeneous fixed-size collection, entity under the hood. Used when tuple contains non-record types.
-
-**Example**:
-
-```razorforge
-let mixed: Tuple<s32, Text, List<s32>> = (42, "hello", List())
-
-let first = mixed[0]   # 42
-let second = mixed[1]  # "hello"
-```
-
-**Use Cases**:
-
-- Heterogeneous return values
-- Grouping related data
-
----
-
 ## Performance Characteristics
 
 ### Hash-Based Collections (Dict, Set, FixedDict, FixedSet)
@@ -780,7 +735,7 @@ All use B-tree structures:
 - **Range queries**: O(log n + k) where k is result size
 - **Iteration**: O(n) in sorted order
 
-### Dynamic Arrays (List, Deque, FixedList, FixedDeque)
+### Dynamic Lists (List, Deque, FixedList, FixedDeque)
 
 - **Push/Pop (end)**: O(1) amortized (O(1) guaranteed for Fixed versions)
 - **Push/Pop (front, Deque only)**: O(1)
@@ -809,7 +764,7 @@ RazorForge collections integrate with three memory spaces:
 
 ### Temporary Space
 
-- **Value types**: `ValueList`, `ValueBitList`, `ValueTuple`, `Slice`
+- **Value types**: `ValueList`, `ValueBitList`, `Slice`
 - Short-lived, function-scoped
 - Stack-allocated
 
@@ -913,22 +868,6 @@ let global_cache: FixedDict<u32, Data, 32> = FixedDict()
 ---
 
 ## Usage Examples
-
-### Tuple vs ValueTuple
-
-The compiler automatically chooses between `Tuple` (entity) and `ValueTuple` (record) based on element types:
-
-```razorforge
-# All records -> ValueTuple (value semantics)
-let point: ValueTuple<s32, s32, f64> = (10, 20, 5.5)
-let copy = point  # Full copy
-
-# Contains entity -> Tuple (reference semantics)
-let mixed: Tuple<s32, List<s32>> = (42, List())
-let alias = mixed  # Shallow copy of reference
-```
-
----
 
 ### Collection Initialization
 

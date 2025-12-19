@@ -284,7 +284,7 @@ where N is uaddr {
 }
 
 # Multiple const generics
-resident FixedArray<T, Rows, Cols>
+resident FixedGrid<T, Rows, Cols>
 where Rows is uaddr
 where Cols is uaddr {
     # 2D array with compile-time dimensions
@@ -300,7 +300,7 @@ where N is uaddr {
 
 # Usage examples
 let buffer = FixedList<s32, 256>()           # ✅ OK: 256 is compile-time constant
-let matrix = FixedArray<f64, 3, 3>()         # ✅ OK: 3x3 matrix
+let matrix = FixedGrid<f64, 3, 3>()         # ✅ OK: 3x3 matrix
 
 let cache = FixedDict<Text, s32, 64>()       # ✅ OK: Text follows Hashable, 64 is uaddr
 ```

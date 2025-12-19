@@ -508,32 +508,32 @@ let shifted_right = bits >> 1   # 0b0101
 ### List-like Example
 
 ```suflae
-entity DynamicArray<T>:
+entity DynamicList<T>:
     private var buffer: pointer
     private var count: uaddr
     private var capacity: uaddr
 
-routine DynamicArray<T>.__getitem__(index: uaddr) -> T:
+routine DynamicList<T>.__getitem__(index: uaddr) -> T:
     if index >= me.count:
         throw IndexOutOfBoundsError(index: index, length: me.count)
     danger!:
         # SAFETY: Index is validated above
         return me.buffer.offset(index).read()
 
-routine DynamicArray<T>.__setitem__(index: uaddr, value: T):
+routine DynamicList<T>.__setitem__(index: uaddr, value: T):
     if index >= me.count:
         throw IndexOutOfBoundsError(index: index, length: me.count)
     danger!:
         # SAFETY: Index is validated above
         me.buffer.offset(index).write(value)
 
-let arr = DynamicArray<Integer>()
+let arr = DynamicList<Integer>()
 arr.push(10)
 arr.push(20)
 arr.push(30)
 
-let val = arr[1]   # 20 (calls DynamicArray<Integer>.__getitem__(uaddr))
-arr[1] = 25        # Calls DynamicArray<Integer>.__setitem__(uaddr, Integer)
+let val = arr[1]   # 20 (calls DynamicList<Integer>.__getitem__(uaddr))
+arr[1] = 25        # Calls DynamicList<Integer>.__setitem__(uaddr, Integer)
 ```
 
 ### Dictionary-like Example

@@ -117,17 +117,17 @@ Each case can hold any **storable type**:
 - **Cannot hold other special types** - No `Maybe<T>`, `Result<T>`, `Lookup<T>` (these are variants themselves)
 
 ```suflae
-# ✅ Valid - records, entities, handles, None
+# ✅ Valid - records, entities, handles, no data
 variant Message:
-    TEXT(content: Text)                # Entity - OK
-    LOCATION(coords: Point)            # Record - OK
-    ACTOR(handler: Shared<Handler>)    # Handle (actor) - OK
-    EMPTY                              # No data - OK
+    TEXT: Text                # Entity - OK
+    LOCATION: Point           # Record - OK
+    ACTOR: Shared<Handler>    # Handle (actor) - OK
+    EMPTY                     # No data - OK
 
 # ❌ Invalid - cannot hold variants (no nesting)
 variant Nested:
-    OPTION(value: Maybe<Integer>)     # ERROR: Cannot hold variant
-    RESULT(value: Result<Text>)       # ERROR: Cannot hold variant
+    OPTION: Maybe<Integer>     # ERROR: Cannot hold variant
+    RESULT: Result<Text>       # ERROR: Cannot hold variant
 ```
 
 ## Usage Pattern: Immediate Dismantling
@@ -138,7 +138,7 @@ The ONLY valid pattern for variants is immediate pattern matching:
 variant NetworkEvent:
     CONNECT
     DISCONNECT
-    DATA_RECEIVED(payload: Text)
+    DATA_RECEIVED: Text
 
 routine handle_network():
     # Create variant
@@ -163,8 +163,8 @@ All of these are compile errors:
 
 ```suflae
 variant Box:
-    OPTION1(data: Text)
-    OPTION2(value: Integer)
+    OPTION1: Text
+    OPTION2: Integer
 
 # ❌ Cannot store in entity field
 entity Container:
@@ -191,8 +191,8 @@ Variants support natural producer-consumer flow by allowing returns:
 
 ```suflae
 variant ParseResult:
-    SUCCESS(value: Integer)
-    ERROR(message: Text)
+    SUCCESS: Integer
+    ERROR: Text
 
 # ✅ Producer: Return variant
 routine parse_number(input: Text) -> ParseResult:
@@ -236,13 +236,13 @@ Variants have **fixed size** determined by the largest branch:
 record Small:
     var value: u8
 
-record Large:
+entity Large:
     var data: List<u8>  # Can grow, but pointer is fixed size
 
 variant Data:
-    SMALL(small: Small)        # ~1 byte
-    LARGE(large: Large)        # Pointer size (8 bytes on 64-bit)
-    ACTOR(ref: Shared<Worker>) # Pointer size
+    SMALL: Small        # ~1 byte
+    LARGE: Large        # Pointer size (8 bytes on 64-bit)
+    ACTOR: Shared<Worker> # Pointer size
 
 let data = Data.LARGE(Large(data: []))
 
@@ -255,17 +255,17 @@ show(data.memory_size())
 Variants exist solely for exhaustive pattern matching:
 
 ```suflae
-record FileData:
+entity FileData:
     var content: Text
 
-record ErrorDetails:
+entity ErrorDetails:
     var reason: Text
 
 variant FileResult:
-    SUCCESS(data: FileData)
+    SUCCESS: FileData
     NOT_FOUND
     PERMISSION_DENIED
-    ERROR(details: ErrorDetails)
+    ERROR: ErrorDetails
 
 routine handle_file():
     let result = read_file_internal("data.txt")
@@ -303,8 +303,8 @@ routine handle_file():
 # ❌ Bad: Trying to use variant for persistent state
 variant GameState:
     MENU
-    PLAYING(score: Integer)
-    PAUSED(score: Integer)
+    PLAYING: Integer
+    PAUSED: Integer
 
 # Cannot store, pass, or reuse this!
 
@@ -377,8 +377,8 @@ routine update_game(state: Shared<GameState>):
 
 ```suflae
 variant Message:
-    TEXT(content: Text)
-    NUMBER(value: Integer)
+    TEXT: Text
+    NUMBER: Integer
 
 let msg = Message.TEXT("hello")
 
@@ -427,7 +427,7 @@ choice Direction:
     WEST
 
 routine Direction.opposite(me: Direction) -> Direction:
-    when me:
+    return when me:
         is NORTH => SOUTH
         is SOUTH => NORTH
         is EAST => WEST
@@ -438,8 +438,8 @@ show(dir.opposite())  # SOUTH - works!
 
 # ❌ Variant CANNOT have user-defined methods
 variant Result:
-    SUCCESS(data: Text)
-    ERROR(msg: Text)
+    SUCCESS: Text
+    ERROR: Text
 
 # This would be a COMPILE ERROR:
 # routine Result.is_success(me: Result) -> bool:  # ERROR!
@@ -461,11 +461,15 @@ when result:
 ## Example: Network Event Handler
 
 ```suflae
+entity NetworkError:
+    code: Integer
+    message: Text
+
 variant NetworkEvent:
     CONNECT
     DISCONNECT
-    DATA_RECEIVED(payload: Text)
-    ERROR(code: Integer, message: Text)
+    DATA_RECEIVED: Text
+    ERROR: NetworkError
 
 routine handle_event():
     let event = get_network_event()

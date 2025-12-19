@@ -99,7 +99,7 @@ when status:
 variant NetworkEvent:
     CONNECT
     DISCONNECT
-    DATA_RECEIVED(payload: Text)
+    DATA_RECEIVED: Text
 
 routine handle_network():
     let event = get_event()  # Create locally

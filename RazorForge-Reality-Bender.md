@@ -414,8 +414,11 @@ danger! {
 Dynamically adds a new method to an object at runtime.
 
 ```razorforge
+routine something (args) {
+    show("Injected method called!")
+}
 danger! {
-    let new_method = routine(args) { show("Injected method called!") }
+    let new_method = something
     Metamorph.add_method(user, "injected_method", new_method)
 }
 ```
@@ -442,7 +445,7 @@ Executes arbitrary RazorForge/Suflae code at runtime. **ULTIMATE DANGER**—neve
 
 ```razorforge
 danger! {
-    let code = "let x = 42; x * 2"
+    let code = "let x = 42\nx * 2"
     let result = Metamorph.eval(code)
     show("Result: {result}")  # Prints: Result: 84
 }
@@ -528,19 +531,19 @@ danger! {
 
     # Define a mutant (C-style union)
     mutant NumberUnion {
-        as_int: s32,
-        as_float: f32,
-        as_bytes: Array<u8, 4>
+        AS_INT: s32
+        AS_FLOAT: f32
+        AS_BYTES: ValueList<u8, 4>
     }
 
     let num = NumberUnion()
 
     # Set one member
-    mutant.set_member(num, "as_int", 42)
+    mutant.set_member(num, "AS_INT", 42)
 
     # Read a different member—UNDEFINED BEHAVIOR!
-    let float_view = mutant.get_member<f32>(num, "as_float")
-    # This reads the integer 42 as if it were a float!
+    let float_view = mutant.get_member<f32>(num, "AS_FLOAT")
+    # This reads the s32 42 as if it were a float!
 }
 ```
 
@@ -549,13 +552,13 @@ danger! {
 Mutants use **overlay memory** where all members share the same memory location:
 
 ```
-┌──────────────────────────────────┐
-│ Shared Memory (largest member)   │
-├──────────────────────────────────┤
-│ as_int: s32    (4 bytes)         │
-│ as_float: f32  (4 bytes)         │  ← All occupy same memory
-│ as_bytes: Array<u8, 4> (4 bytes) │
-└──────────────────────────────────┘
+┌──────────────────────────────────────┐
+│ Shared Memory (largest member)       │
+├──────────────────────────────────────┤
+│ AS_INT: s32                (4 bytes) │
+│ AS_FLOAT: f32              (4 bytes) │  ← All occupy same memory
+│ AS_BYTES: ValueList<u8, 4> (4 bytes) │
+└──────────────────────────────────────┘
 Total size: 4 bytes (size of largest member)
 ```
 
@@ -570,15 +573,15 @@ Sets the value of a specific member. **Invalidates all other members**.
 ```razorforge
 danger! {
     mutant IpAddress {
-        as_ipv4: Array<u8, 4>,
-        as_u32: u32
+        AS_IPV4: ValueList<u8, 4>
+        AS_U32: u32
     }
 
     let ip = IpAddress()
-    mutant.set_member(ip, "as_ipv4", Array<u8> [192, 168, 1, 1])
+    mutant.set_member(ip, "AS_IPV4", [192, 168, 1, 1])
 
-    # Now as_u32 contains the bit pattern of the IPv4 address
-    let as_number = mutant.get_member<u32>(ip, "as_u32")
+    # Now AS_U32 contains the bit pattern of the IPv4 address
+    let as_number = mutant.get_member<u32>(ip, "AS_U32")
 }
 ```
 
@@ -589,32 +592,32 @@ Reads a member value **without any validation**. You must ensure the correct mem
 ```razorforge
 danger! {
     # SAFE: Reading the member we just set
-    let correct = mutant.get_member<s32>(num, "as_int")
+    let correct = mutant.get_member<s32>(num, "AS_INT")
 
     # UNSAFE: Reading a different member than we set
-    let garbage = mutant.get_member<f32>(num, "as_float")  # Undefined behavior!
+    let garbage = mutant.get_member<f32>(num, "AS_FLOAT")  # Undefined behavior!
 }
 ```
 
-#### mutant.get_size<T>() -> Size
+#### mutant.get_size<T>() -> MemorySize
 
 Returns the size of a mutant type (size of largest member).
 
 ```razorforge
 danger! {
     let size = mutant.get_size<NumberUnion>()
-    # Returns: Size(4)—largest member is 4 bytes
+    # Returns: 4b—largest member is 4 bytes
 }
 ```
 
-#### mutant.get_alignment<T>() -> Size
+#### mutant.get_alignment<T>() -> MemorySize
 
 Returns the alignment requirement of a mutant type.
 
 ```razorforge
 danger! {
     let align = mutant.get_alignment<NumberUnion>()
-    # Returns: Size(4)—strictest alignment requirement
+    # Returns: 4b—strictest alignment requirement
 }
 ```
 
@@ -633,7 +636,7 @@ danger! {
     # Output:
     # Member: as_int, Type: s32, Size: 4
     # Member: as_float, Type: f32, Size: 4
-    # Member: as_bytes, Type: Array<u8, 4>, Size: 4
+    # Member: as_bytes, Type: FixedList<u8, 4>, Size: 4
 }
 ```
 
@@ -659,11 +662,11 @@ danger! {
     let source = NumberUnion()
     let target = NumberUnion()
 
-    mutant.set_member(source, "as_int", 42)
+    mutant.set_member(source, "AS_INT", 42)
     mutant.copy_bits(source, target)
 
     # target now has the same bit pattern as source
-    let copied_int = mutant.get_member<s32>(target, "as_int")  # 42
+    let copied_int = mutant.get_member<s32>(target, "AS_INT")  # 42
 }
 ```
 
@@ -674,31 +677,31 @@ Fills the mutant with zero bytes.
 ```razorforge
 danger! {
     mutant.zero_memory(num)
-    let zero_int = mutant.get_member<s32>(num, "as_int")  # 0
+    let zero_int = mutant.get_member<s32>(num, "AS_INT")  # 0
 }
 ```
 
-#### mutant.get_raw_bytes(union) -> Array<u8>
+#### mutant.get_raw_bytes(union) -> ValueList<u8>
 
 Returns the raw byte representation of the mutant.
 
 ```razorforge
 danger! {
-    mutant.set_member(num, "as_int", 0x12345678)
+    mutant.set_member(num, "AS_INT", 0x12345678)
     let bytes = mutant.get_raw_bytes(num)
-    # Returns: Array<u8> [0x78, 0x56, 0x34, 0x12] (little-endian)
+    # Returns: ValueList<u8>([0x78, 0x56, 0x34, 0x12]) (little-endian)
 }
 ```
 
-#### mutant.set_raw_bytes(union, bytes: Array<u8>)
+#### mutant.set_raw_bytes(union, bytes: ValueList<u8>)
 
 Sets the mutant from raw bytes.
 
 ```razorforge
 danger! {
-    let raw_data = Array<u8> [0xFF, 0xFF, 0xFF, 0xFF]
+    let raw_data: ValueList<u8> = [0xFF, 0xFF, 0xFF, 0xFF]
     mutant.set_raw_bytes(num, raw_data)
-    let result = mutant.get_member<s32>(num, "as_int")  # -1 (all bits set)
+    let result = mutant.get_member<s32>(num, "AS_INT")  # -1 (all bits set)
 }
 ```
 
@@ -711,9 +714,9 @@ danger! {
 danger! {
     # C code: union value { int i; float f; char bytes[4]; };
     mutant CValue {
-        i: s32,
-        f: f32,
-        bytes: Array<u8, 4>
+        I: s32
+        F: f32
+        BYTES: ValueList<u8, 4>
     }
 
     routine call_c_function(val: CValue) {
@@ -728,17 +731,17 @@ danger! {
 ```razorforge
 danger! {
     mutant FloatBits {
-        as_float: f32,
-        as_int: s32,
-        as_bytes: Array<u8, 4>
+        AS_FLOAT: f32
+        AS_INT: s32
+        AS_BYTES: ValueList<u8, 4>
     }
 
     routine inspect_float(f: f32) {
         let bits = FloatBits()
-        mutant.set_member(bits, "as_float", f)
+        mutant.set_member(bits, "AS_FLOAT", f)
 
-        let int_view = mutant.get_member<s32>(bits, "as_int")
-        let bytes = mutant.get_member<Array<u8, 4>>(bits, "as_bytes")
+        let int_view = mutant.get_member<s32>(bits, "AS_INT")
+        let bytes = mutant.get_member<ValueList<u8, 4>>(bits, "AS_BYTES")
 
         show("Float {f} as int: {int_view}")
         show("As bytes: {bytes}")
@@ -751,8 +754,8 @@ danger! {
 ```razorforge
 danger! {
     mutant PacketHeader {
-        as_struct: PacketStruct,
-        as_bytes: Array<u8, 20>
+        AS_STRUCT: PacketStruct
+        AS_BYTES: ValueList<u8, 20>
     }
 
     record PacketStruct {
@@ -760,13 +763,13 @@ danger! {
         type: u8,
         length: u16,
         checksum: u32,
-        payload: Array<u8, 12>
+        payload: ValueList<u8, 12>
     }
 
-    routine parse_packet(raw_bytes: Array<u8, 20>) -> PacketStruct {
+    routine parse_packet(raw_bytes: ValueList<u8, 20>) -> PacketStruct {
         let header = PacketHeader()
-        mutant.set_member(header, "as_bytes", raw_bytes)
-        return mutant.get_member<PacketStruct>(header, "as_struct")
+        mutant.set_member(header, "AS_BYTES", raw_bytes)
+        return mutant.get_member<PacketStruct>(header, "AS_STRUCT")
     }
 }
 ```
@@ -788,15 +791,15 @@ entity SafeNumberUnion {
 
     routine set_int(value: s32) {
         danger! {
-            mutant.set_member(me.data, "as_int", value)
+            mutant.set_member(me.data, "AS_INT", value)
         }
-        me.active_member = "as_int"
+        me.active_member = "AS_INT"
     }
 
     routine get_int!() -> s32 {
-        if me.active_member == "as_int" {
+        if me.active_member == "AS_INT" {
             danger! {
-                return mutant.get_member<s32>(me.data, "as_int")
+                return mutant.get_member<s32>(me.data, "AS_INT")
             }
         } else {
             absent
@@ -816,14 +819,14 @@ entity SafeNumberUnion {
 # DANGEROUS—DO NOT DO THIS
 danger! {
     let bad = NumberUnion()
-    mutant.set_member(bad, "as_int", 42)
+    mutant.set_member(bad, "AS_INT", 42)
 
     # UNDEFINED BEHAVIOR—reading float representation of integer
-    let garbage = mutant.get_member<f32>(bad, "as_float")
+    let garbage = mutant.get_member<f32>(bad, "AS_FLOAT")
 
     # ALSO BAD—uninitialized access
     let uninitialized = NumberUnion()
-    let random = mutant.get_member<s32>(uninitialized, "as_int")  # Random memory!
+    let random = mutant.get_member<s32>(uninitialized, "AS_INT")  # Random memory!
 }
 ```
 
@@ -856,7 +859,7 @@ NumberUnion @ 0x7fff5fbff6bc:
   Hex: 2A 00 00 00
   as_int: 42
   as_float: 5.88e-44 (likely garbage)
-  as_bytes: Array<u8> [42, 0, 0, 0]
+  as_bytes: ValueList<u8> [42, 0, 0, 0]
 ```
 
 ## Security Implications
@@ -868,15 +871,15 @@ Mutants can create serious security vulnerabilities:
 ```razorforge
 danger! {
     mutant Exploit {
-        safe_value: s32,
-        function_pointer: uaddr  # Pointer to function
+        SAFE_VALUE: s32
+        FUNCTION_POINTER: uaddr  # Pointer to function
     }
 
     let attack = Exploit()
-    mutant.set_member(attack, "safe_value", 42)
+    mutant.set_member(attack, "SAFE_VALUE", 42)
 
     # Attacker controls safe_value, reads as function pointer
-    let evil_ptr = mutant.get_member<uaddr>(attack, "function_pointer")
+    let evil_ptr = mutant.get_member<uaddr>(attack, "FUNCTION_POINTER")
     # Could jump to arbitrary code!
 }
 ```
@@ -886,15 +889,15 @@ danger! {
 ```razorforge
 danger! {
     mutant SizeConfusion {
-        small_buffer: Array<u8, 4>,
-        large_buffer: Array<u8, 1024>
+        SMALL_BUFFER: ValueList<u8, 4>
+        LARGE_BUFFER: ValueList<u8, 1024>
     }
 
     # Set small buffer
-    mutant.set_member(data, "small_buffer", Array<u8> [1, 2, 3, 4])
+    mutant.set_member(data, "SMALL_BUFFER", ValueList<u8> [1, 2, 3, 4])
 
     # Read as large buffer—accesses memory beyond bounds!
-    let overflow = mutant.get_member<Array<u8, 1024>>(data, "large_buffer")
+    let overflow = mutant.get_member<ValueList<u8, 1024>>(data, "LARGE_BUFFER")
 }
 ```
 
@@ -938,8 +941,8 @@ If you have mutant code, consider safer alternatives:
 # Before (mutant):
 danger! {
     mutant IpAddress {
-        as_bytes: ValueList<u8, 4>,
-        as_u32: u32
+        AS_BYTES: ValueList<u8, 4>
+        AS_U32: u32
     }
 }
 

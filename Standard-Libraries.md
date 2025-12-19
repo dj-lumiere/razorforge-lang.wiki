@@ -137,8 +137,6 @@ Features planned after the initial release:
 - `SortedList<T>` - B-tree list (allows duplicates)
 - `SortedDict<K, V>` - B-tree map
 - `PriorityQueue<T>` - Binary heap
-- `Tuple<...>` - Heterogeneous fixed-size (entity)
-- `ValueTuple<...>` - Heterogeneous fixed-size (record)
 
 **Fixed-size (RazorForge, opt-in for Suflae):**
 

@@ -554,13 +554,13 @@ let shifted_right = bits >> 1   # 0b0101
 ### List-like Example
 
 ```razorforge
-entity DynamicArray<T> {
-    private var buffer: pointer
+entity DynamicList<T> {
+    private var buffer: Snatched<T>
     private var count: uaddr
     private var capacity: uaddr
 }
 
-routine DynamicArray<T>.__getitem__(index: uaddr) -> T {
+routine DynamicList<T>.__getitem__(index: uaddr) -> T {
     if index >= me.count {
         throw IndexOutOfBoundsError(index: index, length: me.count)
     }
@@ -570,7 +570,7 @@ routine DynamicArray<T>.__getitem__(index: uaddr) -> T {
     }
 }
 
-routine DynamicArray<T>.__setitem__(index: uaddr, value: T) {
+routine DynamicList<T>.__setitem__(index: uaddr, value: T) {
     if index >= me.count {
         throw IndexOutOfBoundsError(index: index, length: me.count)
     }
@@ -580,13 +580,13 @@ routine DynamicArray<T>.__setitem__(index: uaddr, value: T) {
     }
 }
 
-let arr = DynamicArray<s32>()
+let arr = DynamicList<s32>()
 arr.push(10)
 arr.push(20)
 arr.push(30)
 
-let val = arr[1]   # 20 (calls DynamicArray<s32>.__getitem__(uaddr))
-arr[1] = 25        # Calls DynamicArray<s32>.__setitem__(uaddr, s32)
+let val = arr[1]   # 20 (calls DynamicList<s32>.__getitem__(uaddr))
+arr[1] = 25        # Calls DynamicList<s32>.__setitem__(uaddr, s32)
 ```
 
 ### Dictionary-like Example

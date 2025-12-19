@@ -93,7 +93,6 @@ var skip_three = 0 to 15 by 3 # [0, 3, 6, 9, 12, 15]
 
 Ranges integrate seamlessly with:
 
-- Arrays
 - Lists
 - Text (for substring operations)
 - Custom collections implementing range indexing
