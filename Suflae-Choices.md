@@ -47,6 +47,42 @@ when current_status:
     else => alert("An error occurred.")
 ```
 
+### Explicit Value Assignment
+
+Choices can have explicit integer values assigned to each variant. This is useful when you need specific numeric codes (like HTTP status codes, error codes, etc.):
+
+```suflae
+choice HttpStatus:
+    OK(200)
+    CREATED(201)
+    BAD_REQUEST(400)
+    NOT_FOUND(404)
+    SERVER_ERROR(500)
+
+let status = HttpStatus.OK
+show(status.to_integer())  # Output: 200
+```
+
+**Rules for explicit values:**
+
+- Values must be integer literals in parentheses: `VARIANT_NAME(value)`
+- If no value is specified, the choice uses zero-based auto-increment (0, 1, 2, ...)
+- You can mix explicit and implicit values (implicit values increment from the last explicit value)
+- Explicit values are accessible via the `to_integer()` method
+
+**Mixed explicit and implicit example:**
+
+```suflae
+choice ErrorCode:
+    SUCCESS(0)
+    WARNING        # Implicitly 1
+    ERROR(100)
+    FATAL          # Implicitly 101
+
+show(ErrorCode.WARNING.to_integer())  # Output: 1
+show(ErrorCode.FATAL.to_integer())    # Output: 101
+```
+
 ## Key Rules
 
 * Represents a selection from a finite set of named states.
