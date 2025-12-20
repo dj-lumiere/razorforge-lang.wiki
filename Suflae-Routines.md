@@ -435,20 +435,16 @@ Use `where` clause to constrain generic types:
 routine max<T>(a: T, b: T) -> T where T follows Comparable:
     return if a > b then a else b
 
-routine process<T>(data: T) where T: record:
+routine process<T>(data: T) where T is record:
     # T must be a record type
-
-routine convert<T, U>(value: T) -> U where T from U:
-    # T must inherit from U
 ```
 
 ### Constraint Types
 
-| Constraint       | Syntax                    | Meaning              |
-|------------------|---------------------------|----------------------|
-| Protocol/Feature | `T follows Feature`       | T implements Feature |
-| Kind             | `T: record` / `T: entity` | T is a specific kind |
-| Inheritance      | `T from Base`             | T inherits from Base |
+| Constraint       | Syntax                        | Meaning              |
+|------------------|-------------------------------|----------------------|
+| Protocol/Feature | `T follows Feature`           | T implements Feature |
+| Kind             | `T is record` / `T is entity` | T is a specific kind |
 
 ---
 

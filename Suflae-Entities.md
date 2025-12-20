@@ -363,80 +363,21 @@ r2.name = "Bob"
 show(r1.name)  # Output: "Alice"
 ```
 
-## Inheritance and Extension
+## Extension Methods
 
-### Entities are Open by Default
-
-Entities can be inherited (subclassed) without any special modifier. Use `sealed` keyword to prevent inheritance.
+Entities support extension methods - you can add methods to any entity from any file:
 
 ```suflae
-# Base entity - can be inherited
-entity Animal:
-    var name: Text
+# In another file, extend the Player entity
+routine Player.greet():
+    show(f"Hello, I'm {me.name}")
 
-routine Animal.speak():
-    show("...")
-
-# Derived entity
-entity Dog from Animal:
-    var breed: Text
-
-override routine Dog.speak():
-    show("Woof!")
-
-# Sealed entity - cannot be inherited
-sealed entity FinalClass:
-    value: Integer
-
-# ❌ CE: Cannot inherit from sealed entity
-# entity Derived from FinalClass:
-#     pass
-
-let dog = Dog(name: "Buddy", breed: "Labrador")
-dog.speak()  # Output: "Woof!"
+# Usage
+let player = Player(name: "Alice", health: 100)
+player.greet()  # Output: "Hello, I'm Alice"
 ```
 
-### Routines are Final by Default
-
-Routines (methods) cannot be overridden unless marked with `open` keyword in the parent. Use `override` keyword to
-explicitly override.
-
-```suflae
-entity Vehicle:
-    pass
-
-open routine Vehicle.start():
-    show("Starting vehicle")
-
-routine Vehicle.stop():  # Final - cannot be overridden
-    show("Stopping vehicle")
-
-entity Car from Vehicle:
-    pass
-
-override routine Car.start():
-    show("Starting car engine")
-
-# ❌ CE: Cannot override final routine
-# override routine Car.stop():
-#     pass
-```
-
-### Inheritance Keywords
-
-| Keyword    | Target  | Effect                                        |
-|------------|---------|-----------------------------------------------|
-| `sealed`   | Entity  | Prevents inheritance (makes entity final)     |
-| `open`     | Routine | Allows routine to be overridden in subclasses |
-| `override` | Routine | Explicitly marks routine as overriding parent |
-
-### Summary
-
-| Aspect             | Default  | Modifier                                |
-|--------------------|----------|-----------------------------------------|
-| Entity inheritance | Open     | `sealed` to prevent                     |
-| Routine override   | Final    | `open` to allow, `override` to override |
-| Extension methods  | Anywhere | Can extend any type from any file       |
+Extension methods have the same access rules as regular methods based on their namespace.
 
 ## See Also
 

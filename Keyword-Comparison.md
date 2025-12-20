@@ -136,6 +136,5 @@
 
 | Keyword      | Purpose                   |
 |--------------|---------------------------|
-| `notfrom`    | Not inheriting from       |
 | `notin`      | Not in collection         |
 | `notfollows` | Not implementing protocol |

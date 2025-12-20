@@ -10,19 +10,15 @@ default** to encourage encapsulation.
 
 ---
 
-## The Four Access Levels
+## The Three Access Levels
 
-| Modifier   | Scope                       | Description                                                          | Available For                                  |
-|------------|-----------------------------|----------------------------------------------------------------------|------------------------------------------------|
-| `private`  | File-only                   | Accessible only within the declaring file                            | All types                                      |
-| `family`   | Inheritor declaration files | Accessible in declaring file and any file that declares an inheritor | **entity only** (disabled for record/resident) |
-| `internal` | Module-wide                 | Accessible within the same namespace/module                          | All types                                      |
-| `public`   | Everywhere                  | Accessible from any module                                           | All types                                      |
+| Modifier   | Scope       | Description                                     | Available For |
+|------------|-------------|-------------------------------------------------|---------------|
+| `private`  | File-only   | Accessible only within the declaring file       | All types     |
+| `internal` | Module-wide | Accessible within the same namespace/module     | All types     |
+| `public`   | Everywhere  | Accessible from any module                      | All types     |
 
-**Access Hierarchy:** `private` < `family` < `internal` < `public`
-
-**Important:** `family` is **DISABLED** for `record` and `resident` types. Only `entity` (which supports inheritance)
-can use `family` access. Using `family` on a record or resident is a compile error.
+**Access Hierarchy:** `private` < `internal` < `public`
 
 ---
 
@@ -68,88 +64,6 @@ routine List.sort<T>() {
 - Implementation details that should never leak
 - Internal invariants (counters, caches, buffers)
 - Preventing accidental misuse even within the same module
-
----
-
-### `family` - Protected Access (Inheritor Declaration Files)
-
-**Available for:** `entity` only (compile error on `record`/`resident`)
-
-Accessible in the **declaring file** and in any **file that declares an inheritor**. This is similar to "protected" in
-other languages, but scoped to inheritor declarations rather than usage.
-
-```razorforge
-# File: stdlib/Graphics/Shape.rf
-namespace Graphics
-
-public entity Shape {
-    family var bounds: Rect   # Accessible to inheritors
-    private var id: u64       # Not accessible to inheritors
-    public var name: Text      # Public API
-}
-```
-
-```razorforge
-# File: stdlib/Graphics/Circle.rf
-public entity Circle from Shape {
-    # inherits from Shape
-}
-
-routine Circle.calculate_area() -> f64 {
-    # ✅ OK: Inheritor in declaring file can access family member
-    let width = me.bounds.width
-    return (width / 2.0) * (width / 2.0) * 3.14159
-}
-
-routine Circle.set_id(id: u64) {
-    me.id = id  # ❌ CE: private, not accessible even to inheritors
-}
-```
-
-```razorforge
-# File: myapp/custom_shapes.rf (DIFFERENT file, declares inheritor)
-import Graphics/Shape
-
-public entity CustomShape from Shape {
-    # inherits from Shape
-}
-
-routine CustomShape.custom_method() {
-    # ✅ OK: This file DECLARES an inheritor of Shape
-    me.bounds  # ✅ Accessible in inheritor declaration file
-    me.name     # ✅ OK: public
-}
-```
-
-```razorforge
-# File: myapp/drawing.rf (DIFFERENT file, just USES Shape)
-import Graphics/Shape
-
-routine draw_shape(shape: Shape) {
-    # ❌ CE: This file doesn't declare an inheritor, just uses Shape
-    shape.bounds  # ❌ Compile Error: Not in an inheritor declaration file
-    shape.name     # ✅ OK: public
-}
-
-# ❌ CE: Cannot use 'family' on record
-record Point {
-    family x: s32  # ❌ Compile Error: 'family' is only valid for entity
-    y: s32
-}
-```
-
-**Key Rules:**
-
-1. **Declaration-scoped** - Accessible in the base type's file AND any file that declares an inheritor
-2. **Not usage-scoped** - Just using/receiving the type doesn't grant access, only declaring an inheritor does
-3. **Cross-file inheritance support** - Enables protected members for inheritors in different modules
-
-**Use Cases for `family`:**
-
-- Shared implementation details for type hierarchies
-- Protected helpers accessible to all inheritors regardless of location
-- Template method pattern across multiple inheritor files
-- Only available for `entity` types that support inheritance
 
 ---
 
@@ -267,22 +181,13 @@ routine start() {
 
 ## Access Modifier Table
 
-### For Fields
+### For Fields and Methods
 
-| Context                                  | `private` | `family` | `internal` | `public` |
-|------------------------------------------|-----------|----------|------------|----------|
-| Same file (base type)                    | ✅ Yes     | ✅ Yes    | ✅ Yes      | ✅ Yes    |
-| Same file, inheritor                     | ❌ No      | ✅ Yes    | ✅ Yes      | ✅ Yes    |
-| Different file (declares inheritor)      | ❌ No      | ✅ Yes    | See module | ✅ Yes    |
-| Same module, different file (no inherit) | ❌ No      | ❌ No     | ✅ Yes      | ✅ Yes    |
-| Different module (declares inheritor)    | ❌ No      | ✅ Yes    | ❌ No       | ✅ Yes    |
-| Different module (no inherit)            | ❌ No      | ❌ No     | ❌ No       | ✅ Yes    |
-
-### For Methods
-
-Same rules apply to methods as to fields.
-
-**Important:** `family` is only valid for `entity` types. Using `family` on `record` or `resident` is a compile error.
+| Context                    | `private` | `internal` | `public` |
+|----------------------------|-----------|------------|----------|
+| Same file                  | ✅ Yes     | ✅ Yes      | ✅ Yes    |
+| Same module, different file | ❌ No      | ✅ Yes      | ✅ Yes    |
+| Different module           | ❌ No      | ❌ No       | ✅ Yes    |
 
 ### For Types
 
@@ -291,9 +196,6 @@ Same rules apply to methods as to fields.
 | Same file        | ✅ Yes     | ✅ Yes      | ✅ Yes    |
 | Same module      | ❌ No      | ✅ Yes      | ✅ Yes    |
 | Different module | ❌ No      | ❌ No       | ✅ Yes    |
-
-**Note:** `family` doesn't apply to types themselves, only to members. Types can only use `private`, `internal`, or
-`public`.
 
 ---
 
@@ -341,35 +243,8 @@ public routine List.my_helper<T>() {
 **Key Rules for Extension Methods:**
 
 1. **`private`** - Never accessible (file-only)
-2. **`family`** - Only accessible if the extension method file declares an inheritor (entity only)
-3. **`internal`** - Accessible in same module
-4. **`public`** - Always accessible
-
-```razorforge
-# File: myapp/dog_extensions.rf
-import stdlib/Animal
-
-# This file declares an inheritor, so can access family
-public entity Dog from Animal {
-    # ...
-}
-
-# Extension method in file that declares inheritor
-public routine Animal.extended_operation() {
-    me.family_field  # ✅ OK: This file declares Dog, an inheritor of Animal
-}
-```
-
-```razorforge
-# File: myapp/animal_helpers.rf
-import stdlib/Animal
-
-# Extension method in file that does NOT declare an inheritor
-public routine Animal.helper() {
-    me.family_field  # ❌ CE: This file doesn't declare an inheritor
-    me.public_field   # ✅ OK: public
-}
-```
+2. **`internal`** - Accessible in same module
+3. **`public`** - Always accessible
 
 ---
 
@@ -405,23 +280,19 @@ The setter access MUST be equal to or more restrictive than the getter access.
 ### Access Hierarchy for Validation
 
 ```
-private < family < internal < public
+private < internal < public
 ```
 
-### The 10 Valid Combinations
+### The 6 Valid Combinations
 
 | #  | Syntax                  | Getter Access | Setter Access | Use Case                            |
 |----|-------------------------|---------------|---------------|-------------------------------------|
 | 1  | `public`                | public        | public        | Fully mutable public field          |
 | 2  | `public internal(set)`  | public        | internal      | Public read, module write           |
-| 3  | `public family(set)`    | public        | family        | Public read, inheritor write        |
-| 4  | `public private(set)`   | public        | private       | Public read, private write (common) |
-| 5  | `internal`              | internal      | internal      | Module-internal mutable field       |
-| 6  | `internal family(set)`  | internal      | family        | Module read, inheritor write        |
-| 7  | `internal private(set)` | internal      | private       | Module read, private write          |
-| 8  | `family`                | family        | family        | Inheritor-only mutable field        |
-| 9  | `family private(set)`   | family        | private       | Inheritor read, private write       |
-| 10 | `private`               | private       | private       | Fully private field                 |
+| 3  | `public private(set)`   | public        | private       | Public read, private write (common) |
+| 4  | `internal`              | internal      | internal      | Module-internal mutable field       |
+| 5  | `internal private(set)` | internal      | private       | Module read, private write          |
+| 6  | `private`               | private       | private       | Fully private field                 |
 
 ### Examples
 
@@ -444,28 +315,15 @@ public entity List<T> {
 }
 ```
 
-```razorforge
-public entity Shape {
-    # Family read, private write (inheritors can read, only this file can write)
-    family private(set) var bounds: Rect
-
-    # Public read, family write (anyone can read, inheritors can write)
-    public family(set) var transform: Mat4
-}
-```
-
 ### Validation Rules
 
-**Valid combinations** follow the hierarchy `private < family < internal < public`:
+**Valid combinations** follow the hierarchy `private < internal < public`:
 
 ```razorforge
 # ✅ Valid: Setter is more restrictive than getter
 public private(set) var x: s32      # public read, private write
-public family(set) var y: s32       # public read, family write
-public internal(set) var z: s32        # public read, internal write
-internal private(set) var a: s32       # internal read, private write
-internal family(set) var b: s32        # internal read, family write
-family private(set) var c: s32      # family read, private write
+public internal(set) var y: s32     # public read, internal write
+internal private(set) var z: s32    # internal read, private write
 ```
 
 **Invalid combinations** violate the hierarchy:
@@ -473,11 +331,8 @@ family private(set) var c: s32      # family read, private write
 ```razorforge
 # ❌ CE: Setter cannot be less restrictive than getter
 private public(set) var x: s32      # ❌ Compile Error
-private internal(set) var y: s32       # ❌ Compile Error
-private family(set) var z: s32      # ❌ Compile Error
-family internal(set) var a: s32        # ❌ Compile Error
-family public(set) var b: s32       # ❌ Compile Error
-local public(set) var c: s32        # ❌ Compile Error
+private internal(set) var y: s32    # ❌ Compile Error
+internal public(set) var z: s32     # ❌ Compile Error
 ```
 
 ### Common Patterns
@@ -521,86 +376,25 @@ routine List.optimize<T>() {
 }
 ```
 
-#### Pattern 3: Inheritance-Friendly Fields
-
-```razorforge
-public entity Shape {
-    # Inheritors can read and write, external code can only read
-    public family(set) var layer: u32
-
-    # Inheritors can read, only base type can write
-    family private(set) var internal_id: u64
-}
-
-public entity Circle from Shape {
-    # inherits from Shape
-}
-
-routine Circle.move_to_layer(new_layer: u32) {
-    me.layer = new_layer  # ✅ OK: declares inheritor, family setter
-}
-
-routine Circle.get_id() -> u64 {
-    return me.internal_id  # ✅ OK: family getter
-}
-
-routine Circle.set_id(id: u64) {
-    me.internal_id = id  # ❌ CE: setter is private
-}
-```
-
-### Special Rules for `family`
-
-Since `family` is only available for `entity` types:
-
-```razorforge
-# ✅ OK: entity can use family
-public entity Animal {
-    family var species: Text
-    public family(set) var age: u32
-}
-
-# ❌ CE: record cannot use family
-public record Point {
-    family x: s32  # ❌ Compile Error: 'family' only valid for entity
-    y: s32  # ❌ Compile Error: 'family' only valid for entity
-}
-```
-
 ### Comparison with Other Languages
 
-| Language              | Getter/Setter Syntax                 | Notes                                  |
-|-----------------------|--------------------------------------|----------------------------------------|
-| **RazorForge/Suflae** | `public private(set) var x: s32`     | 10 valid combinations, hierarchy-based |
-| **Swift**             | `public private(set) var x: Int`     | Similar approach, inspiration          |
-| **C#**                | `public int X { get; private set; }` | Property syntax, verbose               |
-| **Kotlin**            | `var x: Int private set`             | Similar but reversed order             |
-| **Rust**              | Separate getter/setter methods       | No built-in syntax                     |
-
-**Key Difference:** RazorForge/Suflae's `family` access level (inheritor-declaration-scoped) provides more granular
-control than traditional "protected" modifiers.
+| Language              | Getter/Setter Syntax                 | Notes                         |
+|-----------------------|--------------------------------------|-------------------------------|
+| **RazorForge/Suflae** | `public private(set) var x: s32`     | 6 valid combinations          |
+| **Swift**             | `public private(set) var x: Int`     | Similar approach, inspiration |
+| **C#**                | `public int X { get; private set; }` | Property syntax, verbose      |
+| **Kotlin**            | `var x: Int private set`             | Similar but reversed order    |
+| **Rust**              | Separate getter/setter methods       | No built-in syntax            |
 
 ---
 
 ## Design Rationale
 
-### Why Four Levels?
+### Why Three Levels?
 
 1. **`private` (file-only)** — Tightest encapsulation, prevents misuse even within module
-2. **`family` (inheritor declarations)** — Protected access for type hierarchies
-3. **`internal` (module-wide)** — Multi-file organization with encapsulation
-4. **`public` (global)** — Explicit public API
-
-### Why Inheritor-Declaration-Scoped `family`?
-
-**Goal:** Support inheritance while preventing accidental protected access from non-inheriting code.
-
-**Solution:** Scope protected members to inheritor declarations:
-
-- Accessible in the base type's declaring file
-- Accessible in any file that declares an inheritor (same or different module)
-- NOT accessible in files that just use/receive the type without inheriting
-- Prevents accidental protected access from unrelated code
+2. **`internal` (module-wide)** — Multi-file organization with encapsulation
+3. **`public` (global)** — Explicit public API
 
 ### Why Module = Namespace?
 
@@ -645,45 +439,7 @@ public routine Deque.rotate_left<T>(positions: uaddr) {
 }
 ```
 
-### Pattern 2: Type Hierarchy with Family Access
-
-```razorforge
-# File: stdlib/Graphics/Shape.rf
-namespace Graphics
-
-public entity Shape {
-    family var bounds: Rect    # Accessible to inheritors
-    family var transform: Mat4
-}
-
-routine Shape.draw() {
-    # Public interface (public by default)
-}
-
-public entity Rectangle from Shape {
-    # inherits from Shape
-}
-
-private routine Rectangle.internal_update() {
-    me.bounds = calculate_bounds()  # ✅ OK: inheritor in base file
-}
-```
-
-```razorforge
-# File: myapp/CustomShape.rf
-import Graphics/Shape
-
-public entity CustomCircle from Shape {
-    # inherits from Shape
-}
-
-routine CustomCircle.resize(radius: f64) {
-    me.bounds = Rect.from_circle(radius)  # ✅ OK: declares inheritor
-    me.transform = Mat4.scale(radius)     # ✅ OK: declares inheritor
-}
-```
-
-### Pattern 3: Multi-File Module Implementation
+### Pattern 2: Multi-File Module Implementation
 
 ```razorforge
 # File: stdlib/Collections/Dict.rf
@@ -720,15 +476,11 @@ routine Dict.internal_rehash<K, V>() {
 
 ## Comparison with Other Languages
 
-| Concept        | RazorForge/Suflae             | C#                                  | Rust         | Java              | C++         |
-|----------------|-------------------------------|-------------------------------------|--------------|-------------------|-------------|
-| File-only      | `private`                     | `private` (file in partial classes) | `pub(self)`  | —                 | —           |
-| Protected      | `family` (declaration-scoped) | `protected`                         | —            | `protected`       | `protected` |
-| Module/Package | `internal`                    | `internal`                          | `pub(crate)` | `package-private` | —           |
-| Public         | `public`                      | `public`                            | `pub`        | `public`          | `public`    |
-
-**Key Difference:** RazorForge/Suflae's `family` is **declaration-scoped**, accessible only in files that
-declare an inheritor. Java/C#/C++ allow protected access on any instance, even in non-inheriting code.
+| Concept        | RazorForge/Suflae | C#                                  | Rust         | Java              | C++      |
+|----------------|-------------------|-------------------------------------|--------------|-------------------|----------|
+| File-only      | `private`         | `private` (file in partial classes) | `pub(self)`  | —                 | —        |
+| Module/Package | `internal`        | `internal`                          | `pub(crate)` | `package-private` | —        |
+| Public         | `public`          | `public`                            | `pub`        | `public`          | `public` |
 
 ---
 
@@ -765,20 +517,18 @@ Same four levels, same semantics, different syntax. Note that:
 
 ## Summary
 
-| Access Level              | Keyword    | Scope                      | Use Case                                  |
-|---------------------------|------------|----------------------------|-------------------------------------------|
-| **File-only**             | `private`  | This file only             | Implementation details, internal state    |
-| **Inheritor declaration** | `family`   | Files declaring inheritors | Protected members, type hierarchy         |
-| **Module-wide**           | `internal` | Same namespace/module      | Multi-file organization, module internals |
-| **Global**                | `public`   | Everywhere                 | Public API, exported functionality        |
+| Access Level   | Keyword    | Scope                 | Use Case                                  |
+|----------------|------------|-----------------------|-------------------------------------------|
+| **File-only**  | `private`  | This file only        | Implementation details, internal state    |
+| **Module-wide**| `internal` | Same namespace/module | Multi-file organization, module internals |
+| **Global**     | `public`   | Everywhere            | Public API, exported functionality        |
 
 **Design Principles:**
 
 1. **Methods public by default** — Encourages clear, discoverable APIs
 2. **Fields private by default** — Encourages encapsulation and information hiding
-3. **Declaration-scoped protected** — `family` only accessible where inheritors are declared
-4. **Module = namespace** — Clear boundaries for multi-file organization
-5. **Universal** — Same rules for entity, resident, record (except `family` which is entity-only)
+3. **Module = namespace** — Clear boundaries for multi-file organization
+4. **Universal** — Same rules for entity, resident, record
 
 ## See Also
 

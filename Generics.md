@@ -58,8 +58,8 @@ record Processor<T>
     items: List<T>
 }
 
-# ❌ BAD - Multiple/combined constraints on one line (too long, unreadable)
-record Widget<T> where T from Base follows Drawable, Clickable {
+# ❌ BAD - Multiple constraints on one line (too long, unreadable)
+record Widget<T> where T follows Drawable, Clickable, Serializable {
     component: T
 }
 
@@ -96,8 +96,8 @@ entity Processor<T>
     where T follows Container:
     var items: List<T>
 
-# ❌ BAD - Multiple/combined constraints on one line (too long, unreadable)
-entity Widget<T> where T from Base follows Drawable, Clickable:
+# ❌ BAD - Multiple constraints on one line (too long, unreadable)
+entity Widget<T> where T follows Drawable, Clickable, Serializable:
     var component: T
 
 # ❌ BAD - Using colon instead of 'follows' keyword
@@ -133,7 +133,6 @@ For types with many protocols, you can break the `follows` clause across multipl
 ```razorforge
 # ✅ GOOD - Long protocol list broken across lines
 entity SuperHero
-from Person
 follows Flyable,
         Invisible,
         Strong,
@@ -142,9 +141,7 @@ follows Flyable,
 }
 
 # Also valid - all on one line if not too long
-entity Hero
-from Person
-follows Brave, Strong {
+entity Hero follows Brave, Strong {
     var name: Text
 }
 ```
@@ -152,7 +149,6 @@ follows Brave, Strong {
 ```suflae
 # ✅ GOOD - Long protocol list broken across lines
 entity SuperHero
-from Person
 follows Flyable,
         Invisible,
         Strong,
@@ -160,9 +156,7 @@ follows Flyable,
     pass
 
 # Also valid - all on one line if not too long
-entity Hero
-from Person
-follows Brave, Strong:
+entity Hero follows Brave, Strong:
     name: Text
 ```
 
@@ -179,30 +173,6 @@ follows Brave, Strong:
 ---
 
 ## Type Requirements
-
-### Inheritance Constraints (`from`)
-
-Require type to inherit from a parent entity:
-
-```razorforge
-record Zoo<T>
-where T from Animal {
-    animals: List<T>
-}
-
-# Usage
-let dog_zoo = Zoo<Dog>()      # ✅ OK: Dog from Animal
-let car_zoo = Zoo<Car>()      # ❌ ERROR: Car not from Animal
-```
-
-```suflae
-entity Zoo<T>
-where T from Animal:
-    var animals: List<T>
-# Usage
-let dog_zoo = Zoo<Dog>()      # ✅ OK: Dog from Animal
-let car_zoo = Zoo<Car>()      # ❌ ERROR: Car not from Animal
-```
 
 ### Protocol Constraints (`follows`)
 
@@ -342,7 +312,7 @@ where N is uaddr:
 **When to use type kind constraints:**
 
 - **`is record`**: When you need stack allocation, copy semantics, or want to ensure no heap allocations
-- **`is entity`**: When you need polymorphism, reference semantics, or inheritance
+- **`is entity`**: When you need polymorphism or reference semantics
 - **`is resident`**: When you need fixed-size reference types with permanent lifetime
 
 **When to use const generic constraints:**
@@ -422,12 +392,6 @@ where Cols is uaddr:
 Multiple constraint types can be combined for the same type parameter:
 
 ```razorforge
-# Inheritance + protocol constraints
-record InteractiveWidget<T>
-where T from Widget follows Drawable, Clickable {
-    component: T
-}
-
 # Type kind + protocol constraints
 record SortableValueList<T>
 where T is record
@@ -435,95 +399,52 @@ where T follows Comparable {
     items: List<T>
 }
 
-# All three constraint types
-entity CachedWidget<T>
-where T from Widget
-where T follows Serializable
-where T is entity {
-    cached: T
+# Multiple protocol constraints
+entity InteractiveWidget<T>
+where T follows Drawable
+where T follows Clickable
+where T follows Serializable {
+    component: T
 }
 ```
 
 ```suflae
-# Inheritance + protocol constraints
-entity InteractiveWidget<T>
-where T from Widget follows Drawable, Clickable:
-    var component: T
-
 # Type kind + protocol constraints
 record SortableValueList<T>
 where T is record
 where T follows Comparable:
     var items: List<T>
 
-# All three constraint types (though mixing from + is entity is redundant)
-entity CachedWidget<T>
-where T from Widget
-where T follows Serializable
-where T is entity:
-    var cached: T
+# Multiple protocol constraints
+entity InteractiveWidget<T>
+where T follows Drawable
+where T follows Clickable
+where T follows Serializable:
+    var component: T
 ```
 
 **Best practices:**
 
 - ✅ Use separate `where` clauses for better readability
-- ✅ Group related constraints together (`from` and `follows` can be on same line)
 - ❌ Avoid very long combined constraints on one line
-- ❌ Avoid redundant constraints (e.g., `from Widget` already implies `is entity`)
 
 ```razorforge
 # ✅ GOOD - Clear and readable
-record InteractiveWidget<T>
-where T from Widget
-where T follows Drawable, Clickable {
+entity InteractiveWidget<T>
+where T follows Drawable
+where T follows Clickable {
     component: T
 }
 
 # ❌ BAD - Too long, hard to read
-record InteractiveWidget<T> where T from Widget follows Drawable, Clickable {
+entity InteractiveWidget<T> where T follows Drawable, Clickable, Serializable {
     component: T
-}
-```
-
-## Variance
-
-### Covariance
-
-Collections are covariant—a collection of a subtype can be used where a collection of the supertype is expected:
-
-```razorforge
-entity Animal { 
-    pass
-}
-entity Dog from Animal {
-    pass
-}
-
-
-let dogs: List<Dog> = List<Dog>()
-let animals: List<Animal> = dogs  # OK: covariant
-
-# Check with 'from' operator
-if dogs from List<Animal> {
-    # This is true
-}
-```
-
-### Type Checking
-
-Use the `from` operator to check type relationships at runtime:
-
-```razorforge
-routine feed_animals(animals: List<Animal>) {
-    if animals from List<Dog> {
-        # Special handling for dogs
-    }
 }
 ```
 
 ## Associated Types
 
-Generic types can have dependent/associated types:
+Generic types can have dependent/associated types defined by protocols:
 
 ```razorforge
 record Processor<T>
@@ -531,7 +452,7 @@ where T follows Container {
     pass
 }
 
-# T.Element is an associated type from Container
+# T.Element is an associated type defined by the Container protocol
 routine Processor<T>.process(container: T) -> T.Element {
     return container.first()
 }
@@ -542,7 +463,7 @@ entity Processor<T>
 where T follows Container:
     pass
 
-# T.Element is an associated type from Container
+# T.Element is an associated type defined by the Container protocol
 routine Processor<T>.process(container: T) -> T.Element:
     return container.first()
 ```

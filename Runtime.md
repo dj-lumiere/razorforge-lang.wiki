@@ -152,7 +152,7 @@ requires explicit import) but always available in Suflae.
 - **RazorForge**: Opt-in at two levels:
   1. Types must be marked with `@reflectable` to enable reflection metadata
   2. Reflection module must be imported to use reflection operations
-- **Suflae**: Always available—everything inherits from SuflaeObject
+- **Suflae**: Always available—all types have reflection support built-in
 - **Public only**: Reflection respects access modifiers—no private field/method access
 - **Type safe**: All operations return proper types or throw exceptions
 
@@ -235,18 +235,7 @@ if id1 == id2 {
 }
 ```
 
-### get_base_types(obj) -> List<Type>
-
-Returns the inheritance chain for the object (entities only).
-
-```razorforge
-entity Employee from Person { salary: s32 }
-let emp = Employee("Bob", 25, 50000)
-let bases = reflection.get_base_types(emp)
-# Returns: [Type("Person"), Type("Entity")]
-```
-
-### get_interfaces(obj) -> List<Protocol>
+### get_protocols(obj) -> List<Protocol>
 
 Returns all protocols implemented by the object's type.
 
@@ -255,7 +244,7 @@ protocol Drawable { routine draw() }
 entity Circle follows Drawable { radius: f32 }
 
 let circle = Circle(5.0)
-let protocols = reflection.get_interfaces(circle)
+let protocols = reflection.get_protocols(circle)
 # Returns: [Protocol("Drawable")]
 ```
 
