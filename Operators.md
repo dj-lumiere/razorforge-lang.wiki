@@ -334,6 +334,7 @@ x = 20
 | `*=`     | `x = x * y`   |
 | `/=`     | `x = x / y`   |
 | `//=`    | `x = x // y`  |
+| `**=`    | `x = x ** y`  |
 | `%=`     | `x = x % y`   |
 | `&=`     | `x = x & y`   |
 | `\|=`    | `x = x \| y`  |
@@ -350,9 +351,11 @@ x = 20
 | `+%=`    | Wrapping add assign        |
 | `-%=`    | Wrapping subtract assign   |
 | `*%=`    | Wrapping multiply assign   |
+| `**%=`   | Wrapping multiply assign   |
 | `+^=`    | Saturating add assign      |
 | `-^=`    | Saturating subtract assign |
 | `*^=`    | Saturating multiply assign |
+| `**^=`   | Saturating multiply assign |
 
 ---
 
@@ -519,14 +522,10 @@ let v5 = -v1            # Vector2(x: -1.0, y: -2.0)
 | Wrapping   | `__add_wrap__`         | `+%`        |
 |            | `__sub_wrap__`         | `-%`        |
 |            | `__mul_wrap__`         | `*%`        |
-|            | `__floordiv_wrap__`    | `//%`       |
-|            | `__mod_wrap__`         | `%%`        |
 |            | `__pow_wrap__`         | `**%`       |
 | Saturating | `__add_sat__`          | `+^`        |
 |            | `__sub_sat__`          | `-^`        |
 |            | `__mul_sat__`          | `*^`        |
-|            | `__floordiv_sat__`     | `//^`       |
-|            | `__mod_sat__`          | `%^`        |
 |            | `__pow_sat__`          | `**^`       |
 | Checked    | `__add_checked__`      | `+?`        |
 |            | `__sub_checked__`      | `-?`        |
