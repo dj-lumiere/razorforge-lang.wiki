@@ -155,7 +155,7 @@ Features planned after the initial release:
 - `Text<letter16>` - UTF-16 (Windows interop)
 - `letter` - 32-bit Unicode codepoint
 - `letter8`, `letter16` - 8/16-bit characters
-- `ValueText<T, N>` - Immutable fixed-size text (record, hashable)
+- `ValueText<T, N>` - Immutable fixed-size text (record, hashable) (Only for RazorForge)
 
 **Text8/Text16 Operations (minimal API):**
 
