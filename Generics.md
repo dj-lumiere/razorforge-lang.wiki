@@ -321,6 +321,93 @@ where N is uaddr:
 - **`is s32/u32/etc.`**: When you need specific integer types for const values
 - Use const generics when the value must be known at compile time and affects memory layout
 
+### Const Generic Literal Types
+
+Const generics support four literal types:
+
+| Type        | Example                    | Description                 |
+|-------------|----------------------------|-----------------------------|
+| **Integer** | `256`, `100uaddr`, `42s32` | Compile-time integer values |
+| **Boolean** | `true`, `false`            | Compile-time flags          |
+| **Letter**  | `','`, `b'\n'`             | Character literals          |
+| **Choice**  | `Mode.DEBUG`, `Color.RED`  | Choice (enum) case values   |
+
+```razorforge
+# Integer const generic (most common)
+resident FixedBuffer<T, N>
+where N is uaddr {
+    # N slots allocated at compile time
+}
+let buf = FixedBuffer<u8, 1024>()
+
+# Boolean const generic (compile-time flag)
+record OptionalValidation<T, Validate>
+where Validate is bool {
+    value: T
+}
+let strict = OptionalValidation<Text, true>()
+let relaxed = OptionalValidation<Text, false>()
+
+# Letter const generic (delimiter/separator)
+record CSVParser<Delim>
+where Delim is letter32 {
+    # Parses using compile-time delimiter
+}
+let csv_parser = CSVParser<','>()
+let tsv_parser = CSVParser<'\t'>()
+
+# Choice const generic (configuration)
+choice LogLevel:
+    DEBUG
+    INFO
+    WARNING
+    ERROR
+
+record Logger<Level>
+where Level is LogLevel {
+    # Logging behavior determined at compile time
+}
+let debug_logger = Logger<LogLevel.DEBUG>()
+let prod_logger = Logger<LogLevel.ERROR>()
+```
+
+```suflae
+# Integer const generic (most common)
+resident FixedBuffer<T, N>
+where N is uaddr:
+    # N slots allocated at compile time
+let buf = FixedBuffer<u8, 1024>()
+
+# Boolean const generic (compile-time flag)
+record OptionalValidation<T, Validate>
+where Validate is bool:
+    value: T
+let strict = OptionalValidation<Text, true>()
+let relaxed = OptionalValidation<Text, false>()
+
+# Letter const generic (delimiter/separator)
+record CSVParser<Delim>
+where Delim is letter32:
+    # Parses using compile-time delimiter
+let csv_parser = CSVParser<','>()
+let tsv_parser = CSVParser<'\t'>()
+
+# Choice const generic (configuration)
+choice LogLevel:
+    DEBUG
+    INFO
+    WARNING
+    ERROR
+
+record Logger<Level>
+where Level is LogLevel:
+    # Logging behavior determined at compile time
+let debug_logger = Logger<LogLevel.DEBUG>()
+let prod_logger = Logger<LogLevel.ERROR>()
+```
+
+**Note:** Choice const generics require the full qualified name (`ChoiceType.CASE_NAME`), not just the case name.
+
 ### Multiple Type Parameters
 
 Each type parameter gets its own `where` clause:
