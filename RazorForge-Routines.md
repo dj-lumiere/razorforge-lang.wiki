@@ -183,7 +183,7 @@ routine process() {
 **Privacy Rules**: Extension methods follow the standard access modifier rules (
 see [Access Modifiers](Access-Modifiers.md)):
 
-- ✅ **Same file** - Can access `private`, `family`, `internal`, and `public` members
+- ✅ **Same file** - Can access `private`, `internal`, and `public` members
 - ✅ **Same module, different file** - Can access `internal` and `public` members
 - ❌ **Different module** - Can only access `public` members
 

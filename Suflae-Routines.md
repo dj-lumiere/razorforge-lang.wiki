@@ -180,7 +180,7 @@ routine process():
 **Privacy Rules**: Extension methods follow the standard access modifier rules (
 see [Access Modifiers](Access-Modifiers.md)):
 
-- ✅ **Same file** - Can access `private`, `family`, `internal`, and `public` members
+- ✅ **Same file** - Can access `private`, `internal`, and `public` members
 - ✅ **Same module, different file** - Can access `internal` and `public` members
 - ❌ **Different module** - Can only access `public` members
 
@@ -625,8 +625,8 @@ public routine Animal.speak() -> Text:
 private routine Animal.private_process():
     # ...
 
-# Family-visible (subclasses)
-family routine Animal.family_method():
+# Internal visibility (same module)
+internal routine Animal.internal_method():
     # ...
 ```
 

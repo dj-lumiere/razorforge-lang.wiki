@@ -21,7 +21,7 @@
 | `static` (file)     | `global`          | File-level static                    |
 | `const`             | `preset`          | Constant/compile-time value          |
 | `switch`/`match`    | `when`            | Pattern matching                     |
-| `protected`         | `family`          | Family access modifier               |
+| `protected`         | *(removed)*       | No inheritance, no protected access  |
 | `internal`          | `internal`        | Module access modifier               |
 | `alias`/`typedef`   | `define`          | Type alias                           |
 | `static_assert`     | `requires`        | Compile-time assertion               |

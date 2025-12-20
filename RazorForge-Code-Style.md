@@ -1266,15 +1266,15 @@ Point(x: 10, y: 20)
 
 #### Default `to_text` vs `to_debug`
 
-| Method     | Default Visibility                | Shows           |
-|------------|-----------------------------------|-----------------|
-| `to_text`  | public, internal, family          | "Public" fields |
-| `to_debug` | public, internal, family, private | All fields      |
+| Method     | Default Visibility     | Shows           |
+|------------|------------------------|-----------------|
+| `to_text`  | public, internal       | "Public" fields |
+| `to_debug` | public, internal, private | All fields      |
 
 ```razorforge
 entity User {
     public var name: Text
-    family age: s32
+    internal var age: s32
     private var password_hash: Text
 }
 
@@ -1313,7 +1313,7 @@ f"{user:!d}"    # "User(name: Alice, password_hash: [REDACTED])"
 | Aspect         | `to_text`                     | `to_debug`                    |
 |----------------|-------------------------------|-------------------------------|
 | Used by        | `f"{value}"`                  | `f"{value:!d}"`               |
-| Default fields | public, internal, family      | All including private         |
+| Default fields | public, internal              | All including private         |
 | Format         | `Typename(field: value, ...)` | `Typename(field: value, ...)` |
 | Customizable   | Yes                           | Yes                           |
 

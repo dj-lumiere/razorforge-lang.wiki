@@ -139,7 +139,7 @@ All entities automatically get these methods with default implementations. You c
 
 | Method Signature                         | Type     | Default Behavior                                               | When to Override                    |
 |------------------------------------------|----------|----------------------------------------------------------------|-------------------------------------|
-| `EntityType.to_text() -> Text`           | Instance | Type name with public/internal/family fields only              | Custom display format               |
+| `EntityType.to_text() -> Text`           | Instance | Type name with public/internal fields only                     | Custom display format               |
 | `EntityType.to_debug() -> Text`          | Instance | All fields including private, with ID                          | Deep inspection format              |
 | `EntityType.memory_size() -> MemorySize` | Instance | Shallow size (structural data only, not actual allocated data) | Deep memory accounting              |
 | `EntityType.hash() -> s64`               | Instance | **NOT AVAILABLE** (entities not hashable except `Text<T>`)     | N/A                                 |
@@ -169,7 +169,7 @@ entity Document {
 
 # Compiler generates (you can override any of these):
 
-# 1. to_text() - User-facing display (public/internal/family fields only)
+# 1. to_text() - User-facing display (public/internal fields only)
 routine Document.to_text() -> Text {
     return f"Document(id: {me.id}, title: {me.title})"
     # Note: internal_state is private, not shown

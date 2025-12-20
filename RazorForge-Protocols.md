@@ -585,10 +585,10 @@ routine User.to_debug() -> Text<letter32> {
 When types don't provide custom implementations, the compiler generates default `to_text()` and `to_debug()`
 implementations with **different field visibility**:
 
-| Method       | Includes Fields                           | Purpose               |
-|--------------|-------------------------------------------|-----------------------|
-| `to_text()`  | `public`, `internal`, `family`            | User-facing display   |
-| `to_debug()` | `public`, `internal`, `family`, `private` | Debugging/diagnostics |
+| Method       | Includes Fields              | Purpose               |
+|--------------|-----------------------------|-----------------------|
+| `to_text()`  | `public`, `internal`        | User-facing display   |
+| `to_debug()` | `public`, `internal`, `private` | Debugging/diagnostics |
 
 **Output Format:** Both use constructor syntax: `TypeName(field: value, ...)`
 
@@ -596,16 +596,15 @@ implementations with **different field visibility**:
 entity Account {
     public var balance: Decimal
     internal var transaction_count: u32
-    family var audit_log_id: u64
     private var encryption_key: ValueText<letter32, 64>
 }
 
 # Default to_text() output:
-# Account(balance: 100.50, transaction_count: 42, audit_log_id: 7890)
+# Account(balance: 100.50, transaction_count: 42)
 # (Excludes 'encryption_key' which is private)
 
 # Default to_debug() output:
-# Account(balance: 100.50, transaction_count: 42, audit_log_id: 7890, encryption_key: "****")
+# Account(balance: 100.50, transaction_count: 42, encryption_key: "****")
 # (Includes all fields, even private ones)
 ```
 
