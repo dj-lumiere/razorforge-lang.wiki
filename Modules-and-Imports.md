@@ -151,7 +151,7 @@ namespace errors    # Explicit namespace (matches folder)
 import Text/Text
 
 record RuntimeError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
 }
 
 routine RuntimeError.crash_message() -> Text {
@@ -577,7 +577,7 @@ routine start() {
 namespace errors
 
 record DivisionByZeroError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
 }
 
 routine DivisionByZeroError.crash_message() -> Text {
@@ -585,7 +585,7 @@ routine DivisionByZeroError.crash_message() -> Text {
 }
 
 record IntegerOverflowError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
 }
 
 routine IntegerOverflowError.crash_message() -> Text {

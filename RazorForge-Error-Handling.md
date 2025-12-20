@@ -365,7 +365,7 @@ let result = divide!(10, 0)  # Program crashes with DivisionError
 
 ```razorforge
 entity MyError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
@@ -405,7 +405,7 @@ Because all errors implement `Crashable`, you can return different error types:
 
 ```razorforge
 entity NetworkError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
@@ -422,7 +422,7 @@ routine NetworkError.crash_message() -> Text<letter32> {
 }
 
 entity ParseError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
@@ -747,7 +747,7 @@ routine get_logger!(name: Text) -> SystemLogger {
 
 ```razorforge
 entity CacheError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
@@ -839,7 +839,7 @@ show(f"Value: {value}")
 
 ```razorforge
 entity FileError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
@@ -856,7 +856,7 @@ routine FileError.crash_message() -> Text<letter32> {
 }
 
 entity ParseError follows Crashable {
-    message_handle: MessageHandle
+    message_handle: Snatched<Text<letter32>
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
