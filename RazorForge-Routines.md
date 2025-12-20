@@ -408,6 +408,33 @@ log_errors(severity: "WARNING")
 log_errors("Connection failed", "Timeout", severity: "CRITICAL")
 ```
 
+**Dynamic Varargs (`@erased`)**  
+By default, variadic arguments (args...) are Homogeneous. The compiler infers a single type `T`, so all arguments must
+match (e.g., all `s32` or all `Text`).
+
+Use the `@erased` annotation to enable Heterogeneous (mixed) arguments. This "erases" the specific types and converts
+them into uniform Interface Objects (Fat Pointers) that implement the required Protocol.
+
+Key Benefits:
+
+1. **Mix Types**: Pass `s32`, `Text`, and `f64` in the same call.
+2. **Smaller Binary**: Generates one function body instead of cloning code for every type combination.
+
+```razorforge
+# @erased: Converts all inputs to 'Erased<Formattable>' handles.
+routine log_errors(@erased errors...: Formattable, severity: ValueText<letter32, 16> = "ERROR") {
+    for error in errors {
+        show(f"[{severity.to_text()}] {error}")
+    }
+}
+
+# ✅ Can call with zero varargs (just named parameters)
+log_errors(severity: "WARNING")
+
+# ✅ Or with varargs
+log_errors("ERROR CODE", 404, ':', "Connection failed", "Timeout", severity: "CRITICAL")
+```
+
 **Type of varargs parameter:**
 
 The varargs parameter is always a `List<T>` inside the routine:

@@ -382,6 +382,18 @@ log_errors(severity: "WARNING")
 log_errors("Connection failed", "Timeout", severity: "CRITICAL")
 ```
 
+```suflae
+routine log_errors(errors...: Formattable, severity: Text = "ERROR"):
+    for error in errors:
+        show(f"[{severity.to_text()}] {error}")
+
+# ✅ Can call with zero varargs (just named parameters)
+log_errors(severity: "WARNING")
+
+# ✅ Or with varargs
+log_errors("ERROR CODE", 404, ':', "Connection failed", "Timeout", severity: "CRITICAL")
+```
+
 **Type of varargs parameter:**
 
 The varargs parameter is always a `List<T>` inside the routine:
