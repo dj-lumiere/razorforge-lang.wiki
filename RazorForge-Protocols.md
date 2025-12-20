@@ -402,7 +402,7 @@ choice ComparisonSign {
 
 # Generic function constrained by protocol
 routine List<T>.get_max!<T>() -> T
-where T follows Comparable {
+requires T follows Comparable {
     if me.count == 0 {
         absent
     }
@@ -585,9 +585,9 @@ routine User.to_debug() -> Text<letter32> {
 When types don't provide custom implementations, the compiler generates default `to_text()` and `to_debug()`
 implementations with **different field visibility**:
 
-| Method       | Includes Fields              | Purpose               |
-|--------------|-----------------------------|-----------------------|
-| `to_text()`  | `public`, `internal`        | User-facing display   |
+| Method       | Includes Fields                 | Purpose               |
+|--------------|---------------------------------|-----------------------|
+| `to_text()`  | `public`, `internal`            | User-facing display   |
 | `to_debug()` | `public`, `internal`, `private` | Debugging/diagnostics |
 
 **Output Format:** Both use constructor syntax: `TypeName(field: value, ...)`

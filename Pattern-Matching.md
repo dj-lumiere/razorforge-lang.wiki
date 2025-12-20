@@ -151,8 +151,8 @@ when check_open_file(path) {
 
 ```razorforge
 when check_http_request(url) {
-    is NetworkError e where e.code == 404 => show("Not found")
-    is NetworkError e where e.code == 500 => show("Server error")
+    is NetworkError e if e.code == 404 => show("Not found")
+    is NetworkError e if e.code == 500 => show("Server error")
     is Crashable e => show(f"Error: {e.crash_message()}")
     else response => process(response)
 }
@@ -442,13 +442,13 @@ when value {
 }
 ```
 
-### Guard Clauses with `where`
+### Guard Clauses with `if`
 
 ```razorforge
 when number {
-    is s32 n where n < 0 => show("Negative")
-    is s32 n where n == 0 => show("Zero")
-    is s32 n where n > 0 => show("Positive")
+    is s32 n if n < 0 => show("Negative")
+    is s32 n if n == 0 => show("Zero")
+    is s32 n if n > 0 => show("Positive")
     else => show("Not an integer")
 }
 ```
@@ -457,8 +457,8 @@ when number {
 
 ```razorforge
 when data {
-    is NetworkError e where e.code == 404 => show("Not found")
-    is NetworkError e where e.code >= 500 => show("Server error")
+    is NetworkError e if e.code == 404 => show("Not found")
+    is NetworkError e if e.code >= 500 => show("Server error")
     is Crashable e => show(f"Error: {e.crash_message()}")
     else value => process(value)
 }
@@ -547,8 +547,8 @@ Suflae uses Python-style indentation with the same `when`/`is` semantics:
 ```suflae
 when value:
     is None => show("Nothing")
-    is Integer i where i > 0 => show(f"Positive: {i}")
-    is Integer i where i < 0 => show(f"Negative: {i}")
+    is Integer i if i > 0 => show(f"Positive: {i}")
+    is Integer i if i < 0 => show(f"Negative: {i}")
     is Text t => show(f"Text: {t}")
     else => show("Unknown")
 ```
@@ -574,7 +574,7 @@ when find_user(42):
 | None check     | `is None`              | Check for absent value (Maybe/Lookup) |
 | Error check    | `is Crashable e`       | Check for any error (Result/Lookup)   |
 | Specific error | `is ErrorType e`       | Check for specific error type         |
-| Guard          | `is Type t where cond` | Type check with condition             |
+| Guard          | `is Type t if cond` | Type check with condition             |
 | Variant        | `is Variant.Case(...)` | Destructure variant                   |
 | Literal        | `42`, `"text"`         | Exact value match                     |
 | Wildcard       | `_`                    | Match and discard                     |

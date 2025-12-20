@@ -136,7 +136,7 @@ namespace Collections  # SAME namespace - this is key!
 
 # Extension methods for List<T>
 routine List.sort<T>()
-where T follows Comparable {
+requires T follows Comparable {
     # Sorting algorithm
 }
 
@@ -474,14 +474,16 @@ let (a, b) = swap<Text>("first", "second")
 
 ### Generic Constraints
 
-Use `where` clause to constrain generic types:
+Use `requires` clause to constrain generic types:
 
 ```razorforge
-routine max<T>(a: T, b: T) -> T where T follows Comparable {
+routine max<T>(a: T, b: T) -> T
+requires T follows Comparable {
     return if a > b then a else b
 }
 
-routine process<T>(data: T) where T is record {
+routine process<T>(data: T)
+requires T is record {
     # T must be a record type
 }
 ```
@@ -577,8 +579,10 @@ imported("C") routine free(ptr: Snatched<u8>) -> cvoid
 ### Generic External
 
 ```razorforge
-imported("C") routine generic_alloc<T>(size: u64) -> Snatched<u8> where T: record
-imported routine generic_free<T>(ptr: Snatched<u8>) -> cvoid where T: record
+imported("C") routine generic_alloc<T>(size: u64) -> Snatched<u8>
+requires T is record
+imported routine generic_free<T>(ptr: Snatched<u8>) -> cvoid
+requires T is record
 ```
 
 ---
@@ -714,7 +718,7 @@ routines. The `@erased` attribute opts into type erasure and dynamic dispatch vi
 
 ```razorforge
 routine process<T>(@erased item: T)
-where T follows Printable {
+requires T follows Printable {
     item.print()
 }
 
@@ -791,7 +795,7 @@ routine get_item!(index: s32) -> Item {
 | Suspended routine | `suspended routine name()`   | Async function          |
 | Crashable         | `routine name!()`            | Can throw/absent        |
 | Generic           | `routine name<T>()`          | Type parameter          |
-| Constraint        | `where T follows P`          | Generic constraint      |
+| Constraint        | `requires T follows P`       | Generic constraint      |
 | Lambda            | `x => x * 2`                 | Anonymous function      |
 | External          | `imported routine name()`    | FFI declaration         |
 | Constructor       | `__create__`                 | Custom construction     |

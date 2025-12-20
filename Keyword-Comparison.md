@@ -120,7 +120,7 @@
 | `using`               | Resource management/using statement |
 | `as`                  | Type casting/aliasing               |
 | `with`                | Context/with statement              |
-| `where`               | Constraint clause                   |
+| `requires`               | Constraint clause                   |
 | `in`                  | Containment                         |
 | `to`/`downto`/`by`    | Range/iteration operators           |
 | `and`/`or`/`not`      | Logical operators                   |

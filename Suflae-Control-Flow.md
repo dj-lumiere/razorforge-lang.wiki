@@ -120,12 +120,12 @@ when message:
     is QUIT => exit()
 ```
 
-### Guard Clauses with `where`
+### Guard Clauses with `if`
 
 ```suflae
 when value:
-    is Integer n where n > 0 => show("Positive")
-    is Integer n where n < 0 => show("Negative")
+    is Integer n if n > 0 => show("Positive")
+    is Integer n if n < 0 => show("Negative")
     is Integer n => show("Zero")
     else => show("Not an integer")
 ```

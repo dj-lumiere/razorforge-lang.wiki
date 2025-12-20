@@ -2,9 +2,11 @@
 
 ## Overview
 
-Lock policies in RazorForge control the synchronization behavior of `Shared<T, P>` types. The policy type parameter `P` determines how concurrent access to shared data is managed.
+Lock policies in RazorForge control the synchronization behavior of `Shared<T, P>` types. The policy type parameter `P`
+determines how concurrent access to shared data is managed.
 
-All lock policies implement the marker `protocol LockPolicy`, which is a compile-time constraint with zero runtime overhead.
+All lock policies implement the marker `protocol LockPolicy`, which is a compile-time constraint with zero runtime
+overhead.
 
 ## The Three Lock Policies
 
@@ -15,11 +17,13 @@ All lock policies implement the marker `protocol LockPolicy`, which is a compile
 **Purpose:** Provides mutual exclusion - only one thread can access the data at a time.
 
 **Equivalent to:**
+
 - Rust: `Mutex<T>`
 - C++: `std::mutex`
 - POSIX: `pthread_mutex`
 
 **Data Layout:**
+
 ```razorforge
 record Mutex follows LockPolicy {
     private locked: Atomic<bool>
@@ -27,17 +31,20 @@ record Mutex follows LockPolicy {
 ```
 
 **Methods:**
+
 - `acquire()` - Block until lock is acquired
 - `try_acquire() -> bool` - Try to acquire without blocking
 - `release()` - Release the lock
 - `is_locked() -> bool` - Check if locked (debugging)
 
 **Performance:**
+
 - Lock acquisition: ~15-30ns (uncontended)
 - Simple spinlock implementation
 - Best for: Short critical sections, write-heavy workloads
 
 **Usage:**
+
 ```razorforge
 let shared = counter.share<Mutex>()  # Shared<Counter, Mutex>
 
@@ -55,11 +62,13 @@ seizing shared as s {
 **Purpose:** Allows multiple concurrent readers OR one exclusive writer. Optimized for read-heavy workloads.
 
 **Equivalent to:**
+
 - Rust: `RwLock<T>`
 - C++: `std::shared_mutex`
 - POSIX: `pthread_rwlock`
 
 **Data Layout:**
+
 ```razorforge
 record MultiReadLock follows LockPolicy {
     private readers: Atomic<s32>  # Number of active readers
@@ -68,6 +77,7 @@ record MultiReadLock follows LockPolicy {
 ```
 
 **Methods:**
+
 - `acquire_read()` - Block until read lock acquired (shared)
 - `try_acquire_read() -> bool` - Try to acquire read lock
 - `release_read()` - Release read lock
@@ -78,12 +88,14 @@ record MultiReadLock follows LockPolicy {
 - `is_write_locked() -> bool` - Check if write-locked (debugging)
 
 **Performance:**
+
 - Read lock: ~10-20ns (uncontended)
 - Write lock: ~20-35ns (uncontended)
 - Scales well with many concurrent readers
 - Best for: Read-heavy workloads (>80% reads)
 
 **Usage:**
+
 ```razorforge
 let shared = config.share<MultiReadLock>()  # Shared<Config, MultiReadLock>
 
@@ -107,10 +119,12 @@ seizing shared as w {
 **Purpose:** Immutable shared data. No synchronization needed since data cannot be modified.
 
 **Equivalent to:**
+
 - Rust: `Arc<T>` (without `Mutex` or `RwLock`)
 - C++: `shared_ptr<const T>`
 
 **Data Layout:**
+
 ```razorforge
 record RejectEdit follows LockPolicy {
     # Empty - no lock state needed
@@ -118,14 +132,17 @@ record RejectEdit follows LockPolicy {
 ```
 
 **Methods:**
+
 - None - data is immutable, no locking required
 
 **Performance:**
+
 - Zero overhead - no locks
 - Direct field access allowed
 - Best for: Configuration, constants, read-only data
 
 **Usage:**
+
 ```razorforge
 let shared = config.share<RejectEdit>()  # Shared<Config, RejectEdit>
 
@@ -160,21 +177,23 @@ Use Mutex (simplest, good default)
 
 ### Performance Comparison
 
-| Policy | Read Cost | Write Cost | Concurrent Reads | Use Case |
-|--------|-----------|------------|------------------|----------|
-| `Mutex` | ~15-30ns | ~15-30ns | ❌ No | Write-heavy, simple |
-| `MultiReadLock` | ~10-20ns | ~20-35ns | ✅ Yes | Read-heavy (>80%) |
-| `RejectEdit` | 0ns | N/A | ✅ Yes | Immutable data |
+| Policy          | Read Cost | Write Cost | Concurrent Reads | Use Case            |
+|-----------------|-----------|------------|------------------|---------------------|
+| `Mutex`         | ~15-30ns  | ~15-30ns   | ❌ No             | Write-heavy, simple |
+| `MultiReadLock` | ~10-20ns  | ~20-35ns   | ✅ Yes            | Read-heavy (>80%)   |
+| `RejectEdit`    | 0ns       | N/A        | ✅ Yes            | Immutable data      |
 
 ### Examples by Use Case
 
 **Configuration (immutable):**
+
 ```razorforge
 let config = Config(setting: "value").share<RejectEdit>()
 show(config.setting)  # Direct access, zero overhead
 ```
 
 **Cache (read-heavy):**
+
 ```razorforge
 let cache = Cache().share<MultiReadLock>()
 
@@ -190,6 +209,7 @@ seizing cache as c {
 ```
 
 **Counter (write-heavy):**
+
 ```razorforge
 let counter = Counter(value: 0).share<Mutex>()
 
@@ -213,6 +233,7 @@ protocol LockPolicy {
 ```
 
 This ensures:
+
 - ✅ Only valid lock types can be used as `P`
 - ✅ Zero runtime overhead (no vtable)
 - ✅ Compiler specializes code for each policy
@@ -224,7 +245,7 @@ All `Shared<T, P>` have the same size regardless of policy:
 
 ```razorforge
 record Shared<T, P>
-where P follows LockPolicy {
+requires P follows LockPolicy {
     private controller: Snatched<MultiShareController>  # uaddr
     private data_ptr: Snatched<T>                        # uaddr
     private lock: Snatched<P>                            # uaddr
@@ -232,7 +253,8 @@ where P follows LockPolicy {
 # Size: 3 × uaddr (always)
 ```
 
-Even though `RejectEdit` is empty and `MultiReadLock` has two fields, all `Shared<T, *>` are the same size because `Snatched<P>` is pointer-sized.
+Even though `RejectEdit` is empty and `MultiReadLock` has two fields, all `Shared<T, *>` are the same size because
+`Snatched<P>` is pointer-sized.
 
 ---
 
@@ -241,6 +263,7 @@ Even though `RejectEdit` is empty and `MultiReadLock` has two fields, all `Share
 ### Lock Acquisition Flow
 
 **Mutex (spinlock):**
+
 ```razorforge
 loop {
     when locked.compare_exchange(false, true) {
@@ -251,6 +274,7 @@ loop {
 ```
 
 **MultiReadLock (read):**
+
 ```razorforge
 loop {
     when writer.load() is false {
@@ -263,6 +287,7 @@ loop {
 ```
 
 **MultiReadLock (write):**
+
 ```razorforge
 # Acquire writer flag
 loop {

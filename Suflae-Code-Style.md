@@ -260,7 +260,8 @@ routine List<T>.push(value: T):
 # File: stdlib/Collections/List.Algorithms.sf
 namespace Collections  # Same namespace
 
-routine List<T>.sort() where T follows Comparable:
+routine List<T>.sort()
+requires T follows Comparable:
     # Algorithm method in separate file
 ```
 
@@ -1057,9 +1058,9 @@ Point(x: 10, y: 20)
 
 #### Default `to_text` vs `to_debug`
 
-| Method     | Default Visibility     | Shows           |
-|------------|------------------------|-----------------|
-| `to_text`  | public, internal       | "Public" fields |
+| Method     | Default Visibility        | Shows           |
+|------------|---------------------------|-----------------|
+| `to_text`  | public, internal          | "Public" fields |
 | `to_debug` | public, internal, private | All fields      |
 
 ```suflae

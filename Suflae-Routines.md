@@ -127,7 +127,7 @@ namespace Collections  # SAME namespace - this is key!
 
 # Extension methods for List<T>
 public routine List.sort<T>()
-where T follows Comparable:
+requires T follows Comparable:
     # Sorting algorithm
 
 public routine List.reverse<T>():
@@ -140,7 +140,7 @@ namespace Collections  # SAME namespace
 
 # More extension methods
 public routine List.to_set<T>() -> Set<T>
-where T follows Hashable:
+requires T follows Hashable:
     return Set(me)
 ```
 
@@ -429,13 +429,13 @@ let (a, b) = swap<Text>("first", "second")
 
 ### Generic Constraints
 
-Use `where` clause to constrain generic types:
+Use `requires` clause to constrain generic types:
 
 ```suflae
-routine max<T>(a: T, b: T) -> T where T follows Comparable:
+routine max<T>(a: T, b: T) -> T requires T follows Comparable:
     return if a > b then a else b
 
-routine process<T>(data: T) where T is record:
+routine process<T>(data: T) requires T is record:
     # T must be a record type
 ```
 
@@ -717,7 +717,7 @@ routine process_file(path: Text) -> Text:
 | Suspended routine | `suspended routine name():`   | Async function          |
 | Crashable         | `routine name!():`            | Can throw/absent        |
 | Generic           | `routine name<T>():`          | Type parameter          |
-| Constraint        | `where T follows P`           | Generic constraint      |
+| Constraint        | `requires T follows P`        | Generic constraint      |
 | Lambda            | `x => x * 2`                  | Anonymous function      |
 | Constructor       | `__create__`                  | Custom construction     |
 | Method-chain ctor | `"42".s32!()`                 | Fluent constructor call |

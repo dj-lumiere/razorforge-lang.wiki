@@ -24,52 +24,52 @@ routine Container<T>.process(item: T) -> T:
 
 ---
 
-## Type Constraints with `where` Clause
+## Type Constraints with `requires` Clause
 
-Type constraints use the `where` keyword on a separate line, **not indented**, after the type declaration:
+Type constraints use the `requires` keyword on a separate line, **not indented**, after the type declaration:
 
 ### Syntax Style
 
 ```razorforge
-# ✅ GOOD - where clause on separate line, not indented, brace follows
+# ✅ GOOD - requires clause on separate line, not indented, brace follows
 record Processor<T>
-where T follows Container {
+requires T follows Container {
     items: List<T>
 }
 
 # ✅ GOOD - Simple single constraint can be inline with body
-record Simple<T> where T follows Integral {
+record Simple<T> requires T follows Integral {
     value: T
 }
 
-# ❌ BAD - where clause inline without body (must have body or use separate line)
-record Simple<T> where T follows Integral
+# ❌ BAD - requires clause inline without body (must have body or use separate line)
+record Simple<T> requires T follows Integral
 
 # ❌ BAD - Brace on the next line
 record Processor<T>
-where T follows Container
+requires T follows Container
 {
     items: List<T>
 }
 
 # ❌ BAD - Indented (looks like a block)
 record Processor<T>
-    where T follows Container {
+    requires T follows Container {
     items: List<T>
 }
 
 # ❌ BAD - Multiple constraints on one line (too long, unreadable)
-record Widget<T> where T follows Drawable, Clickable, Serializable {
+record Widget<T> requires T follows Drawable, Clickable, Serializable {
     component: T
 }
 
 # ❌ BAD - Using colon instead of 'follows' keyword
-record Processor<T> where T: Container {
+record Processor<T> requires T: Container {
     items: T
 }
 
 # ❌ BAD - Using colon instead of 'is' keyword
-record ValueBox<T> where T: record {
+record ValueBox<T> requires T is record {
     value: T
 }
 
@@ -80,32 +80,32 @@ record Container<T: Comparable> {
 ```
 
 ```suflae
-# ✅ GOOD - where clause on separate line, not indented
+# ✅ GOOD - requires clause on separate line, not indented
 entity Processor<T>
-where T follows Container:
+requires T follows Container:
     var items: List<T>
 # ✅ GOOD - Simple single constraint can be inline with body
-record Simple<T> where T follows Integral:
+record Simple<T> requires T follows Integral:
     var value: T
 
-# ❌ BAD - where clause inline without body (must have body or use separate line)
-record Simple<T> where T follows Integral
+# ❌ BAD - requires clause inline without body (must have body or use separate line)
+record Simple<T> requires T follows Integral
 
 # ❌ BAD - Indented (looks like a block)
 entity Processor<T>
-    where T follows Container:
+    requires T follows Container:
     var items: List<T>
 
 # ❌ BAD - Multiple constraints on one line (too long, unreadable)
-entity Widget<T> where T follows Drawable, Clickable, Serializable:
+entity Widget<T> requires T follows Drawable, Clickable, Serializable:
     var component: T
 
 # ❌ BAD - Using colon instead of 'follows' keyword
-entity Processor<T> where T: Container:
+entity Processor<T> requires T: Container:
     var items: T
 
 # ❌ BAD - Using colon instead of 'is' keyword
-record ValueBox<T> where T: record:
+record ValueBox<T> requires T is record:
     var value: T
 
 # ❌ BAD - Colon syntax is not supported
@@ -115,15 +115,15 @@ entity Container<T: Comparable>:
 
 **Why no indentation?**
 
-- The `where` clause is a continuation of the type declaration, not a nested block
+- The `requires` clause is a continuation of the type declaration, not a nested block
 - Matches C# convention
 - Makes constraints easy to scan
 
-**Inline `where` Rules:**
+**Inline `requires` Rules:**
 
 - **Simple single constraint** can be inline IF the body immediately follows (e.g.,
-  `record Foo<T> where T follows Bar { ... }`)
-- **Inline `where` without body** is NOT allowed - use separate line instead
+  `record Foo<T> requires T follows Bar { ... }`)
+- **Inline `requires` without body** is NOT allowed - use separate line instead
 - **Multiple/combined constraints** must use separate lines for readability
 
 ### Long Protocol Lists
@@ -180,25 +180,25 @@ Require type to implement protocols/traits:
 
 ```razorforge
 routine List<T>.sort()
-where T follows Comparable {
+requires T follows Comparable {
     # Can use Comparable methods on T
 }
 
 # Multiple protocols
 entity IndexedSet<T>
-where T follows Hashable, Comparable, Serializable {
+requires T follows Hashable, Comparable, Serializable {
     var items: Dict<s32, T>
 }
 ```
 
 ```suflae
 routine List<T>.sort()
-where T follows Comparable:
+requires T follows Comparable:
     # Can use Comparable methods on T
 
 # Multiple protocols
 entity IndexedSet<T>
-where T follows Hashable, Comparable, Serializable:
+requires T follows Hashable, Comparable, Serializable:
     items: Dict<s32, T>
 ```
 
@@ -209,19 +209,19 @@ Constrain generic parameters to specific type categories:
 ```razorforge
 # Value type constraint - T must be a record (stack-allocated)
 record ValueContainer<T>
-where T is record {
+requires T is record {
     value: T
 }
 
 # Reference type constraint - T must be an entity (heap-allocated)
 entity RefManager<T>
-where T is entity {
+requires T is entity {
     items: List<T>
 }
 
 # Resident type constraint - T must be a resident (permanent fixed-size reference)
 resident Cache<T>
-where T is resident {
+requires T is resident {
     data: T
 }
 
@@ -248,22 +248,22 @@ Constrain const generic parameters (compile-time values) to specific primitive t
 ```razorforge
 # Const generic with type constraint - N must be uaddr
 resident FixedList<T, N>
-where N is uaddr {
+requires N is uaddr {
     private count: uaddr
     # Compiler allocates N slots of T inline
 }
 
 # Multiple const generics
 resident FixedGrid<T, Rows, Cols>
-where Rows is uaddr
-where Cols is uaddr {
+requires Rows is uaddr
+requires Cols is uaddr {
     # 2D array with compile-time dimensions
 }
 
 # Mixing type parameters and const generics
 resident FixedDict<K, V, N>
-where K follows Hashable
-where N is uaddr {
+requires K follows Hashable
+requires N is uaddr {
     private count: uaddr
     # N slots of (K, V, u8, uaddr) stored inline
 }
@@ -278,17 +278,17 @@ let cache = FixedDict<Text, s32, 64>()       # ✅ OK: Text follows Hashable, 64
 ```suflae
 # Value type constraint - T must be a record (stack-allocated)
 record ValueContainer<T>
-where T is record:
+requires T is record:
     var value: T
 
 # Reference type constraint - T must be an entity (heap-allocated)
 entity RefManager<T>
-where T is entity:
+requires T is entity:
     var items: List<T>
 
 # Resident type constraint - T must be a resident (permanent fixed-size reference)
 resident Cache<T>
-where T is resident:
+requires T is resident:
     var data: T
 
 # Inline syntax also supported
@@ -297,14 +297,14 @@ record Wrapper<T is record>:
 
 # Const generic with type constraint - N must be uaddr
 resident FixedList<T, N>
-where N is uaddr:
+requires N is uaddr:
     private count: uaddr
     # Compiler allocates N slots of T inline
 
 # Mixing type parameters and const generics
 resident FixedDict<K, V, N>
-where K follows Hashable
-where N is uaddr:
+requires K follows Hashable
+requires N is uaddr:
     private count: uaddr
     # N slots of (K, V, u8, uaddr) stored inline
 ```
@@ -335,14 +335,14 @@ Const generics support four literal types:
 ```razorforge
 # Integer const generic (most common)
 resident FixedBuffer<T, N>
-where N is uaddr {
+requires N is uaddr {
     # N slots allocated at compile time
 }
 let buf = FixedBuffer<u8, 1024>()
 
 # Boolean const generic (compile-time flag)
 record OptionalValidation<T, Validate>
-where Validate is bool {
+requires Validate is bool {
     value: T
 }
 let strict = OptionalValidation<Text, true>()
@@ -350,7 +350,7 @@ let relaxed = OptionalValidation<Text, false>()
 
 # Letter const generic (delimiter/separator)
 record CSVParser<Delim>
-where Delim is letter32 {
+requires Delim is letter32 {
     # Parses using compile-time delimiter
 }
 let csv_parser = CSVParser<','>()
@@ -364,7 +364,7 @@ choice LogLevel:
     ERROR
 
 record Logger<Level>
-where Level is LogLevel {
+requires Level is LogLevel {
     # Logging behavior determined at compile time
 }
 let debug_logger = Logger<LogLevel.DEBUG>()
@@ -374,20 +374,20 @@ let prod_logger = Logger<LogLevel.ERROR>()
 ```suflae
 # Integer const generic (most common)
 resident FixedBuffer<T, N>
-where N is uaddr:
+requires N is uaddr:
     # N slots allocated at compile time
 let buf = FixedBuffer<u8, 1024>()
 
 # Boolean const generic (compile-time flag)
 record OptionalValidation<T, Validate>
-where Validate is bool:
+requires Validate is bool:
     value: T
 let strict = OptionalValidation<Text, true>()
 let relaxed = OptionalValidation<Text, false>()
 
 # Letter const generic (delimiter/separator)
 record CSVParser<Delim>
-where Delim is letter32:
+requires Delim is letter32:
     # Parses using compile-time delimiter
 let csv_parser = CSVParser<','>()
 let tsv_parser = CSVParser<'\t'>()
@@ -400,7 +400,7 @@ choice LogLevel:
     ERROR
 
 record Logger<Level>
-where Level is LogLevel:
+requires Level is LogLevel:
     # Logging behavior determined at compile time
 let debug_logger = Logger<LogLevel.DEBUG>()
 let prod_logger = Logger<LogLevel.ERROR>()
@@ -410,67 +410,67 @@ let prod_logger = Logger<LogLevel.ERROR>()
 
 ### Multiple Type Parameters
 
-Each type parameter gets its own `where` clause:
+Each type parameter gets its own `requires` clause:
 
 ```razorforge
 record Processor<T, U>
-where T follows Container
-where U follows Serializable {
+requires T follows Container
+requires U follows Serializable {
     input: T
     output: U
 }
 
 # Mixing different constraint types
 record DataPair<K, V>
-where K is record
-where V is entity {
+requires K is record
+requires V is entity {
     key: K
     value: V
 }
 
 # Mixing type parameters and const generics
 resident FixedCache<K, V, Size>
-where K follows Hashable
-where V is entity
-where Size is uaddr {
+requires K follows Hashable
+requires V is entity
+requires Size is uaddr {
     entries: FixedDict<K, V, Size>
 }
 
 # Multiple const generics
 resident Matrix<T, Rows, Cols>
-where T follows Numeric
-where Rows is uaddr
-where Cols is uaddr {
+requires T follows Numeric
+requires Rows is uaddr
+requires Cols is uaddr {
     # Rows × Cols matrix stored inline
 }
 ```
 
 ```suflae
 entity Processor<T, U>
-where T follows Container
-where U follows Serializable:
+requires T follows Container
+requires U follows Serializable:
     var input: T
     var output: U
 
 # Mixing different constraint types
 record DataPair<K, V>
-where K is record
-where V is entity:
+requires K is record
+requires V is entity:
     var key: K
     var value: V
 
 # Mixing type parameters and const generics
 resident FixedCache<K, V, Size>
-where K follows Hashable
-where V is entity
-where Size is uaddr:
+requires K follows Hashable
+requires V is entity
+requires Size is uaddr:
     entries: FixedDict<K, V, Size>
 
 # Multiple const generics
 resident Matrix<T, Rows, Cols>
-where T follows Numeric
-where Rows is uaddr
-where Cols is uaddr:
+requires T follows Numeric
+requires Rows is uaddr
+requires Cols is uaddr:
     # Rows × Cols matrix stored inline
 ```
 
@@ -481,16 +481,16 @@ Multiple constraint types can be combined for the same type parameter:
 ```razorforge
 # Type kind + protocol constraints
 record SortableValueList<T>
-where T is record
-where T follows Comparable {
+requires T is record
+requires T follows Comparable {
     items: List<T>
 }
 
 # Multiple protocol constraints
 entity InteractiveWidget<T>
-where T follows Drawable
-where T follows Clickable
-where T follows Serializable {
+requires T follows Drawable
+requires T follows Clickable
+requires T follows Serializable {
     component: T
 }
 ```
@@ -498,33 +498,33 @@ where T follows Serializable {
 ```suflae
 # Type kind + protocol constraints
 record SortableValueList<T>
-where T is record
-where T follows Comparable:
+requires T is record
+requires T follows Comparable:
     var items: List<T>
 
 # Multiple protocol constraints
 entity InteractiveWidget<T>
-where T follows Drawable
-where T follows Clickable
-where T follows Serializable:
+requires T follows Drawable
+requires T follows Clickable
+requires T follows Serializable:
     var component: T
 ```
 
 **Best practices:**
 
-- ✅ Use separate `where` clauses for better readability
+- ✅ Use separate `requires` clauses for better readability
 - ❌ Avoid very long combined constraints on one line
 
 ```razorforge
 # ✅ GOOD - Clear and readable
 entity InteractiveWidget<T>
-where T follows Drawable
-where T follows Clickable {
+requires T follows Drawable
+requires T follows Clickable {
     component: T
 }
 
 # ❌ BAD - Too long, hard to read
-entity InteractiveWidget<T> where T follows Drawable, Clickable, Serializable {
+entity InteractiveWidget<T> requires T follows Drawable, Clickable, Serializable {
     component: T
 }
 ```
@@ -535,7 +535,7 @@ Generic types can have dependent/associated types defined by protocols:
 
 ```razorforge
 record Processor<T>
-where T follows Container {
+requires T follows Container {
     pass
 }
 
@@ -547,7 +547,7 @@ routine Processor<T>.process(container: T) -> T.Element {
 
 ```suflae
 entity Processor<T>
-where T follows Container:
+requires T follows Container:
     pass
 
 # T.Element is an associated type defined by the Container protocol
@@ -565,19 +565,19 @@ record DataStore {
 }
 
 common routine DataStore.save<T>(item: T)
-where T follows Serializable {
+requires T follows Serializable {
     # Serialize and save
 }
 
 common routine DataStore.load!<T>() -> T
-where T follows Serializable {
+requires T follows Serializable {
     # Load and deserialize
 }
 ```
 
 ## Type Inference
 
-The compiler infers types where possible:
+The compiler infers types requires possible:
 
 ```razorforge
 let list = List<s32>()  # Explicit
@@ -596,7 +596,7 @@ In Suflae, the syntax is similar but follows Suflae conventions:
 
 ```suflae
 entity SortedContainer<T>
-where T follows Comparable:
+requires T follows Comparable:
     var items: List<T>    
 routine SortedContainer<T>.add(item: T):
     items.push(item)
@@ -652,7 +652,7 @@ let value = int_stack.try_pop()  # s32?
 
 ```razorforge
 routine sum<T>(values: List<T>) -> T
-where T follows Numeric {
+requires T follows Numeric {
     var total = T.zero()  # Numeric provides zero()
     for value in values {
         total += value  # Numeric provides += operator
@@ -667,7 +667,7 @@ let total = sum(numbers)  # 7.5
 
 ```suflae
 routine sum<T>(values: List<T>) -> T
-where T follows Numeric:
+requires T follows Numeric:
     var total = T.zero()  # Numeric provides zero()
     for value in values:
         total += value  # Numeric provides += operator

@@ -216,12 +216,14 @@ v2 > v1   # true - uses Version.__gt__(Version) (compiler-generated from __cmp__
 
 ```suflae
 # List<T> is Comparable if T is Comparable
-entity List<T> where T follows Comparable:
+entity List<T>
+requires T follows Comparable:
     public private(set) var count: uaddr
     # ... implementation
 
 @readonly
-routine List<T>.__cmp__(you: List<T>) -> ComparisonSign where T follows Comparable:
+routine List<T>.__cmp__(you: List<T>) -> ComparisonSign
+requires T follows Comparable:
     # Lexicographic comparison
     let min_len = if me.count < you.count then me.count else you.count
 

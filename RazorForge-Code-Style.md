@@ -300,7 +300,7 @@ routine List<T>.push(value: T) {
 # File: stdlib/Collections/List.Algorithms.rf
 namespace Collections  # Same namespace
 
-routine List<T>.sort() where T follows Comparable {
+routine List<T>.sort() requires T follows Comparable {
     # Algorithm method in separate file
 }
 ```

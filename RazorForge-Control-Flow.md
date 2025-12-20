@@ -150,12 +150,12 @@ when message {
 }
 ```
 
-### Guard Clauses with `where`
+### Guard Clauses with `if`
 
 ```razorforge
 when value {
-    is s32 n where n > 0 => show("Positive")
-    is s32 n where n < 0 => show("Negative")
+    is s32 n if n > 0 => show("Positive")
+    is s32 n if n < 0 => show("Negative")
     is s32 n => show("Zero")
     else => show("Not an integer")
 }

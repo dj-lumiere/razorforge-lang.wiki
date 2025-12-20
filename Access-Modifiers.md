@@ -91,7 +91,7 @@ public entity List<T> {
 namespace Collections  # ✅ SAME namespace
 
 public routine List.sort<T>()
-where T follows Comparable {
+requires T follows Comparable {
     # ✅ OK: Same module (Collections)
     if me.count <= 1uaddr {
         return
