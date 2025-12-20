@@ -179,7 +179,6 @@ We believe memory management requires **different tools for different jobs**.
 **Last resort (HOW-focused, only when necessary):**
 
 - `SHA256Hash`—Algorithm matters, not substitutable (LSP fails)
-- `Text8`, `Text16`—Encoding matters for FFI
 - `f32`, `f64`—Precision matters, not substitutable
 
 **Bad (HOW-focused without justification):**
