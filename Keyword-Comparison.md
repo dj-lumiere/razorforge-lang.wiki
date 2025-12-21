@@ -2,37 +2,33 @@
 
 ## Keywords Different from Traditional Languages
 
-| Traditional         | RazorForge/Suflae | Purpose                              |
-|---------------------|-------------------|--------------------------------------|
-| `function`/`func`   | `routine`         | Function declaration                 |
-| `class`             | `entity`          | Reference type (reference on assign) |
-| `struct`            | `record`          | Value type (copy on assign)          |
-| `enum`              | `choice`          | Enumeration                          |
-| `enum` (rust)       | `variant`         | Tagged union (immediate dismantling) |
-| `union`             | `mutant`          | Untagged union (danger zone only)    |
-| `interface`/`trait` | `protocol`        | Interface/trait definition           |
-| `self`/`this`       | `me`              | Current instance reference           |
-| `Self` (Rust/Swift) | `MyType`          | Type of current instance             |
-| `super`/`base`      | `parent`          | Parent class reference               |
-| `extends`           | `from`            | Inheritance                          |
-| `implements`        | `follows`         | Protocol implementation              |
-| `Option<T>` (rust)  | `Maybe<T>`/`T?`   | Nullable                             |
-| `static` (class)    | `common`          | Class-level static                   |
-| `static` (file)     | `global`          | File-level static                    |
-| `const`             | `preset`          | Constant/compile-time value          |
-| `switch`/`match`    | `when`            | Pattern matching                     |
-| `protected`         | *(removed)*       | No inheritance, no protected access  |
-| `internal`          | `internal`        | Module access modifier               |
-| `alias`/`typedef`   | `define`          | Type alias                           |
-| `static_assert`     | `requires`        | Compile-time assertion               |
-| `assert`            | `verify`          | Runtime assertion                    |
-| `yield`             | `generate`        | Generator/iterator yield             |
-| `async`             | `suspended`       | Asynchronous function                |
-| `await`             | `waitfor`         | Wait for async result                |
-| `unsafe`            | `danger`          | Unsafe code block                    |
-| `null`              | `None`            | Absence of value                     |
-| `void`              | `Blank`           | Unit type / No return value          |
-| `main`              | `start`           | Program entry point                  |
+| Traditional         | RazorForge/Suflae | Purpose                                  |
+|---------------------|-------------------|------------------------------------------|
+| `function`/`func`   | `routine`         | Function declaration                     |
+| `class`             | `entity`          | Reference type (reference on assign)     |
+| `struct`            | `record`          | Value type (copy on assign)              |
+| `enum`              | `choice`          | Enumeration                              |
+| `enum` (rust)       | `variant`         | Tagged union (immediate dismantling)     |
+| `union`             | `mutant`          | Untagged union (danger zone only)        |
+| `interface`/`trait` | `protocol`        | Interface/trait definition               |
+| `self`/`this`       | `me`              | Current instance reference               |
+| `Self` (Rust/Swift) | `Me`              | Type of current instance                 |
+| `implements`        | `follows`         | Protocol implementation                  |
+| `Option<T>` (rust)  | `Maybe<T>`/`T?`   | Nullable                                 |
+| `static` (class)    | `common`          | Class-level static                       |
+| `static` (file)     | `global`          | File-level static                        |
+| `const`             | `preset`          | Constant/compile-time value              |
+| `switch`/`match`    | `when`            | Pattern matching                         |
+| `alias`/`typedef`   | `define`          | Type alias                               |
+| `static_assert`     | `requires`        | Compile-time assertion / Type Constraint |
+| `assert`            | `verify`          | Runtime assertion                        |
+| `yield`             | `generate`        | Generator/iterator yield                 |
+| `async`             | `suspended`       | Asynchronous function                    |
+| `await`             | `waitfor`         | Wait for async result                    |
+| `unsafe`            | `danger`          | Unsafe code block                        |
+| `null`              | `None`            | Absence of value                         |
+| `void`              | `Blank`           | Unit type / No return value              |
+| `main`              | `start`           | Program entry point                      |
 
 ## Memory Allocation Terminology (RazorForge Only)
 
@@ -108,29 +104,29 @@
 
 ## Keywords Same as Traditional Languages
 
-| Keyword               | Purpose                             |
-|-----------------------|-------------------------------------|
-| `let`                 | Read-only binding                   |
-| `var`                 | Rewritable binding                  |
-| `if`/`elseif`/`else`  | Conditional branching               |
-| `for`/`while`/`loop`  | Iteration                           |
-| `break`               | Loop control                        |
-| `return`              | Function return                     |
-| `import`              | Module import                       |
-| `using`               | Resource management/using statement |
-| `as`                  | Type casting/aliasing               |
-| `with`                | Context/with statement              |
-| `requires`               | Constraint clause                   |
-| `in`                  | Containment                         |
-| `to`/`downto`/`by`    | Range/iteration operators           |
-| `and`/`or`/`not`      | Logical operators                   |
-| `is`/`isnot`          | Type checking                       |
-| `true`/`false`/`none` | Boolean/null literals               |
-| `private`/`public`    | Access modifiers                    |
-| `imported`            | External/foreign function           |
-| `pass`                | No-op statement                     |
-| `then`                | Conditional then clause             |
-| `unless`              | Negative conditional                |
+| Keyword                       | Purpose                             |
+|-------------------------------|-------------------------------------|
+| `let`                         | Read-only binding                   |
+| `var`                         | Rewritable binding                  |
+| `if`/`elseif`/`else`          | Conditional branching               |
+| `for`/`while`/`loop`          | Iteration                           |
+| `break`                       | Loop control                        |
+| `return`                      | Function return                     |
+| `import`                      | Module import                       |
+| `using`                       | Resource management/using statement |
+| `as`                          | Type casting/aliasing               |
+| `with`                        | Context/with statement              |
+| `requires`                    | Constraint clause                   |
+| `in`                          | Containment                         |
+| `to`/`downto`/`by`            | Range/iteration operators           |
+| `and`/`or`/`not`              | Logical operators                   |
+| `is`/`isnot`                  | Type checking                       |
+| `true`/`false`/`none`         | Boolean/null literals               |
+| `private`/`internal`/`public` | Access modifiers                    |
+| `imported`                    | External/foreign function           |
+| `pass`                        | No-op statement                     |
+| `then`                        | Conditional then clause             |
+| `unless`                      | Negative conditional                |
 
 ## Compound/Negation Keywords
 
