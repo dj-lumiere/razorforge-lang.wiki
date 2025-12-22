@@ -39,7 +39,7 @@ when you are ready for them.
 
 **Step 3: Crossing the Bridge** — The Story of Memory (RazorForge)
 
-- Learn theatrical verbs of ownership: `hijacking`, `retain`, `share`, `steal!`
+- Learn theatrical verbs of ownership: `hijacking`, `share`, `consume!`
 - Develop intuitive understanding of how memory works
 - The compiler becomes your tutor
 
