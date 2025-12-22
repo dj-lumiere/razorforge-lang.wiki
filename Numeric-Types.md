@@ -65,7 +65,7 @@ This applies to:
 ### Fixed-Width Types (via import)
 
 In Suflae, fixed-width types are available with explicit import:
-You can use `s32`, `s64`, `s128`, `u32`, `u64`, `u128`, `f32`, `f64`, `d128`.
+You can use all of `s`, `u`, `f`, `d` types, with `saddr`, `uaddr`.
 
 ```suflae
 import std/fixed_width_numeral/{s32, f64, d128}
