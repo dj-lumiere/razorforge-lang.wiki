@@ -114,6 +114,60 @@ routine get_hijacked(node: Node) -> Hijacked<Node> {
 }
 ```
 
+## API Inheritance
+
+All handle and token types **transparently inherit the API** of the underlying type `T`. You can access fields and call methods directly on the wrapper without unwrapping:
+
+```razorforge
+entity Counter {
+    var value: s32
+
+    @readonly
+    routine get_value() -> s32 {
+        return me.value
+    }
+
+    routine increment() {
+        me.value += 1
+    }
+}
+
+let counter = Counter(value: 0)
+
+# Viewed<Counter> - read-only access (only @readonly methods)
+show(counter.view().value)           # Read .value through Viewed<T>
+show(counter.view().get_value())     # Call @readonly method ✅
+# counter.view().increment()         # ❌ ERROR: increment() is not @readonly
+
+# Hijacked<Counter> - full read/write access
+counter.hijack().value = 10          # Modify .value through Hijacked<T>
+counter.hijack().increment()         # Call mutating method ✅
+
+# Shared<Counter> - direct full access
+let shared = counter.share()
+shared.value = 20                    # Direct field access on Shared<T>
+shared.increment()                   # Direct method call on Shared<T>
+
+# Seized<Counter> - exclusive full access
+let ts = counter.share!(policy: Mutex)
+seizing ts as s {
+    s.value = 30                     # Modify .value through Seized<T>
+    s.increment()                    # Call mutating method ✅
+}
+
+# Inspected<Counter> - read-only access (only @readonly methods)
+inspecting ts as i {
+    show(i.value)                    # Read .value through Inspected<T>
+    show(i.get_value())              # Call @readonly method ✅
+    # i.increment()                  # ❌ ERROR: increment() is not @readonly
+}
+```
+
+**Key points:**
+- Wrapper types act as transparent proxies - no unwrapping or dereferencing needed
+- **Read-only tokens** (`Viewed<T>`, `Inspected<T>`) can only access `@readonly` methods
+- **Mutable tokens** (`Hijacked<T>`, `Seized<T>`, `Shared<T>`) can access all methods
+
 ## Single-threaded vs Multi-threaded Types
 
 ### Single-threaded Handles
