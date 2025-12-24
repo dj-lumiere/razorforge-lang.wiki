@@ -105,40 +105,6 @@ let flags: ValueBitList<8> = ValueBitList()
 
 ---
 
-### Slice<T>
-
-A view into a contiguous sequence of elements. Does not own the data.
-
-**Characteristics**:
-
-- **Ownership**: Non-owning view
-- **Lifetime**: Must not outlive the referenced data
-- **Mutability**: Can be mutable or immutable
-
-**Example**:
-
-```razorforge
-let list = List<s32>()
-list.push(1)
-list.push(2)
-list.push(3)
-
-let view: Slice<s32> = list.as_slice()
-let first = view[0]  # 1
-
-# Slice from array
-let arr: ValueList<s32, 5> = [1, 2, 3, 4, 5]
-let sub_view: Slice<s32> = arr.slice(1, 3)  # Elements 1-3
-```
-
-**Use Cases**:
-
-- Zero-copy views of data
-- Function parameters to avoid copying
-- Working with subsections of arrays
-
----
-
 ## Resident Types
 
 **All resident types are RazorForge-only**. Resident types are fixed-capacity collections with reference semantics but
@@ -764,7 +730,7 @@ RazorForge collections integrate with three memory spaces:
 
 ### Temporary Space
 
-- **Value types**: `ValueList`, `ValueBitList`, `Slice`
+- **Value types**: `ValueList`, `ValueBitList`
 - Short-lived, function-scoped
 - Stack-allocated
 
