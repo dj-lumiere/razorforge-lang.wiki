@@ -68,8 +68,8 @@ Even the language itself costs:
 **Tradeoffs are explicit:**
 
 ```razorforge
-let retained = doc.retain()  # Pay: RC overhead (visible)
-let shared = doc.share(policy: Mutex)  # Pay: atomic overhead (visible)
+let retained = doc.share()  # Pay: RC overhead (visible)
+let shared = doc.share<Mutex>()  # Pay: atomic overhead (visible)
 ```
 
 You choose. You control. You know the cost.
@@ -101,7 +101,7 @@ We believe memory management requires **different tools for different jobs**.
 
 **You get:**
 
-- Manual tokens (`retain`, `share`, `steal!`)
+- Manual tokens (`share`, `steal!`)
 - Explicit invalidation (visible in code)
 - RC for sharing, weak refs for cycles
 - `danger!` blocks for zero-cost operations
