@@ -232,7 +232,7 @@ let item = list[i]  # Bounds checked
 
 ```razorforge
 # Can't use entity after invalidation
-let retained = doc.retain()
+let shared = doc.share()
 # 'doc' is now deadref - compiler prevents use
 
 # Optional vs nullable

@@ -47,7 +47,7 @@ for i in 0 to 20 by 2 {
 }
 
 # Reverse iteration
-for i in 10 to 0 by -1 {
+for i in 10 downto 0 {
     show_line(i)  # Prints 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0
 }
 ```

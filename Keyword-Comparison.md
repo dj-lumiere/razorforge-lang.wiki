@@ -74,16 +74,16 @@
 
 ### Access Syntax Comparison
 
-| Operation                 | RazorForge                                 | Rust                                  | C++                                   |
-|---------------------------|--------------------------------------------|---------------------------------------|---------------------------------------|
-| Read-only borrow          | `entity.view()` → `Viewed<T>`              | `&entity` → `&T`                      | `const entity&` → `const T&`          |
-| Exclusive borrow          | `entity.hijack()` → `Hijacked<T>`          | `&mut entity` → `&mut T`              | `entity&` → `T&`                      |
-| Single-threaded RC        | `entity.share()` → `Shared<T>`             | `Rc::new(entity)` → `Rc<T>`           | `make_shared<T>()` → `shared_ptr<T>`  |
-| Weak (single-threaded)    | `shared.track()` → `Tracked<T>`            | `Rc::downgrade()` → `Weak<T>`         | `weak_ptr<T>(shared)` → `weak_ptr<T>` |
-| Multi-threaded sharing    | `entity.share(policy: P)` → `Shared<T, P>` | `Arc::new(Mutex::new(entity))`        | `make_shared<mutex<T>>()`             |
-| Weak (multi-threaded)     | `shared.track()` → `Tracked<T, P>`         | `Arc::downgrade()` → `Weak<Arc<...>>` | `weak_ptr<shared_ptr<...>>`           |
-| Lock for exclusive access | `seizing shared as s { ... }`              | `shared.lock().unwrap()`              | `unique_lock<mutex> lock(mtx)`        |
-| Lock for read access      | `inspecting shared as i { ... }`           | `shared.read().unwrap()`              | `shared_lock<shared_mutex> lock`      |
+| Operation                 | RazorForge                            | Rust                                  | C++                                   |
+|---------------------------|---------------------------------------|---------------------------------------|---------------------------------------|
+| Read-only borrow          | `entity.view()` → `Viewed<T>`         | `&entity` → `&T`                      | `const entity&` → `const T&`          |
+| Exclusive borrow          | `entity.hijack()` → `Hijacked<T>`     | `&mut entity` → `&mut T`              | `entity&` → `T&`                      |
+| Single-threaded RC        | `entity.share()` → `Shared<T>`        | `Rc::new(entity)` → `Rc<T>`           | `make_shared<T>()` → `shared_ptr<T>`  |
+| Weak (single-threaded)    | `shared.track()` → `Tracked<T>`       | `Rc::downgrade()` → `Weak<T>`         | `weak_ptr<T>(shared)` → `weak_ptr<T>` |
+| Multi-threaded sharing    | `entity.share<P>()` → `Shared<T, P>`  | `Arc::new(Mutex::new(entity))`        | `make_shared<mutex<T>>()`             |
+| Weak (multi-threaded)     | `shared.track<P>()` → `Tracked<T, P>` | `Arc::downgrade()` → `Weak<Arc<...>>` | `weak_ptr<shared_ptr<...>>`           |
+| Lock for exclusive access | `seizing shared as s { ... }`         | `shared.lock().unwrap()`              | `unique_lock<mutex> lock(mtx)`        |
+| Lock for read access      | `inspecting shared as i { ... }`      | `shared.read().unwrap()`              | `shared_lock<shared_mutex> lock`      |
 
 ### Key Differences from Other Languages
 
