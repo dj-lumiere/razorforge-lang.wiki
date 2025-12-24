@@ -440,6 +440,65 @@ let highest = find_max(scores)  # Returns Score(value: 200)
 
 ---
 
+## Protocol as Parameter Type
+
+When a routine parameter uses a protocol name directly as its type, it acts as shorthand for an implicit generic
+with a `follows` constraint. This provides a concise way to accept any type that implements the protocol:
+
+```razorforge
+# Protocol-as-type syntax (shorthand)
+routine print_info(item: Displayable) {
+    show(item.to_text())
+}
+
+# Equivalent to explicit generic (expanded form)
+routine print_info<T>(item: T)
+requires T follows Displayable {
+    show(item.to_text())
+}
+```
+
+### When to Use Each Form
+
+| Form             | Syntax                          | Use Case                                             |
+|------------------|---------------------------------|------------------------------------------------------|
+| Protocol-as-type | `foo(x: Protocol)`              | Simple cases, single parameter                       |
+| Explicit generic | `foo<T follows Protocol>(x: T)` | Multiple parameters of same type, return type uses T |
+
+```razorforge
+# Protocol-as-type: simple, concise
+routine describe(item: Displayable) -> Text<letter32> {
+    return item.to_text()
+}
+
+# Explicit generic: needed when return type must match parameter type
+routine duplicate<T>(item: T) -> T
+requires T follows Cloneable {
+    return item.clone()
+}
+
+# Explicit generic: needed when multiple parameters must be same type
+routine compare<T>(a: T, b: T) -> ComparisonSign
+requires T follows Comparable {
+    return a.__cmp__(b)
+}
+```
+
+### Multiple Protocol Requirements
+
+For parameters requiring multiple protocols, use explicit generics with multiple constraints:
+
+```razorforge
+# Cannot use protocol-as-type for multiple constraints
+routine process<T>(item: T)
+requires T follows Displayable, Serializable {
+    show(item.to_text())
+    save_to_file(item.serialize())
+}
+```
+
+---
+
 ## Built-in Protocols
 
 RazorForge provides several built-in protocols:
@@ -633,7 +692,7 @@ routine Account.to_text() -> Text<letter32> {
 
 ## Protocol Inheritance
 
-Protocols can extend you protocols:
+Protocols can follow other protocols:
 
 ```razorforge
 protocol Printable {
@@ -663,13 +722,12 @@ routine Article.to_text() -> Text<letter32> {
 @readonly
 routine Article.to_debug() -> Text<letter32> {
     return f"Article(title: \"{me.title}\", " +
-           f"content_length: {me.content.length()})"
+           f"content_length: {me.content.count()})"
 }
 
 @readonly
 routine Article.to_json() -> Text<letter32> {
-    return f"{{\"title\": \"{me.title}\", " +
-           f"\"content\": \"{me.content}\"}}"
+    return f"\{\"title\": \"{me.title}\", \"content\": \"{me.content}\"\}"
 }
 ```
 

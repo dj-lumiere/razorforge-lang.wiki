@@ -12,170 +12,266 @@ default** to encourage encapsulation.
 
 ## The Three Access Levels
 
-| Modifier   | Scope       | Description                                     | Available For |
-|------------|-------------|-------------------------------------------------|---------------|
-| `private`  | File-only   | Accessible only within the declaring file       | All types     |
-| `internal` | Module-wide | Accessible within the same namespace/module     | All types     |
-| `public`   | Everywhere  | Accessible from any module                      | All types     |
+| Modifier   | Scope       | Description                                 | Available For |
+|------------|-------------|---------------------------------------------|---------------|
+| `private`  | File-only   | Accessible only within the declaring file   | All types     |
+| `internal` | Module-wide | Accessible within the same namespace/module | All types     |
+| `public`   | Everywhere  | Accessible from any module                  | All types     |
 
 **Access Hierarchy:** `private` < `internal` < `public`
 
 ---
 
-## File-Scoped Access
+## RazorForge Example: Bank Account System
 
-### `private` - File-Only Access
-
-The tightest level of encapsulation. Only code in the **same file** can access private members.
+A complete example showing all access levels working together across multiple files.
 
 ```razorforge
-# File: stdlib/Collections/List.rf
-namespace Collections
+# ═══════════════════════════════════════════════════════════════════════════════
+# File: banking/Account.rf
+# ═══════════════════════════════════════════════════════════════════════════════
+namespace banking
 
-public entity List<T> {
-    private var buffer: pointer       # Implementation detail
-    private var version: u32          # Modification counter
-    internal var count: uaddr   # Visible to module
-    public var capacity: uaddr         # Public API
+public entity Account {
+    # Private: Only this file can access (implementation detail)
+    private var transaction_log: List<Transaction>
+
+    # Internal: Same module can access (for banking algorithms)
+    internal var balance_cents: s64
+    internal var overdraft_limit: s64
+
+    # Public with private setter: Anyone can read, only this file can write
+    public private(set) var account_number: Text<letter32>
+    public private(set) var holder_name: Text<letter32>
+
+    # Public: Anyone can read and write
+    public var is_active: bool
 }
 
-# ✅ OK: Same file
-routine List.internal_resize<T>() {
-    me.buffer = allocate(new_size)    # Can access private
-    me.version += 1u32   # Can access private
+# Private helper - only this file
+private routine Account.log_transaction(amount: s64, desc: Text<letter32>) {
+    me.transaction_log.push(Transaction(
+        amount: amount,
+        description: desc,
+        timestamp: now()
+    ))
 }
-```
 
-```razorforge
-# File: stdlib/Collections/List.Algorithms.rf (DIFFERENT file, SAME module)
-namespace Collections
-
-# ❌ CE: Different file
-routine List.sort<T>() {
-    me.buffer   # ❌ Compile Error: 'buffer' is private (file-only)
-    me.version  # ❌ Compile Error: 'version' is private (file-only)
-    me.count    # ✅ OK: internal accessible in same module
-    me.capacity  # ✅ OK: public
+# Public API
+public routine Account.deposit(amount: s64) {
+    me.balance_cents = me.balance_cents + amount
+    me.log_transaction(amount, "Deposit")  # ✅ Can call private (same file)
 }
-```
 
-**Use Cases for `private`:**
-
-- Implementation details that should never leak
-- Internal invariants (counters, caches, buffers)
-- Preventing accidental misuse even within the same module
-
----
-
-## Module-Scoped Access
-
-### `internal` - Module-Wide Access
-
-Accessible to all files within the **same namespace/module**. This enables multi-file organization while maintaining
-encapsulation boundaries.
-
-```razorforge
-# File: stdlib/Collections/List.rf
-namespace Collections
-
-public entity List<T> {
-    private var buffer: pointer         # File-only
-    internal var count: uaddr     # Module-wide
-    internal var capacity: uaddr  # Module-wide
-    public var length: uaddr             # Public API
-}
-```
-
-```razorforge
-# File: stdlib/Collections/List.Algorithms.rf (SAME module)
-namespace Collections  # ✅ SAME namespace
-
-public routine List.sort<T>()
-requires T follows Comparable {
-    # ✅ OK: Same module (Collections)
-    if me.count <= 1uaddr {
-        return
+public routine Account.withdraw!(amount: s64) {
+    if me.balance_cents - amount < -me.overdraft_limit {
+        throw InsufficientFundsError(
+            requested: amount,
+            available: me.balance_cents + me.overdraft_limit
+        )
     }
-
-    # Can access internal members
-    quick_sort(me.buffer, 0uaddr, me.count - 1uaddr)
+    me.balance_cents = me.balance_cents - amount
+    me.log_transaction(-amount, "Withdrawal")
 }
 
-public routine List.reverse<T>() {
-    # ✅ OK: Same module
-    let half = me.count / 2uaddr
-    # ...
+# Public getter for balance (in dollars, not cents)
+@readonly
+public routine Account.balance() -> Decimal {
+    return Decimal(me.balance_cents) / 100
 }
 ```
 
 ```razorforge
+# ═══════════════════════════════════════════════════════════════════════════════
+# File: banking/Account.Analytics.rf (SAME module, DIFFERENT file)
+# ═══════════════════════════════════════════════════════════════════════════════
+namespace banking
+
+# Internal routine - only banking module can use
+internal routine Account.calculate_interest() -> s64 {
+    # ✅ Can access internal fields (same module)
+    if me.balance_cents > 0 {
+        return me.balance_cents * 5 / 100  # 5% interest
+    }
+    return 0
+}
+
+public routine Account.apply_monthly_interest() {
+    let interest = me.calculate_interest()  # ✅ Internal OK (same module)
+    me.balance_cents = me.balance_cents + interest  # ✅ Internal OK
+
+    # ❌ me.transaction_log.push(...)  # CE: private is file-only
+    # ❌ me.log_transaction(...)       # CE: private routine is file-only
+}
+
+@readonly
+public routine Account.is_overdrawn() -> bool {
+    return me.balance_cents < 0  # ✅ internal accessible
+}
+```
+
+```razorforge
+# ═══════════════════════════════════════════════════════════════════════════════
 # File: myapp/main.rf (DIFFERENT module)
-import Collections/List
+# ═══════════════════════════════════════════════════════════════════════════════
+namespace myapp
 
-routine process() {
-    let items = List<s32>()
-
-    items.count    # ❌ CE: internal not accessible outside Collections
-    items.capacity # ❌ CE: internal not accessible outside Collections
-    items.length    # ✅ OK: public API
-}
-```
-
-**Module = Namespace:**
-
-- A module is defined by its namespace declaration
-- All files with `namespace Collections` are part of the same module
-- Extension methods in the same namespace can access `internal` members
-
-**Use Cases for `internal`:**
-
-- Multi-file implementation of complex types
-- Separating core implementation from algorithms/utilities
-- Module-internal helpers and state
-- Team workflow: different files, same abstraction
-
----
-
-## Global Access
-
-### `public` - Everywhere
-
-Accessible from any module without restrictions. This is your public API.
-
-```razorforge
-# File: stdlib/Collections/List.rf
-namespace Collections
-
-public entity List<T> {
-    public var capacity: uaddr
-}
-
-routine List<T>.push(value: T) {
-    # Public method (public by default)
-}
-
-routine List<T>.__getitem__!(index: uaddr) -> T {
-    # Public crashable method (public by default)
-}
-```
-
-```razorforge
-# File: myapp/main.rf
-import Collections/List
+import banking/Account
 
 routine start() {
-    let items = List<s32>()
-    items.push(42)           # ✅ OK: public method
-    items.capacity           # ✅ OK: public field
-    let val = items.get!(0)  # ✅ OK: public crashable method
+    let account = Account(
+        account_number: "123-456-789",
+        holder_name: "Alice Smith"
+    )
+
+    # ✅ Public methods
+    account.deposit(10000)          # $100.00
+    account.withdraw!(2500)         # $25.00
+
+    # ✅ Public fields (read)
+    show(account.holder_name)       # "Alice Smith"
+    show(account.balance())         # 75.00
+    show(account.is_active)         # true
+
+    # ✅ Public field (write)
+    account.is_active = false
+
+    # ❌ CE: Cannot write to public private(set) field
+    # account.account_number = "999"
+
+    # ❌ CE: Cannot access internal fields
+    # account.balance_cents = 999999
+    # account.overdraft_limit = 0
+
+    # ❌ CE: Cannot access private fields
+    # account.transaction_log
+
+    # ❌ CE: Cannot call internal routine
+    # account.calculate_interest()
 }
 ```
 
-**Use Cases for `public`:**
+---
 
-- Public API for library users
-- Exported types and functions
-- Cross-module interfaces
+## Suflae Example: Game Character System
+
+The same concepts in Suflae syntax.
+
+```suflae
+# ═══════════════════════════════════════════════════════════════════════════════
+# File: game/Character.sf
+# ═══════════════════════════════════════════════════════════════════════════════
+namespace game
+
+public entity Character:
+    # Private: Only this file (implementation secrets)
+    private var damage_multiplier: Decimal
+    private var status_effects: List<StatusEffect>
+
+    # Internal: Same module (for game engine)
+    internal var current_hp: Integer
+    internal var max_hp: Integer
+    internal var position: Point
+
+    # Public with private setter: Read anywhere, write here only
+    public private(set) var name: Text
+    public private(set) var level: Integer
+
+    # Public: Full access
+    public var is_alive: bool
+
+# Private helper - same file only
+private routine Character.apply_damage_modifiers(base: Integer) -> Integer:
+    var damage = base
+    for effect in me.status_effects:
+        damage = effect.modify_damage(damage)
+    return Integer(Decimal(damage) * me.damage_multiplier)
+
+# Public API
+public routine Character.take_damage(amount: Integer):
+    let actual = me.apply_damage_modifiers(amount)  # ✅ Private OK (same file)
+    me.current_hp = me.current_hp - actual
+    if me.current_hp <= 0:
+        me.current_hp = 0
+        me.is_alive = false
+
+public routine Character.heal(amount: Integer):
+    me.current_hp = min(me.current_hp + amount, me.max_hp)
+    if me.current_hp > 0:
+        me.is_alive = true
+
+@readonly
+public routine Character.health_percentage() -> Decimal:
+    return Decimal(me.current_hp) / Decimal(me.max_hp) * 100
+```
+
+```suflae
+# ═══════════════════════════════════════════════════════════════════════════════
+# File: game/Character.Combat.sf (SAME module, DIFFERENT file)
+# ═══════════════════════════════════════════════════════════════════════════════
+namespace game
+
+# Internal: Only game module can use this
+internal routine Character.calculate_attack_power() -> Integer:
+    # ✅ Can access internal fields
+    return me.level * 10 + (me.max_hp / 10)
+
+public routine Character.attack(target: Character):
+    let power = me.calculate_attack_power()  # ✅ Internal OK (same module)
+    target.take_damage(power)
+
+    # ❌ me.damage_multiplier = 2.0  # CE: private is file-only
+    # ❌ me.status_effects.clear()   # CE: private is file-only
+
+public routine Character.move_to(new_position: Point):
+    me.position = new_position  # ✅ Internal OK (same module)
+
+@readonly
+public routine Character.distance_to(other: Character) -> Decimal:
+    let dx = me.position.x - other.position.x  # ✅ Internal OK
+    let dy = me.position.y - other.position.y
+    return sqrt(dx * dx + dy * dy)
+```
+
+```suflae
+# ═══════════════════════════════════════════════════════════════════════════════
+# File: myapp/main.sf (DIFFERENT module)
+# ═══════════════════════════════════════════════════════════════════════════════
+namespace myapp
+
+import game/Character
+
+routine start():
+    let hero = Character(name: "Hero", level: 10, max_hp: 100)
+    let enemy = Character(name: "Goblin", level: 5, max_hp: 50)
+
+    # ✅ Public methods
+    hero.attack(enemy)
+    hero.heal(20)
+
+    # ✅ Public fields (read)
+    show(hero.name)                # "Hero"
+    show(hero.level)               # 10
+    show(hero.health_percentage()) # 100.0
+
+    # ✅ Public field (write)
+    hero.is_alive = true
+
+    # ❌ CE: Cannot write to public private(set) field
+    # hero.name = "Cheater"
+    # hero.level = 9999
+
+    # ❌ CE: Cannot access internal fields
+    # hero.current_hp = 9999
+    # hero.position = Point(0, 0)
+
+    # ❌ CE: Cannot access private fields
+    # hero.damage_multiplier = 100.0
+    # hero.status_effects.clear()
+
+    # ❌ CE: Cannot call internal routine
+    # hero.calculate_attack_power()
+```
 
 ---
 
@@ -183,11 +279,11 @@ routine start() {
 
 ### For Fields and Methods
 
-| Context                    | `private` | `internal` | `public` |
-|----------------------------|-----------|------------|----------|
-| Same file                  | ✅ Yes     | ✅ Yes      | ✅ Yes    |
+| Context                     | `private` | `internal` | `public` |
+|-----------------------------|-----------|------------|----------|
+| Same file                   | ✅ Yes     | ✅ Yes      | ✅ Yes    |
 | Same module, different file | ❌ No      | ✅ Yes      | ✅ Yes    |
-| Different module           | ❌ No      | ❌ No       | ✅ Yes    |
+| Different module            | ❌ No      | ❌ No       | ✅ Yes    |
 
 ### For Types
 
@@ -204,47 +300,49 @@ routine start() {
 Extension methods follow the same access rules based on their namespace:
 
 ```razorforge
-# File: stdlib/Collections/List.rf
-namespace Collections
+# File: banking/Account.rf
+namespace banking
 
-public entity List<T> {
-    private var buffer: pointer
-    internal var count: uaddr
-    public var capacity: uaddr
+public entity Account {
+    private var transaction_log: List<Transaction>
+    internal var balance_cents: s64
+    public var is_active: bool
 }
 ```
 
 ```razorforge
-# File: stdlib/Collections/List.Extensions.rf
-namespace Collections  # ✅ SAME module
+# File: banking/Account.Audit.rf
+namespace banking  # ✅ SAME module
 
 # Extension method in same module
-public routine List.custom_operation<T>() {
-    me.buffer   # ❌ CE: private is file-only
-    me.count    # ✅ OK: internal accessible in same module
-    me.capacity  # ✅ OK: public
+public routine Account.audit_balance() -> bool {
+    # me.transaction_log  # ❌ CE: private is file-only
+    me.balance_cents      # ✅ OK: internal accessible in same module
+    me.is_active          # ✅ OK: public
+    return me.balance_cents >= 0
 }
 ```
 
 ```razorforge
-# File: myapp/list_helpers.rf
+# File: myapp/account_helpers.rf
 namespace myapp  # ❌ DIFFERENT module
 
-import Collections/List
+import banking/Account
 
 # Extension method in different module
-public routine List.my_helper<T>() {
-    me.buffer   # ❌ CE: private
-    me.count    # ❌ CE: internal not accessible
-    me.capacity  # ✅ OK: public
+public routine Account.display_status() {
+    # me.transaction_log  # ❌ CE: private
+    # me.balance_cents    # ❌ CE: internal not accessible
+    me.is_active          # ✅ OK: public
+    show(if me.is_active then "Active" else "Inactive")
 }
 ```
 
-**Key Rules for Extension Methods:**
+**Key Rules:**
 
-1. **`private`** - Never accessible (file-only)
-2. **`internal`** - Accessible in same module
-3. **`public`** - Always accessible
+- **`private`** — Never accessible outside declaring file
+- **`internal`** — Accessible in same module (namespace)
+- **`public`** — Always accessible
 
 ---
 
@@ -285,14 +383,14 @@ private < internal < public
 
 ### The 6 Valid Combinations
 
-| #  | Syntax                  | Getter Access | Setter Access | Use Case                            |
-|----|-------------------------|---------------|---------------|-------------------------------------|
-| 1  | `public`                | public        | public        | Fully mutable public field          |
-| 2  | `public internal(set)`  | public        | internal      | Public read, module write           |
-| 3  | `public private(set)`   | public        | private       | Public read, private write (common) |
-| 4  | `internal`              | internal      | internal      | Module-internal mutable field       |
-| 5  | `internal private(set)` | internal      | private       | Module read, private write          |
-| 6  | `private`               | private       | private       | Fully private field                 |
+| # | Syntax                  | Getter Access | Setter Access | Use Case                            |
+|---|-------------------------|---------------|---------------|-------------------------------------|
+| 1 | `public`                | public        | public        | Fully mutable public field          |
+| 2 | `public internal(set)`  | public        | internal      | Public read, module write           |
+| 3 | `public private(set)`   | public        | private       | Public read, private write (common) |
+| 4 | `internal`              | internal      | internal      | Module-internal mutable field       |
+| 5 | `internal private(set)` | internal      | private       | Module read, private write          |
+| 6 | `private`               | private       | private       | Fully private field                 |
 
 ### Examples
 
@@ -358,21 +456,21 @@ db.connection_count = 5    # ❌ CE: setter is private
 #### Pattern 2: Module-Internal State with Public Read
 
 ```razorforge
-# File: stdlib/Collections/List.rf
-namespace Collections
+# File: banking/Account.rf
+namespace banking
 
-public entity List<T> {
+public entity Account {
     # External code can read, same module can write
-    public internal(set) var capacity: uaddr
-    internal private(set) var version: u32  # Module read, private write
+    public internal(set) var credit_score: s32
+    internal private(set) var risk_level: s32  # Module read, private write
 }
 
-# File: stdlib/Collections/List.Algorithms.rf
-namespace Collections
+# File: banking/Account.Risk.rf
+namespace banking
 
-routine List.optimize<T>() {
-    me.capacity = me.capacity * 2  # ✅ OK: same module
-    me.version = me.version + 1  # ❌ CE: setter is private (different file)
+routine Account.recalculate_risk() {
+    me.credit_score = compute_score(me)  # ✅ OK: same module
+    # me.risk_level = 5                  # ❌ CE: setter is private (different file)
 }
 ```
 
@@ -406,74 +504,6 @@ routine List.optimize<T>() {
 
 ---
 
-## Common Patterns
-
-### Pattern 1: Private Implementation, Public(Module) State, Public API
-
-```razorforge
-# File: stdlib/Collections/Deque.rf
-namespace Collections
-
-public entity Deque<T> {
-    # Private implementation details
-    private var buffer: pointer
-    private var mask: uaddr
-
-    # Module-internal state for algorithms
-    internal var head: uaddr
-    internal var tail: uaddr
-    internal var count: uaddr
-
-    # Public API
-    public var capacity: uaddr
-}
-
-# File: stdlib/Collections/Deque.Algorithms.rf
-namespace Collections
-
-public routine Deque.rotate_left<T>(positions: uaddr) {
-    # Can access internal state
-    me.head = (me.head + positions) & me.mask  # ❌ CE: mask is private
-
-    # Need to use public API or make mask local
-}
-```
-
-### Pattern 2: Multi-File Module Implementation
-
-```razorforge
-# File: stdlib/Collections/Dict.rf
-namespace Collections
-
-public entity Dict<K, V> {
-    private var buckets: pointer
-    internal var count: uaddr
-    internal var capacity: uaddr
-    public var length: uaddr
-}
-
-# File: stdlib/Collections/Dict.Resize.rf
-namespace Collections
-
-routine Dict.internal_resize<K, V>() {
-    # Can access internal members
-    let new_capacity = me.capacity * 2uaddr
-    # ...
-}
-
-# File: stdlib/Collections/Dict.Hash.rf
-namespace Collections
-
-routine Dict.internal_rehash<K, V>() {
-    # Can access internal members
-    for i in 0uaddr..me.capacity {
-        # ...
-    }
-}
-```
-
----
-
 ## Comparison with Other Languages
 
 | Concept        | RazorForge/Suflae | C#                                  | Rust         | Java              | C++      |
@@ -484,44 +514,13 @@ routine Dict.internal_rehash<K, V>() {
 
 ---
 
-## Suflae Syntax
-
-Suflae uses the same access modifiers with identical semantics:
-
-```suflae
-# File: stdlib/Collections/List.sf
-namespace Collections
-
-public entity List<T>:
-    private var buffer: pointer       # File-only
-    internal var count: uaddr            # Module-wide
-    public var capacity: uaddr         # Everywhere
-
-# Methods declared outside entity scope
-private routine List.internal_helper<T>():
-    # File-only method
-
-internal routine List.module_helper<T>():
-    # Module-wide method
-
-routine List.push<T>(value: T):
-    # Public method (public by default)
-```
-
-Same four levels, same semantics, different syntax. Note that:
-
-- Methods are declared outside the entity scope using `routine TypeName.method_name()` syntax
-- Methods are **public by default** - no need to specify `public` unless you want to be explicit
-
----
-
 ## Summary
 
-| Access Level   | Keyword    | Scope                 | Use Case                                  |
-|----------------|------------|-----------------------|-------------------------------------------|
-| **File-only**  | `private`  | This file only        | Implementation details, internal state    |
-| **Module-wide**| `internal` | Same namespace/module | Multi-file organization, module internals |
-| **Global**     | `public`   | Everywhere            | Public API, exported functionality        |
+| Access Level    | Keyword    | Scope                 | Use Case                                  |
+|-----------------|------------|-----------------------|-------------------------------------------|
+| **File-only**   | `private`  | This file only        | Implementation details, internal state    |
+| **Module-wide** | `internal` | Same namespace/module | Multi-file organization, module internals |
+| **Global**      | `public`   | Everywhere            | Public API, exported functionality        |
 
 **Design Principles:**
 

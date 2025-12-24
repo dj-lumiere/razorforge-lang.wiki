@@ -187,6 +187,58 @@ scores.append(Score(value: 200))
 let highest = find_max(scores)  # Returns Score(value: 200)
 ```
 
+## Protocol as Parameter Type
+
+When a routine parameter uses a protocol name directly as its type, it acts as shorthand for an implicit generic
+with a `follows` constraint. This provides a concise way to accept any type that implements the protocol:
+
+```suflae
+# Protocol-as-type syntax (shorthand)
+routine print_info(item: Displayable):
+    show(item.to_text())
+
+# Equivalent to explicit generic (expanded form)
+routine print_info<T>(item: T) requires T follows Displayable:
+    show(item.to_text())
+```
+
+### When to Use Each Form
+
+| Form             | Syntax                          | Use Case                                             |
+|------------------|---------------------------------|------------------------------------------------------|
+| Protocol-as-type | `foo(x: Protocol)`              | Simple cases, single parameter                       |
+| Explicit generic | `foo<T follows Protocol>(x: T)` | Multiple parameters of same type, return type uses T |
+
+```suflae
+# Protocol-as-type: simple, concise
+routine describe(item: Displayable) -> Text:
+    return item.to_text()
+
+# Explicit generic: needed when return type must match parameter type
+routine duplicate<T>(item: T) -> T
+requires T follows Cloneable:
+    return item.clone()
+
+# Explicit generic: needed when multiple parameters must be same type
+routine compare<T>(a: T, b: T) -> ComparisonSign
+requires T follows Comparable:
+    return a.__cmp__(b)
+```
+
+### Multiple Protocol Requirements
+
+For parameters requiring multiple protocols, use explicit generics with multiple constraints:
+
+```suflae
+# Cannot use protocol-as-type for multiple constraints
+routine process<T>(item: T)
+requires T follows Displayable, Serializable:
+    show(item.to_text())
+    save_to_file(item.serialize())
+```
+
+---
+
 ## Built-in Protocols
 
 Suflae provides several built-in protocols:
@@ -306,9 +358,9 @@ routine User.to_debug() -> Text:
 When types don't provide custom implementations, the compiler generates default `to_text()` and `to_debug()`
 implementations with **different field visibility**:
 
-| Method       | Includes Fields              | Purpose               |
-|--------------|-----------------------------|-----------------------|
-| `to_text()`  | `public`, `internal`        | User-facing display   |
+| Method       | Includes Fields                 | Purpose               |
+|--------------|---------------------------------|-----------------------|
+| `to_text()`  | `public`, `internal`            | User-facing display   |
 | `to_debug()` | `public`, `internal`, `private` | Debugging/diagnostics |
 
 **Output Format:** Both use constructor syntax: `TypeName(field: value, ...)`
