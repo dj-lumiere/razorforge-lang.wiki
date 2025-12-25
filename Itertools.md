@@ -92,7 +92,7 @@ list.group_by(key: x => x.category)      # Group by key selector
 list.group_by(key: x => x.type, value: v => v.value)  # Group with value selector
 
 # Accumulation
-list.aggregate(start: 0, with: (acc, x) => acc + x)
+list.accumulate(start: 0, with: (acc, x) => acc + x)
 list.count(where: x => x.active)    # Count matching elements
 list.sum(by: x => x.value)          # Sum values
 list.average(by: x => x.score)      # Average values
@@ -339,6 +339,6 @@ routine analyze_data(data: Referred<List<DataPoint>>) -> Stats {
 | Transform | `select`      | `Select`      | `map`                 | `map`         | `map`      |
 | Sort      | `order_by`    | `OrderBy`     | `sorted`              | `sort_by`     | `sort`     |
 | Group     | `group_by`    | `GroupBy`     | `groupby`             | `group_by`    | `groupBy`  |
-| Reduce    | `aggregate`   | `Aggregate`   | `reduce`/`functools`  | `fold`        | `reduce`   |
+| Reduce    | `accumulate`  | `Aggregate`   | `reduce`/`functools`  | `fold`        | `reduce`   |
 | Sum/Count | `sum`/`count` | `Sum`/`Count` | `sum`/`len`           | `sum`/`count` | N/A        |
 | Lazy eval | ✅ Default     | ✅ Default     | ❌ Must use generators | ✅ Default     | ❌ Not lazy |
