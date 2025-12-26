@@ -104,11 +104,11 @@ let pages = 1gib / 4kib                   # 262,144 pages
 
 ```razorforge
 # Convert between units
-let kb_size = 1024b.kb_size()               # 1.024 kb (decimal)
-let kib_size = 1024b.kib_size()             # 1 kib (binary)
+let kb_size = 1024b.kb_size()                   # 1.024 kb (decimal)
+let kib_size = 1024b.kib_size()                 # 1 kib (binary)
 
-let mb_in_bytes = 1mb.byte_size()          # 1,000,000
-let mib_in_bytes = 1mib.byte_size()        # 1,048,576
+let mb_in_bytes = 1mb.byte_size()               # 1,000,000
+let mib_in_bytes = 1mib.byte_size()             # 1,048,576
 ```
 
 ## Binary vs. Decimal
