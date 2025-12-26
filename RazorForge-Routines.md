@@ -22,12 +22,12 @@ Use `-> Blank` or omit the return type:
 
 ```razorforge
 routine log_message(msg: Text) -> Blank {
-    show_line(msg)
+    show(msg)
 }
 
 # Or omit return type (defaults to Blank)
 routine log_message(msg: Text) {
-    show_line(msg)
+    show(msg)
 }
 ```
 

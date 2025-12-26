@@ -267,7 +267,7 @@ The `absent` keyword has two uses:
 routine log_message(msg: Text) -> None:
     if msg.is_empty():
         absent  # Early exit, returns None
-    show_line(msg)
+    show(msg)
     absent  # Explicit return
 ```
 

@@ -352,15 +352,13 @@ let ext = fs.extension("file.txt")
 import console
 
 # Input (stdin)
-let name = input_line("What's your name? ")
+let name = get_line("What's your name? ")
 
 # Output (stdout)
 show("Hello, world!")
-show_line("With newline")
 
 # Error output (stderr)
 alert("Warning: Something happened")
-alert_line("Error with newline")
 ```
 
 ---

@@ -214,10 +214,6 @@ namespace Console
 routine Console.show(value: Bytes) {
     # Implementation
 }
-
-routine Console.show_line(value: Bytes) {
-    # Implementation
-}
 ```
 
 You can then call these functions:
@@ -551,7 +547,7 @@ routine start() {
     items.push!(3)
 
     for item in items {
-        show_line("Item: {item}")
+        show("Item: {item}")
     }
 }
 ```

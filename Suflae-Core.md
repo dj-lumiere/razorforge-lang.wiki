@@ -150,7 +150,7 @@ routine start()
 ### Console I/O
 
 - `show()` - Print output (@prelude - no import or qualification needed)
-- `show_line()` - Print with newline (@prelude)
+- `show()` - Print with newline (@prelude)
 - `get_*()` - Get user input (@prelude - e.g., `get_line()`, `get_word()`)
 - `alert()` - Print to stderr (@prelude)
 
@@ -166,7 +166,7 @@ routine start()
 routine start()
     show("What's your name? ")  # @prelude
     let name = get_line()  # @prelude
-    show_line("Hello, {name}!")  # @prelude
+    show("Hello, {name}!")  # @prelude
 ```
 
 ### Collections (Entity-Based)
@@ -194,7 +194,7 @@ routine process_data()
         "Bob": 87
     }
 
-    show_line(doubled)  # @prelude
+    show(doubled)  # @prelude
 ```
 
 ### Error Handling Types
@@ -227,8 +227,8 @@ routine divide(a: Integer, b: Integer) -> Maybe<Decimal>:
 routine start():
     let result = divide(10, 2)
     when result:
-        is None => show_line("Cannot divide by zero")  # @prelude
-        else value => show_line(f"Result: {value}")  # @prelude
+        is None => show("Cannot divide by zero")  # @prelude
+        else value => show(f"Result: {value}")  # @prelude
 ```
 
 ---
@@ -307,11 +307,11 @@ routine start()
     let items: List<Decimal> = [10.50, 25.99, 5.75]
     let total = calculate_total(items)
 
-    show_line("Total: ${total}")  # @prelude
+    show("Total: ${total}")  # @prelude
 
     # Text processing
     let message: Text = "Hello, World!"
-    show_line(message)  # @prelude
+    show(message)  # @prelude
 
     # Collections
     let numbers: List<Integer> = [1, 2, 3, 4, 5]
@@ -426,14 +426,14 @@ Unlike systems languages with manual memory control, Suflae:
 
 ```suflae
 routine start()
-    show_line("Hello, World!")  # @prelude - no import needed
+    show("Hello, World!")  # @prelude - no import needed
 ```
 
 **RazorForge** (0 imports):
 
 ```razorforge
 routine start() {
-    show_line("Hello, World!")  # @prelude - no import needed
+    show("Hello, World!")  # @prelude - no import needed
 }
 ```
 

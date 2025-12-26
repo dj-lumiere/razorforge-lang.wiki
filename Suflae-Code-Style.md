@@ -192,7 +192,7 @@ The `start` routine must return `Blank` (nothing) - no return type or return sta
 ```suflae
 # ✅ GOOD - No return type, no return value
 routine start():
-    show_line("Hello, Suflae!")
+    show("Hello, Suflae!")
 
 # ❌ BAD - Entry point should not return meaningful values
 routine start() -> Integer:

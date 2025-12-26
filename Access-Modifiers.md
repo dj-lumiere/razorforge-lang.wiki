@@ -350,12 +350,12 @@ public routine Account.display_status() {
 
 If no access modifier is specified:
 
-| Context                                     | Default Access        |
-|---------------------------------------------|-----------------------|
-| Type declaration (entity, resident, record) | `private` (file-only) |
-| Field inside type                           | `private` (file-only) |
-| Method (routine TypeName.method_name)       | `public`              |
-| Top-level routine                           | `private` (file-only) |
+| Context                                     | Default Access |
+|---------------------------------------------|----------------|
+| Type declaration (entity, resident, record) | `public`       |
+| Field inside type                           | `public`       |
+| Method (routine TypeName.method_name)       | `public`       |
+| Top-level routine                           | `public`       |
 
 **Key principle:** Methods are **public by default** to encourage clear APIs. Fields are **private by default** to
 encourage encapsulation.

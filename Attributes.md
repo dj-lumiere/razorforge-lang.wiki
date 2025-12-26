@@ -66,6 +66,29 @@ routine internal_divide!(a: s32, b: s32) -> s32 {
 
 Use `@crash_only` for internal operations where you don't want to expose safe variants to callers.
 
+### `@readonly`
+
+Marks a routine as read-only. The compiler rejects any mutation of `me` inside the routine body (field writes, or calls
+that require mutable access).
+
+```razorforge
+@readonly
+public routine Account.balance() -> Decimal {
+    return Decimal(me.balance_cents) / 100
+}
+```
+
+### `@writable`
+
+Marks a routine as mutating. Use this to make intent explicit when a routine writes to `me`.
+
+```razorforge
+@writable
+public routine Account.deposit(amount: s64) {
+    me.balance_cents = me.balance_cents + amount
+}
+```
+
 ### `@prelude`
 
 Marks a routine or type as part of the prelude - automatically available everywhere **without import and without
@@ -229,7 +252,7 @@ routine get_config_path() -> Text {
 ```razorforge
 @config(feature: "debug")
 routine debug_log(msg: Text) {
-    show_line(f"[DEBUG] {msg}")
+    show(f"[DEBUG] {msg}")
 }
 
 @config(feature: "metrics")
@@ -364,6 +387,8 @@ routine linux_specific():
 | `@prelude`     | Make item available without namespace | Routines, Types   |
 | `@reflectable` | Enable runtime type introspection     | Entities, Records |
 | `@crash_only`  | Suppress safe variant generation      | `!` routines      |
+| `@readonly`    | Enforce read-only routine body        | Routines          |
+| `@writable`    | Mark routine as mutating              | Routines          |
 | `@config(...)` | Conditional compilation               | Any declaration   |
 | `@[...]`       | Compound modifiers                    | Fields            |
 | `@intrinsic.*` | Low-level LLVM operations             | Within `danger!`  |

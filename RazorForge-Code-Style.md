@@ -212,7 +212,7 @@ The `start` routine must return `Blank` (nothing) - no return type or return sta
 ```razorforge
 # ✅ GOOD - No return type, no return value
 routine start() {
-    show_line("Hello, RazorForge!")
+    show("Hello, RazorForge!")
 }
 
 # ❌ BAD - Entry point should not return meaningful values
@@ -910,7 +910,7 @@ process_data(
         return cleaned.to_upper()
     },
     error_handler: (err) => {
-        show_line(err)
+        show(err)
     }
 )
 
@@ -921,7 +921,7 @@ routine transform(item: Text) -> Text {
 }
 
 routine handle_error(err: Error) {
-    show_line(err)
+    show(err)
 }
 
 process_data(source: get_data(), transformer: transform, error_handler: handle_error)
