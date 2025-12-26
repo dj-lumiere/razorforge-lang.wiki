@@ -1,80 +1,53 @@
-﻿# Memory Size Literals
+# Memory Size Literals
 
 ## Overview
 
 Both RazorForge and Suflae support memory size literals for expressing sizes in a human-readable way. These literals
-cover
-both binary (base-2) and decimal (base-10) units.
+cover both binary (base-2) and decimal (base-10) byte units.
 
-## Basic Unit
+## Supported Units
 
-The fundamental unit is the byte:
+### Byte Units
+
+| Literal | Name     | Value               | Type    |
+|---------|----------|---------------------|---------|
+| `b`     | Byte     | 1 byte              | Base    |
+| `kb`    | Kilobyte | 1,000 bytes         | Decimal |
+| `kib`   | Kibibyte | 1,024 bytes         | Binary  |
+| `mb`    | Megabyte | 1,000,000 bytes     | Decimal |
+| `mib`   | Mebibyte | 1,048,576 bytes     | Binary  |
+| `gb`    | Gigabyte | 1,000,000,000 bytes | Decimal |
+| `gib`   | Gibibyte | 1,073,741,824 bytes | Binary  |
+
+For larger sizes (terabytes, petabytes), use the `MemorySize` type constructors:
+
+```razorforge
+let large = MemorySize.terabytes(4)      # 4 TB
+let huge = MemorySize.tebibytes(2)       # 2 TiB
+let massive = MemorySize.petabytes(1)    # 1 PB
+```
+
+## Basic Usage
 
 ```razorforge
 let size = 100b        # 100 bytes
 let buffer = 256b      # 256 bytes
+let cache = 64kib      # 64 kibibytes (65,536 bytes)
+let heap = 100mib      # 100 mebibytes
 ```
 
 ```suflae
 let size = 100b        # 100 bytes
 let buffer = 256b      # 256 bytes
+let cache = 64kib      # 64 kibibytes
+let heap = 100mib      # 100 mebibytes
 ```
-
-## Binary Units (IEC Standard)
-
-Binary units use powers of 1024 (2^10). These are the standard units for memory and storage in computing.
-
-### Bit Units
-
-| Literal | Name    | Value                      | Example            |
-|---------|---------|----------------------------|--------------------|
-| `kibit` | Kibibit | 1,024 bits                 | `8kibit` = 1 KiB   |
-| `mibit` | Mebibit | 1,048,576 bits             | `1mibit` = 128 KiB |
-| `gibit` | Gibibit | 1,073,741,824 bits         | `1gibit` = 128 MiB |
-| `tibit` | Tebibit | 1,099,511,627,776 bits     | `1tibit` = 128 GiB |
-| `pibit` | Pebibit | 1,125,899,906,842,624 bits | `1pibit` = 128 TiB |
-
-### Byte Units
-
-| Literal | Name     | Value                       | Example  |
-|---------|----------|-----------------------------|----------|
-| `b`     | Byte     | 1 byte                      | `100b`   |
-| `kib`   | Kibibyte | 1,024 bytes                 | `8kib`   |
-| `mib`   | Mebibyte | 1,048,576 bytes             | `100mib` |
-| `gib`   | Gibibyte | 1,073,741,824 bytes         | `2gib`   |
-| `tib`   | Tebibyte | 1,099,511,627,776 bytes     | `1tib`   |
-| `pib`   | Pebibyte | 1,125,899,906,842,624 bytes | `1pib`   |
-
-## Decimal Units (SI Standard)
-
-Decimal units use powers of 1000 (10^3). These are commonly used in networking and by storage manufacturers.
-
-### Bit Units
-
-| Literal | Name    | Value                      | Example             |
-|---------|---------|----------------------------|---------------------|
-| `kbit`  | Kilobit | 1,000 bits                 | `100kbit` = 12.5 KB |
-| `mbit`  | Megabit | 1,000,000 bits             | `10mbit` = 1.25 MB  |
-| `gbit`  | Gigabit | 1,000,000,000 bits         | `1gbit` = 125 MB    |
-| `tbit`  | Terabit | 1,000,000,000,000 bits     | `1tbit` = 125 GB    |
-| `pbit`  | Petabit | 1,000,000,000,000,000 bits | `1pbit` = 125 TB    |
-
-### Byte Units
-
-| Literal | Name     | Value                       | Example |
-|---------|----------|-----------------------------|---------|
-| `kb`    | Kilobyte | 1,000 bytes                 | `50kb`  |
-| `mb`    | Megabyte | 1,000,000 bytes             | `100mb` |
-| `gb`    | Gigabyte | 1,000,000,000 bytes         | `32gb`  |
-| `tb`    | Terabyte | 1,000,000,000,000 bytes     | `4tb`   |
-| `pb`    | Petabyte | 1,000,000,000,000,000 bytes | `1pb`   |
 
 ## Usage Examples
 
 ### Memory Allocation
 
 ```razorforge
-# RazorForge
 using get_heap(8kib) as buffer {          # 8,192 bytes
     # Use buffer
 }  # Automatically freed
@@ -99,11 +72,6 @@ let total = per_element * num_elements    # 32,000 bytes
 let cache_line = 64b
 let num_lines = 1024
 let cache_size = cache_line * num_lines   # 64 KiB
-
-# Network bandwidth calculation
-let bandwidth = 100mbit                   # 100 megabits/second
-let duration = 60s                        # 60 seconds
-let total_data = bandwidth * duration     # 6,000 megabits = 750 MB
 ```
 
 ### Conditional Allocation
@@ -115,7 +83,7 @@ routine allocate_appropriate(size: MemorySize) -> Snatched<u8> {
     } else if size < 1mib {
         return get_heap(size)              # Medium: use heap
     } else {
-        return get_large_pages(size)      # Large: use huge pages
+        return get_large_pages(size)       # Large: use huge pages
     }
 }
 ```
@@ -130,30 +98,23 @@ let b: MemorySize = 50mb
 let total = a + b                         # 150mb
 
 let pages = 1gib / 4kib                   # 262,144 pages
-let bytes_per_second = 10mbit / 8 / 1s    # 1.25 MB/s
 ```
 
 ## Common Conversions
 
 ```razorforge
 # Convert between units
-let kb_size = 1024b.size_kb()               # 1.024 kb (decimal)
-let kib_size = 1024b.size_kib()             # 1 kib (binary)
+let kb_size = 1024b.kb_size()               # 1.024 kb (decimal)
+let kib_size = 1024b.kib_size()             # 1 kib (binary)
 
-let mb_in_bytes = 1mb.size()          # 1,000,000
-let mib_in_bytes = 1mib.size()        # 1,048,576
-
-# Bit to byte conversions
-let bytes = 1kbit / 8                     # 125 bytes
-let bits = 100b * 8                       # 800 bits
+let mb_in_bytes = 1mb.byte_size()          # 1,000,000
+let mib_in_bytes = 1mib.byte_size()        # 1,048,576
 ```
 
-## Important Distinctions
+## Binary vs. Decimal
 
-### Binary vs. Decimal
-
-- **Binary (KiB, MiB, GiB)**: Used for RAM, cache, file systems
-- **Decimal (KB, MB, GB)**: Used for network speeds, disk manufacturers
+- **Binary (KiB, MiB, GiB)**: Used for RAM, cache, file systems (powers of 1024)
+- **Decimal (KB, MB, GB)**: Used for network speeds, disk manufacturers (powers of 1000)
 
 ### Example of the Difference
 
@@ -161,18 +122,6 @@ let bits = 100b * 8                       # 800 bits
 let ram_size = 8gib           # 8,589,934,592 bytes (8 × 1024³)
 let disk_size = 8gb           # 8,000,000,000 bytes (8 × 1000³)
 let difference = ram_size - disk_size  # 589,934,592 bytes (~590 MB)
-```
-
-### Network vs Storage
-
-```razorforge
-# Network speeds use bits
-let internet_speed = 100mbit  # 100 megabits per second
-let download_rate = internet_speed / 8  # 12.5 MB/s
-
-# Storage uses bytes  
-let file_size = 700mb         # 700 megabytes
-let download_time = file_size / download_rate  # 56 seconds
 ```
 
 ## Best Practices
@@ -184,19 +133,17 @@ let download_time = file_size / download_rate  # 56 seconds
     - File system operations
 
 2. **Use decimal units (KB, MB, GB) for**:
-    - Network bandwidth
-    - Data transfer rates
     - User-facing storage sizes
+    - Network-related calculations
 
 3. **Always use the appropriate unit**:
    ```razorforge
    # Good
    let cache = 64kib          # Clear it's binary
-   let bandwidth = 10mbit     # Clear it's network
-   
+   let buffer = 4mib          # Common buffer size
+
    # Confusing
    let cache = 65536b         # What unit system?
-   let bandwidth = 1250000b   # Hard to read
    ```
 
 4. **Be consistent within a module**:
@@ -213,3 +160,15 @@ let word_size = Runtime/CompilerService.word_size()      # 4b or 8b
 # Align allocations
 let aligned_size = (size + page_size - 1) / page_size * page_size
 ```
+
+## Removed Units
+
+The following units are **not supported** as literals. Use constructors when needed:
+
+| Category    | Removed                                           | Use Instead                                  |
+|-------------|---------------------------------------------------|----------------------------------------------|
+| Bits        | `kbit`, `kibit`, `mbit`, `mibit`, `gbit`, `gibit` | `Memory.kilobits(n)`, etc.                   |
+| Large sizes | `tb`, `tib`, `pb`, `pib`                          | `Memory.terabytes(n)`, `Memory.tebibytes(n)` |
+
+**Rationale**: Bit-based units are rarely used in code (more common in network specs), and terabyte/petabyte sizes are
+uncommon enough to warrant explicit constructors.

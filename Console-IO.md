@@ -10,13 +10,27 @@ This separation provides clear distinction between user input, program output, a
 
 ## Standard Input (stdin)
 
-### Reading User Input
+### Text Input (default)
+
+All text input functions return `Text` (UTF-32) by default:
 
 ```razorforge
-routine start() {
-    # Read a line from stdin
-    let name = get_line()  # @prelude - no import needed
-}
+let line = get_line()           # Read line as Text
+let word = get_word()           # Read whitespace-delimited word as Text
+let all = get_all()             # Read all remaining input as Text
+let chars = get_letters(5)      # Read exactly 5 codepoints as Text
+
+let lines = get_lines()         # Read all lines as List<Text>
+let words = get_words()         # Read all words as List<Text>
+```
+
+### Bytes Input (opt-in)
+
+For raw binary input, use the explicit bytes variants:
+
+```razorforge
+let raw = get_raw()             # Read all remaining input as Bytes
+let chunk = get_bytes(1024)     # Read up to 1024 bytes as Bytes
 ```
 
 ### Input Validation
@@ -24,74 +38,113 @@ routine start() {
 ```razorforge
 # Read with validation
 let age = loop {
-    when get_line().check_s32() {  # @prelude - no qualification needed
-        is Crashable => show_line("Please enter a valid number")
-        value when value < 0 or value > 150 => show_line("Age must be between 0 and 150")
-        else value => value
+    show("Enter age: ")
+    when get_line().check_s32() {
+        is Crashable => show("Please enter a valid number", end: "\n")
+        value if value < 0 or value > 150 => show("Age must be 0-150", end: "\n")
+        else value => break value
     }
 }
 ```
 
 ## Standard Output (stdout)
 
-### showing Output
+### Output Signature
+
+```razorforge
+# Single value - static dispatch (optimized)
+routine show(value: Representable, sep: Text = " ", end: Text = "\n")
+
+# Multiple values - dynamic dispatch via @erased
+routine show(values...: @erased Representable, sep: Text = " ", end: Text = "\n")
+```
+
+- `value` / `values...` — argument(s) that implement `Representable`
+- `sep` — separator between values (default: space)
+- `end` — string appended after all values (default: newline)
+
+**Note:** Single-argument calls use static dispatch (no `@erased`), enabling inlining and optimization.
+Multiple-argument calls use dynamic dispatch.
+
+### Basic Output
 
 ```razorforge
 routine start() {
-    # Write with newline
-    show_line("Hello, world!")  # @prelude - no import needed
+    # With newline (default)
+    show("Hello, world!")                    # "Hello, world!\n"
 
-    # Write without newline
-    show("Name: ")  # @prelude - no import needed
+    # Without newline
+    show("Name: ", end: "")                  # "Name: "
 
-    # Formatted output
+    # Multiple values with separator
+    show("a", "b", "c")                      # "a b c\n"
+    show("a", "b", "c", sep: ", ")           # "a, b, c\n"
+    show("a", "b", "c", sep: "-", end: "!")  # "a-b-c!"
+
+    # Formatted output with f-strings
     let name = "Alice"
     let age = 30
-    show_line("User: {name}, Age: {age}")
+    show(f"User: {name}, Age: {age}")        # "User: Alice, Age: 30\n"
 }
 ```
 
-### Formatted show
+### Accepts Text or Bytes
+
+Output functions accept both `Text` and `Bytes`:
 
 ```razorforge
-# show with colors (if terminal supports it)
-show_colored("Success!", color: Green)
-show_colored("Error!", color: Red)
+let text: Text = "Hello"
+let bytes: Bytes = b"World"
+
+show(text)   # Works - Text displayed
+show(bytes)  # Works - Bytes displayed (UTF-8 decoded)
 ```
 
 ## Standard Error (stderr)
+
+### Alert Signature
+
+```razorforge
+# Single value - static dispatch
+routine alert(value: Representable, sep: Text = " ", end: Text = "\n")
+
+# Multiple values - dynamic dispatch
+routine alert(values...: @erased Representable, sep: Text = " ", end: Text = "\n")
+```
+
+Same signature pattern as `show()`, but writes to stderr.
 
 ### Debug and Error Output
 
 ```razorforge
 routine start() {
     # Debug information
-    alert_line("Starting application...")  # @prelude - no import needed
+    alert("Starting application...")
+
+    # Error with custom ending
+    alert("Error:", error_message, sep: " ", end: "!\n")
 }
-```
 
-### Conditional Debug Output
-
-```razorforge
-# Debug only in debug builds
+# Conditional debug output
 when DEBUG {
-    alert_line("Debug mode active")
-    alert_line("Memory usage: {get_memory_usage()}")
+    alert("Debug mode active")
+    alert("Memory usage:", get_memory_usage())
 }
 ```
 
-## Suflae Simplifications
+## Suflae Usage
 
-In Suflae, console I/O uses the same three routines:
+Suflae uses the same API:
 
 ```suflae
 routine start():
-    # Input
-    show("What's your name? ")  # @prelude - no import needed
-    let name = get_line()  # @prelude - no qualification needed
+    # Input (returns Text)
+    show("What's your name? ", end: "")
+    let name = get_line()
 
-    # Output
-    show_line(f"Hello, {name}!")  # @prelude - no import needed
+    # Output with parameters
+    show(f"Hello, {name}!")                  # Default newline
+    show("a", "b", "c", sep: ", ")           # Custom separator
 
     # Debug
     alert("User interaction completed")
@@ -103,19 +156,18 @@ routine start():
 
 ```razorforge
 routine show_menu() -> s32 {
-    show_line("Choose an option:")
-    show_line("1. Create file")
-    show_line("2. Read file")
-    show_line("3. Delete file")
-    show_line("0. Exit")
+    show("Choose an option:")
+    show("1. Create file")
+    show("2. Read file")
+    show("3. Delete file")
+    show("0. Exit")
 
     loop {
-        show("Enter choice (0-3): ")
-        let choice = get_line()  # @prelude - no Console. prefix
-        when choice.check_s32() {
-            is Crashable => show_line("Invalid choice, please try again")
-            n when 0 <= n <= 3 => return n
-            _ => show_line("Invalid choice, please try again")
+        show("Enter choice (0-3): ", end: "")
+        when get_line().check_s32() {
+            is Crashable => show("Invalid choice, please try again")
+            n if 0 <= n <= 3 => return n
+            _ => show("Invalid choice, please try again")
         }
     }
 }
@@ -129,12 +181,12 @@ routine show_progress(current: s32, total: s32) {
     let percent = (current * 100) // total
     let bar_length = 50
     let filled = (current * bar_length) // total
-    
+
     let bar = "=" * filled + " " * (bar_length - filled)
-    show(f"\r[{bar}] {percent}%")
-    
+    show(f"\r[{bar}] {percent}%", end: "")
+
     if current == total {
-        show_line("")  # New line when complete
+        show("")  # Newline when complete
     }
 }
 
@@ -150,22 +202,22 @@ for i in 0 to 100 {
 ### Graceful Input Handling
 
 ```razorforge
-routine get!<T>(prompt: Text, parser: Routine<Hijacked<Text>, Result<T>>) -> T {
+routine get!<T>(prompt: Text, parser: Routine<Text, Result<T>>) -> T {
     loop {
-        show(prompt)
-        let text = get_line()  # @prelude - no Console. prefix
+        show(prompt, end: "")
+        let text = get_line()
         when parser(text) {
             is Crashable c => {
-                alert_line("Parse error: {c}")  # @prelude - no Console. prefix
-                show_line("Invalid input, please try again")
+                alert("Parse error:", c)
+                show("Invalid input, please try again")
             }
-            value => return value
+            else value => return value
         }
     }
 }
 
 # Usage
-let age = try_get("Enter age: ", s => check_s32(s))
+let age = try_get("Enter age: ", s => s.check_s32())
 ```
 
 ## Stream Redirection
@@ -176,26 +228,55 @@ Console I/O respects standard Unix stream redirection:
 # Redirect stdout to file (show goes to file)
 ./app > output.txt
 
-# Redirect stderr to file (debug goes to file) 
+# Redirect stderr to file (alert goes to file)
 ./app 2> errors.txt
 
-# Redirect stdin from file (input reads from file)
+# Redirect stdin from file (get_* reads from file)
 ./app < input.txt
 
 # Redirect all streams
 ./app < input.txt > output.txt 2> errors.txt
 ```
 
+## API Summary
+
+### Input Functions (Text by default)
+
+| Function         | Returns      | Description                    |
+|------------------|--------------|--------------------------------|
+| `get_line()`     | `Text`       | Read until newline             |
+| `get_word()`     | `Text`       | Read whitespace-delimited word |
+| `get_all()`      | `Text`       | Read all remaining input       |
+| `get_letters(n)` | `Text`       | Read exactly n codepoints      |
+| `get_lines()`    | `List<Text>` | Read all lines                 |
+| `get_words()`    | `List<Text>` | Read all words                 |
+
+### Input Functions (Bytes opt-in)
+
+| Function       | Returns | Description                           |
+|----------------|---------|---------------------------------------|
+| `get_raw()`    | `Bytes` | Read all remaining input as raw bytes |
+| `get_bytes(n)` | `Bytes` | Read up to n bytes                    |
+
+### Output Functions
+
+| Function                              | Stream | Dispatch | Description             |
+|---------------------------------------|--------|----------|-------------------------|
+| `show(value, sep, end)`               | stdout | Static   | Display single value    |
+| `show(values..., sep, end)`           | stdout | Dynamic  | Display multiple values |
+| `alert(value, sep, end)`              | stderr | Static   | Alert single value      |
+| `alert(values..., sep, end)`          | stderr | Dynamic  | Alert multiple values   |
+
 ## Best Practices
 
 1. **Use appropriate streams**:
-    - `get` for user interaction
+    - `get_*` for user interaction
     - `show` for program output
     - `alert` for diagnostics and errors
 
 2. **Validate input**: Always check user input for validity
 
-3. **Provide clear prompts**: Tell users what input is expected
+3. **Provide clear prompts**: Use `end: ""` for inline prompts
 
 4. **Handle errors gracefully**: Don't crash on bad input
 
@@ -203,11 +284,11 @@ Console I/O respects standard Unix stream redirection:
 
 ## Performance Considerations
 
-| Operation     | Performance | Buffering     | Notes                |
-|---------------|-------------|---------------|----------------------|
-| `get_line()`  | Slow        | Line buffered | Waits for user input |
-| `show()`      | Fast        | Buffered      | Batched output       |
-| `show_line()` | Fast        | Line buffered | Flushes on newline   |
-| `alert()`     | Fast        | Unbuffered    | Immediate output     |
+| Operation              | Performance | Buffering     | Notes                |
+|------------------------|-------------|---------------|----------------------|
+| `get_line()`           | Slow        | Line buffered | Waits for user input |
+| `show()`               | Fast        | Buffered      | Batched output       |
+| `show(..., end: "\n")` | Fast        | Line buffered | Flushes on newline   |
+| `alert()`              | Fast        | Unbuffered    | Immediate output     |
 
 For high-performance applications, batch show output and minimize alert output in release builds.
