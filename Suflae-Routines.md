@@ -509,16 +509,17 @@ let doubled = numbers.select(x => x * 2)
 
 ## The Routine Type
 
-The `Routine` type represents first-class functions (lambdas, function references). The syntax uses generic parameters where
+The `Routine` type represents first-class functions (lambdas, function references). The syntax uses generic parameters
+where
 **the last type parameter is always the return type**, and all preceding parameters are the input types:
 
-| Syntax | Meaning |
-|--------|---------|
-| `Routine<Blank>` | zero params, returns Blank |
-| `Routine<s32>` | zero params, returns s32 |
-| `Routine<s32, Blank>` | one s32 param, returns Blank |
-| `Routine<s32, s32>` | one s32 param, returns s32 |
-| `Routine<s32, s32, s32>` | two s32 params, returns s32 |
+| Syntax                     | Meaning                           |
+|----------------------------|-----------------------------------|
+| `Routine<Blank>`           | zero params, returns Blank        |
+| `Routine<s32>`             | zero params, returns s32          |
+| `Routine<s32, Blank>`      | one s32 param, returns Blank      |
+| `Routine<s32, s32>`        | one s32 param, returns s32        |
+| `Routine<s32, s32, s32>`   | two s32 params, returns s32       |
 | `Routine<Text, s32, bool>` | Text and s32 params, returns bool |
 
 ```suflae

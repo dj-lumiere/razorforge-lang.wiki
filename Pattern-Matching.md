@@ -574,7 +574,7 @@ when find_user(42):
 | None check     | `is None`              | Check for absent value (Maybe/Lookup) |
 | Error check    | `is Crashable e`       | Check for any error (Result/Lookup)   |
 | Specific error | `is ErrorType e`       | Check for specific error type         |
-| Guard          | `is Type t if cond` | Type check with condition             |
+| Guard          | `is Type t if cond`    | Type check with condition             |
 | Variant        | `is Variant.Case(...)` | Destructure variant                   |
 | Literal        | `42`, `"text"`         | Exact value match                     |
 | Wildcard       | `_`                    | Match and discard                     |

@@ -1,17 +1,18 @@
 # Text Handling in Suflae
 
-Suflae uses the same simplified text types as RazorForge. For full documentation, see [RazorForge-Text](RazorForge-Text.md).
+Suflae uses the same simplified text types as RazorForge. For full documentation,
+see [RazorForge-Text](RazorForge-Text.md).
 
 ## Core Types
 
-| Suflae Type   | Description                       |
-|:--------------|:----------------------------------|
-| `letter`      | 32-bit character (UTF-32)         |
-| `byte`        | 8-bit character (UTF-8)           |
-| `Text`        | Immutable 32-bit text             |
-| `TextBuffer`  | Mutable 32-bit text buffer        |
-| `Bytes`       | Immutable 8-bit text (UTF-8)      |
-| `BytesBuffer` | Mutable 8-bit text buffer         |
+| Suflae Type   | Description                  |
+|:--------------|:-----------------------------|
+| `letter`      | 32-bit character (UTF-32)    |
+| `byte`        | 8-bit character (UTF-8)      |
+| `Text`        | Immutable 32-bit text        |
+| `TextBuffer`  | Mutable 32-bit text buffer   |
+| `Bytes`       | Immutable 8-bit text (UTF-8) |
+| `BytesBuffer` | Mutable 8-bit text buffer    |
 
 ## Character Types
 
@@ -356,11 +357,11 @@ This separation provides:
 ## Type Summary
 
 | Type          | Encoding | Mutable | Use Case                    |
-|---------------|----------|---------|------------------------------|
-| `Text`        | UTF-32   | No      | Default text, O(1) indexing  |
-| `TextBuffer`  | UTF-32   | Yes     | Building/modifying text      |
-| `Bytes`       | UTF-8    | No      | I/O, web, memory-efficient   |
-| `BytesBuffer` | UTF-8    | Yes     | Building/modifying UTF-8     |
+|---------------|----------|---------|-----------------------------|
+| `Text`        | UTF-32   | No      | Default text, O(1) indexing |
+| `TextBuffer`  | UTF-32   | Yes     | Building/modifying text     |
+| `Bytes`       | UTF-8    | No      | I/O, web, memory-efficient  |
+| `BytesBuffer` | UTF-8    | Yes     | Building/modifying UTF-8    |
 
 **Character Types:**
 

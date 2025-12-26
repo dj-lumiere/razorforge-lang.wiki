@@ -409,12 +409,12 @@ Text operators are built-in for `Text<Letter>`/`TextBuffer<Letter>`/`FixedText<L
 
 ```razorforge
 entity MutableText {
-    private var buffer: List<letter32>
+    private var buffer: List<letter>
 }
 
 # Concatenation
 routine MutableText.__add__(you: MutableText) -> MutableText {
-    let result = MutableText(buffer: List<letter32>())
+    let result = MutableText(buffer: List<letter>())
     result.buffer.extend(me.buffer)
     result.buffer.extend(you.buffer)
     return result
@@ -422,7 +422,7 @@ routine MutableText.__add__(you: MutableText) -> MutableText {
 
 # Repetition
 routine MutableText.__mul__(count: Integral) -> MutableText {
-    let result = MutableText(buffer: List<letter32>())
+    let result = MutableText(buffer: List<letter>())
     for _ in 0 to count - 1 {
         result.buffer.extend(me.buffer)
     }

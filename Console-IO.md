@@ -260,12 +260,12 @@ Console I/O respects standard Unix stream redirection:
 
 ### Output Functions
 
-| Function                              | Stream | Dispatch | Description             |
-|---------------------------------------|--------|----------|-------------------------|
-| `show(value, sep, end)`               | stdout | Static   | Display single value    |
-| `show(values..., sep, end)`           | stdout | Dynamic  | Display multiple values |
-| `alert(value, sep, end)`              | stderr | Static   | Alert single value      |
-| `alert(values..., sep, end)`          | stderr | Dynamic  | Alert multiple values   |
+| Function                     | Stream | Dispatch | Description             |
+|------------------------------|--------|----------|-------------------------|
+| `show(value, sep, end)`      | stdout | Static   | Display single value    |
+| `show(values..., sep, end)`  | stdout | Dynamic  | Display multiple values |
+| `alert(value, sep, end)`     | stderr | Static   | Alert single value      |
+| `alert(values..., sep, end)` | stderr | Dynamic  | Alert multiple values   |
 
 ## Best Practices
 

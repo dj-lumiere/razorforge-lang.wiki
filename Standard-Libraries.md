@@ -155,11 +155,11 @@ Features planned after the initial release:
 - `Bytes` - UTF-8 (I/O boundaries, immutable)
 - `BytesBuffer` - UTF-8 (mutable)
 - `letter` - 32-bit Unicode codepoint
-- `letter8` - 8-bit character (UTF-8 code unit)
+- `byte` - 8-bit UTF-8 code unit
 - `ValueText<N>` - Immutable fixed-size text (record, hashable) (Only for RazorForge)
 - `ValueBytes<N>` - Immutable fixed-size bytes (Only for RazorForge)
 
-**Note:** UTF-16 (`letter16`) is no longer a first-class citizen. Use conversion methods when needed.
+**Note:** UTF-16 is not a first-class citizen. Use `text.to_utf16()` for Windows FFI.
 
 **Bytes Operations (minimal API):**
 

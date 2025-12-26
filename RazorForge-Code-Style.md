@@ -625,9 +625,8 @@ let pattern = r"\d+\.\d+"
 - `\t` - tab
 - `\\` - backslash
 - `\"` - double quote
-- `\uXX` - Unicode code point for letter8 (Bytes)
-- `\uXXXX` - Unicode code point for letter16 (legacy)
-- `\uXXXXXXXX` - Unicode code point for letter32 (Text)
+- `\xXX` - Byte value (Bytes literals only)
+- `\uXXXXXXXX` - Unicode code point (up to 8 hex digits, Text)
 
 **Recommendation:**
 
@@ -1266,9 +1265,9 @@ Point(x: 10, y: 20)
 
 #### Default `to_text` vs `to_debug`
 
-| Method     | Default Visibility     | Shows           |
-|------------|------------------------|-----------------|
-| `to_text`  | public, internal       | "Public" fields |
+| Method     | Default Visibility        | Shows           |
+|------------|---------------------------|-----------------|
+| `to_text`  | public, internal          | "Public" fields |
 | `to_debug` | public, internal, private | All fields      |
 
 ```razorforge

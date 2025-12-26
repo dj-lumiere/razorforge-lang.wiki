@@ -150,8 +150,8 @@ requires explicit import) but always available in Suflae.
 ## Safety Model
 
 - **RazorForge**: Opt-in at two levels:
-  1. Types must be marked with `@reflectable` to enable reflection metadata
-  2. Reflection module must be imported to use reflection operations
+    1. Types must be marked with `@reflectable` to enable reflection metadata
+    2. Reflection module must be imported to use reflection operations
 - **Suflae**: Always available—all types have reflection support built-in
 - **Public only**: Reflection respects access modifiers—no private field/method access
 - **Type safe**: All operations return proper types or throw exceptions

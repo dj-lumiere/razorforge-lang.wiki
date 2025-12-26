@@ -116,7 +116,8 @@ routine get_hijacked(node: Node) -> Hijacked<Node> {
 
 ## API Inheritance
 
-All handle and token types **transparently inherit the API** of the underlying type `T`. You can access fields and call methods directly on the wrapper without unwrapping:
+All handle and token types **transparently inherit the API** of the underlying type `T`. You can access fields and call
+methods directly on the wrapper without unwrapping:
 
 ```razorforge
 entity Counter {
@@ -164,6 +165,7 @@ inspecting ts as i {
 ```
 
 **Key points:**
+
 - Wrapper types act as transparent proxies - no unwrapping or dereferencing needed
 - **Read-only tokens** (`Viewed<T>`, `Inspected<T>`) can only access `@readonly` methods
 - **Mutable tokens** (`Hijacked<T>`, `Seized<T>`, `Shared<T>`) can access all methods

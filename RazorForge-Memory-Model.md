@@ -321,14 +321,14 @@ These bypass all safety mechanisms:
 
 #### Key Differences
 
-| Aspect           | Temporary Tokens                | Long-Lived Tokens                          | Unsafe Raw              |
-|------------------|---------------------------------|--------------------------------------------|-------------------------|
-| **Creation**     | `.view()`/`.hijack()` on entity | `.share()` → Shared, `.track()` → Tracked  | `.snatch()` in `danger` |
-| **Lifetime**     | Cannot be returned              | Can be stored/returned                     | Manual                  |
-| **Checking**     | Compile-time                    | Reference counted (RC for Shared, Weak)    | None                    |
-| **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)               | N/A                     |
-| **Safety**       | ✅ Always safe                   | ✅ Safe (RC/Weak)                           | ⚠️ Unsafe               |
-| **Use Case**     | Temporary access to entities    | Persistent references, cycle prevention    | FFI, low-level          |
+| Aspect           | Temporary Tokens                | Long-Lived Tokens                         | Unsafe Raw              |
+|------------------|---------------------------------|-------------------------------------------|-------------------------|
+| **Creation**     | `.view()`/`.hijack()` on entity | `.share()` → Shared, `.track()` → Tracked | `.snatch()` in `danger` |
+| **Lifetime**     | Cannot be returned              | Can be stored/returned                    | Manual                  |
+| **Checking**     | Compile-time                    | Reference counted (RC for Shared, Weak)   | None                    |
+| **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)              | N/A                     |
+| **Safety**       | ✅ Always safe                   | ✅ Safe (RC/Weak)                          | ⚠️ Unsafe               |
+| **Use Case**     | Temporary access to entities    | Persistent references, cycle prevention   | FFI, low-level          |
 
 ---
 
@@ -466,12 +466,12 @@ routine get_value(node: Node) -> s32 {
 
 ## Memory Operation Matrix
 
-| From ↓ To →        | transferred | share 🟢    | track 🟤           | snatch! ⚠️ (danger!) |
-|--------------------|-------------|-------------|--------------------|----------------------|
-| **Entity (floating)** | ✅ Container | ✅          | ❌                  | ❌                    |
-| **Shared 🟢**      | ❌           | ✅ Inc RC    | ✅ → Tracked<T>     | ✅ → Snatched<T>      |
-| **Tracked<T> 🟤**  | ❌           | ✅ Via recover! | ✅ Clone weak      | ❌                    |
-| **Snatched<T> ⚠️** | ⚠️ Unsafe   | ⚠️ reveal_as | ❌                  | N/A                  |
+| From ↓ To →           | transferred | share 🟢       | track 🟤       | snatch! ⚠️ (danger!) |
+|-----------------------|-------------|----------------|----------------|----------------------|
+| **Entity (floating)** | ✅ Container | ✅              | ❌              | ❌                    |
+| **Shared 🟢**         | ❌           | ✅ Inc RC       | ✅ → Tracked<T> | ✅ → Snatched<T>      |
+| **Tracked<T> 🟤**     | ❌           | ✅ Via recover! | ✅ Clone weak   | ❌                    |
+| **Snatched<T> ⚠️**    | ⚠️ Unsafe   | ⚠️ reveal_as   | ❌              | N/A                  |
 
 **Key points:**
 

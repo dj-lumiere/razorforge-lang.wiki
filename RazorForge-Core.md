@@ -75,15 +75,15 @@ All types in the `core` namespace are available without imports:
 - Used for procedures that don't return values
 - Function type signatures: `routine do_something() -> Blank`
 
-### Letter Types (Unicode Code Units)
+### Character Types
 
-- `letter8` - UTF-8 code unit (8-bit)
-- `letter32` - UTF-32 code point (32-bit)
+- `letter` - Unicode codepoint (32-bit, UTF-32)
+- `byte` - UTF-8 code unit (8-bit)
 
 **Why in core:**
 
 - Building blocks for text processing
-- `Text` (UTF-32) and `Bytes` (UTF-8) use these letter types
+- `Text` uses `letter`, `Bytes` uses `byte`
 - Low-level string manipulation
 
 ### Error Handling Types
@@ -245,8 +245,8 @@ stdlib/
 │   │   ├── uaddr.rf            (namespace core)
 │   │   └── bool.rf             (namespace core)
 │   ├── text/
-│   │   ├── letter8.rf          (namespace core)
-│   │   └── letter32.rf         (namespace core)
+│   │   ├── letter.rf           (namespace core)
+│   │   └── byte.rf             (namespace core)
 │   ├── errors/
 │   │   ├── Maybe.rf            (namespace core)
 │   │   ├── Result.rf           (namespace core)

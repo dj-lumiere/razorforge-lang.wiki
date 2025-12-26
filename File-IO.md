@@ -78,7 +78,8 @@ routine FileStream.write(values...: @erased Representable, sep: Text = " ", end:
 - `sep` — separator between values (default: space)
 - `end` — string appended after all values (default: newline)
 
-**Note:** Single-argument calls use static dispatch for better optimization. If you pass `Bytes`, it writes raw bytes directly.
+**Note:** Single-argument calls use static dispatch for better optimization. If you pass `Bytes`, it writes raw bytes
+directly.
 
 ```razorforge
 # Write text to file (overwrites existing)
@@ -196,10 +197,10 @@ fs.remove!("unwanted.txt")
 
 ### Output Functions
 
-| Function                          | Dispatch | Description                          |
-|-----------------------------------|----------|--------------------------------------|
-| `file.write(value, sep, end)`     | Static   | Write single value (Text or Bytes)   |
-| `file.write(values..., sep, end)` | Dynamic  | Write multiple values                |
+| Function                          | Dispatch | Description                        |
+|-----------------------------------|----------|------------------------------------|
+| `file.write(value, sep, end)`     | Static   | Write single value (Text or Bytes) |
+| `file.write(values..., sep, end)` | Dynamic  | Write multiple values              |
 
 **Note:** Passing `Bytes` to `write()` writes raw bytes directly.
 
@@ -213,12 +214,13 @@ fs.remove!("unwanted.txt")
 
 ## Performance Considerations
 
-| Operation        | Performance | Memory Usage | Notes                         |
-|------------------|-------------|--------------|-------------------------------|
-| `read_all()`     | Fast        | High         | Loads entire file into memory |
-| `read_line()`    | Moderate    | Low          | Streams line by line          |
-| `read_lines()`   | Moderate    | Low          | Iterator, streams lazily      |
-| `read_bytes(n)`  | Fast        | Fixed        | Fixed buffer size             |
-| Buffered writes  | Fast        | Moderate     | Batches multiple writes       |
+| Operation       | Performance | Memory Usage | Notes                         |
+|-----------------|-------------|--------------|-------------------------------|
+| `read_all()`    | Fast        | High         | Loads entire file into memory |
+| `read_line()`   | Moderate    | Low          | Streams line by line          |
+| `read_lines()`  | Moderate    | Low          | Iterator, streams lazily      |
+| `read_bytes(n)` | Fast        | Fixed        | Fixed buffer size             |
+| Buffered writes | Fast        | Moderate     | Batches multiple writes       |
 
-For large files, prefer streaming operations (`read_lines()`, `read_line()`) over loading everything into memory at once.
+For large files, prefer streaming operations (`read_lines()`, `read_line()`) over loading everything into memory at
+once.

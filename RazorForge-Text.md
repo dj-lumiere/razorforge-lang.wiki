@@ -409,11 +409,11 @@ let width = display.width(text)  # Handles wide chars
 
 ## Type Summary
 
-| Category     | Immutable                         | Mutable                                       | Encoding      |
-|--------------|-----------------------------------|-----------------------------------------------|---------------|
-| **Entity**   | `Text`, `Bytes`                   | `TextBuffer`, `BytesBuffer`                   | UTF-32, UTF-8 |
-| **Resident** | `FixedText<N>`, `FixedBytes<N>`   | `FixedTextBuffer<N>`, `FixedBytesBuffer<N>`   | UTF-32, UTF-8 |
-| **Record**   | `ValueText<N>`, `ValueBytes<N>`   | —                                             | UTF-32, UTF-8 |
+| Category     | Immutable                       | Mutable                                     | Encoding      |
+|--------------|---------------------------------|---------------------------------------------|---------------|
+| **Entity**   | `Text`, `Bytes`                 | `TextBuffer`, `BytesBuffer`                 | UTF-32, UTF-8 |
+| **Resident** | `FixedText<N>`, `FixedBytes<N>` | `FixedTextBuffer<N>`, `FixedBytesBuffer<N>` | UTF-32, UTF-8 |
+| **Record**   | `ValueText<N>`, `ValueBytes<N>` | —                                           | UTF-32, UTF-8 |
 
 **Character Types:**
 

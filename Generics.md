@@ -350,7 +350,7 @@ let relaxed = OptionalValidation<Text, false>()
 
 # Letter const generic (delimiter/separator)
 record CSVParser<Delim>
-requires Delim is letter32 {
+requires Delim is letter {
     # Parses using compile-time delimiter
 }
 let csv_parser = CSVParser<','>()
@@ -387,7 +387,7 @@ let relaxed = OptionalValidation<Text, false>()
 
 # Letter const generic (delimiter/separator)
 record CSVParser<Delim>
-requires Delim is letter32:
+requires Delim is letter:
     # Parses using compile-time delimiter
 let csv_parser = CSVParser<','>()
 let tsv_parser = CSVParser<'\t'>()

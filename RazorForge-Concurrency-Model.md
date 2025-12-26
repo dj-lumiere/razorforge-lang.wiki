@@ -1,6 +1,7 @@
 # RazorForge Concurrency Model
 
-> **Multi-threaded concurrency in RazorForge.** For single-threaded memory management, see [RazorForge Memory Model](RazorForge-Memory-Model.md).
+> **Multi-threaded concurrency in RazorForge.** For single-threaded memory management,
+> see [RazorForge Memory Model](RazorForge-Memory-Model.md).
 
 ---
 
@@ -115,7 +116,8 @@ This concurrency documentation is organized into three main sections:
 
 ## Lock Policies
 
-RazorForge uses **lock policies** to control synchronization behavior. The policy type parameter `P` in `Shared<T, P>` determines how concurrent access is managed.
+RazorForge uses **lock policies** to control synchronization behavior. The policy type parameter `P` in `Shared<T, P>`
+determines how concurrent access is managed.
 
 All policies implement the marker `protocol LockPolicy` for compile-time type safety with zero runtime overhead.
 
@@ -126,6 +128,7 @@ All policies implement the marker `protocol LockPolicy` for compile-time type sa
 **Purpose:** Mutual exclusion - only one thread can access at a time.
 
 **Usage:**
+
 ```razorforge
 let shared = counter.share<Mutex>()  # Shared<Counter, Mutex>
 
@@ -145,6 +148,7 @@ seizing shared as s {
 **Purpose:** Allows multiple concurrent readers OR one exclusive writer.
 
 **Usage:**
+
 ```razorforge
 let shared = config.share<MultiReadLock>()  # Shared<Config, MultiReadLock>
 
@@ -160,6 +164,7 @@ seizing shared as w {
 ```
 
 **Performance:**
+
 - Read lock: ~10-20ns
 - Write lock: ~20-35ns
 
@@ -172,6 +177,7 @@ seizing shared as w {
 **Purpose:** Immutable data that never changes after creation.
 
 **Usage:**
+
 ```razorforge
 let shared = config.share<RejectEdit>()  # Shared<Config, RejectEdit>
 
@@ -190,7 +196,9 @@ show(shared.setting)  # Direct access - zero overhead!
 
 ## Data Race Prevention Strategies
 
-Data races lead to undefined behavior, corruption, and security vulnerabilities. RazorForge prevents data races through **four complementary strategies**, ensuring **no more than one writer OR multiple coordinated readers** can access data simultaneously.
+Data races lead to undefined behavior, corruption, and security vulnerabilities. RazorForge prevents data races through
+**four complementary strategies**, ensuring **no more than one writer OR multiple coordinated readers** can access data
+simultaneously.
 
 ### The Four Strategies
 
@@ -380,7 +388,9 @@ seizing shared as ts {
 }
 ```
 
-**Why "Seized"?** Like `Hijacked<T>`, it represents **exclusive ownership**. You've "seized" exclusive access—no one else can read or write while you hold this token. The token is unique (non-copyable) because mutable access cannot be aliased.
+**Why "Seized"?** Like `Hijacked<T>`, it represents **exclusive ownership**. You've "seized" exclusive access—no one
+else can read or write while you hold this token. The token is unique (non-copyable) because mutable access cannot be
+aliased.
 
 ### Inspected<T> is Copyable
 
@@ -397,7 +407,8 @@ inspecting shared as tw {
 }
 ```
 
-**Why this works:** `Inspected<T>` is just a read-only view. Since it only allows immutable access, aliasing is safe—multiple read-only references to the same data.
+**Why this works:** `Inspected<T>` is just a read-only view. Since it only allows immutable access, aliasing is
+safe—multiple read-only references to the same data.
 
 ### Multiple Concurrent Readers
 

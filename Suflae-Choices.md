@@ -49,7 +49,8 @@ when current_status:
 
 ### Explicit Value Assignment
 
-Choices can have explicit integer values assigned to each variant. This is useful when you need specific numeric codes (like HTTP status codes, error codes, etc.):
+Choices can have explicit integer values assigned to each variant. This is useful when you need specific numeric codes (
+like HTTP status codes, error codes, etc.):
 
 ```suflae
 choice HttpStatus:
