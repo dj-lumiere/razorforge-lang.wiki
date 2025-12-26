@@ -212,16 +212,16 @@ Methods that operate on an instance of the type (have `me` parameter):
 protocol Describable {
     # Instance method
     @readonly
-    routine Me.describe() -> Text<letter32>
+    routine Me.describe() -> Text
 }
 
 record Person follows Describable {
-    name: ValueText<letter32, 256>
+    name: ValueText<256>
     age: s32
 }
 
 @readonly
-routine Person.describe() -> Text<letter32> {
+routine Person.describe() -> Text {
     return f"{me.name} is {me.age} years old"
 }
 ```
@@ -233,7 +233,7 @@ Type-level methods (like static methods) use `Me` as the receiver:
 ```razorforge
 protocol Parseable {
     # Type-level method - Me as receiver
-    routine Me.__create__!(input: Text<letter32>) -> Me
+    routine Me.__create__!(input: Text) -> Me
 }
 
 record Point follows Parseable {
@@ -242,7 +242,7 @@ record Point follows Parseable {
 }
 
 # Implementation uses concrete type
-routine Point.__create__!(input: Text<letter32>) -> Point {
+routine Point.__create__!(input: Text) -> Point {
     let parts = input.split(",")
     unless parts.count() == 2 {
         throw ParseError(message: "Expected 2 parts")
@@ -467,7 +467,7 @@ requires T follows Displayable {
 
 ```razorforge
 # Protocol-as-type: simple, concise
-routine describe(item: Displayable) -> Text<letter32> {
+routine describe(item: Displayable) -> Text {
     return item.to_text()
 }
 
@@ -522,7 +522,7 @@ record Point {
 
 # Manual implementation
 record CustomKey follows Hashable {
-    id: ValueText<letter32, 128>
+    id: ValueText<128>
 }
 
 @readonly
@@ -580,18 +580,18 @@ For custom error types (see [RazorForge Error Handling](RazorForge-Error-Handlin
 # From stdlib/errors/Crashable.rf
 protocol Crashable {
     @readonly
-    routine Me.message() -> Text<letter32>
+    routine Me.message() -> Text
 }
 
 # Custom error type
 entity ValidationError follows Crashable {
-    field_name: Text<letter32>
-    reason: Text<letter32>
+    field_name: Text
+    reason: Text
 }
 
 # Extension method implementing protocol
 @readonly
-routine ValidationError.message() -> Text<letter32> {
+routine ValidationError.message() -> Text {
     return f"Validation failed for {me.field_name}: {me.reason}"
 }
 
@@ -614,27 +614,27 @@ For types that can be converted to text:
 ```razorforge
 protocol Displayable {
     @readonly
-    routine Me.to_text() -> Text<letter32>
+    routine Me.to_text() -> Text
 
     @readonly
-    routine Me.to_debug() -> Text<letter32>
+    routine Me.to_debug() -> Text
 }
 
 # Most types automatically implement Displayable
 # Custom implementation:
 record User follows Displayable {
     id: u64
-    name: ValueText<letter32, 128>
-    email: ValueText<letter32, 128>
+    name: ValueText<128>
+    email: ValueText<128>
 }
 
 @readonly
-routine User.to_text() -> Text<letter32> {
+routine User.to_text() -> Text {
     return f"{me.name} ({me.email})"
 }
 
 @readonly
-routine User.to_debug() -> Text<letter32> {
+routine User.to_debug() -> Text {
     return f"User(id: {me.id}, name: \"{me.name}\", email: \"{me.email}\")"
 }
 ```
@@ -655,7 +655,7 @@ implementations with **different field visibility**:
 entity Account {
     public var balance: Decimal
     internal var transaction_count: u32
-    private var encryption_key: ValueText<letter32, 64>
+    private var encryption_key: ValueText<64>
 }
 
 # Default to_text() output:
@@ -683,7 +683,7 @@ show(f"{account:!d}")     # Account(balance: 100.50, ..., encryption_key: "****"
 
 ```razorforge
 @readonly
-routine Account.to_text() -> Text<letter32> {
+routine Account.to_text() -> Text {
     return f"Account: {me.balance}"  # Custom format, any fields
 }
 ```
@@ -697,36 +697,36 @@ Protocols can follow other protocols:
 ```razorforge
 protocol Printable {
     @readonly
-    routine Me.to_text() -> Text<letter32>
+    routine Me.to_text() -> Text
 }
 
 protocol DetailedPrintable follows Printable {
     @readonly
-    routine Me.to_debug() -> Text<letter32>
+    routine Me.to_debug() -> Text
 
     @readonly
-    routine Me.to_json() -> Text<letter32>
+    routine Me.to_json() -> Text
     # Also requires to_text() from Printable
 }
 
 record Article follows DetailedPrintable {
-    title: ValueText<letter32, 128>
-    content: ValueText<letter32, 128>
+    title: ValueText<128>
+    content: ValueText<128>
 }
 
 @readonly
-routine Article.to_text() -> Text<letter32> {
+routine Article.to_text() -> Text {
     return me.title
 }
 
 @readonly
-routine Article.to_debug() -> Text<letter32> {
+routine Article.to_debug() -> Text {
     return f"Article(title: \"{me.title}\", " +
            f"content_length: {me.content.count()})"
 }
 
 @readonly
-routine Article.to_json() -> Text<letter32> {
+routine Article.to_json() -> Text {
     return f"\{\"title\": \"{me.title}\", \"content\": \"{me.content}\"\}"
 }
 ```
@@ -739,18 +739,18 @@ Protocols integrate seamlessly with `!` functions for error handling:
 
 ```razorforge
 protocol Serializable {
-    routine Me.deserialize!(data: Text<letter32>) -> Me
+    routine Me.deserialize!(data: Text) -> Me
 
     @readonly
-    routine Me.serialize!() -> Text<letter32>
+    routine Me.serialize!() -> Text
 }
 
 record Config follows Serializable {
-    host: ValueText<letter32, 128>
+    host: ValueText<128>
     port: s32
 }
 
-routine Config.deserialize!(data: Text<letter32>) -> Config {
+routine Config.deserialize!(data: Text) -> Config {
     let parts = data.split(",")
     unless parts.count() == 2 {
         throw SerializationError(message: "Invalid config format")
@@ -762,12 +762,12 @@ routine Config.deserialize!(data: Text<letter32>) -> Config {
 }
 
 @readonly
-routine Config.serialize!() -> Text<letter32> {
+routine Config.serialize!() -> Text {
     return f"{me.host},{me.port}"
 }
 
 # Usage with error propagation
-routine load_config!(path: Text<letter32>) -> Config {
+routine load_config!(path: Text) -> Config {
     let data = read_file!(path)
     let config = Config.deserialize!(data)
     return config
@@ -808,8 +808,8 @@ protocol Saveable {
 }
 
 entity Document follows Saveable {
-    var path: ValueText<letter32, 256>
-    var content: Text<letter32>  # Dynamic text for file contents
+    var path: ValueText<256>
+    var content: Text  # Dynamic text for file contents
 }
 
 routine Document.save!() {
@@ -827,18 +827,18 @@ routine Document.load!() {
 ```razorforge
 protocol Logger {
     @writable
-    routine Me.log(message: Text<letter32>)
+    routine Me.log(message: Text)
 
     routine Me.flush()
 }
 
 resident SystemLogger follows Logger {
-    buffer: FixedTextBuffer<letter8, 4096>,
+    buffer: FixedBytesBuffer<4096>,
     write_pos: u32
 }
 
 @writable
-routine SystemLogger.log(message: Text<letter32>) {
+routine SystemLogger.log(message: Text) {
     # Append to buffer
 }
 
@@ -869,17 +869,17 @@ protocol Timestamped {
 
 protocol Taggable {
     @readonly
-    routine Me.tags() -> List<ValueText<letter32, 64>>
+    routine Me.tags() -> List<ValueText<64>>
 }
 
 # Compose multiple protocols
 entity BlogPost follows Identifiable, Timestamped, Taggable {
     var post_id: u64
-    var title: ValueText<letter32, 256>
-    var content: Text<letter32>  # Dynamic text for blog content
+    var title: ValueText<256>
+    var content: Text  # Dynamic text for blog content
     var created: DateTime
     var updated: DateTime
-    var tag_list: List<ValueText<letter32, 64>>
+    var tag_list: List<ValueText<64>>
 }
 
 @readonly
@@ -898,7 +898,7 @@ routine BlogPost.updated_at() -> DateTime {
 }
 
 @readonly
-routine BlogPost.tags() -> List<ValueText<letter32, 64>> {
+routine BlogPost.tags() -> List<ValueText<64>> {
     return me.tag_list
 }
 ```

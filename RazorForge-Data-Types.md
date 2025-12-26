@@ -81,7 +81,7 @@ show(r1 === r2)  # Reference equality (checks if same instance)
 **Key behavior:** Reference semantics with dynamic size. Explicit sharing required (Theatrical Memory Model).
 
 ```razorforge
-entity Document { title: Text<letter32> }
+entity Document { title: Text }
 
 let doc1 = Document(title: "My Doc")
 # let doc2 = doc1  # ERROR! Must be explicit
@@ -129,7 +129,7 @@ parameter, copy, or reassign.
 variant NetworkEvent {
     CONNECT
     DISCONNECT
-    DATA_RECEIVED: ValueText<letter8, 1024>
+    DATA_RECEIVED: ValueBytes<1024>
 }
 
 routine handle_network() {

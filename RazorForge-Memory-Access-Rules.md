@@ -120,7 +120,7 @@ routine get_value(node: Node) -> s32 {
 }
 
 # Use callbacks for borrowed access
-routine with_node(node: Node, action: Routine<(Hijacked<Node>), Blank>) {
+routine with_node(node: Node, action: Routine<Hijacked<Node>, Blank>) {
     hijacking node as h {
         action(h)
     }
@@ -189,7 +189,7 @@ You cannot selectively view or hijack parts of an object.
 ```razorforge
 entity Config {
     var setting1: s32,
-    var setting2: Text<letter32>
+    var setting2: Text
 }
 
 let config = Config(setting1: 42, setting2: "test")
@@ -351,8 +351,8 @@ Global residents use **direct access** — no tokens needed:
 
 ```razorforge
 resident Database {
-    var connection_count: s32,
-    var query_cache: List<Text<letter32>>
+    var connection_count: s32
+    var query_cache: List<Text>
 }
 
 global var db = Database(connection_count: 0, query_cache: List())
@@ -384,8 +384,8 @@ routine validate_cache_integrity(cache_size: s32) {
 
 ```razorforge
 entity Document {
-    var title: Text<letter32>,
-    var content: Text<letter32>,
+    var title: Text
+    var content: Text\
     var version: s32
 }
 

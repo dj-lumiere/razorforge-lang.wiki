@@ -150,7 +150,7 @@ for i in 0 to 100 {
 ### Graceful Input Handling
 
 ```razorforge
-routine get!<T>(prompt: Text, parser: Hijacked<Routine<(Hijacked<Text>), Result<T>>) -> T {
+routine get!<T>(prompt: Text, parser: Routine<Hijacked<Text>, Result<T>>) -> T {
     loop {
         show(prompt)
         let text = get_line()  # @prelude - no Console. prefix

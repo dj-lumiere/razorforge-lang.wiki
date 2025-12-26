@@ -188,12 +188,12 @@ Use `Result<T>` when:
 ```razorforge
 # Error type - just your custom data
 entity DivisionError follows Crashable {
-    msg: Text<letter32>
+    msg: Text
 }
 
 # Extension method implementing Crashable
 @readonly
-routine DivisionError.message() -> Text<letter32> {
+routine DivisionError.message() -> Text {
     return me.msg
 }
 
@@ -225,7 +225,7 @@ All error types must implement the `Crashable` protocol with one method:
 # From stdlib/errors/Crashable.rf
 protocol Crashable {
     @readonly
-    routine Me.message() -> Text<letter32>
+    routine Me.message() -> Text
 }
 ```
 
@@ -236,13 +236,13 @@ Error types are entities with your custom data, implementing `Crashable` via ext
 ```razorforge
 # Custom error type - just your data
 entity FileError follows Crashable {
-    path: Text<letter32>
-    reason: Text<letter32>
+    path: Text
+    reason: Text
 }
 
 # Extension method implementing Crashable protocol
 @readonly
-routine FileError.message() -> Text<letter32> {
+routine FileError.message() -> Text {
     return f"File error at '{me.path}': {me.reason}"
 }
 
@@ -265,14 +265,14 @@ routine open_file!(path: Text) -> File {
 
 ```razorforge
 entity ValidationError follows Crashable {
-    field_name: Text<letter32>
-    reason: Text<letter32>
+    field_name: Text
+    reason: Text
     code: s32
 }
 
 # Extension method
 @readonly
-routine ValidationError.message() -> Text<letter32> {
+routine ValidationError.message() -> Text {
     return f"Validation failed for {me.field_name}: {me.reason} (code: {me.code})"
 }
 
@@ -365,18 +365,18 @@ let result = divide!(10, 0)  # Program crashes with DivisionError
 
 ```razorforge
 entity MyError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
     line_no: u32
     column_no: u32
     error_code: u32
-    message: Text<letter32>
+    message: Text
 }
 
 @readonly
-routine MyError.crash_message() -> Text<letter32> {
+routine MyError.crash_message() -> Text {
     return me.message
 }
 
@@ -405,7 +405,7 @@ Because all errors implement `Crashable`, you can return different error types:
 
 ```razorforge
 entity NetworkError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
@@ -413,16 +413,16 @@ entity NetworkError follows Crashable {
     column_no: u32
     error_code: u32
     code: s32
-    message: Text<letter32>
+    message: Text
 }
 
 @readonly
-routine NetworkError.crash_message() -> Text<letter32> {
+routine NetworkError.crash_message() -> Text {
     return f"Network error {me.code}: {me.message}"
 }
 
 entity ParseError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
@@ -431,11 +431,11 @@ entity ParseError follows Crashable {
     error_code: u32
     line: s32
     column: s32
-    reason: Text<letter32>
+    reason: Text
 }
 
 @readonly
-routine ParseError.crash_message() -> Text<letter32> {
+routine ParseError.crash_message() -> Text {
     return f"Parse error at {me.line}:{me.column} - {me.reason}"
 }
 
@@ -747,27 +747,27 @@ routine get_logger!(name: Text) -> SystemLogger {
 
 ```razorforge
 entity CacheError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
     line_no: u32
     column_no: u32
     error_code: u32
-    message: Text<letter32>
+    message: Text
 }
 
 @readonly
-routine CacheError.crash_message() -> Text<letter32> {
+routine CacheError.crash_message() -> Text {
     return f"Cache error: {me.message}"
 }
 
 record Cache {
-    items: Dict<ValueText<letter32, 256>, Value>,
+    items: Dict<ValueText<256>, Value>,
     connected: bool
 
     # User writes the ! function with absent keyword
-    routine get!(key: ValueText<letter32, 256>) -> Value {
+    routine get!(key: ValueText<256>) -> Value {
         unless me.connected {
             throw CacheError(message: "Cache disconnected")
         }
@@ -785,7 +785,7 @@ record Cache {
 # - find_get(key) -> Lookup<Value>
 
 # Usage
-let cache = Cache(items: Dict<ValueText<letter32, 256>, Value>(), connected: true)
+let cache = Cache(items: Dict<ValueText<256>, Value>(), connected: true)
 
 # Use find_ for three-way handling (compiler-generated)
 let result = cache.find_get("user_42")
@@ -839,24 +839,24 @@ show(f"Value: {value}")
 
 ```razorforge
 entity FileError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
     line_no: u32
     column_no: u32
     error_code: u32
-    path: Text<letter32>
-    reason: Text<letter32>
+    path: Text
+    reason: Text
 }
 
 @readonly
-routine FileError.crash_message() -> Text<letter32> {
+routine FileError.crash_message() -> Text {
     return f"File error at '{me.path}': {me.reason}"
 }
 
 entity ParseError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text
     stack_trace: StackTrace
     file_id: u32
     routine_id: u32
@@ -864,18 +864,18 @@ entity ParseError follows Crashable {
     column_no: u32
     error_code: u32
     line: s32
-    message: Text<letter32>
+    message: Text
 }
 
 @readonly
-routine ParseError.crash_message() -> Text<letter32> {
+routine ParseError.crash_message() -> Text {
     return f"Parse error at line {me.line}: {me.message}"
 }
 
 # ✅ User writes ! functions - compiler generates try_/check_ variants
 
 # Maybe: Optional configuration (absent only → try_ generated)
-routine get_config_path!() -> Text<letter32> {
+routine get_config_path!() -> Text {
     unless Environment.has("CONFIG_PATH") {
         absent  # Triggers try_ generation (returns None)
     }

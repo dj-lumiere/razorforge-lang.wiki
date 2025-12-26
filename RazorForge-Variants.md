@@ -157,7 +157,7 @@ The ONLY valid pattern for variants is immediate pattern matching:
 variant NetworkEvent {
     CONNECT
     DISCONNECT
-    DATA_RECEIVED: ValueText<letter8, 1024>
+    DATA_RECEIVED: ValueBytes<1024>
 }
 
 routine handle_network() {
@@ -304,11 +304,11 @@ Variants exist solely for exhaustive pattern matching:
 
 ```razorforge
 record FileData {
-    content: ValueText<letter32, 1024>
+    content: ValueText<1024>
 }
 
 record ErrorDetails {
-    reason: ValueText<letter32, 256>
+    reason: ValueText<256>
 }
 
 variant FileResult {

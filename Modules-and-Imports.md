@@ -102,7 +102,7 @@ file's location relative to the stdlib or project root:
 # File: stdlib/Console.rf
 # No namespace declaration - namespace is implicitly "Console"
 
-routine Console.show(text: Text<letter8>) {
+routine Console.show(text: Bytes) {
     # Implementation
 }
 
@@ -151,7 +151,7 @@ namespace errors    # Explicit namespace (matches folder)
 import Text/Text
 
 record RuntimeError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text>
 }
 
 routine RuntimeError.crash_message() -> Text {
@@ -211,11 +211,11 @@ function names with the namespace prefix to indicate they belong to that namespa
 # File: stdlib/Console.rf
 namespace Console
 
-routine Console.show(value: Text<letter8>) {
+routine Console.show(value: Bytes) {
     # Implementation
 }
 
-routine Console.show_line(value: Text<letter8>) {
+routine Console.show_line(value: Bytes) {
     # Implementation
 }
 ```
@@ -577,7 +577,7 @@ routine start() {
 namespace errors
 
 record DivisionByZeroError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text
 }
 
 routine DivisionByZeroError.crash_message() -> Text {
@@ -585,7 +585,7 @@ routine DivisionByZeroError.crash_message() -> Text {
 }
 
 record IntegerOverflowError follows Crashable {
-    message_handle: Snatched<Text<letter32>
+    message_handle: Snatched<Text>
 }
 
 routine IntegerOverflowError.crash_message() -> Text {

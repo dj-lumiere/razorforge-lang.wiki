@@ -252,7 +252,7 @@ resident SystemLogger {
     var buffer: FixedList<u8, 4096>  # Fixed size
     var write_pos: u32
 
-    routine write(msg: Text<letter8>) {
+    routine write(msg: Bytes) {
         # Manual buffer management
         danger! {
             let bytes = msg.as_bytes()
@@ -267,7 +267,7 @@ global var LOGGER = SystemLogger(
     write_pos: 0
 )
 
-routine log_event(msg: Text<letter8>) {
+routine log_event(msg: Bytes) {
     hijacking LOGGER as log {
         log.write(msg)
     }
@@ -295,14 +295,14 @@ routine log_event(msg: Text):
 
 ```razorforge
 resident MetricsBuffer {
-    var counters: FixedDict<Text<letter32>, u64, 32>  # Max 32 metrics
+    var counters: FixedDict<Text, u64, 32>  # Max 32 metrics
 }
 
 global var METRICS = MetricsBuffer(
     counters: FixedDict()
 )
 
-routine increment_metric(name: Text<letter32>) {
+routine increment_metric(name: Text) {
     hijacking METRICS.counters as c {
         when c.get_mut(name) {
             is None => c.insert(name, 1)

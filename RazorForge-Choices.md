@@ -40,7 +40,8 @@ let mode = FileAccess.READ
 
 ### Explicit Value Assignment
 
-Choices can have explicit integer values assigned to each case. This is useful when you need specific numeric codes (like HTTP status codes, error codes, etc.):
+Choices can have explicit integer values assigned to each case. This is useful when you need specific numeric codes (
+like HTTP status codes, error codes, etc.):
 
 ```razorforge
 choice HttpStatus {
@@ -147,16 +148,16 @@ let right = dir.turn_right()       # EAST
 
 All choices automatically get these built-in methods:
 
-| Method Signature                                             | Type     | Description                                                                                 |
-|--------------------------------------------------------------|----------|---------------------------------------------------------------------------------------------|
-| `ChoiceType.__eq__(you: Me)`                                 | Operator | Equality operator `==` - compares two choice values                                         |
-| `ChoiceType.__ne__(you: Me)`                                 | Operator | Inequality operator `!=` - checks if two choice values differ                               |
-| `is`, `isnot`                                                | Operator | Type check - verifies if a value is of a specific choice type                               |
-| `to_text(me: ChoiceType) -> Text`                            | Instance | Returns the name of the case as a string (e.g., `"READ"`)                                   |
-| `ChoiceType.hash() -> s64`                                   | Instance | Provides a hash value, making choice usable as a dictionary key                             |
-| `ChoiceType.s32() -> s32`                                    | Instance | Returns the integer value (explicit or auto-increment)                                      |
-| `ChoiceType.__create__!(from: Text<letter32>) -> ChoiceType` | Instance | Parses a string into a choice case (e.g., `"READ" -> FileAccess.READ`). Crashes if invalid. |
-| `all_cases() -> List<ChoiceType>`                            | Common   | Returns a list of all possible cases, allowing iteration                                    |
+| Method Signature                                   | Type     | Description                                                                                 |
+|----------------------------------------------------|----------|---------------------------------------------------------------------------------------------|
+| `ChoiceType.__eq__(you: Me)`                       | Operator | Equality operator `==` - compares two choice values                                         |
+| `ChoiceType.__ne__(you: Me)`                       | Operator | Inequality operator `!=` - checks if two choice values differ                               |
+| `is`, `isnot`                                      | Operator | Type check - verifies if a value is of a specific choice type                               |
+| `to_text(me: ChoiceType) -> Text`                  | Instance | Returns the name of the case as a string (e.g., `"READ"`)                                   |
+| `ChoiceType.hash() -> s64`                         | Instance | Provides a hash value, making choice usable as a dictionary key                             |
+| `ChoiceType.s32() -> s32`                          | Instance | Returns the integer value (explicit or auto-increment)                                      |
+| `ChoiceType.__create__!(from: Text) -> ChoiceType` | Instance | Parses a string into a choice case (e.g., `"READ" -> FileAccess.READ`). Crashes if invalid. |
+| `all_cases() -> List<ChoiceType>`                  | Common   | Returns a list of all possible cases, allowing iteration                                    |
 
 **Note:**
 
@@ -247,7 +248,7 @@ routine start() {
     show(file.can_write())  # Output: true
 
     # Choices as dictionary keys
-    let access_descriptions: Dict<FileAccess, ValueText<letter32, 64>> = {}
+    let access_descriptions: Dict<FileAccess, ValueText<64>> = {}
     access_descriptions[READ] = "Read only"
     access_descriptions[WRITE] = "Write only"
     access_descriptions[READ_WRITE] = "Read and write"
@@ -291,7 +292,7 @@ choice LogLevel {
     ERROR
 }
 
-routine parse_log_level(input: Text<letter32>) -> LogLevel {
+routine parse_log_level(input: Text) -> LogLevel {
     let maybe_level = try_LogLevel(input)
     when maybe_level {
         is None => return INFO  # Default
@@ -349,7 +350,7 @@ routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> bool {
     return me.s32() >= threshold.s32()
 }
 
-routine LogLevel.color_code(me: LogLevel) -> Text<letter32> {
+routine LogLevel.color_code(me: LogLevel) -> Text {
     return when me {
         is DEBUG => "gray"
         is INFO => "blue"

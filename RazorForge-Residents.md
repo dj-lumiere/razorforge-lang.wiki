@@ -115,7 +115,7 @@ resident SystemLogger {
     var log_count: s32
 }
 
-routine SystemLogger.log(message: Text<letter32>) {
+routine SystemLogger.log(message: Text) {
     me.log_count += 1
     # Logging logic here
 }
@@ -137,15 +137,15 @@ let p2 = p1  # Copies the entire value
 
 # Entity: Reference semantics, dynamic size, heap-allocated
 entity Document {
-    var title: Text<letter32>,
-    var tags: List<Text<letter32>>
+    var title: Text,
+    var tags: List<Text>
 }
 let doc1 = Document(title: "Hello", tags: List())
 # let doc2 = doc1  # ERROR: Must be explicit (.retain(), .share(), hijacking, etc.)
 
 # Resident: Reference semantics, fixed size, persistent space
 resident SystemLogger {
-    var buffer: FixedTextBuffer<letter8, 4096>,  # Fixed size buffer
+    var buffer: FixedBytesBuffer<4096>,  # Fixed size buffer
     var write_pos: u32
 }
 global var logger = SystemLogger(
@@ -471,7 +471,7 @@ resident SystemLogger {
     var log_count: s32
 }
 
-routine SystemLogger.log(message: Text<letter32>) {
+routine SystemLogger.log(message: Text) {
     me.log_count += 1
     # Logging logic here
 }

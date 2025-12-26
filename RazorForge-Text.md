@@ -2,66 +2,61 @@
 
 ## Core Types
 
-RazorForge provides several generic text types organized by memory model:
+RazorForge provides text types organized by memory model:
 
-| Type                    | Memory Model       | Capacity        | In-place mod. |
-|:------------------------|:-------------------|:----------------|:--------------|
-| `ValueText<T, N>`       | Record (value)     | Fixed `N` chars | Disallowed    |
-| `FixedText<T, N>`       | Resident (bounded) | Up to `N` chars | Disallowed    |
-| `FixedTextBuffer<T, N>` | Resident (bounded) | Up to `N` chars | Allowed       |
-| `Text<T>`               | Entity (dynamic)   | Growable        | Disallowed    |
-| `TextBuffer<T>`         | Entity (dynamic)   | Growable        | Allowed       |
+| Type                  | Memory Model       | Capacity          | In-place mod. |
+|:----------------------|:-------------------|:------------------|:--------------|
+| `ValueText<N>`        | Record (value)     | Fixed `N` letters | Disallowed    |
+| `ValueBytes<N>`       | Record (value)     | Fixed `N` bytes   | Disallowed    |
+| `FixedText<N>`        | Resident (bounded) | Up to `N` letters | Disallowed    |
+| `FixedTextBuffer<N>`  | Resident (bounded) | Up to `N` letters | Allowed       |
+| `FixedBytes<N>`       | Resident (bounded) | Up to `N` bytes   | Disallowed    |
+| `FixedBytesBuffer<N>` | Resident (bounded) | Up to `N` bytes   | Allowed       |
+| `Text`                | Entity (dynamic)   | Growable          | Disallowed    |
+| `TextBuffer`          | Entity (dynamic)   | Growable          | Allowed       |
+| `Bytes`               | Entity (dynamic)   | Growable          | Disallowed    |
+| `BytesBuffer`         | Entity (dynamic)   | Growable          | Allowed       |
 
-**Type Parameter `T`**: Can be `letter32` (32-bit, UTF-32 default), `letter8` (8-bit, UTF-8 default), or `letter16` (
-16-bit, UTF-16 default)
+## Character Types
 
-## Type Hierarchy
+Two character types for different use cases:
 
-### Letter Types
+- `letter` — 32-bit Unicode codepoint (UTF-32)
+- `byte` — 8-bit (UTF-8)
 
-A single character value. All text types are generic over these letter types:
-
-- `letter8`—8-bit character (encoding: UTF-8)
-- `letter16`—16-bit character (encoding: UTF-16)
-- `letter32`—32-bit character (encoding: UTF-32)
-
-**Important**: A `letter32` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single
+**Important**: A `letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single
 visible character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed
-of multiple `letter32` values. RazorForge does not support grapheme cluster separation.
-
-Most code should use `letter32` for simplicity and O(1) indexing.
+of multiple `letter` values. RazorForge does not support grapheme cluster separation.
 
 ```razorforge
-let a: letter32 = 'A'      # Latin letter (32-bit, UTF-32 default)
-let emoji: letter32 = '😀'  # Emoji (single codepoint)
-let cjk: letter32 = '中'   # CJK character
+let a: letter = 'A'        # Latin letter (32-bit)
+let emoji: letter = '😀'   # Emoji (single codepoint)
+let cjk: letter = '中'     # CJK character
 
-# Different character widths
-let ascii: letter8 = l8'A'      # 8-bit (UTF-8 default, can be ASCII, Latin-1, etc.)
-let bmp: letter16 = l16'中'     # 16-bit (UTF-16 default, can be UCS-2, etc.)
+let ascii: byte = b'A'     # 8-bit character
+let space: byte = b' '     # 8-bit space
 ```
 
-### Text Types
+---
 
-#### Entity Text<T> (Immutable)
+## Entity Text Types (Dynamic)
 
-**Text<T>** is a generic immutable string type where `T` can be any letter type (`letter32`, `letter8`, or `letter16`).
+### Text (Immutable, UTF-32)
+
+**Text** is an immutable string type using 32-bit characters internally.
 
 ```razorforge
-# Generic syntax - explicit type parameter required
-let message: Text<letter32> = "Hello, 世界!"   # 32-bit immutable text (UTF-32 default)
-let utf8: Text<letter8> = "Hello"            # 8-bit immutable text (UTF-8 default)
-let utf16: Text<letter16> = "World"          # 16-bit immutable text (UTF-16 default)
+let message: Text = "Hello, 世界!"
 
 # Text is immutable - these operations create NEW text values
-let updated = message + "!"         # Concatenation creates new Text<letter32>
-let substring = message[0 to 5]     # Slicing creates new Text<letter32>
+let updated = message + "!"         # Concatenation creates new Text
+let substring = message[0 to 5]     # Slicing creates new Text
 # message[0] = 'h'  # ERROR: Text is immutable
 
 # Multiline support
-let multiline: Text<letter32> = "This is
+let multiline: Text = "This is
 a multiline
-text" # It supports multiline by default!
+text"
 ```
 
 **Use Cases:**
@@ -73,31 +68,21 @@ text" # It supports multiline by default!
 
 **Characteristics:**
 
-- **Entity semantics**: Shared references (use `share()`, `copy!()`)
-- **Dynamic capacity**: Size determined at creation
+- **UTF-32 internally**: O(1) character indexing
 - **Immutable**: Cannot be modified after creation
-- **Generic**: Works with any letter type (`letter8`, `letter16`, `letter32`)
+- **Dynamic capacity**: Size determined at creation
+- **Entity semantics**: Shared references (use `share()`, `copy()`)
 
-#### Entity TextBuffer<T> (Mutable)
+### TextBuffer (Mutable, UTF-32)
 
-**TextBuffer<T>** is a generic mutable text buffer where `T` can be any letter type (`letter8`, `letter16`, or
-`letter32`).
+**TextBuffer** is a mutable text buffer using 32-bit characters.
 
 ```razorforge
-# Generic syntax - explicit type parameter required
-let buffer: TextBuffer<letter32> = TextBuffer()     # 32-bit mutable buffer (UTF-32 default)
-let buffer8: TextBuffer<letter8> = TextBuffer()   # 8-bit mutable buffer (UTF-8 default)
-let buffer16: TextBuffer<letter16> = TextBuffer() # 16-bit mutable buffer (UTF-16 default)
+let buffer: TextBuffer = TextBuffer()
 
-# All standard mutable operations work
 buffer.append('H')
 buffer.extend("ello, World!")
 buffer[0] = 'h'  # OK: TextBuffer is mutable
-
-# Building text incrementally
-buffer8.extend("Hello, ")
-buffer8.extend("世界!")
-buffer8[0] = l8'h'  # Modify in place
 ```
 
 **Use Cases:**
@@ -106,175 +91,146 @@ buffer8[0] = l8'h'  # Modify in place
 - String manipulation and processing
 - When you need mutable text operations
 - Text parsing and tokenization
-- Writing generic routines that work with any letter encoding
 
-**Characteristics:**
+### Bytes (Immutable, UTF-8)
 
-- **Entity semantics**: Shared references (use `share()`, `copy!()`)
-- **Dynamic capacity**: Grows as needed
-- **Mutable**: Can be modified
-- **Generic**: Works with any letter type
+**Bytes** is an immutable 8-bit text type (UTF-8), useful for:
+
+- Working with UTF-8 encoded text
+- Interfacing with web APIs
+- Memory-constrained environments
+- File I/O
+
+```razorforge
+let utf8: Bytes = b"Hello, 世界!"
+
+let first: byte = utf8[0]
+let slice = utf8[0 to 5]
+```
+
+### BytesBuffer (Mutable, UTF-8)
+
+**BytesBuffer** is a mutable 8-bit text buffer.
+
+```razorforge
+let buffer: BytesBuffer = BytesBuffer()
+buffer.extend(b"Hello")
+buffer.append(b' ')
+buffer.extend(b"World")
+
+buffer[0] = b'h'  # Modify in place
+```
 
 ---
 
-## Fixed-Size Text Types
+## Resident Text Types (Fixed-Size)
 
-### ValueText<T, N> (Record Type—Immutable)
+### FixedText<N> (Immutable, UTF-32)
 
-**ValueText<T, N>** is a generic fixed-size immutable text with **value semantics**. These are record types that get
-copied when assigned.
-
-```razorforge
-# Generic syntax - explicit type parameters required
-let name: ValueText<letter32, 32> = "Alice"      # 32-bit, 32 chars max (UTF-32 default)
-let ascii: ValueText<letter8, 32> = "Hello"    # 8-bit, 32 chars max (UTF-8 default)
-let utf16: ValueText<letter16, 32> = "World"   # 16-bit, 32 chars max (UTF-16 default)
-
-# Value semantics - full copy on assignment
-let copy = name   # Full copy, 32 characters * 32 bits
-let copy8 = ascii # Full copy, 32 characters * 8 bits
-```
-
-**Use Cases:**
-
-- Small immutable text in records
-- Mathematical vectors with text labels
-- Network packet headers with fixed-size fields
-- Variant payloads requiring fixed size
-- Stack-allocated strings
-
-**Characteristics:**
-
-- **Value semantics**: Copied by value on assignment
-- **Fixed capacity**: `N` characters maximum
-- **Immutable**: Cannot be modified after creation
-- **Stack-allocated**: Lives in temporary space by default
-- **Generic**: Works with any letter type
-
-### FixedText<T, N> (Resident Type—Immutable)
-
-Generic fixed-capacity immutable text with **resident semantics**. For mutable fixed-capacity text, use
-`FixedTextBuffer<T, N>`.
+Fixed-capacity immutable text with **resident semantics**.
 
 ```razorforge
-# Generic syntax - explicit type parameters required
-let message: FixedText<letter32, 64> = FixedText("Hello, World!")
-show(message.count) # 12
-# message.extend("!")  # ERROR: FixedText is immutable
-# Maximum 64 characters (32 bits per character, UTF-32 default)
-
-let log: FixedText<letter8, 256> = FixedText("System started")
-# Maximum 256 characters (8 bits per character, UTF-8 default)
-
-let buffer: FixedText<letter16, 128> = FixedText("Text here")
-# Maximum 128 characters (16 bits per character, UTF-16 default)
+let message: FixedText<64> = FixedText("Hello, World!")
+show(message.count) # 13
+# Maximum 64 characters
 ```
 
 **Use Cases:**
 
 - Immutable global configuration strings
 - Fixed-size constant text in embedded systems
-- Hardware driver constant strings
 - Real-time systems with bounded memory
 
-**Characteristics:**
+### FixedTextBuffer<N> (Mutable, UTF-32)
 
-- **Resident semantics**: Permanent, fixed-address objects
-- **Bounded capacity**: Up to N characters
-- **Immutable**: Cannot be modified after creation
-- **Persistent space**: For globals; dynamic space for locals
-- **No heap allocation**: Predictable memory usage
-
-### FixedTextBuffer<T, N> (Resident Type—Mutable)
-
-Generic fixed-capacity mutable text buffer with **resident semantics**.
+Fixed-capacity mutable text buffer with **resident semantics**.
 
 ```razorforge
-# Generic syntax - explicit type parameters required
-let message: FixedTextBuffer<letter32, 64> = FixedTextBuffer()
-message.extend("Hello")
-message.extend(", World!")
-# Maximum 64 characters (32 bits per character, UTF-32 default)
-
-let log: FixedTextBuffer<letter8, 256> = FixedTextBuffer()
-log.extend("System started")
-log.extend(" - OK")
-# Maximum 256 characters (8 bits per character, UTF-8 default)
-
-let buffer: FixedTextBuffer<letter16, 128> = FixedTextBuffer()
-buffer.extend("Text here")
-# Maximum 128 characters (16 bits per character, UTF-16 default)
-
-# Mutable counterpart to FixedText<T, N>
-# FixedTextBuffer<T, N> = mutable FixedText<T, N>
+let buffer: FixedTextBuffer<64> = FixedTextBuffer()
+buffer.extend("Hello")
+buffer.extend(", World!")
+# Maximum 64 characters
 ```
 
-**Reference Semantics:**
+### FixedBytes<N> / FixedBytesBuffer<N> (UTF-8)
+
+Same as above but for 8-bit UTF-8 text:
 
 ```razorforge
-let text1: FixedTextBuffer<letter32, 32> = FixedTextBuffer()
-text1.extend("Hello")
+let log: FixedBytes<256> = FixedBytes(b"System started")
 
-let text2 = text1  # Both reference the same buffer!
-text2.extend(" World")
+let buffer: FixedBytesBuffer<256> = FixedBytesBuffer()
+buffer.extend(b"Log entry: ")
+buffer.extend(b"OK")
+```
 
-show(text1)  # Prints: "Hello World" (shared mutation)
+---
+
+## Record Text Types (Value Semantics)
+
+### ValueText<N> (Immutable, UTF-32)
+
+Fixed-size immutable text with **value semantics** (copied on assignment).
+
+```razorforge
+let name: ValueText<32> = "Alice"
+
+# Value semantics - full copy on assignment
+let copy = name   # Full copy, 32 characters × 32 bits
 ```
 
 **Use Cases:**
 
-- Mutable global logging buffers in embedded systems
-- Fixed-size message queues
-- Hardware driver text buffers
-- Real-time systems with bounded memory
-- Generic code that works with any letter encoding
+- Small immutable text in records
+- Network packet headers with fixed-size fields
+- Variant payloads requiring fixed size
+- Stack-allocated strings
 
-**Characteristics:**
+### ValueBytes<N> (Immutable, UTF-8)
 
-- **Resident semantics**: Permanent, fixed-address objects
-- **Bounded capacity**: Can grow up to N characters
-- **Mutable**: Can be modified
-- **Persistent space**: For globals; dynamic space for locals
-- **No heap allocation**: Predictable memory usage
-- **Generic**: Works with any letter type
+Fixed-size immutable 8-bit text with **value semantics**.
 
-**See [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)** for more details on resident types
-and [RazorForge Resident](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident) for the resident
-memory model.
+```razorforge
+let tag: ValueBytes<16> = b"STATUS_OK"
+
+let copy = tag  # Full copy, 16 bytes
+```
 
 ---
 
 ## Text Literals
 
 ```razorforge
-# Text literals require explicit type annotation
-let text: Text<letter32> = "Hello, world!"      # Text<letter32> (32-bit, UTF-32 default)
-let utf8: Text<letter8> = "ASCII only"        # Text<letter8> (8-bit, UTF-8 default)
-let utf16: Text<letter16> = "한글"            # Text<letter16> (16-bit, UTF-16 default)
+# Text literals (32-bit UTF-32)
+let text: Text = "Hello, world!"
+
+# Bytes literals (8-bit UTF-8)
+let bytes: Bytes = b"Hello, world!"
 
 # Raw text (no escapes)
-let raw: Text<letter32> = r"C:\Users\path"
+let raw: Text = r"C:\Users\path"
+let raw_bytes: Bytes = br"C:\Users\path"
 
 # Format text (interpolation)
-let formatted: Text<letter32> = f"Value: {x}"
+let formatted: Text = f"Value: {x}"
+let formatted_bytes: Bytes = bf"Value: {x}"
 
 # Character literals
-let ch: letter32 = 'A'                  # Single character (32-bit, UTF-32 default)
-let ch8: letter8 = l8'A'                # 8-bit character (UTF-8 default, but can be any 8-bit encoding)
-let ch16: letter16 = l16'中'            # 16-bit character (UTF-16 default, but can be any 16-bit encoding)
+let ch: letter = 'A'       # 32-bit character
+let ch_byte: byte = b'A'   # 8-bit character
 
 # Unicode escapes
-let unicode8: letter8 = l8'\uFF'        # Unicode escape (\uXX for 8-bit)
-let unicode16: letter16 = l16'\u1234'   # Unicode escape (\uXXXX for 16-bit)
-let unicode32: letter32 = '\u12345678'  # Unicode escape (\uXXXXXXXX for 32-bit)
+let unicode: letter = '\u12345678'  # Unicode escape (up to 8 hex digits)
 ```
+
+---
 
 ## Common Operations
 
-### Text<T> Operations (Immutable)
+### Text Operations (Immutable)
 
 ```razorforge
-let text: Text<letter32> = "Hello"
+let text: Text = "Hello"
 
 # Indexing (read-only)
 let first = text[0]  # Get first letter
@@ -284,10 +240,10 @@ let first = text[0]  # Get first letter
 let len = text.count
 
 # Slicing (creates new Text)
-let sub = text[1 to 4]  # "ell" (creates new Text<letter32>)
+let sub = text[1 to 4]  # "ell"
 
 # Concatenation (creates new Text)
-let result = text + ", World!"  # Creates new Text<letter32>
+let result = text + ", World!"
 
 # Iteration
 for letter in text {
@@ -295,10 +251,10 @@ for letter in text {
 }
 ```
 
-### TextBuffer<T> Operations (Mutable)
+### TextBuffer Operations (Mutable)
 
 ```razorforge
-let buffer: TextBuffer<letter32> = TextBuffer()
+let buffer: TextBuffer = TextBuffer()
 
 # Appending
 buffer.append('H')       # Add single letter
@@ -314,9 +270,6 @@ buffer.insert(5, ',')    # Insert at position
 # Length
 let len = buffer.count
 
-# Slicing (creates new Text)
-let sub = buffer[1 to 4]   # "ell" (creates new Text<letter32>)
-
 # Iteration
 for letter in buffer {
     process(letter)
@@ -326,26 +279,28 @@ for letter in buffer {
 ### Conversion Between Types
 
 ```razorforge
-# Convert between character widths (creates new Text)
-let text32: Text<letter32> = "Hello"
-let text16 = text32.to_16bit()      # Text<letter16>
-let text8 = text32.to_8bit()        # Text<letter8>
+# Convert between Text and Bytes
+let text: Text = "Hello"
+let bytes = text.to_bytes()      # Bytes (UTF-8)
+let back = bytes.to_text()       # Text (UTF-32)
 
-# Explicit encoding (letter8/letter16 default to UTF-8/UTF-16, but support others)
-let utf8_text: Text<letter8> = "Hello"                    # UTF-8 by default
-let legacy = utf8_text.encode(encoding: CP949)            # Re-encode to CP949
-let shift_jis = utf8_text.encode(encoding: SHIFT_JIS)     # Re-encode to Shift-JIS
+# Convert between immutable and mutable
+let immutable: Text = "Hello"
+let mutable = immutable.to_buffer()  # TextBuffer
+let back_to_text = mutable.to_text() # Text
 
-# Convert between Text and TextBuffer
-let immutable: Text<letter32> = "Hello"
-let mutable = immutable.to_buffer()  # TextBuffer<letter32>
-let back = mutable.to_text()         # Text<letter32>
+# UTF-16 conversion (for Windows FFI)
+let utf16_data: List<u16> = text.to_utf16()
+
+danger! {
+    MessageBoxW(0, utf16_data.snatch(), ...)
+}
 ```
 
 ### Letter Operations
 
 ```razorforge
-let ch: letter32 = 'A'
+let ch: letter = 'A'
 
 # Don't allow arithmetic (prevents bugs)
 # ch + 1  # ERROR: Can't add to letters
@@ -356,55 +311,60 @@ let prev = ch.rewind(1)    # '@'
 
 # Or work with codepoints
 let code = ch.codepoint()           # 65u32
-let new_letter = letter32(code + 1)   # Explicit
+let new_letter = letter(code + 1)   # Explicit
 ```
 
-### Text Building and Manipulation
+---
+
+## UTF-16 Handling
+
+RazorForge does not have a first-class UTF-16 text type. UTF-16 is handled via conversion methods for Windows FFI:
 
 ```razorforge
-# Building mutable text with TextBuffer
-var buffer: TextBuffer<letter8> = TextBuffer()
-buffer.extend("Hello")    # Append all letters from "Hello"
-buffer.append(l8' ')
-buffer.extend("World")
+let text: Text = "Hello Windows"
 
-# In-place modification (only with TextBuffer)
-buffer[6] = l8'U'  # Changes "World" to "Uorld"
+# Convert to u16 list for Windows API
+let utf16: List<u16> = text.to_utf16()
 
-# Immutable text concatenation
-let name: Text<letter32> = "Alice"
-let age_str: Text<letter32> = "30"
-let message = f"User {name} is {age_str} years old"  # Creates Text<letter32>
-
-# Concatenation (creates new Text)
-let result: Text<letter32> = "Hello" + " " + "World"  # Creates new Text<letter32>
+danger! {
+    # Pass to Windows API
+    MessageBoxW(0, utf16.snatch(), caption.to_utf16().snatch(), 0)
+}
 ```
 
-### Writing Files
+**Rationale:**
+
+- UTF-16 is a "worst of both worlds" encoding (variable width like UTF-8, but uses more memory)
+- Most code doesn't need UTF-16 - only Windows FFI
+- Conversion at boundaries keeps the type system simple
+
+---
+
+## Writing Files
 
 ```razorforge
-# Write Text<T> to file
-let text: Text<letter8> = "Hello, World!"
-write_file("output.txt", text)  # Writes UTF-8
+# Write Text to file (converts to UTF-8)
+let text: Text = "Hello, World!"
+write_file("output.txt", text)
 
-# Explicit encoding for legacy systems
-let legacy = text.encode(CP949)
-write_file("legacy.txt", legacy)
+# Write Bytes directly
+let bytes: Bytes = b"Hello, World!"
+write_file("output.txt", bytes)
 
-# Write TextBuffer to file
-let buffer: TextBuffer<letter8> = TextBuffer()
-buffer.extend("Hello, World!")
-write_file("output.txt", buffer.to_text())
+# Explicit encoding
+write_file("output.txt", text, encoding: UTF8)   # Default
+write_file("legacy.txt", text, encoding: CP949)  # Legacy encoding
 ```
 
-## Internationalization Readiness
+---
+
+## Internationalization
 
 ### What's Supported
 
 - ✅ **Full Unicode Support**: All text types handle Unicode codepoints correctly
-- ✅ **Encoding Flexibility**: Can work with legacy encodings when needed
-- ✅ **Memory Efficient**: UTF-8 by default (same as web standards)
-- ✅ **Explicit Operations**: No hidden encoding conversions
+- ✅ **Encoding Flexibility**: Can convert to legacy encodings when needed
+- ✅ **O(1) Indexing**: UTF-32 internal representation
 
 ### What's Not Built-In
 
@@ -412,98 +372,56 @@ write_file("output.txt", buffer.to_text())
 - ❌ **Collation**: Culture-aware sorting
 - ❌ **Text Shaping**: Complex script rendering (Arabic, Devanagari)
 - ❌ **Normalization**: Unicode normalization forms (NFC, NFD)
-- ❌ **Grapheme Cluster Separation**: Text indexing works at the codepoint level, not grapheme cluster level. A single
-  `letter32` represents a Unicode codepoint, which may not correspond to a user-perceived character (e.g., emoji with
-  skin
-  tone modifiers, combined diacritics)
+- ❌ **Grapheme Cluster Separation**: Indexing works at codepoint level
 
-### I18n Best Practices
+### Best Practices
 
 ```razorforge
-# Store all user-facing text as UTF-8
-let message: Text<letter8> = "Hello, 世界!"
+# Store all user-facing text as Text or Bytes
+let message: Text = "Hello, 世界!"
 
 # Use resource files for translations
 import i18n/messages
 let localized = messages.get("welcome", locale: "ja-JP")
 
-# Don't assume character width
-# 'A' is 1 column, '中' is 2 columns, '👨‍👩‍👧‍👦' is 1 grapheme cluster
-
 # For display width, use proper libraries
 import text/display
-let width = display.width(text)  # Handles wide chars, combining marks
+let width = display.width(text)  # Handles wide chars
 ```
-
-### Formatting for I18n
-
-```razorforge
-# Don't hardcode formats
-# Bad
-let price = f"{amount} dollars"
-
-# Good - use formatting library
-import formatting/locale
-let price = locale.format_currency(amount, "USD")
-
-# Dates
-let date_str = locale.format_date(date, style: Short)
-
-# Numbers
-let num_str = locale.format_number(1234.56)
-# US: "1,234.56"
-# DE: "1.234,56"
-```
-
-## Performance Considerations
-
-| Operation         | `Text<letter8>` | `Text<letter16>` | `Text<letter32>` |
-|-------------------|-----------------|------------------|------------------|
-| Memory per ASCII  | 1 byte          | 2 bytes          | 4 bytes          |
-| Memory per CJK    | 3 bytes         | 2 bytes          | 4 bytes          |
-| Indexing          | O(1)            | O(1)             | O(1)             |
-| Modification      | N/A (immut.)    | N/A (immut.)     | N/A (immut.)     |
-| Iteration         | O(n)            | O(n)             | O(n)             |
-| Web compatibility | Native          | Convert          | Convert          |
-
-**TextBuffer<T>** has the same performance characteristics but supports O(1) modification operations.
-
-## Why 32-bit (UTF-32 default) is Recommended
-
-`letter32` (32-bit, UTF-32 default encoding) is recommended as the default for:
-
-- O(1) character indexing
-- No encoding errors in default UTF-32 mode
-- Simplest mental model
-- Direct codepoint representation
-
-Use `letter8` (8-bit, UTF-8 default) or `letter16` (16-bit, UTF-16 default) when:
-
-- Interfacing with system APIs (e.g., Windows uses UTF-16)
-- Reading legacy files with specific encodings (CP949, Shift-JIS, etc.)
-- Memory is critically constrained
-- Working with web standards (UTF-8 is standard for web)
-- Need compatibility with other encodings beyond UTF-8/UTF-16
-
-## Key Design: Immutable Text vs. Mutable TextBuffer
-
-RazorForge provides two complementary text types:
-
-- **Text<T>**: Immutable, efficient for sharing and concatenation
-- **TextBuffer<T>**: Mutable, efficient for building and modifying
-
-This separation provides:
-
-- **Clear intent**: Immutable by default, explicit when you need mutation
-- **Performance**: Choose the right tool for the job
-- **Safety**: Immutable text can be safely shared without cloning
-- **Simplicity**: No hidden copying or mutation
-
-All text types are generic over letter types (`letter8`, `letter16`, `letter32`), providing flexibility without aliasing
-complexity.
 
 ---
 
-**For simplified text handling in Suflae**,
-see [Suflae-Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Text) which provides convenient aliases for
-common cases.
+## Performance Considerations
+
+| Type          | Memory per ASCII | Memory per CJK | Indexing |
+|---------------|------------------|----------------|----------|
+| `Text`        | 4 bytes          | 4 bytes        | O(1)     |
+| `Bytes`       | 1 byte           | 3 bytes        | O(1)     |
+| `TextBuffer`  | 4 bytes          | 4 bytes        | O(1)     |
+| `BytesBuffer` | 1 byte           | 3 bytes        | O(1)     |
+
+**Recommendation:**
+
+- Use `Text`/`TextBuffer` for general text processing (O(1) indexing, simple)
+- Use `Bytes`/`BytesBuffer` for I/O, web, memory-constrained scenarios
+
+---
+
+## Type Summary
+
+| Category     | Immutable                         | Mutable                                       | Encoding      |
+|--------------|-----------------------------------|-----------------------------------------------|---------------|
+| **Entity**   | `Text`, `Bytes`                   | `TextBuffer`, `BytesBuffer`                   | UTF-32, UTF-8 |
+| **Resident** | `FixedText<N>`, `FixedBytes<N>`   | `FixedTextBuffer<N>`, `FixedBytesBuffer<N>`   | UTF-32, UTF-8 |
+| **Record**   | `ValueText<N>`, `ValueBytes<N>`   | —                                             | UTF-32, UTF-8 |
+
+**Character Types:**
+
+| Type     | Size   | Purpose           |
+|----------|--------|-------------------|
+| `letter` | 32-bit | Unicode codepoint |
+| `byte`   | 8-bit  | UTF-8 code unit   |
+
+---
+
+**For Suflae text handling**, see [Suflae-Text](Suflae-Text.md) which uses the same simplified types.

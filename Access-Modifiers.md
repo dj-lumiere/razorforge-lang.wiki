@@ -41,15 +41,15 @@ public entity Account {
     internal var overdraft_limit: s64
 
     # Public with private setter: Anyone can read, only this file can write
-    public private(set) var account_number: Text<letter32>
-    public private(set) var holder_name: Text<letter32>
+    public private(set) var account_number: Text
+    public private(set) var holder_name: Text
 
     # Public: Anyone can read and write
     public var is_active: bool
 }
 
 # Private helper - only this file
-private routine Account.log_transaction(amount: s64, desc: Text<letter32>) {
+private routine Account.log_transaction(amount: s64, desc: Text) {
     me.transaction_log.push(Transaction(
         amount: amount,
         description: desc,

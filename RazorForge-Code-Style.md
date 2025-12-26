@@ -243,7 +243,7 @@ Use `/` for all module paths and namespaces:
 
 ```razorforge
 import Collections/{List, Dict}
-import Text/{Text, letter8}
+import Text/Text
 import ErrorHandling/Result
 ```
 
@@ -380,7 +380,7 @@ Multi-argument constructors with `forward` parameter enable method-chain syntax:
 
 ```razorforge
 # Constructor declaration with forward keyword
-routine s32.__create__!(forward from_text: Text<letter32>, base: s32 = 10) -> s32 {
+routine s32.__create__!(forward from_text: Text, base: s32 = 10) -> s32 {
     # Parse with specified base
     danger! {
         return @native.parse_int(text: from_text, base: base)
@@ -625,9 +625,9 @@ let pattern = r"\d+\.\d+"
 - `\t` - tab
 - `\\` - backslash
 - `\"` - double quote
-- `\uXX` - Unicode code point for letter8 (Text<letter8>)
-- `\uXXXX` - Unicode code point for letter16 (Text<letter16>)
-- `\uXXXXXXXX` - Unicode code point for letter32 (Text<letter32>)
+- `\uXX` - Unicode code point for letter8 (Bytes)
+- `\uXXXX` - Unicode code point for letter16 (legacy)
+- `\uXXXXXXXX` - Unicode code point for letter32 (Text)
 
 **Recommendation:**
 

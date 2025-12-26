@@ -244,7 +244,7 @@ Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin 
 **Example**:
 
 ```razorforge
-let cache: FixedDict<ValueText<letter32, 32>, s32, 16> = FixedDict()
+let cache: FixedDict<ValueText<32>, s32, 16> = FixedDict()
 
 cache.insert(ValueText("key"), 42)
 cache[ValueText("another")] = 13
@@ -257,19 +257,19 @@ if cache.is_full() { }  # Check capacity
 **Methods**:
 
 ```razorforge
-let dict: FixedDict<ValueText<letter32, 32>, s32, 32> = FixedDict()
+let dict: FixedDict<ValueText<32>, s32, 32> = FixedDict()
 
 # Inserting
-dict.insert(ValueText("apple"), 42)
-dict[ValueText("banana")] = 13
+dict.insert(ValueText<32>("apple"), 42)
+dict[ValueText<32>("banana")] = 13
 
 # Accessing
-if dict.contains_key(ValueText("apple")) { }
-let value = dict.get(ValueText("apple"))  # Returns Option<s32>
-let value = dict[ValueText("apple")]      # Panics if not found
+if dict.contains_key(ValueText<32>("apple")) { }
+let value = dict.get(ValueText<32>("apple"))  # Returns Option<s32>
+let value = dict[ValueText<32>("apple")]      # Panics if not found
 
 # Removing
-dict.remove(ValueText("apple"))
+dict.remove(ValueText<32>("apple"))
 
 # Queries
 if dict.is_empty() { }
@@ -540,7 +540,7 @@ if users.contains_key(123) {
 }
 
 # For text keys, use ValueText
-let cache = Dict<ValueText<letter32, 64>, Result>()
+let cache = Dict<ValueText<64>, Result>()
 cache[ValueText("key")] = result
 ```
 
@@ -591,7 +591,7 @@ B-tree map. Keys always sorted, O(log n) operations, efficient iteration in sort
 ```razorforge
 # Note: In RazorForge, Dict keys must be records
 # For text keys, use ValueText<T, N> or a custom record type
-let sorted_users = SortedDict<ValueText<letter32, 64>, User>()
+let sorted_users = SortedDict<ValueText<64>, User>()
 
 sorted_users[ValueText("Alice")] = user1
 
@@ -844,12 +844,12 @@ Collections require explicit type parameters:
 let list = List<s32>()
 
 # Note: Dict keys must be records in RazorForge
-let dict = Dict<ValueText<letter32, 64>, User>()
+let dict = Dict<ValueText<64>, User>()
 let sorted = SortedSet<f64>()
 
 # Resident collections
 let fixed: FixedList<s32, 16> = FixedList()
-let cache: FixedDict<ValueText<letter32, 32>, s32, 32> = FixedDict()
+let cache: FixedDict<ValueText<32>, s32, 32> = FixedDict()
 
 # Value collections
 let buffer: ValueList<u8, 256> = [1, 2, 3]
@@ -884,7 +884,7 @@ message.push_str(", World!")
 let buffer: FixedText<64> = "Temporary"
 
 # Value text (record) - required for Dict keys
-let tag: ValueText<letter32, 16> = "HEADER"
+let tag: ValueText<16> = "HEADER"
 ```
 
 ---
@@ -899,7 +899,7 @@ let users = Dict<s32, User>()
 users[123] = user
 
 # Text keys - use ValueText
-let cache = Dict<ValueText<letter32, 64>, Result>()
+let cache = Dict<ValueText<64>, Result>()
 cache["key"] = result
 
 # Custom record keys

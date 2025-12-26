@@ -78,13 +78,12 @@ All types in the `core` namespace are available without imports:
 ### Letter Types (Unicode Code Units)
 
 - `letter8` - UTF-8 code unit (8-bit)
-- `letter16` - UTF-16 code unit (16-bit)
 - `letter32` - UTF-32 code point (32-bit)
 
 **Why in core:**
 
 - Building blocks for text processing
-- Generic over letter type: `Text<letter8>`, `Text<letter32>`
+- `Text` (UTF-32) and `Bytes` (UTF-8) use these letter types
 - Low-level string manipulation
 
 ### Error Handling Types
@@ -201,7 +200,7 @@ routine start() {
 import Text/Text
 
 routine process_text() {
-    let text: Text<letter8> = Text("hello")
+    let text: Bytes = Bytes("hello")
 }
 ```
 
@@ -247,7 +246,6 @@ stdlib/
 │   │   └── bool.rf             (namespace core)
 │   ├── text/
 │   │   ├── letter8.rf          (namespace core)
-│   │   ├── letter16.rf         (namespace core)
 │   │   └── letter32.rf         (namespace core)
 │   ├── errors/
 │   │   ├── Maybe.rf            (namespace core)

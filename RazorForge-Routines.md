@@ -347,7 +347,7 @@ RazorForge supports varargs with specific rules:
 
 ```razorforge
 # Varargs parameter is first, followed by named parameters
-routine format_list(values...: s32, separator: ValueText<letter32, 8> = ", ") -> Text {
+routine format_list(values...: s32, separator: ValueText<8> = ", ") -> Text {
     let result = ""
     for value, index in values.enumerate() {
         if index > 0 {
@@ -359,9 +359,10 @@ routine format_list(values...: s32, separator: ValueText<letter32, 8> = ", ") ->
 }
 
 # ✅ Correct usage - varargs positional, others named
-let output1 = format_list(1, 2, 3, separator: "; ")
-let output2 = format_list(10, 20, 30, 40, 50)
-let output3 = format_list(100)  # Single vararg value
+let output1 = format_list(1, 2, 3, separator: "; ")   # 1; 2; 3
+let output2 = format_list(10, 20, 30, 40, 50)         # 10, 20, 30, 40, 50
+# Single vararg value
+let output3 = format_list(100)                        # 100            
 
 # ❌ COMPILE ERROR - varargs must be positional
 # let bad = format_list(values: [1, 2, 3])  # ERROR
@@ -391,7 +392,7 @@ print_with_prefix("hello", "world", prefix: ">> ", uppercase: true)
 **Empty varargs:**
 
 ```razorforge
-routine log_errors(errors...: Text, severity: ValueText<letter32, 16> = "ERROR") {
+routine log_errors(errors...: Text, severity: ValueText<16> = "ERROR") {
     if errors.is_empty() {
         show("No errors")
         return
@@ -422,7 +423,7 @@ Key Benefits:
 
 ```razorforge
 # @erased: Converts all inputs to 'Erased<Formattable>' handles.
-routine log_errors(@erased errors...: Formattable, severity: ValueText<letter32, 16> = "ERROR") {
+routine log_errors(@erased errors...: Formattable, severity: ValueText<16> = "ERROR") {
     for error in errors {
         show(f"[{severity.to_text()}] {error}")
     }
@@ -516,7 +517,7 @@ let get_value = () => 42
 ### Lambda with Type Annotations
 
 ```razorforge
-let typed_add: Routine<(s32, s32), s32> = (a, b) => a + b
+let typed_add: Routine<s32, s32, s32> = (a, b) => a + b
 ```
 
 ### Restriction: Single Expression Only
@@ -548,13 +549,64 @@ routine process(data: Data) -> Data {
 ### Lambdas as Parameters
 
 ```razorforge
-routine Iterator<T>.select<T, U>(transform: Routine<(T), U>) -> Iterator<U> {
+routine Iterator<T>.select<T, U>(transform: Routine<T, U>) -> Iterator<U> {
     # implementation
 }
 
 # Usage
 let numbers = [1, 2, 3, 4, 5]
 let doubled = numbers.select((x) => 2 * x)
+```
+
+---
+
+## The Routine Type
+
+The `Routine` type represents first-class functions (lambdas, function references). The syntax uses generic parameters where
+**the last type parameter is always the return type**, and all preceding parameters are the input types:
+
+| Syntax | Meaning |
+|--------|---------|
+| `Routine<Blank>` | zero params, returns Blank |
+| `Routine<s32>` | zero params, returns s32 |
+| `Routine<s32, Blank>` | one s32 param, returns Blank |
+| `Routine<s32, s32>` | one s32 param, returns s32 |
+| `Routine<s32, s32, s32>` | two s32 params, returns s32 |
+| `Routine<Text, s32, bool>` | Text and s32 params, returns bool |
+
+```razorforge
+# A routine that takes two s32 and returns s32
+let add: Routine<s32, s32, s32> = (a, b) => a + b
+
+# A routine that takes no params and returns s32
+let get_value: Routine<s32> = () => 42
+
+# A routine that takes s32 and returns nothing
+let log_number: Routine<s32, Blank> = (n) => show(n)
+```
+
+### Why No Tuple Syntax?
+
+You might expect `Routine<(s32, s32), s32>` to group parameters, but RazorForge intentionally has **no tuple types**.
+
+**Rationale:**
+
+1. **Tuples lack named fields** - `(42, "hello", true)` is unclear; what does each position mean?
+2. **Records are better** - For grouping values, define a record with named fields
+3. **Refactoring safety** - Named fields catch errors when you reorder; tuples silently break
+4. **Self-documentation** - `point.x` is clearer than `point.0`
+
+For "multiple returns", define a named record:
+
+```razorforge
+record DivisionResult {
+    quotient: s32
+    remainder: s32
+}
+
+routine divmod(a: s32, b: s32) -> DivisionResult {
+    return DivisionResult(quotient: a // b, remainder: a % b)
+}
 ```
 
 ---
@@ -581,6 +633,7 @@ imported("C") routine free(ptr: Snatched<u8>) -> cvoid
 ```razorforge
 imported("C") routine generic_alloc<T>(size: u64) -> Snatched<u8>
 requires T is record
+
 imported routine generic_free<T>(ptr: Snatched<u8>) -> cvoid
 requires T is record
 ```
@@ -609,7 +662,7 @@ Cleanup when entity is destroyed:
 ```razorforge
 routine Buffer.__destroy__() {
     danger! {
-        @free(me.data)
+        @native.free(me.data)
     }
 }
 ```
@@ -651,7 +704,7 @@ When a constructor has exactly one argument, it can be called as a method on tha
 
 ```razorforge
 # Constructor declaration
-routine s32.__create__!(from_text: Text<letter32>) -> s32 {
+routine s32.__create__!(from_text: Text) -> s32 {
     # parse text to s32
 }
 

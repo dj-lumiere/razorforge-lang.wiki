@@ -142,7 +142,7 @@ Features planned after the initial release:
 
 - `FixedList<T, N>` - Fixed-capacity list
 - `BitList` - Heap-allocated bit vector
-- `ValueText<T, N>` - Immutable fixed-size text
+- `ValueText<N>` - Immutable fixed-size text
 
 ### Text Processing
 
@@ -150,14 +150,18 @@ Features planned after the initial release:
 
 **Types:**
 
-- `Text<letter32>` - UTF-32 (default, mutable)
-- `Text<letter8>` - UTF-8 (I/O boundaries)
-- `Text<letter16>` - UTF-16 (Windows interop)
+- `Text` - UTF-32 (default, immutable)
+- `TextBuffer` - UTF-32 (mutable)
+- `Bytes` - UTF-8 (I/O boundaries, immutable)
+- `BytesBuffer` - UTF-8 (mutable)
 - `letter` - 32-bit Unicode codepoint
-- `letter8`, `letter16` - 8/16-bit characters
-- `ValueText<T, N>` - Immutable fixed-size text (record, hashable) (Only for RazorForge)
+- `letter8` - 8-bit character (UTF-8 code unit)
+- `ValueText<N>` - Immutable fixed-size text (record, hashable) (Only for RazorForge)
+- `ValueBytes<N>` - Immutable fixed-size bytes (Only for RazorForge)
 
-**Text8/Text16 Operations (minimal API):**
+**Note:** UTF-16 (`letter16`) is no longer a first-class citizen. Use conversion methods when needed.
+
+**Bytes Operations (minimal API):**
 
 - `Text()` - Convert to UTF-32
 - `count()` - Byte count

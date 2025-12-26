@@ -1,28 +1,24 @@
 # Text Handling in Suflae
 
-Suflae provides convenient text type aliases that simplify the generic text system from RazorForge. Most Suflae code
-uses these simplified types instead of explicit generic parameters.
+Suflae uses the same simplified text types as RazorForge. For full documentation, see [RazorForge-Text](RazorForge-Text.md).
 
 ## Core Types
 
-| Suflae Type  | RazorForge Equivalent  | Description                            |
-|:-------------|:-----------------------|:---------------------------------------|
-| `letter`     | `letter32`             | 32-bit character (UTF-32 default)      |
-| `byte`       | `letter8`              | 8-bit character (UTF-8 default)        |
-| `Text`       | `Text<letter32>`       | Immutable 32-bit text (UTF-32 default) |
-| `TextBuffer` | `TextBuffer<letter32>` | Mutable 32-bit text buffer             |
-| `Bytes`      | `Text<letter8>`        | Immutable 8-bit text (UTF-8 default)   |
-| `ByteBuffer` | `TextBuffer<letter8>`  | Mutable 8-bit text buffer              |
-
-**Note**: For explicit control over character encodings (8-bit, 16-bit, 32-bit) or other advanced features,
-use [RazorForge-Text](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Text).
+| Suflae Type   | Description                       |
+|:--------------|:----------------------------------|
+| `letter`      | 32-bit character (UTF-32)         |
+| `byte`        | 8-bit character (UTF-8)           |
+| `Text`        | Immutable 32-bit text             |
+| `TextBuffer`  | Mutable 32-bit text buffer        |
+| `Bytes`       | Immutable 8-bit text (UTF-8)      |
+| `BytesBuffer` | Mutable 8-bit text buffer         |
 
 ## Character Types
 
-Suflae provides two simplified character types:
+Suflae provides two character types:
 
-- `letter`—32-bit character (UTF-32 default). This is the default character type in Suflae.
-- `byte`—8-bit character (UTF-8 default). Use for memory-efficient text or binary data.
+- `letter` — 32-bit character (UTF-32). This is the default character type.
+- `byte` — 8-bit character (UTF-8). Use for memory-efficient text or binary data.
 
 **Important**: A `letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single visible
 character (like an emoji with skin tone modifier) may be composed of multiple `letter` values.
@@ -38,16 +34,11 @@ let ascii: byte = b'A'
 let space: byte = b' '
 ```
 
-**Note**: For 16-bit characters or explicit control over encodings,
-use [RazorForge-Text](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Text) with `letter16` or other
-generic types.
-
 ## Text (Immutable)
 
-**Text** is an immutable string type using 32-bit characters (UTF-32 default).
+**Text** is an immutable string type using 32-bit characters (UTF-32).
 
 ```suflae
-# Using Suflae's convenient alias
 let message: Text = "Hello, 世界!"
 
 # Text is immutable - these operations create NEW text values
@@ -61,55 +52,35 @@ a multiline
 text"
 ```
 
-**Use Cases:**
-
-- Immutable strings that won't change
-- String literals and constants
-- Functional-style text processing
-- When you need to share text without mutation concerns
-
 **Characteristics:**
 
-- **32-bit characters**: UTF-32 default encoding
+- **32-bit characters**: UTF-32, O(1) indexing
 - **Immutable**: Cannot be modified after creation
 - **Dynamic capacity**: Size determined at creation
 - **Entity semantics**: Shared references
 
 ## TextBuffer (Mutable)
 
-**TextBuffer** is a mutable text buffer using 32-bit characters (UTF-32 default).
+**TextBuffer** is a mutable text buffer using 32-bit characters (UTF-32).
 
 ```suflae
-# Using Suflae's convenient alias
 let buffer: TextBuffer = TextBuffer()
 
-# All standard mutable operations work
 buffer.append('H')
 buffer.extend("ello, World!")
 buffer[0] = 'h'  # OK: TextBuffer is mutable
-
-# Building text incrementally
-buffer.extend("Hello, ")
-buffer.extend("世界!")
 ```
-
-**Use Cases:**
-
-- Building strings incrementally
-- String manipulation and processing
-- When you need mutable text operations
-- Text parsing and tokenization
 
 **Characteristics:**
 
-- **32-bit characters**: UTF-32 default encoding
+- **32-bit characters**: UTF-32, O(1) indexing
 - **Mutable**: Can be modified
 - **Dynamic capacity**: Grows as needed
 - **Entity semantics**: Shared references
 
 ## Bytes (Immutable 8-bit)
 
-**Bytes** is an immutable 8-bit text type (UTF-8 default), useful for:
+**Bytes** is an immutable 8-bit text type (UTF-8), useful for:
 
 - Working with UTF-8 encoded text
 - Interfacing with web APIs
@@ -119,23 +90,21 @@ buffer.extend("世界!")
 ```suflae
 let utf8: Bytes = b"Hello"
 
-# 8-bit operations
 let first: byte = utf8[0]
 let slice = utf8[0 to 5]
 ```
 
-## ByteBuffer (Mutable 8-bit)
+## BytesBuffer (Mutable 8-bit)
 
-**ByteBuffer** is a mutable 8-bit text buffer (UTF-8 default).
+**BytesBuffer** is a mutable 8-bit text buffer (UTF-8).
 
 ```suflae
-let buffer: ByteBuffer = ByteBuffer()
-buffer.extend("Hello")
+let buffer: BytesBuffer = BytesBuffer()
+buffer.extend(b"Hello")
 buffer.append(b' ')
-buffer.extend("World")
+buffer.extend(b"World")
 
-# Mutable modification
-buffer[0] = b'h'
+buffer[0] = b'h'  # Mutable modification
 ```
 
 ## Text Literals
@@ -181,9 +150,8 @@ let sub = text[1 to 4]  # "ell"
 let result = text + ", World!"
 
 # Iteration
-for letter in text {
+for letter in text:
     process(letter)
-}
 ```
 
 ### TextBuffer Operations (Mutable)
@@ -206,9 +174,8 @@ buffer.insert(5, ',')    # Insert at position
 let len = buffer.count
 
 # Iteration
-for letter in buffer {
+for letter in buffer:
     process(letter)
-}
 ```
 
 ### Conversion Between Types
@@ -216,8 +183,8 @@ for letter in buffer {
 ```suflae
 # Convert between Text and Bytes
 let text: Text = "Hello"
-let bytes = text.to_8bit()      # Bytes (UTF-8)
-let back = bytes.to_32bit()     # Text (UTF-32)
+let bytes = text.to_bytes()      # Bytes (UTF-8)
+let back = bytes.to_text()       # Text (UTF-32)
 
 # Convert between immutable and mutable
 let immutable: Text = "Hello"
@@ -269,14 +236,14 @@ let result: Text = "Hello" + " " + "World"
 # UTF-8 text (memory efficient)
 let bytes: Bytes = b"Hello, 世界!"
 
-# Building with ByteBuffer
-let buffer: ByteBuffer = ByteBuffer()
+# Building with BytesBuffer
+let buffer: BytesBuffer = BytesBuffer()
 buffer.extend(b"Hello")
 buffer.append(b' ')
 buffer.extend(b"World")
 
 # Convert to Text for processing
-let text = bytes.to_32bit()  # Text
+let text = bytes.to_text()  # Text
 ```
 
 ### Writing Files
@@ -347,25 +314,25 @@ let num_str = locale.format_number(1234.56)
 | Iteration         | O(n)            | O(n)            |
 | Web compatibility | Native          | Convert         |
 
-**TextBuffer** and **ByteBuffer** have the same performance characteristics but support O(1) modification operations.
+**TextBuffer** and **BytesBuffer** have the same performance characteristics but support O(1) modification operations.
 
 ## When to Use What
 
-### Use Text (32-bit, UTF-32 default)
+### Use Text (32-bit, UTF-32)
 
 - Default choice for most text operations
 - O(1) character indexing
 - Simple mental model
 - Direct codepoint representation
 
-### Use Bytes (8-bit, UTF-8 default)
+### Use Bytes (8-bit, UTF-8)
 
 - Working with web APIs
 - Memory is critically constrained
 - Interfacing with UTF-8 systems
 - Reading/writing UTF-8 files
 
-### Use TextBuffer or ByteBuffer
+### Use TextBuffer or BytesBuffer
 
 - Building strings incrementally
 - Need mutable text operations
@@ -377,7 +344,7 @@ let num_str = locale.format_number(1234.56)
 Suflae provides two complementary text patterns:
 
 - **Text/Bytes**: Immutable, efficient for sharing
-- **TextBuffer/ByteBuffer**: Mutable, efficient for building
+- **TextBuffer/BytesBuffer**: Mutable, efficient for building
 
 This separation provides:
 
@@ -386,16 +353,22 @@ This separation provides:
 - **Safety**: Immutable text can be safely shared
 - **Simplicity**: No hidden copying or mutation
 
-## Advanced Usage
+## Type Summary
 
-For advanced text handling with explicit type parameters or fixed-size types,
-see [RazorForge-Text](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Text).
+| Type          | Encoding | Mutable | Use Case                    |
+|---------------|----------|---------|------------------------------|
+| `Text`        | UTF-32   | No      | Default text, O(1) indexing  |
+| `TextBuffer`  | UTF-32   | Yes     | Building/modifying text      |
+| `Bytes`       | UTF-8    | No      | I/O, web, memory-efficient   |
+| `BytesBuffer` | UTF-8    | Yes     | Building/modifying UTF-8     |
 
-### When You Need RazorForge Features
+**Character Types:**
 
-Use RazorForge's generic text types when you need:
+| Type     | Size   | Purpose           |
+|----------|--------|-------------------|
+| `letter` | 32-bit | Unicode codepoint |
+| `byte`   | 8-bit  | UTF-8 code unit   |
 
-- Fixed-size text types (`ValueText<T, N>`, `FixedText<T, N>`, `FixedTextBuffer<T, N>`)
-- Explicit control over character encoding
-- 16-bit text (`Text<letter16>`, `TextBuffer<letter16>`)
-- Value semantics with `ValueText<T, N>`
+---
+
+**Note**: Suflae does not have fixed-size text types (`FixedText<N>`, `ValueText<N>`, etc.). For those, use RazorForge.

@@ -497,12 +497,61 @@ routine process(data: Data) -> Result:
 ### Lambdas as Parameters
 
 ```suflae
-routine Iterator<T>.select<T, U>(transform: Routine<(T), U>) -> Iterator<U>:
+routine Iterator<T>.select<T, U>(transform: Routine<T, U>) -> Iterator<U>:
     # implementation
 
 # Usage
 let numbers = [1, 2, 3, 4, 5]
 let doubled = numbers.select(x => x * 2)
+```
+
+---
+
+## The Routine Type
+
+The `Routine` type represents first-class functions (lambdas, function references). The syntax uses generic parameters where
+**the last type parameter is always the return type**, and all preceding parameters are the input types:
+
+| Syntax | Meaning |
+|--------|---------|
+| `Routine<Blank>` | zero params, returns Blank |
+| `Routine<s32>` | zero params, returns s32 |
+| `Routine<s32, Blank>` | one s32 param, returns Blank |
+| `Routine<s32, s32>` | one s32 param, returns s32 |
+| `Routine<s32, s32, s32>` | two s32 params, returns s32 |
+| `Routine<Text, s32, bool>` | Text and s32 params, returns bool |
+
+```suflae
+# A routine that takes two s32 and returns s32
+let add: Routine<s32, s32, s32> = (a, b) => a + b
+
+# A routine that takes no params and returns s32
+let get_value: Routine<s32> = () => 42
+
+# A routine that takes s32 and returns nothing
+let log_number: Routine<s32, Blank> = n => show(n)
+```
+
+### Why No Tuple Syntax?
+
+You might expect `Routine<(s32, s32), s32>` to group parameters, but Suflae intentionally has **no tuple types**.
+
+**Rationale:**
+
+1. **Tuples lack named fields** - `(42, "hello", true)` is unclear; what does each position mean?
+2. **Records are better** - For grouping values, define a record with named fields
+3. **Refactoring safety** - Named fields catch errors when you reorder; tuples silently break
+4. **Self-documentation** - `point.x` is clearer than `point.0`
+
+For "multiple returns", define a named record:
+
+```suflae
+record DivisionResult:
+    quotient: s32
+    remainder: s32
+
+routine divmod(a: s32, b: s32) -> DivisionResult:
+    return DivisionResult(quotient: a // b, remainder: a % b)
 ```
 
 ---
@@ -567,7 +616,7 @@ When a constructor has exactly one argument, it can be called as a method on tha
 
 ```suflae
 # Constructor declaration
-routine s32.__create__!(from_text: Text<letter32>) -> s32:
+routine s32.__create__!(from_text: Text) -> s32:
     # parse text to s32
 
 # Traditional call syntax

@@ -350,7 +350,7 @@ routine get_value(node: Node) -> s32 {
 }
 
 # ✅ ALLOWED - Use callbacks for borrowed access
-routine with_node(node: Node, action: Routine<(Hijacked<Node>), Blank>) {
+routine with_node(node: Node, action: Routine<Hijacked<Node>, Blank>) {
     action(node.hijack())
 }
 ```
@@ -525,10 +525,10 @@ routine process_list() -> List<Node> {
 }
 
 # Reference-counted container - for multiple access
-routine shared_cache() -> Dict<ValueText<letter32, 64>, Shared<Document>> {
+routine shared_cache() -> Dict<ValueText<64>, Shared<Document>> {
     let cache = Dict()
 
-    let key: ValueText<letter32, 64> = "report"
+    let key: ValueText<64> = "report"
     let doc = Document()
 
     cache.insert(key, doc.share())  # Both shared
@@ -564,8 +564,8 @@ Entities maintain validity as a whole – you cannot view/hijack individual fiel
 
 ```razorforge
 entity Person {
-    var first_name: Text<letter32>
-    var last_name: Text<letter32>
+    var first_name: Text
+    var last_name: Text
 }
 
 let p = Person("John", "Doe")

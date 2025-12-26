@@ -103,8 +103,8 @@ Text types support concatenation and repetition operators:
 let greeting = "Hello, " + "World!"  # "Hello, World!"
 let path = "/home/" + username + "/documents"
 
-# Works with Text<Letter> types
-let msg: Text<letter32> = base_msg + suffix
+# Works with Text types
+let msg: Text = base_msg + suffix
 ```
 
 ### Text Repetition

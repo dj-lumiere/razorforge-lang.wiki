@@ -36,7 +36,7 @@ routine debug_type<T>(value: T) {
 
 ## Type Information
 
-### type_name<T>() -> Text<letter32>
+### type_name<T>() -> Text
 
 Returns the compile-time type name as it appears in source code.
 
@@ -45,7 +45,7 @@ let name = type_name<List<s32>>()
 # Returns: "List<s32>"
 ```
 
-### field_names<T>() -> List<Text<letter32>>
+### field_names<T>() -> List<Text>
 
 Returns a list of field names for records and entities.
 
@@ -84,7 +84,7 @@ let align = align_size<s32>()
 
 ## Method Inspection
 
-### has_method<T>(name: Text<letter32>) -> bool
+### has_method<T>(name: Text) -> bool
 
 Checks if a type has a method with the given name at compile time.
 
@@ -105,15 +105,15 @@ Returns the current line number in source code.
 
 Returns the current column position in source code.
 
-### get_file_name() -> Text<letter32>
+### get_file_name() -> Text
 
 Returns the current source file name.
 
-### get_caller_name() -> Text<letter32>
+### get_caller_name() -> Text
 
 Returns the name of the calling function.
 
-### var_name<T>(value: T) -> Text<letter32>
+### var_name<T>(value: T) -> Text
 
 Returns the variable name as it appears in source code.
 
@@ -125,7 +125,7 @@ let var_name = var_name(user_data)
 
 ## Module and Attributes
 
-### get_current_module() -> Text<letter32>
+### get_current_module() -> Text
 
 Returns the current module name.
 

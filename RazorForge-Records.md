@@ -227,13 +227,13 @@ For nested records, use lens dot-notation:
 
 ```razorforge
 record Address {
-    street: ValueText<letter32, 64>,
-    city: ValueText<letter32, 32>,
+    street: ValueText<64>,
+    city: ValueText<32>,
     zip: u32
 }
 
 record Person {
-    name: ValueText<letter32, 32>,
+    name: ValueText<32>,
     age: u32,
     address: Address
 }
@@ -292,7 +292,7 @@ show(p1 == p2)  # Output: false (different content)
 show(p1 is Point)  # Output: true
 
 # Records are perfect as dictionary keys
-let positions: Dict<Point, ValueText<letter32, 64>> = {}
+let positions: Dict<Point, ValueText<64>> = {}
 positions[p1] = ValueText("Player 1")
 positions[Point(5.0, 15.0)] = ValueText("Player 2")
 ```

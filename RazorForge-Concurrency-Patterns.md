@@ -55,7 +55,7 @@ seizing counter as c {
 ```razorforge
 record Task {
     id: s32
-    data: ValueText<letter32, 512>
+    data: ValueText<512>
 }
 
 routine task_worker(receiver: ChannelReceiver<Task>) {
@@ -96,7 +96,7 @@ for handle in handles {
 
 ```razorforge
 entity Cache {
-    var data: Dict<Text<letter32>, Text<letter32>>
+    var data: Dict<Text, Text>
 }
 
 let cache = Cache(data: Dict()).share()  # Default Mutex policy
@@ -121,11 +121,11 @@ entity Logger {
     var file: File
 }
 
-routine Logger.log(message: Text<letter32>) {
+routine Logger.log(message: Text) {
     me.file.write(message)
 }
 
-routine log_worker(logger: Shared<Logger, Mutex>, message: Text<letter32>) {
+routine log_worker(logger: Shared<Logger, Mutex>, message: Text) {
     seizing logger as l {
         l.log(message)
     }
