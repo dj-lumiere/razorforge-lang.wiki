@@ -29,7 +29,7 @@ import Runtime/CompilerService
 
 routine debug_type<T>(value: T) {
     let type_name = type_name<T>()
-    let size = byte_size<T>()
+    let size = data_size<T>()
     show("Type: {type_name}, Size: {size}")
 }
 ```
@@ -64,12 +64,12 @@ let count = field_count<Person>()
 # Returns: 2
 ```
 
-### byte_size<T>() -> MemorySize
+### data_size<T>() -> MemorySize
 
 Returns the memory size of the type in bytes.
 
 ```razorforge
-let size = byte_size<s32>()
+let size = data_size<s32>()
 # Returns: 4B
 ```
 
