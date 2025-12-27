@@ -325,6 +325,61 @@ let mode = get_mode_from_env("PRODUCTION")  # AppMode.PRODUCTION
 let invalid = get_mode_from_env("INVALID")  # AppMode.DEVELOPMENT (default)
 ```
 
+## Limitations
+
+### No Arithmetic Operations
+
+Choice values do **not** support arithmetic operations. You cannot add, subtract, multiply, or perform any math on choice values:
+
+```suflae
+choice HttpStatus:
+    OK: 200
+    NOT_FOUND: 404
+
+let status = HttpStatus.OK
+
+# ❌ These are INVALID:
+# let x = status + 1
+# let y = status * 2
+# let z = OK + NOT_FOUND
+
+# ✅ Valid operations:
+let code = status.to_integer()  # Get the underlying integer value
+let equal = status == OK        # Equality comparison
+let different = status != OK    # Inequality comparison
+```
+
+**Why no arithmetic?**
+
+- Choices are **semantic identifiers**, not numbers
+- Adding `OK + NOT_FOUND` has no meaningful interpretation
+- If you need arithmetic, extract the `.to_integer()` value first
+- This prevents accidental misuse and maintains type safety
+
+### No Custom Operator Overloading
+
+Choices only support the compiler-generated operators (`==`, `!=`, `is`, `isnot`). You **cannot** define custom operator overloads on choice types:
+
+```suflae
+# ❌ INVALID - Cannot overload operators on choices
+routine HttpStatus.__add__(you: Me) -> HttpStatus:
+    ...
+
+routine HttpStatus.__lt__(you: Me) -> bool:
+    ...
+
+# ✅ Valid - Use regular methods instead
+routine HttpStatus.is_error(me: HttpStatus) -> bool:
+    return me.to_integer() >= 400
+```
+
+**Why no operator overloading?**
+
+- Choices are simple enumerated values, not algebraic types
+- The built-in `==`/`!=` operators are sufficient for all comparison needs
+- Custom operators would confuse the purpose of choices
+- Use methods for any additional behavior
+
 ## See Also
 
 - [Suflae Variants](Suflae-Variants.md)—Tagged unions with data payloads (NO methods allowed!)

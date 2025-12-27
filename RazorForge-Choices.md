@@ -401,6 +401,61 @@ if status.is_error() {
 }
 ```
 
+## Limitations
+
+### No Arithmetic Operations
+
+Choice values do **not** support arithmetic operations. You cannot add, subtract, multiply, or perform any math on choice values:
+
+```razorforge
+choice HttpStatus {
+    OK: 200
+    NOT_FOUND: 404
+}
+
+let status = HttpStatus.OK
+
+# ❌ These are INVALID:
+# let x = status + 1
+# let y = status * 2
+# let z = OK + NOT_FOUND
+
+# ✅ Valid operations:
+let code = status.s32()      # Get the underlying integer value
+let equal = status == OK     # Equality comparison
+let different = status != OK # Inequality comparison
+```
+
+**Why no arithmetic?**
+
+- Choices are **semantic identifiers**, not numbers
+- Adding `OK + NOT_FOUND` has no meaningful interpretation
+- If you need arithmetic, extract the `.s32()` value first
+- This prevents accidental misuse and maintains type safety
+
+### No Custom Operator Overloading
+
+Choices only support the compiler-generated operators (`==`, `!=`, `is`, `isnot`). You **cannot** define custom operator overloads on choice types:
+
+```razorforge
+# ❌ INVALID - Cannot overload operators on choices
+routine HttpStatus.__add__(you: Me) -> HttpStatus { ... }
+routine HttpStatus.__lt__(you: Me) -> bool { ... }
+routine HttpStatus.__cmp__(you: Me) -> ComparisonSign { ... }
+
+# ✅ Valid - Use regular methods instead
+routine HttpStatus.is_error(me: HttpStatus) -> bool {
+    return me.s32() >= 400
+}
+```
+
+**Why no operator overloading?**
+
+- Choices are simple enumerated values, not algebraic types
+- The built-in `==`/`!=` operators are sufficient for all comparison needs
+- Custom operators would confuse the purpose of choices
+- Use methods for any additional behavior
+
 ## See Also
 
 - [RazorForge Variants](RazorForge-Variants.md)—Tagged unions with data payloads (NO methods allowed!)
