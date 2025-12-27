@@ -378,7 +378,7 @@ hijacking data as h {
 ### `inspecting` / `seizing` (Multi-threaded)
 
 ```razorforge
-let shared = data.share(policy: MultiReadLock)
+let shared = data.share<MultiReadLock>()
 
 inspecting shared as r {
     # Shared read access (multiple readers allowed)

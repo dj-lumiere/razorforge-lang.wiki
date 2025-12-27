@@ -370,7 +370,7 @@ Single-argument constructors can be called using method-chain syntax:
 
 ```razorforge
 let data = List<s32>()
-let retained = data.retain()  # Convert to Retained<List<s32>>
+let shared = data.share()  # Convert to Shared<List<s32>>
 let text = "42"
 let num = text.s32!()         # Parse to s32 (method-chain style)
 let num2 = s32!("42")         # Traditional style (equivalent)
@@ -1167,7 +1167,7 @@ This matches actual hardware memory mapping and allows:
 
 ### Why Tokens Invalidate Sources?
 
-When creating tokens (`.retain()`, `.share()`), the source is invalidated to:
+When creating tokens (`.share()`, `.share()`), the source is invalidated to:
 
 - **Prevent aliasing bugs** – Can't accidentally use both source and token
 - **Clear ownership** – Explicit transfer of responsibility

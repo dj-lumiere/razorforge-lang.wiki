@@ -64,6 +64,71 @@ danger! {
 
 `Snatched<T>` is the fundamental unsafe pointer type in RazorForge. It bypasses all safety guarantees.
 
+### Snatched<T> is a Record
+
+`Snatched<T>` is defined as a **record** (value type):
+
+```razorforge
+record Snatched<T> {
+    address: uaddr
+}
+```
+
+**Why a record?**
+
+- **Fixed size**: Just wraps a single `uaddr` (one machine word)
+- **Copy semantics**: Multiple pointers to the same memory is normal
+- **No lifecycle**: The pointer itself doesn't own memory
+- **Value type**: Pass by value, like `*T` in C/Rust
+
+### Records Can Contain Snatched<T>
+
+Records can have `Snatched<T>` fields. **Storing a pointer is safe—using it requires `danger!`**:
+
+```razorforge
+record DMADescriptor {
+    source: Snatched<u8>
+    dest: Snatched<u8>
+    length: u32
+}
+
+record LinkedListNode<T> {
+    data: T
+    next: Snatched<LinkedListNode<T>>
+}
+
+# Creating requires danger! (because snatch! does)
+danger! {
+    let desc = DMADescriptor(
+        source: buffer.snatch!(),
+        dest: Snatched<u8>(address: 0x4000_0000_uaddr),
+        length: 256
+    )
+}
+
+# Storing/copying the record is safe (just copying addresses)
+let desc2 = desc  # ✅ OK - copying a record with pointer fields
+
+# Using the pointer requires danger!
+danger! {
+    let byte = desc.source.read()  # ✅ read() requires danger!
+    desc.dest.write(byte)          # ✅ write() requires danger!
+}
+```
+
+**Safety model:**
+
+| Operation | Requires danger! | Reason |
+|-----------|------------------|--------|
+| `snatch!()` | ✅ Yes | Creates pointer, bypasses ownership |
+| `Snatched<T>(address: ...)` | ✅ Yes | Creates pointer from raw address |
+| Storing in record field | ❌ No | Just storing an address (bytes) |
+| Copying record with Snatched | ❌ No | Just copying addresses |
+| `.read()`, `.write()` | ✅ Yes | Dereferences pointer |
+| `.invalidate!()` | ✅ Yes | Frees memory |
+
+This is similar to Rust where structs can contain `*const T`/`*mut T`, but dereferencing requires `unsafe`.
+
 ### Creating Snatched Pointers
 
 ```razorforge
@@ -233,8 +298,8 @@ danger! {
     let raw = node.reveal_as<RawNode>()     # Unsafe cast
 
     # On wrapper types
-    let retained = node.retain()
-    let rc_data = retained.reveal_as<RCBlock>() # View RC internals
+    let shared = node.share()
+    let rc_data = shared.reveal_as<RCBlock>() # View RC internals
 
     # On pointers
     let ptr = node.snatch!()
@@ -306,12 +371,12 @@ danger! {
 danger! {
     # Mix reference groups (normally forbidden)
     let data = Node()
-    let retained = data.retain()     # Group 2: Single-threaded RC
-    let shared = retained.share()    # ERROR in safe code: mixing groups, OK in danger!
+    let shared = data.share()        # Group 2: Single-threaded RC
+    let shared2 = shared.share<Mutex>()     # ERROR in safe code: mixing groups, OK in danger!
 
     # Create multiple RC references from owned (normally forbidden)
-    let r1 = data.retain()
-    let r2 = data.retain()           # ERROR in safe code: data already moved, OK in danger!
+    let r1 = data.share()
+    let r2 = data.share()           # ERROR in safe code: data already moved, OK in danger!
 
     # Access dead references
     let obj = Node()

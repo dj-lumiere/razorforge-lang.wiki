@@ -468,8 +468,8 @@ entity Data {
 let data = Data(value: 42)
 
 # Explicit operations required:
-let retained = data.retain()              # Single-threaded RC
-let shared = data.share(policy: Mutex)    # Multi-threaded Arc + Mutex
+let shared = data.share()                 # Single-threaded RC
+let shared_mt = data.share<Mutex>()       # Multi-threaded Arc + Mutex
 
 # With thread-safe sharing, you need scoped access
 seizing shared as s {

@@ -67,11 +67,11 @@ Since moved entities become deadrefs, there are no lifetime problems:
 ### Explicit Reference Counting When Needed
 
 ```razorforge
-# For reference-counted access, use Retained<T> explicitly
-let list: List<Retained<Node>> = List()
+# For reference-counted access, use Shared<T> explicitly
+let list: List<Shared<Node>> = List()
 let node = Node(42)
-let retained = node.retain()  # node invalidated
-list.push(retained)            # Retained reference added
+let shared = node.share()  # node invalidated
+list.push(shared)          # Shared reference added
 # Can still access through list
 ```
 
@@ -92,8 +92,8 @@ dict.insert(42, node.consume())
 # ❌ FORBIDDEN - Entity as key (reference type with identity)
 let dict: Dict<User, Data> = Dict()  # COMPILER ERROR: Entity cannot be dict key
 
-# ❌ FORBIDDEN - Retained<T> as key
-let dict: Dict<Retained<User>, Data> = Dict()  # COMPILER ERROR
+# ❌ FORBIDDEN - Shared<T> as key
+let dict: Dict<Shared<User>, Data> = Dict()  # COMPILER ERROR
 ```
 
 **Why records only?**
@@ -109,7 +109,7 @@ let dict: Dict<Retained<User>, Data> = Dict()  # COMPILER ERROR
 Dict<s32, List<Node>>  # Dict owns Lists, Lists own Nodes
 
 # Mixed ownership
-Dict<s32, Retained<List<Node>>>  # Dict owns retained lists that own nodes
+Dict<s32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
 ```
 
 ---
@@ -176,17 +176,17 @@ hijacking list as h {
     h.remove(0)
 }
 
-# RW for Retained (direct access)
-let retained = list.retain()
-for item in retained {
+# RW for Shared (direct access)
+let shared = list.share()
+for item in shared {
     item.increment()  # ✅ Can mutate elements
 }
-# retained.push(x)  # ❌ BANNED during iteration - structure is locked
+# shared.push(x)  # ❌ BANNED during iteration - structure is locked
 
-# Migratable operations on Retained allowed outside iteration
-retained.push(x)   # ✅ OK - direct access on Retained<List<T>>
-retained.pop()
-retained.remove(0)
+# Migratable operations on Shared allowed outside iteration
+shared.push(x)   # ✅ OK - direct access on Shared<List<T>>
+shared.pop()
+shared.remove(0)
 
 # RWM - Consuming iteration (yields owned T)
 for item in list.consume() {
@@ -203,16 +203,16 @@ for item in list.consume() {
 | `Hijacked<List<T>>`  | RW (iterating) / RWM (not iterating) | `Hijacked<T>` | ❌ During iteration / ✅ Outside iteration |
 | `List<T>` (.consume) | RWM                                  | `T` (owned)   | ✅ Consuming - empties list               |
 
-**Note:** `Retained<T>` allows direct access (no scoped syntax needed):
+**Note:** `Shared<T>` allows direct access (no scoped syntax needed):
 
 ```razorforge
-let retained = list.retain()
+let shared = list.share()
 
 # Direct field access
-retained.count  # ✅ Direct access to fields
+shared.count  # ✅ Direct access to fields
 
 # Direct iteration
-for item in retained {
+for item in shared {
     show(item)         # ✅ Read access
     item.increment()   # ✅ Mutate elements
 }
@@ -386,18 +386,18 @@ hijacking list as h {
 ### Working with Reference-Counted Elements
 
 ```razorforge
-# Create list of retained elements
-let list: List<Retained<Node>> = List()
+# Create list of shared elements
+let list: List<Shared<Node>> = List()
 let node = Node(42)
-list.push(node.retain())  # node invalidated
+list.push(node.share())  # node invalidated
 
-# Access through retained references
+# Access through shared references
 hijacking list as h {
-    h[0].value = 100  # Direct access through Retained
+    h[0].value = 100  # Direct access through Shared
 }
 
-# Retained elements can be cloned
-let copy = list.view()[0]  # Clones the Retained reference
+# Shared elements can be cloned
+let copy = list.view()[0]  # Clones the Shared reference
 ```
 
 ---

@@ -40,7 +40,7 @@ In RazorForge, captures must be explicit and align with the memory token system:
 
 - A lambda cannot capture raw, owned `entity`. This would violate the ownership model.
 
-- A lambda can only capture `Retained<T>`, `Shared<T, Policy>`, `Tracked<Retained<T>>`, `Tracked<Shared<T, Policy>>`,
+- A lambda can only capture `Shared<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Tracked<T, Policy>`,
   `Snatched<T>`. The token itself dictates how the captured variable can be accessed, preserving RazorForge's memory
   safety guarantees. Note that `Hijacked<T>`, `Viewed<T>`, `Seized<T>`, `Inspected<T>` CANNOT be captured.
 
@@ -250,12 +250,12 @@ viewing users as u {
 **Correct pattern:**
 
 ```razorforge
-routine get_active_users(users: Retained<List<User>>) -> List<User> {
+routine get_active_users(users: Shared<List<User>>) -> List<User> {
     return users.where(is_active).to_list()  # ✅ Materialize before return
 }
 
 # ❌ Incorrect - would try to return lazy iterator
-routine bad(users: Retained<List<User>>) -> Iterator<User> {
+routine bad(users: Shared<List<User>>) -> Iterator<User> {
     return users.where(is_active)  # ❌ CE: Iterator cannot escape
 }
 ```

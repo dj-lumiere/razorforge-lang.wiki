@@ -106,8 +106,8 @@ RazorForge uses explicit, theatrical verbs for memory operations:
 
 - `.view()` - Read-only borrow (R permission)
 - `.hijack()` - Exclusive mutable borrow (RW/RWM permission)
-- `.retain()` - Create a long-lived reference
-- `.share()` - Multi-threaded sharing
+- `.share()` - Create a long-lived reference (single-threaded)
+- `.share<Policy>()` - Multi-threaded sharing with lock policy
 - `.consume()` - Transfer ownership
 
 These make memory operations visible and easy to understand.
@@ -154,7 +154,7 @@ These make memory operations visible and easy to understand.
 
 - Temporary tokens (Viewed, Hijacked) clean up automatically when scope ends
 - Owned containers deallocate when they go out of scope
-- Retained references use reference counting
+- Shared references use reference counting
 - No manual `free()` calls needed
 
 You control *access*, not deallocation.
@@ -282,7 +282,7 @@ Yes! Use "Sport Mode":
 No! RazorForge uses:
 
 - Automatic scope-based cleanup
-- Reference counting for `Retained<T>`
+- Reference counting for `Shared<T>`
 - No GC pauses
 - Predictable performance
 

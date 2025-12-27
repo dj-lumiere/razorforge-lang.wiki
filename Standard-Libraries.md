@@ -806,7 +806,7 @@ routine worker(data: Shared<Data, Mutex>) {
     }
 }
 
-let data = Data().share(policy: Mutex)
+let data = Data().share<Mutex>()
 let thread = spawn_thread(worker, data)
 join_thread(thread)
 

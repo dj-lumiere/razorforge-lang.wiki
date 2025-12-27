@@ -253,7 +253,7 @@ RazorForge's concurrency model is split between core and stdlib:
     - `Mutex` policy → `Arc<Mutex<T>>`
     - `MultiReadLock` policy → `Arc<RwLock<T>>`
     - `RejectEdit` policy → `Arc<T>` (no locks, immutable)
-- **Tracked<Shared<T, Policy>>** - Weak references to Shared (explicit wrapping)
+- **Tracked<T>** - Weak references to Shared (explicit wrapping)
 - **Seized<T>** - Thread-safe exclusive access (from `seizing`)
 - **Inspected<T>** - Thread-safe shared read access (from `inspecting`, MultiReadLock only)
 - **Atomic<T>** - Lock-free operations
@@ -274,7 +274,7 @@ RazorForge's concurrency model is split between core and stdlib:
 ✅ **Scoped safety**—Automatic unlock prevents leaks (via core syntax)  
 ✅ **Concurrent reads**—Multiple threads can read simultaneously with `MultiReadLock` policy  
 ✅ **Type safety**—`inspecting` only compiles with `MultiReadLock` policy  
-✅ **Unified weak refs**—`Tracked` wraps both `Retained` and `Shared` with explicit types  
+✅ **Unified weak refs**—`Tracked<T>` provides weak references for both single and multi-threaded  
 ✅ **Predictable**—No hidden overhead or surprises  
 ✅ **Thread-safety explicit**—Syntax distinguishes single vs multi-threaded (`viewing`/`hijacking` vs `inspecting`/
 `seizing`)  
@@ -285,7 +285,7 @@ RazorForge's concurrency model is split between core and stdlib:
 
 ```razorforge
 # 1. Create thread-safe reference with policy
-let shared = data.share(policy: Mutex)              # Mutex
+let shared = data.share<Mutex>()              # Mutex
 let rwshared = data.share!(policy: MultiReadLock)    # RwLock
 let immutable = config.share!(policy: RejectEdit)    # Unmodifiable
 
@@ -306,8 +306,8 @@ show(immutable.value)  # Direct access, no locks!
 **The philosophy:**
 
 - **Core language:** All memory management (single & multi-threaded) + atomics
-    - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Retained<T>`, `Tracked<Retained<T>>`
-    - Multi-threaded: `Shared<T, Policy>`, `Inspected<T>`, `Seized<T>`, `Tracked<Shared<T, Policy>>`
+    - Single-threaded: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Tracked<T>`
+    - Multi-threaded: `Shared<T, Policy>`, `Inspected<T>`, `Seized<T>`, `Tracked<T, Policy>`
     - Lock-free: `Atomic<T>`
     - Parser syntax: `viewing`, `hijacking` (single-threaded), `inspecting`, `seizing` (multi-threaded)
 - **Standard library:** Communication and synchronization

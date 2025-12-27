@@ -618,7 +618,7 @@ routine SortedContainer<T>.add(item: T):
 
 ### Smart Pointers
 
-- `Retained<T>`—Single-threaded reference counted pointer
+- `Shared<T>`—Single-threaded reference counted pointer
 - `Shared<T, Policy>`—Multi-threaded reference counted pointer
 - `Tracked<T>`—Weak reference
 

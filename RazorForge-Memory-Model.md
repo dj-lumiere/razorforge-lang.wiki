@@ -33,7 +33,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 - `.view()`/`.hijack()` **preserve the source** – entity is usable again when token dies
 - `.consume()` **kills the source** – entity becomes deadref permanently
 
-For multi-threaded concurrency (`Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `Inspected<T>`, `Seized<T>` via
+For multi-threaded concurrency (`Shared<T, Policy>`, `Tracked<T, Policy>`, `Inspected<T>`, `Seized<T>` via
 `inspecting`/`seizing` scoped syntax),
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
@@ -50,7 +50,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 - [No Partial Access](#no-partial-access)
 - [Inline Equivalency](#inline-equivalency)
 - [Core Operations](#core-operations)
-- [Retained/Tracked Handles](#retainedtracked-handles)
+- [Shared/Tracked Handles](#sharedtracked-handles)
 - [Memory Operation Matrix](#memory-operation-matrix)
 - [Common Patterns](#common-patterns)
 - [Design Philosophy and Comparisons](#design-philosophy-and-comparisons)
@@ -210,7 +210,7 @@ list.push(node.consume())  # Explicit ownership transfer
 4. **No return** – Tokens cannot be returned from routines
 5. **Whole object access** – Must access the entire object, not individual fields
 6. **Downgrade allowed** – Can call `.view()` within `hijacking` block
-7. **No promotion** – Cannot convert temporary tokens to `Retained` or `Shared`
+7. **No promotion** – Cannot convert temporary tokens to `Shared`
 8. **Explicit ownership** – Use `.consume()` for ownership transfer (no implicit moves)
 
 ### Example: All Access Patterns
@@ -272,15 +272,15 @@ These are created by `.view()`/`.hijack()` methods on entities and cannot be sto
 
 These are created by token methods and invalidate the source:
 
-- 🟢 **`Retained<T>`** (from `retain`) – Reference counted ownership with direct access (Rc)
-- 🟤 **`Tracked<Retained<T>>`** (from `track`) – Weak observer to Retained (doesn't prevent destruction)
+- 🟢 **`Shared<T>`** (from `share`) – Reference counted ownership with direct access (Rc)
+- 🟤 **`Tracked<T>`** (from `track`) – Weak observer to Shared (doesn't prevent destruction)
 
 **Properties:**
 
 - ✅ Can be stored in fields
 - ✅ Can be returned from functions
-- ✅ Reference counted (for Retained), weak reference (for Tracked)
-- ✅ Direct field access (for Retained)
+- ✅ Reference counted (for Shared), weak reference (for Tracked)
+- ✅ Direct field access (for Shared)
 - ⚠️ Invalidates source
 
 **Note:** `Shared<T>` allows direct field mutation – no scoped access needed:
@@ -619,7 +619,7 @@ why the memory model works the way it does, see [RazorForge Design Philosophy](R
 - **Explicit type separation** - `record`/`resident`/`entity` keywords make semantics clear
 - **Invalidation principle** - Every operation invalidates its source, preventing confusion
 - **Named memory spaces** - `temporary`/`dynamic`/`persistent` instead of generic heap/stack
-- **Theatrical operations** - Every memory operation is visible (`.view()`, `.hijack()`, `.retain()`)
+- **Theatrical operations** - Every memory operation is visible (`.view()`, `.hijack()`, `.share()`)
 
 ## Summary
 
@@ -638,10 +638,10 @@ RazorForge's single-threaded memory model provides:
 ✅ **Direct access for Shared** — No view/hijack needed for `Shared<T>`
 ✅ **Escape hatch** — Raw pointers available when needed
 
-**The Heist Theme**: Memory management as a coordinated heist — view the target, hijack control, retain your share,
-track the loot, or just snatch it raw!
+**The Heist Theme**: Memory management as a coordinated heist — view the target, hijack control, share the loot,
+track it, or just snatch it raw!
 
-**For multi-threaded programming** with `Shared<T, Policy>`, `Tracked<Shared<T, Policy>>`, `inspecting`/`seizing`
+**For multi-threaded programming** with `Shared<T, Policy>`, `Tracked<T, Policy>`, `inspecting`/`seizing`
 syntax,
 see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 

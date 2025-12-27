@@ -49,7 +49,7 @@ let sub = buffer.slice!(4, 16)     # Create sub-slice
 hijacking buffer as h {             # Exclusive scoped access
     # Use h here
 }
-let retained = buffer.retain()     # Single-threaded RC
+let shared = buffer.share()     # Single-threaded RC
 ```
 
 #### Danger Zone Operations

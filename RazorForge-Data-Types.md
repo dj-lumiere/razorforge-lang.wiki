@@ -167,9 +167,9 @@ RazorForge has a **strong, static type system** with the following characteristi
     - IEEE754 decimal floating point: `d32`, `d64`, `d128`
     - System-specific integers: `saddr`, `uaddr`
 - **Text Types**: `Text`
-- **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Retained<T>`, `Shared<T, P>`,
-  `Tracked<T>`,
-  `Snatched<T>` (raw pointer from `.snatch!()` in `danger!`)
+- **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Shared<T, P>`,
+  `Tracked<T>`, `Tracked<T, P>`
+- **Unsafe Pointer**: `Snatched<T>` (record type—raw pointer from `.snatch!()`, operations require `danger!`)
 - **Variants**: `Maybe<T>`, `Result<T>`
 - **Collections**: `List<T>`, `Dict<K, V>`, etc.
 
@@ -218,15 +218,16 @@ when opt {
 
 ## When to Use Which Type?
 
-| Need                                 | Use        | Why                                    |
-|--------------------------------------|------------|----------------------------------------|
-| Small fixed-size values              | `record`   | Stack-allocated, fast, value semantics |
-| Global state with stable address     | `resident` | Only type that can be global           |
-| Dynamic collections or complex state | `entity`   | Heap-allocated, dynamic size           |
-| Simple enumeration without data      | `choice`   | Type-safe states                       |
-| Multiple forms with different data   | `variant`  | Random box, immediate dismantling      |
-| Hardware buffers or FFI              | `resident` | Stable address, fixed size             |
-| Math operations on small data        | `record`   | Fast, predictable memory layout        |
+| Need                                 | Use            | Why                                        |
+|--------------------------------------|----------------|----------------------------------------    |
+| Small fixed-size values              | `record`       | Stack-allocated, fast, value semantics     |
+| Global state with stable address     | `resident`     | Only type that can be global               |
+| Dynamic collections or complex state | `entity`       | Heap-allocated, dynamic size               |
+| Simple enumeration without data      | `choice`       | Type-safe states                           |
+| Multiple forms with different data   | `variant`      | Random box, immediate dismantling          |
+| Hardware buffers or FFI              | `resident`     | Stable address, fixed size                 |
+| Math operations on small data        | `record`       | Fast, predictable memory layout            |
+| Raw pointers / unsafe memory access  | `Snatched<T>`  | Record type, operations require `danger!`  |
 
 ---
 

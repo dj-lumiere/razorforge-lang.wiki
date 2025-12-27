@@ -27,13 +27,13 @@ with configurable locking policies.
 let default_data = data.share()  # Uses Mutex by default
 
 # Explicit Mutex policy
-let mutex_data = data.share(policy: Mutex)
+let mutex_data = data.share<Mutex>()
 
 # MultiReadLock policy (RwLock) - supports concurrent reads
-let rwlock_data = data.share(policy: MultiReadLock)
+let rwlock_data = data.share<MultiReadLock>()
 
 # RejectEdit policy - immutable, no locks
-let immutable_data = data.share(policy: RejectEdit)
+let immutable_data = data.share<RejectEdit>()
 ```
 
 **Policy determines internal implementation:**
@@ -50,14 +50,14 @@ let immutable_data = data.share(policy: RejectEdit)
 
 ```razorforge
 # With Mutex (Mutex)
-let ts = counter.share(policy: Mutex)
+let ts = counter.share<Mutex>()
 seizing ts as c {
     c.value = 100
     c.increment()
 }  # Mutex lock released
 
 # With MultiReadLock (RwLock)
-let tsr = counter.share(policy: MultiReadLock)
+let tsr = counter.share<MultiReadLock>()
 seizing tsr as c {
     c.value = 100
     c.increment()
@@ -81,14 +81,14 @@ seizing tsr as c {
 
 ```razorforge
 # ✅ WORKS - MultiReadLock policy
-let tsr = counter.share(policy: MultiReadLock)
+let tsr = counter.share<MultiReadLock>()
 inspecting tsr as r {
     show(r.value)
     let copy = r.value
 }  # Read lock released
 
 # ❌ ERROR - Mutex policy doesn't support inspecting
-let ts = counter.share(policy: Mutex)
+let ts = counter.share<Mutex>()
 inspecting ts as r { ... }  # COMPILE ERROR
 ```
 
@@ -104,7 +104,7 @@ inspecting ts as r { ... }  # COMPILE ERROR
 **Key benefit:** Multiple threads can hold read locks simultaneously!
 
 ```razorforge
-let shared = data.share(policy: MultiReadLock)
+let shared = data.share<MultiReadLock>()
 
 # Thread 1
 inspecting shared as r1 {
@@ -125,7 +125,7 @@ inspecting shared as r2 {
 
 ```razorforge
 # ✅ WORKS - RejectEdit policy (immutable)
-let config = data.share(policy: RejectEdit)
+let config = data.share<RejectEdit>()
 
 # Option 1: Use viewing (no lock acquired, just Arc deref)
 viewing config as v {
@@ -167,7 +167,7 @@ show(config.value)  # Direct field access, no locks!
 
 **Does NOT work on:**
 
-- `Retained<T>`: Single-threaded only
+- `Shared<T>`: Single-threaded only (no policy = single-threaded)
 
 ---
 
@@ -222,8 +222,8 @@ routine Counter.increment() {
 let counter = Counter(value: 0)
 
 # Choose policy at creation
-let ts_mutex = counter.share(policy: Mutex)      # Arc<Mutex<T>>
-let ts_rwlock = counter.share(policy: MultiReadLock)  # Arc<RwLock<T>>
+let ts_mutex = counter.share<Mutex>()      # Arc<Mutex<T>>
+let ts_rwlock = counter.share<MultiReadLock>()  # Arc<RwLock<T>>
 ```
 
 **Properties:**
@@ -238,7 +238,7 @@ let ts_rwlock = counter.share(policy: MultiReadLock)  # Arc<RwLock<T>>
 ### Multiple Locking Blocks
 
 ```razorforge
-let shared = counter.share(policy: Mutex)
+let shared = counter.share<Mutex>()
 
 seizing shared as c {
     c.increment()
@@ -255,14 +255,14 @@ Each `seizing` block acquires and releases the lock independently.
 
 ```razorforge
 # Mutex - write-heavy workload
-let cache = Cache().share(policy: Mutex)
+let cache = Cache().share<Mutex>()
 seizing cache as c {
     c.update("key", "value")
     c.update("key2", "value2")
 }
 
 # MultiReadLock - read-heavy workload
-let config = Config().share(policy: MultiReadLock)
+let config = Config().share<MultiReadLock>()
 
 # Many concurrent readers
 inspecting config as r {
@@ -305,30 +305,30 @@ seizing shared as c {
 
 ## Weak References: `Tracked<T>`
 
-**Tracked** is a unified weak reference type that wraps strong references - either `Retained<T>` (single-threaded)
+**Tracked** is a unified weak reference type that wraps strong references - either `Shared<T>` (single-threaded)
 or `Shared<T, Policy>` (multi-threaded).
 
-**Unified across threading models with explicit wrapping:**
+**Unified across threading models:**
 
-- Single-threaded: `Retained<T>` (Rc) → `Tracked<Retained<T>>` (Weak)
-- Multi-threaded: `Shared<T, Policy>` (Arc+Lock) → `Tracked<Shared<T, Policy>>` (Weak)
+- Single-threaded: `Shared<T>` (Rc) → `Tracked<T>` (Weak)
+- Multi-threaded: `Shared<T, Policy>` (Arc+Lock) → `Tracked<T, Policy>` (Weak)
 
 ```razorforge
 # Single-threaded
-let retained = node.retain()              # Retained<Node>
-let weak1 = retained.track()              # Tracked<Retained<Node>>
+let shared = node.share()                 # Shared<Node>
+let weak1 = shared.track()                # Tracked<Node>
 
 when weak1.try_recover() {
     is None => show("Node deallocated")
     else strong => {
-        # strong is Retained<Node>
+        # strong is Shared<Node>
         strong.value = 42
     }
 }
 
 # Multi-threaded
-let shared = Counter(value: 0).share(policy: Mutex)  # Shared<Counter, Mutex>
-let weak2 = shared.track()                           # Tracked<Shared<Counter, Mutex>>
+let shared = Counter(value: 0).share<Mutex>()  # Shared<Counter, Mutex>
+let weak2 = shared.track()                     # Tracked<Counter, Mutex>
 
 # Try to recover weak reference
 when weak2.try_recover() {
@@ -351,8 +351,7 @@ when weak2.try_recover() {
 - Observer patterns without memory leaks
 - Works seamlessly across single and multi-threaded code
 
-**Key insight**: `Tracked` wraps the strong reference type (`Retained` or `Shared`), not the inner data.
-This makes recovery semantics crystal clear - you get back the exact strong reference type you tracked.
+**Key insight**: `Tracked<T>` is a weak reference to the inner data. Recovery returns the appropriate `Shared<T>` or `Shared<T, Policy>` depending on whether it was single-threaded or multi-threaded.
 
 ## Downgrading Seized to Inspected
 
@@ -391,7 +390,7 @@ Multi-threaded iteration uses the same R/RW/RWM permission model as single-threa
 see [RazorForge Memory Model - Iteration](RazorForge-Memory-Model.md#iteration-and-iterator-permissions-single-threaded).
 
 ```razorforge
-let shared_list = list.share(policy: MultiReadLock)
+let shared_list = list.share<MultiReadLock>()
 
 # R - Read-only iteration (yields Inspected<T>)
 inspecting shared_list as i {
@@ -429,7 +428,7 @@ RWM permission and can perform migratable operations.
 **Note:** `Shared<List<T>, Policy>` does not directly support iteration. You must use scoped locking first:
 
 ```razorforge
-let shared = list.share(policy: Mutex)
+let shared = list.share<Mutex>()
 # for item in shared { ... }  # ❌ ERROR - would hide lock acquisition!
 
 seizing shared as s {

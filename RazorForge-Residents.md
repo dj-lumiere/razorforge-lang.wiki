@@ -141,7 +141,7 @@ entity Document {
     var tags: List<Text>
 }
 let doc1 = Document(title: "Hello", tags: List())
-# let doc2 = doc1  # ERROR: Must be explicit (.retain(), .share(), hijacking, etc.)
+# let doc2 = doc1  # ERROR: Must be explicit (.share(), hijacking, etc.)
 
 # Resident: Reference semantics, fixed size, persistent space
 resident SystemLogger {
@@ -179,11 +179,11 @@ This is simple and efficient - global residents are "foundational pillars" that 
 
 ### Token Creation is Blocked for Residents
 
-Unlike entities, **residents cannot create reference-counted tokens** (`.retain()`, `.share()`, `.track()`) after
+Unlike entities, **residents cannot create reference-counted tokens** (`.share()`, `.track()`) after
 initialization. This is because:
 
 1. **Residents are foundational pillars** - They're designed to be permanent, stationary objects accessed via scoping
-2. **Token controllers require entities** - `Retained<T>` and `Shared<T, Policy>` are implemented using entity wrappers
+2. **Token controllers require entities** - `Shared<T>` and `Shared<T, Policy>` are implemented using entity wrappers
 3. **Freestanding compatibility** - In environments without dynamic space, entities are disabled
 
 **Blocked operations:**
@@ -195,8 +195,8 @@ global var logger = SystemLogger(log_count: 0)
 
 routine example() {
     # ❌ ALL BLOCKED - Cannot create tokens from residents
-    let retained = logger.retain()           # ERROR: Cannot create Retained from resident
-    let shared = logger.share(policy: Mutex) # ERROR: Cannot create Shared from resident
+    let shared = logger.share()              # ERROR: Cannot create Shared from resident
+    let shared_mt = logger.share<Mutex>()    # ERROR: Cannot create Shared from resident
     let tracked = logger.track()             # ERROR: Tracking requires a token first
 }
 ```
@@ -207,7 +207,7 @@ You CAN wrap a resident in `Shared<T, Policy>` at **global initialization time**
 
 ```razorforge
 # ✅ ALLOWED - Wrapping at initialization (requires dynamic space)
-global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)
+global var mt_logger = SystemLogger(log_count: 0).share<Mutex>()
 # Type: Shared<SystemLogger, Mutex>
 
 # Access using multi-threaded scoped syntax
@@ -262,7 +262,7 @@ global var logger = SystemLogger(log_count: 0)
 # Access: Direct access (no tokens needed)
 
 # Option B: Multi-threaded (wrapped at initialization)
-global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)
+global var mt_logger = SystemLogger(log_count: 0).share<Mutex>()
 # Type: Shared<SystemLogger, Mutex>
 # Access: seizing/inspecting
 ```
@@ -271,7 +271,7 @@ global var mt_logger = SystemLogger(log_count: 0).share(policy: Mutex)
 
 - **Direct access**: Global residents allow direct field access and method calls (single-threaded)
 - **Scoped multi-threaded (`inspecting`/`seizing`)**: Only for `Shared<Resident, Policy>`, requires dynamic space
-- **Token creation (`.retain()`, `.share()`)**: Always blocked after initialization
+- **Token creation (`.share()`)**: Always blocked after initialization
 - **Initialization wrapping (`.share()`)**: Allowed at global initialization if dynamic space exists
 
 **[Full access rules documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Access-Rules)
@@ -328,7 +328,7 @@ system allows it to be embedded in other contexts where it follows the container
 * Can only contain `record`s, primitives, or other `resident`s (no `entity` fields)
 * Only reference type that can be `global`, living in the **`persistent`** memory space
 * **Direct access** for global residents - no `.view()`/`.hijack()` needed (single-threaded)
-* **Token creation is blocked** – Cannot call `.retain()`, `.share()`, or `.track()` after initialization
+* **Token creation is blocked** – Cannot call `.share()` or `.track()` after initialization
 * **Multi-threaded access** – Can wrap in `Shared<T, Policy>` at global initialization (requires dynamic space)
 * **Memory location is context-dependent**:
     * Global `resident` → `persistent` space (intended primary use case)

@@ -93,7 +93,7 @@ Variants exist for one thing: **unpacking multi-shaped data on the spot**.
 
 Need to store data? Use an entity or record.
 Need to pass data between functions? Return it, then unpack.
-Need to share data? Use handles (Retained<T>, Shared<T>).
+Need to share data? Use handles (`Shared<T>`, `Shared<T, Policy>`).
 
 Variants aren't containers. They're **unpacking tools**.
 
@@ -114,7 +114,7 @@ Each case can hold any **storable type**:
 - **Records** (value types)
 - **Residents** (fixed-size reference types)
 - **Entities** (owned dynamic reference types)
-- **Handles** (`Retained<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Snatched<T>`)
+- **Handles** (`Shared<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Tracked<T, P>`, `Snatched<T>`)
 - **None** (no data)
 
 **Restrictions:**
@@ -129,7 +129,7 @@ variant Message {
     IMAGE: ImageData                       # Resident - OK
     LOCATION: Point                        # Record - OK
     SHARED_BUFFER: Shared<Buffer>          # Handle (RC) - OK
-    THREAD_SAFE: Shared<Data, Mutex>       # Handle (Arc) - OK
+    THREAD_SAFE: Shared<Data, Mutex>       # Handle (ARC) - OK
     WEAK_REF: Tracked<Node>                # Handle (Single thread Weak) - OK
     THREAD_WEAK_REF: Tracked<Node, Mutex>  # Handle (Multi thread Weak) - OK
     EMPTY                                  # No data - OK
@@ -289,7 +289,7 @@ record Large {
 variant Data {
     SMALL: Small           # 1 byte
     LARGE: Large           # 1024 bytes
-    SHARED: Retained<Large>  # Pointer size (8 bytes on 64-bit)
+    SHARED: Shared<Large>  # Pointer size (8 bytes on 64-bit)
 }
 
 let data = Data.LARGE(Large(data: ...))
@@ -370,7 +370,7 @@ variant GameState {
 entity GameState {
     var current_mode: GameMode  # choice type
     var score: s32
-    var world: Retained<GameWorld>
+    var world: Shared<GameWorld>
 }
 
 choice GameMode {
@@ -380,7 +380,7 @@ choice GameMode {
     GAME_OVER
 }
 
-routine update_game(state: Retained<GameState>) {
+routine update_game(state: Shared<GameState>) {
     when s.current_mode {
         is MENU => {
             s.current_mode = PLAYING
@@ -406,13 +406,13 @@ routine update_game(state: Retained<GameState>) {
 * Records (value types)
 * Residents (fixed-size ref types)
 * Entities (owned ref types)
-* Handles (Retained<T>, Shared<T, Policy>, Tracked<T>, Snatched<T>)
+* Handles (`Shared<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Tracked<T, Policy>`, `Snatched<T>`)
 * None (no data)
 
 **What can't go inside:**
 
 * Other variants (no nesting)
-* Tokens (Hijacked<T>, Viewed<T>, Seized<T>, Inspected<T>)
+* Tokens (`Hijacked<T>`, `Viewed<T>`, `Seized<T>`, `Inspected<T>`)
 
 **Pattern matching:**
 

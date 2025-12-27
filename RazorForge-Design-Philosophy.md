@@ -67,14 +67,14 @@ Containers are just another form of ownership:
 
 - Moving into container invalidates source (deadref)
 - No lifetime issues because the original is dead
-- Must explicitly use `Retained<T>` for reference-counted access
+- Must explicitly use `Shared<T>` for reference-counted access
 
 ### Theatrical Memory Management
 
 Every operation is dramatic and visible:
 
-- **steal!** — Taking back what's yours
-- **retain** — Keeping your reference
+- **consume!** — Taking back what's yours
+- **share** — Keeping your reference
 - **track** — Following from a distance
 
 ### Clear Mental Model
@@ -155,7 +155,7 @@ entity Node {
     var value: s32
 }
 let node = Node(value: 42)
-let retained = node.retain()  # Explicit token creation
+let shared = node.share()  # Explicit token creation
 ```
 
 **Result:** Type keyword determines semantics. No ambiguity.
@@ -182,13 +182,13 @@ let moved = vec;  // Copies Vec handle (ptr, len, cap), invalidates 'vec'
 
 ```razorforge
 let node = Node(value: 42)
-let retained = node.retain()  # Copies handle into Retained<T> wrapper, invalidates node
+let shared = node.share()  # Copies handle into Shared<T> wrapper, invalidates node
 # node is now deadref
 ```
 
 **What happens:**
 
-1. Entity handle (pointer to dynamic space) is **copied** into `Retained<T>` RC wrapper
+1. Entity handle (pointer to dynamic space) is **copied** into `Shared<T>` RC wrapper
 2. Source `node` link is **invalidated** (becomes deadref)
 3. Entity data doesn't move, stays at same location in dynamic space
 
@@ -268,11 +268,11 @@ let node2 = Node { value: 2, next: Some(Box::new(node1)) };
 ```razorforge
 entity Node {
     var value: s32,
-    var next: Retained<Node>?  # Retained wrapper for reference counting}
+    var next: Shared<Node>?  # Shared wrapper for reference counting}
 
 let node1 = Node(value: 1, next: None)
-let node2 = Node(value: 2, next: node1.retain())
-# node1 invalidated, node2 has retained reference
+let node2 = Node(value: 2, next: node1.share())
+# node1 invalidated, node2 has shared reference
 ```
 
 ### Memory Spaces: A Key Distinction
@@ -303,7 +303,7 @@ This explicit space model makes allocation behavior predictable.
 | **Container Semantics**  | Handle transfer + invalidation       | Move by default                 | Copy/Move varies      | Copy/Reference        |
 | **Mutable Borrow**       | `.hijack()` → `Hijacked<T>`          | `&mut T`                        | `T&` or `T*`          | `inout`               |
 | **Immutable Borrow**     | `.view()` → `Viewed<T>`              | `&T`                            | `const T&`            | `let` binding         |
-| **Reference Counting**   | `.retain()` → `Retained<T>`          | `Rc<RefCell<T>>`                | `shared_ptr`          | `class` (ARC)         |
+| **Reference Counting**   | `.share()` → `Shared<T>`             | `Rc<RefCell<T>>`                | `shared_ptr`          | `class` (ARC)         |
 | **Weak References**      | `.track()` → `Tracked<T>`            | `Weak<T>`                       | `weak_ptr`            | `weak`                |
 | **Lifetime Annotations** | ❌ Not needed!                        | ✅ Required                      | ❌ None                | ❌ None                |
 | **Memory Safety**        | Compile-time + runtime               | Compile-time                    | Manual                | Runtime (ARC)         |
@@ -343,7 +343,7 @@ counter.increment()
 RazorForge uses **explicit locking** with visible lock scopes:
 
 ```razorforge
-let counter = Counter(value: 0).share(policy: Mutex)
+let counter = Counter(value: 0).share<Mutex>()
 
 seizing counter as c {
     c.increment()
@@ -409,7 +409,7 @@ for i in 0 to 1000 {
 **RazorForge:**
 
 ```razorforge
-let counter = Counter(value: 0).share(policy: Mutex)
+let counter = Counter(value: 0).share<Mutex>()
 
 # Batch all increments in one lock acquisition
 seizing counter as c {
@@ -431,7 +431,7 @@ RazorForge's design philosophy centers on **clarity and explicitness**:
 ✅ **Accurate terminology** - "Invalidation" instead of misleading "move"
 ✅ **No lifetime annotations** - Forbid reference returns, eliminate lifetime complexity
 ✅ **Named memory spaces** - Predictable allocation behavior
-✅ **Theatrical operations** - Every memory operation is visible (`.view()`, `.hijack()`, `.retain()`)
+✅ **Theatrical operations** - Every memory operation is visible (`.view()`, `.hijack()`, `.share()`)
 ✅ **The invalidation principle** - Source invalidation prevents confusion
 ✅ **No const correctness problem** - Automatic mutation and structural inference
 ✅ **Simple mental model** - Links, tokens, and ownership are easy to understand
@@ -442,5 +442,5 @@ modifications), but memory operations should always be visible in the code. By s
 accurate terminology, RazorForge makes memory management easier to reason about without sacrificing safety or
 performance.
 
-**The Heist Theme:** Memory management as a coordinated heist — view the target, hijack control, retain your share,
-track the loot, or just snatch it raw!
+**The Heist Theme:** Memory management as a coordinated heist — view the target, hijack control, share the loot,
+track it, or just snatch it raw!

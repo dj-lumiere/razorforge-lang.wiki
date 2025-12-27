@@ -80,9 +80,10 @@ record Point {
     - Bool type
     - Other `record`s
     - Fixed-size value types like `ValueText<Letter, Size>`
+    - `Snatched<T>` pointers (for FFI/hardware—operations require `danger!`)
 * **Cannot** contain:
     - Entity types (`Text`, `Integer`, etc.)
-    - Handles (`Retained<T>`, `Shared<T>`, `Tracked<T>`, `Snatched<T>`)
+    - Handles (`Shared<T>`, `Tracked<T>`, `Shared<T, P>`, `Tracked<T, P>`)
     - Tokens (`Viewed<T>`, `Hijacked<T>`, `Inspected<T>`, `Seized<T>`)
     - Any reference types
 
@@ -330,6 +331,52 @@ routine start() {
     show(v1.memory_size())  # Output: 12 (three f32s = 12 bytes)
 }
 ```
+
+## Records with Snatched<T> Fields
+
+Records can contain `Snatched<T>` pointers for low-level programming, FFI, and hardware access. **Storing pointers is
+safe—using them requires `danger!`**:
+
+```razorforge
+# FFI structure for DMA controller
+record DMADescriptor {
+    source: Snatched<u8>
+    dest: Snatched<u8>
+    length: u32
+    flags: u32
+}
+
+# Linked list node for custom allocator
+record AllocBlock {
+    size: uaddr
+    next: Snatched<AllocBlock>
+}
+
+# Creating records with pointers requires danger! (for snatch!)
+danger! {
+    let desc = DMADescriptor(
+        source: buffer.snatch!(),
+        dest: Snatched<u8>(address: 0x4000_0000_uaddr),
+        length: 1024,
+        flags: 0
+    )
+}
+
+# Copying the record is safe (just copying address values)
+let desc2 = desc  # ✅ OK
+
+# Using the pointers requires danger!
+danger! {
+    let byte = desc.source.read()
+    desc.dest.write(byte)
+}
+```
+
+**Safety model:** `Snatched<T>` is itself a record (just wraps `uaddr`), so it can be stored in other records. The
+pointer is just an address—harmless until you dereference it. See [danger! Blocks](RazorForge-Danger-Blocks.md) for
+details.
+
+---
 
 ## Memory Layout
 

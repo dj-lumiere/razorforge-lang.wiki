@@ -25,7 +25,7 @@ These access controls prevent data races and ensure memory safety for:
 
 - **`entity`** — Dynamic runtime objects (inline or scoped access)
 - **`resident`** — Permanent global objects (direct access)
-- **`Retained<T>`** — Single-threaded shared ownership (direct access allowed)
+- **`Shared<T>`** — Single-threaded shared ownership (direct access allowed)
 - **`Shared<T, Policy>`** — Multi-threaded shared ownership (scoped syntax required)
 
 ---
@@ -248,7 +248,7 @@ other readers).
 
 ---
 
-## Rule 7: Cannot Promote to `Retained` or `Shared`
+## Rule 7: Cannot Promote to `Shared`
 
 **`Viewed<T>` and `Hijacked<T>` handles cannot be promoted to long-lived references.**
 
@@ -260,12 +260,11 @@ They are temporary and cannot escape their scope.
 global var stored_handle: SomeType = ???
 
 hijacking logger as h {
-    stored_handle = h.retain()  # ERROR: Cannot promote temporary token
-    stored_handle = h.share()   # ERROR: Cannot promote temporary token
+    stored_handle = h.share()  # ERROR: Cannot promote temporary token
 }
 
 viewing config as v {
-    stored_handle = v.retain()  # ERROR: Cannot promote temporary token
+    stored_handle = v.share()  # ERROR: Cannot promote temporary token
 }
 ```
 
@@ -444,7 +443,7 @@ routine validate_document(d: Viewed<Document>) {
 5. **Copyable read-only access** — `Viewed<T>` CAN be passed multiple times
 6. **Whole object access** — Must view/hijack an entire object, not fields
 7. **Downgrade allowed** — Can `.view()` from `Hijacked<T>`, but cannot upgrade from `Viewed<T>`
-8. **No promotion** — Cannot convert temporary tokens to `Retained`/`Shared`
+8. **No promotion** — Cannot convert temporary tokens to `Shared`
 9. **No double hijack** — Exclusive access handles cannot be re-hijacked
 10. **Explicit ownership** — Use `.consume()` for ownership transfer (no implicit moves)
 11. **No scope escape** — Scoped tokens cannot escape their block
@@ -453,7 +452,7 @@ routine validate_document(d: Viewed<Document>) {
 
 - Direct entity → `Viewed<T>` / `Hijacked<T>` (inline or scoped, cannot escape)
 - Global resident → Direct access (no tokens needed)
-- `Retained<T>` → Direct access allowed (no view/hijack needed)
+- `Shared<T>` → Direct access allowed (no view/hijack needed)
 - `Shared<T, Policy>` → `Inspected<T>` / `Seized<T>` (scoped syntax with `inspecting`/`seizing`)
 
 These rules ensure **memory safety** without lifetime annotations while providing flexible access patterns.

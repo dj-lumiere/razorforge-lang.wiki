@@ -219,7 +219,6 @@ when shared.try_seize() {
         let stored = seized       # ❌ ERROR: Cannot move scope-bound token
         return seized             # ❌ ERROR: Cannot return scope-bound token
 
-        # seized.retain()         # ❌ ERROR: Cannot convert to Retained
         # seized.share()          # ❌ ERROR: Cannot convert to Shared
     }  # seized dropped here, lock released automatically
 }
