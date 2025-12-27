@@ -22,7 +22,6 @@
 - [Data Types](Suflae-Data-Types)
 - [Records](Suflae-Records)
 - [Entities](Suflae-Entities)
-- [Eternal](Suflae-Eternal)
 - [Choices](Suflae-Choices)
 - [Variants](Suflae-Variants)
 - [Routines](Suflae-Routines)
@@ -130,7 +129,6 @@ _Concurrency (start here ↓)_
 ## Comparisons & References
 
 - [Keyword Comparison](Keyword-Comparison)
-- [Resident vs Eternal](Resident-vs-Eternal)
 
 ## Development
 
