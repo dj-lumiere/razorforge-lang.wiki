@@ -80,11 +80,11 @@ record Point {
     - Bool type
     - Other `record`s
     - Fixed-size value types like `ValueText<Letter, Size>`
+    - Handles (`Shared<T>`, `Tracked<T>`, `Shared<T, P>`, `Tracked<T, P>`) - records with compiler magic
     - `Snatched<T>` pointers (for FFI/hardware—operations require `danger!`)
 * **Cannot** contain:
     - Entity types (`Text`, `Integer`, etc.)
-    - Handles (`Shared<T>`, `Tracked<T>`, `Shared<T, P>`, `Tracked<T, P>`)
-    - Tokens (`Viewed<T>`, `Hijacked<T>`, `Inspected<T>`, `Seized<T>`)
+    - Tokens (`Viewed<T>`, `Hijacked<T>`, `Inspected<T>`, `Seized<T>`) - scope-bound, compiler rejects
     - Any reference types
 
 ## Compiler-Generated Methods (Overridable)
@@ -332,7 +332,39 @@ routine start() {
 }
 ```
 
-## Records with Snatched<T> Fields
+## Records with Memory Wrappers
+
+All memory wrappers (`Shared<T>`, `Tracked<T>`, `Snatched<T>`, etc.) are themselves records with compiler magic. Records
+can contain **handles** but not **tokens**.
+
+### Handles in Records
+
+Handles are storable - records can contain them:
+
+```razorforge
+record CacheEntry<T> {
+    data: Shared<T>           # ✅ OK - handle is storable
+    weak_ref: Tracked<T>      # ✅ OK - weak handle is storable
+    last_access: u64
+}
+
+record ThreadSafeWrapper<T> {
+    inner: Shared<T, Mutex>   # ✅ OK - multi-threaded handle
+}
+```
+
+### Tokens Cannot Be Stored
+
+Tokens are scope-bound - the compiler rejects storing them:
+
+```razorforge
+record BadRecord<T> {
+    view: Viewed<T>           # ❌ COMPILE ERROR - token not storable
+    hijack: Hijacked<T>       # ❌ COMPILE ERROR - token not storable
+}
+```
+
+### Snatched<T> in Records
 
 Records can contain `Snatched<T>` pointers for low-level programming, FFI, and hardware access. **Storing pointers is
 safe—using them requires `danger!`**:
