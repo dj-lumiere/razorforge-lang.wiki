@@ -1,4 +1,4 @@
-# DateTime and Duration
+# DateTime and Duration in RazorForge
 
 ## Duration Type
 
@@ -8,7 +8,7 @@ Duration represents time spans with literal support:
 
 ```razorforge
 let nano = 100ns      # Nanoseconds
-let micro = 50us      # Microseconds  
+let micro = 50us      # Microseconds
 let milli = 200ms     # Milliseconds
 let second = 30s      # Seconds
 let minute = 5m       # Minutes
@@ -82,19 +82,46 @@ let timeout = 5s
 let deadline = DateTime.now() + timeout
 ```
 
-## Suflae Usage
+## Practical Examples
 
-Suflae has the same DateTime and Duration support:
+### Retry with Backoff
 
-```suflae
-routine schedule_task():
-    let now = DateTime.now()
-    let delay = 30s
-    let run_at = now + delay
-    
-    unless run_at > now:
-        show("Invalid schedule time")
-        return
-    
-    show(f"Task scheduled for {run_at}")
+```razorforge
+routine retry_with_backoff!(operation: Routine<Result<T>>, max_attempts: S32) -> T {
+    var delay = 100ms
+
+    for attempt in 1 to max_attempts {
+        when operation() {
+            else value => return value
+            is Crashable e if attempt < max_attempts => {
+                alert(f"Attempt {attempt} failed, retrying in {delay}...")
+                sleep(delay)
+                delay = delay * 2  # Exponential backoff
+            }
+            is Crashable e => throw e
+        }
+    }
+}
 ```
+
+### Rate Limiting
+
+```razorforge
+entity RateLimiter {
+    var last_request: DateTime
+    var min_interval: Duration
+}
+
+routine RateLimiter.wait_if_needed() {
+    let elapsed = DateTime.now() - me.last_request
+    if elapsed < me.min_interval {
+        sleep(me.min_interval - elapsed)
+    }
+    me.last_request = DateTime.now()
+}
+```
+
+## See Also
+
+- [RazorForge Core](RazorForge-Core.md) - Core types including Duration
+- [Suflae DateTime Duration](Suflae-DateTime-Duration.md) - Suflae version

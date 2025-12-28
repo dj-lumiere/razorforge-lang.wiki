@@ -1,9 +1,9 @@
-# Attributes
+# Attributes in RazorForge
 
 ## Overview
 
-Attributes in RazorForge and Suflae provide metadata and modify behavior of declarations. They are prefixed with `@` and
-can be applied to routines, types, fields, and other declarations.
+Attributes in RazorForge provide metadata and modify behavior of declarations. They are prefixed with `@` and can be
+applied to routines, types, fields, and other declarations.
 
 ---
 
@@ -32,7 +32,9 @@ Multiple modifiers in a single attribute using `@[...]`:
 
 ```razorforge
 @[readonly, crash_only]
-routine foo!()
+routine foo!() -> S32 {
+    return 42
+}
 ```
 
 ---
@@ -41,7 +43,7 @@ routine foo!()
 
 ### `@crash_only`
 
-Prevents the compiler from generating safe variants (`try_`, `check_`, `find_`) for crashable routines:
+Prevents the compiler from generating safe variants (`try_`, `check_`, `find_`) for failable routines:
 
 ```razorforge
 # Without @crash_only, compiler generates:
@@ -155,7 +157,7 @@ entity User {
 routine inspect_user(user: User) {
     let type_name = Reflection.get_type_name(user)
     let fields = Reflection.get_serializable_fields(user)
-    show("Type: {type_name}, Fields: {fields.count()}")
+    show(f"Type: {type_name}, Fields: {fields.count()}")
 }
 ```
 
@@ -166,8 +168,8 @@ entity Person {  # No @reflectable
     name: Text
 }
 
-let p = Person("Alice")
-# reflection.get_type_name(p)  # Throws ReflectionNotSupportedError
+let p = Person(name: "Alice")
+# Reflection.get_type_name(p)  # Throws ReflectionNotSupportedError
 ```
 
 **Cost:**
@@ -182,8 +184,6 @@ let p = Person("Alice")
 - ORM and database mapping
 - Generic debugging tools
 - Plugin systems that inspect types at runtime
-
-**Suflae difference:** In Suflae, all types inherit from `SuflaeObject` and are automatically reflectable.
 
 #### Implicit `@crash_only` Behavior
 
@@ -203,7 +203,7 @@ routine unreachable_code!(value: S32) -> S32 {
     when value {
         0 => return 0
         1 => return 1
-        _ => breach!("unexpected value")
+        else => breach!("unexpected value")
     }
 }
 
@@ -267,7 +267,7 @@ routine record_metric(name: Text, value: F64) {
 
 ### `@intrinsic.*`
 
-Low-level compiler intrinsics for direct LLVM operations:
+Low-level compiler intrinsics for direct LLVM operations (requires `danger!` block):
 
 ```razorforge
 danger! {
@@ -320,7 +320,7 @@ danger! {
 
 ### `@native.*`
 
-Native library function calls:
+Native library function calls (requires `danger!` block):
 
 ```razorforge
 danger! {
@@ -361,25 +361,6 @@ routine open_file!(file_dir: Text) -> S32 {
 
 ---
 
-## Suflae Syntax
-
-Attributes work the same in Suflae with Python-style syntax:
-
-```suflae
-@crash_only
-routine internal_op!(value: S32) -> S32:
-    if value < 0:
-        throw ValueError("negative")
-    return value
-
-@config(target_os: "linux")
-routine linux_specific():
-    # Linux-only code
-    pass
-```
-
----
-
 ## Summary
 
 | Attribute      | Purpose                               | Applies To        |
@@ -401,3 +382,4 @@ routine linux_specific():
 - [RazorForge Routines](RazorForge-Routines.md) - `@crash_only` attribute usage
 - [RazorForge Danger Blocks](RazorForge-Danger-Blocks.md) - Intrinsic usage
 - [RazorForge Control Flow](RazorForge-Control-Flow.md) - `@config` examples
+- [Suflae Attributes](Suflae-Attributes.md) - Suflae version

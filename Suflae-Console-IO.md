@@ -1,4 +1,4 @@
-# Console I/O Operations
+# Console I/O in Suflae
 
 Console I/O operations use three distinct routines for the three standard streams:
 
@@ -12,9 +12,9 @@ This separation provides clear distinction between user input, program output, a
 
 ### Text Input (default)
 
-All text input functions return `Text` (UTF-32) by default:
+All text input functions return `Text` by default:
 
-```razorforge
+```suflae
 let line = get_line()           # Read line as Text
 let word = get_word()           # Read whitespace-delimited word as Text
 let all = get_all()             # Read all remaining input as Text
@@ -24,34 +24,23 @@ let lines = get_lines()         # Read all lines as List<Text>
 let words = get_words()         # Read all words as List<Text>
 ```
 
-### Bytes Input (opt-in)
-
-For raw binary input, use the explicit bytes variants:
-
-```razorforge
-let raw = get_raw()             # Read all remaining input as Bytes
-let chunk = get_bytes(1024)     # Read up to 1024 bytes as Bytes
-```
-
 ### Input Validation
 
-```razorforge
+```suflae
 # Read with validation
-let age = loop {
+let age = loop:
     show("Enter age: ")
-    when get_line().check_s32() {
+    when get_line().check_Integer():
         is Crashable => show("Please enter a valid number", end: "\n")
         value if value < 0 or value > 150 => show("Age must be 0-150", end: "\n")
         else value => break value
-    }
-}
 ```
 
 ## Standard Output (stdout)
 
 ### Output Signature
 
-```razorforge
+```suflae
 # Single value - static dispatch (optimized)
 routine show(value: Representable, sep: Text = " ", end: Text = "\n")
 
@@ -68,8 +57,8 @@ Multiple-argument calls use dynamic dispatch.
 
 ### Basic Output
 
-```razorforge
-routine start() {
+```suflae
+routine start():
     # With newline (default)
     show("Hello, world!")                    # "Hello, world!\n"
 
@@ -85,26 +74,13 @@ routine start() {
     let name = "Alice"
     let age = 30
     show(f"User: {name}, Age: {age}")        # "User: Alice, Age: 30\n"
-}
-```
-
-### Accepts Text or Bytes
-
-Output functions accept both `Text` and `Bytes`:
-
-```razorforge
-let text: Text = "Hello"
-let bytes: Bytes = b"World"
-
-show(text)   # Works - Text displayed
-show(bytes)  # Works - Bytes displayed (UTF-8 decoded)
 ```
 
 ## Standard Error (stderr)
 
 ### Alert Signature
 
-```razorforge
+```suflae
 # Single value - static dispatch
 routine alert(value: Representable, sep: Text = " ", end: Text = "\n")
 
@@ -116,68 +92,45 @@ Same signature pattern as `show()`, but writes to stderr.
 
 ### Debug and Error Output
 
-```razorforge
-routine start() {
+```suflae
+routine start():
     # Debug information
     alert("Starting application...")
 
     # Error with custom ending
     alert("Error:", error_message, sep: " ", end: "!\n")
-}
 
 # Conditional debug output
-if mode == DEBUG {
+if mode == DEBUG:
     alert("Debug mode active")
     alert("Memory usage:", get_memory_usage())
-}
-```
-
-## Suflae Usage
-
-Suflae uses the same API:
-
-```suflae
-routine start():
-    # Input (returns Text)
-    show("What's your name? ", end: "")
-    let name = get_line()
-
-    # Output with parameters
-    show(f"Hello, {name}!")                  # Default newline
-    show("a", "b", "c", sep: ", ")           # Custom separator
-
-    # Debug
-    alert("User interaction completed")
 ```
 
 ## Interactive Applications
 
 ### Menu Systems
 
-```razorforge
-routine show_menu() -> S32 {
+```suflae
+routine show_menu() -> Integer:
     show("Choose an option:")
     show("1. Create file")
     show("2. Read file")
     show("3. Delete file")
     show("0. Exit")
 
-    loop {
+    loop:
         show("Enter choice (0-3): ", end: "")
-        when get_line().check_s32() {
+        when get_line().check_Integer():
             is Crashable => show("Invalid choice, please try again")
             n if 0 <= n <= 3 => return n
-            _ => show("Invalid choice, please try again")
-        }
-    }
-}
+            else => show("Invalid choice, please try again")
 ```
 
 ### Progress Indicators
 
-```razorforge
+```suflae
 # Simple progress bar
-routine show_progress(current: S32, total: S32) {
+routine show_progress(current: Integer, total: Integer):
     let percent = (current * 100) // total
     let bar_length = 50
     let filled = (current * bar_length) // total
@@ -185,39 +138,32 @@ routine show_progress(current: S32, total: S32) {
     let bar = "=" * filled + " " * (bar_length - filled)
     show(f"\r[{bar}] {percent}%", end: "")
 
-    if current == total {
+    if current == total:
         show("")  # Newline when complete
-    }
-}
 
 # Usage
-for i in 0 to 100 {
+for i in 0 to 100:
     process_item(i)
     show_progress(i + 1, 100)
-}
 ```
 
 ## Error Handling
 
 ### Graceful Input Handling
 
-```razorforge
-routine get!<T>(prompt: Text, parser: Routine<Text, Result<T>>) -> T {
-    loop {
+```suflae
+routine get!<T>(prompt: Text, parser: Routine<Text, Result<T>>) -> T:
+    loop:
         show(prompt, end: "")
         let text = get_line()
-        when parser(text) {
-            is Crashable c => {
+        when parser(text):
+            is Crashable c:
                 alert("Parse error:", c)
                 show("Invalid input, please try again")
-            }
             else value => return value
-        }
-    }
-}
 
 # Usage
-let age = try_get("Enter age: ", s => s.check_s32())
+let age = try_get("Enter age: ", s => s.check_Integer())
 ```
 
 ## Stream Redirection
@@ -240,7 +186,7 @@ Console I/O respects standard Unix stream redirection:
 
 ## API Summary
 
-### Input Functions (Text by default)
+### Input Functions
 
 | Function         | Returns      | Description                    |
 |------------------|--------------|--------------------------------|
@@ -250,13 +196,6 @@ Console I/O respects standard Unix stream redirection:
 | `get_letters(n)` | `Text`       | Read exactly n codepoints      |
 | `get_lines()`    | `List<Text>` | Read all lines                 |
 | `get_words()`    | `List<Text>` | Read all words                 |
-
-### Input Functions (Bytes opt-in)
-
-| Function       | Returns | Description                           |
-|----------------|---------|---------------------------------------|
-| `get_raw()`    | `Bytes` | Read all remaining input as raw bytes |
-| `get_bytes(n)` | `Bytes` | Read up to n bytes                    |
 
 ### Output Functions
 
@@ -292,3 +231,8 @@ Console I/O respects standard Unix stream redirection:
 | `alert()`              | Fast        | Unbuffered    | Immediate output     |
 
 For high-performance applications, batch show output and minimize alert output in release builds.
+
+## See Also
+
+- [Suflae Text](Suflae-Text.md) - Text types and processing
+- [RazorForge Console I/O](RazorForge-Console-IO.md) - RazorForge version

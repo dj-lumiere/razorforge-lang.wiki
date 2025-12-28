@@ -1,8 +1,8 @@
-# Generics and Type Requirements
+# Generics and Type Requirements in RazorForge
 
 ## Type Parameters
 
-Both Suflae and RazorForge support generic types with type parameters:
+RazorForge supports generic types with type parameters:
 
 ```razorforge
 record Container<T> {
@@ -12,14 +12,6 @@ record Container<T> {
 routine Container<T>.process(item: T) -> T {
     return item
 }
-```
-
-```suflae
-entity Container<T>:
-    var value: T
-
-routine Container<T>.process(item: T) -> T:
-    return item
 ```
 
 ---
@@ -68,49 +60,10 @@ record Processor<T> requires T: Container {
     items: T
 }
 
-# ❌ BAD - Using colon instead of 'is' keyword
-record ValueBox<T> requires T is record {
-    value: T
-}
-
 # ❌ BAD - Colon syntax is not supported
 record Container<T: Comparable> {
     item: T
 }
-```
-
-```suflae
-# ✅ GOOD - requires clause on separate line, not indented
-entity Processor<T>
-requires T follows Container:
-    var items: List<T>
-# ✅ GOOD - Simple single constraint can be inline with body
-record Simple<T> requires T follows Integral:
-    var value: T
-
-# ❌ BAD - requires clause inline without body (must have body or use separate line)
-record Simple<T> requires T follows Integral
-
-# ❌ BAD - Indented (looks like a block)
-entity Processor<T>
-    requires T follows Container:
-    var items: List<T>
-
-# ❌ BAD - Multiple constraints on one line (too long, unreadable)
-entity Widget<T> requires T follows Drawable, Clickable, Serializable:
-    var component: T
-
-# ❌ BAD - Using colon instead of 'follows' keyword
-entity Processor<T> requires T: Container:
-    var items: T
-
-# ❌ BAD - Using colon instead of 'is' keyword
-record ValueBox<T> requires T is record:
-    var value: T
-
-# ❌ BAD - Colon syntax is not supported
-entity Container<T: Comparable>:
-    var item: T
 ```
 
 **Why no indentation?**
@@ -146,20 +99,6 @@ entity Hero follows Brave, Strong {
 }
 ```
 
-```suflae
-# ✅ GOOD - Long protocol list broken across lines
-entity SuperHero
-follows Flyable,
-        Invisible,
-        Strong,
-        LaserShooting:
-    pass
-
-# Also valid - all on one line if not too long
-entity Hero follows Brave, Strong:
-    name: Text
-```
-
 **When to use this:**
 
 - When the `follows` list would exceed reasonable line length (>80-100 characters)
@@ -189,17 +128,6 @@ entity IndexedSet<T>
 requires T follows Hashable, Comparable, Serializable {
     var items: Dict<S32, T>
 }
-```
-
-```suflae
-routine List<T>.sort()
-requires T follows Comparable:
-    # Can use Comparable methods on T
-
-# Multiple protocols
-entity IndexedSet<T>
-requires T follows Hashable, Comparable, Serializable:
-    items: Dict<S32, T>
 ```
 
 ### Type Kind Constraints (`is`)
@@ -275,40 +203,6 @@ let matrix = FixedGrid<F64, 3, 3>()         # ✅ OK: 3x3 matrix
 let cache = FixedDict<Text, S32, 64>()       # ✅ OK: Text follows Hashable, 64 is UAddr
 ```
 
-```suflae
-# Value type constraint - T must be a record (stack-allocated)
-record ValueContainer<T>
-requires T is record:
-    var value: T
-
-# Reference type constraint - T must be an entity (heap-allocated)
-entity RefManager<T>
-requires T is entity:
-    var items: List<T>
-
-# Resident type constraint - T must be a resident (permanent fixed-size reference)
-resident Cache<T>
-requires T is resident:
-    var data: T
-
-# Inline syntax also supported
-record Wrapper<T is record>:
-    var inner: T
-
-# Const generic with type constraint - N must be UAddr
-resident FixedList<T, N>
-requires N is UAddr:
-    private count: UAddr
-    # Compiler allocates N slots of T inline
-
-# Mixing type parameters and const generics
-resident FixedDict<K, V, N>
-requires K follows Hashable
-requires N is UAddr:
-    private count: UAddr
-    # N slots of (K, V, U8, UAddr) stored inline
-```
-
 **When to use type kind constraints:**
 
 - **`is record`**: When you need stack allocation, copy semantics, or want to ensure no heap allocations
@@ -357,51 +251,17 @@ let csv_parser = CSVParser<','>()
 let tsv_parser = CSVParser<'\t'>()
 
 # Choice const generic (configuration)
-choice LogLevel:
+choice LogLevel {
     DEBUG
     INFO
     WARNING
     ERROR
+}
 
 record Logger<Level>
 requires Level is LogLevel {
     # Logging behavior determined at compile time
 }
-let debug_logger = Logger<LogLevel.DEBUG>()
-let prod_logger = Logger<LogLevel.ERROR>()
-```
-
-```suflae
-# Integer const generic (most common)
-resident FixedBuffer<T, N>
-requires N is UAddr:
-    # N slots allocated at compile time
-let buf = FixedBuffer<U8, 1024>()
-
-# Boolean const generic (compile-time flag)
-record OptionalValidation<T, Validate>
-requires Validate is Bool:
-    value: T
-let strict = OptionalValidation<Text, true>()
-let relaxed = OptionalValidation<Text, false>()
-
-# Letter const generic (delimiter/separator)
-record CSVParser<Delim>
-requires Delim is Letter:
-    # Parses using compile-time delimiter
-let csv_parser = CSVParser<','>()
-let tsv_parser = CSVParser<'\t'>()
-
-# Choice const generic (configuration)
-choice LogLevel:
-    DEBUG
-    INFO
-    WARNING
-    ERROR
-
-record Logger<Level>
-requires Level is LogLevel:
-    # Logging behavior determined at compile time
 let debug_logger = Logger<LogLevel.DEBUG>()
 let prod_logger = Logger<LogLevel.ERROR>()
 ```
@@ -445,35 +305,6 @@ requires Cols is UAddr {
 }
 ```
 
-```suflae
-entity Processor<T, U>
-requires T follows Container
-requires U follows Serializable:
-    var input: T
-    var output: U
-
-# Mixing different constraint types
-record DataPair<K, V>
-requires K is record
-requires V is entity:
-    var key: K
-    var value: V
-
-# Mixing type parameters and const generics
-resident FixedCache<K, V, Size>
-requires K follows Hashable
-requires V is entity
-requires Size is UAddr:
-    entries: FixedDict<K, V, Size>
-
-# Multiple const generics
-resident Matrix<T, Rows, Cols>
-requires T follows Numeric
-requires Rows is UAddr
-requires Cols is UAddr:
-    # Rows × Cols matrix stored inline
-```
-
 ### Combined Constraints
 
 Multiple constraint types can be combined for the same type parameter:
@@ -493,21 +324,6 @@ requires T follows Clickable
 requires T follows Serializable {
     component: T
 }
-```
-
-```suflae
-# Type kind + protocol constraints
-record SortableValueList<T>
-requires T is record
-requires T follows Comparable:
-    var items: List<T>
-
-# Multiple protocol constraints
-entity InteractiveWidget<T>
-requires T follows Drawable
-requires T follows Clickable
-requires T follows Serializable:
-    var component: T
 ```
 
 **Best practices:**
@@ -545,16 +361,6 @@ routine Processor<T>.process(container: T) -> T.Element {
 }
 ```
 
-```suflae
-entity Processor<T>
-requires T follows Container:
-    pass
-
-# T.Element is an associated type defined by the Container protocol
-routine Processor<T>.process(container: T) -> T.Element:
-    return container.first()
-```
-
 ## Generic Methods
 
 Methods can have their own type parameters:
@@ -577,7 +383,7 @@ requires T follows Serializable {
 
 ## Type Inference
 
-The compiler infers types requires possible:
+The compiler infers types when possible:
 
 ```razorforge
 let list = List<S32>()  # Explicit
@@ -588,19 +394,6 @@ routine identity<T>(x: T) -> T {
 }
 
 let result = identity(5)  # T inferred as S32
-```
-
-## Suflae Specifics
-
-In Suflae, the syntax is similar but follows Suflae conventions:
-
-```suflae
-entity SortedContainer<T>
-requires T follows Comparable:
-    var items: List<T>    
-routine SortedContainer<T>.add(item: T):
-    items.push(item)
-    items.sort()  # Can use because T follows Comparable
 ```
 
 ## Common Generic Types
@@ -630,7 +423,7 @@ routine SortedContainer<T>.add(item: T):
 entity Stack<T> {
     var items: List<T>
 }
-    
+
 routine Stack<T>.push(item: T) {
     items.push(item)
 }
@@ -665,15 +458,8 @@ let numbers = List<F64>([1.5, 2.5, 3.5])
 let total = sum(numbers)  # 7.5
 ```
 
-```suflae
-routine sum<T>(values: List<T>) -> T
-requires T follows Numeric:
-    var total = T.zero()  # Numeric provides zero()
-    for value in values:
-        total += value  # Numeric provides += operator
-    return total
+## See Also
 
-# Usage
-let numbers = List<Decimal>([1.5, 2.5, 3.5])
-let total = sum(numbers)  # 7.5
-```
+- [RazorForge Protocols](RazorForge-Protocols.md) - Protocol definitions
+- [RazorForge Core](RazorForge-Core.md) - Core types
+- [Suflae Generics](Suflae-Generics.md) - Suflae version

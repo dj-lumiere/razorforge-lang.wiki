@@ -1,4 +1,4 @@
-# File I/O Operations
+# File I/O in RazorForge
 
 File I/O operations are separate from text manipulation to provide clear distinction between file system operations and
 text handling.
@@ -125,30 +125,6 @@ when check_open("uncertain.txt", mode: READ) {
 }
 ```
 
-## Suflae Usage
-
-Suflae uses the same API:
-
-```suflae
-# Read file (returns Text)
-using open("data.txt", mode: READ) as file:
-    let content = file.read_all()
-    let lines = file.read_lines()
-
-# Read binary (returns Bytes)
-using open("image.png", mode: READ) as file:
-    let raw = file.read_raw()
-
-# Write file
-using open("output.txt", mode: WRITE) as file:
-    file.write("Hello from Suflae!")
-    file.write("a", "b", "c", sep: ", ")
-
-# Append to file
-using open("log.txt", mode: APPEND) as file:
-    file.write("Log entry")
-```
-
 ## File System Operations
 
 Beyond file I/O, additional file system operations:
@@ -224,3 +200,9 @@ fs.remove!("unwanted.txt")
 
 For large files, prefer streaming operations (`read_lines()`, `read_line()`) over loading everything into memory at
 once.
+
+## See Also
+
+- [RazorForge Text](RazorForge-Text.md) - Text types and processing
+- [RazorForge Console I/O](RazorForge-Console-IO.md) - Console I/O operations
+- [Suflae File I/O](Suflae-File-IO.md) - Suflae version

@@ -1,38 +1,14 @@
-# Itertools
+# Itertools in RazorForge
 
 ## Overview
 
-RazorForge/Suflae provides LINQ-style iteration operations for collections. All operations work with lambdas that can
-capture copyable or sharable objects from their environment, and chain fluently.
+RazorForge provides LINQ-style iteration operations for collections. All operations work with lambdas that can capture
+sharable objects from their environment, and chain fluently.
 
 ### Lambda Capture Rules
 
 A key feature of `Itertools` is the ability for lambdas (anonymous routines) to "capture" variables from their
-surrounding scope. This allows for concise and readable code. The safety of these captures is guaranteed by the core
-memory model of each language.
-
-Example:
-
-```
-let threshold = 100
-let numbers = [50, 120, 80, 200]
-
-# This lambda captures the 'threshold' variable.
-let large_numbers = numbers.where(n => n > threshold)
-```
-
-#### Capture Semantics in Suflae
-
-In Suflae, the capture behavior is automatic and safe:
-
-- Capturing a `record`: The `record` is copied by value into the lambda. The lambda works with an independent copy,
-  ensuring no side effects.
-
-- Capturing an `entity`: The reference to the `entity` is shared (via reference counting). The lambda holds a reference
-  to the original object.
-
-- Capturing a `shared entity`: The thread-safe reference is shared (via atomic reference counting), allowing the lambda
-  to be used safely across concurrent tasks.
+surrounding scope. The safety of these captures is guaranteed by RazorForge's memory token system.
 
 #### Capture Semantics in RazorForge
 
@@ -40,12 +16,13 @@ In RazorForge, captures must be explicit and align with the memory token system:
 
 - A lambda cannot capture raw, owned `entity`. This would violate the ownership model.
 
-- A lambda can only capture `Shared<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Tracked<T, Policy>`,
-  `Snatched<T>`. The token itself dictates how the captured variable can be accessed, preserving RazorForge's memory
-  safety guarantees. Note that `Hijacked<T>`, `Viewed<T>`, `Seized<T>`, `Inspected<T>` CANNOT be captured.
+- A lambda can only capture `Shared<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Tracked<T, Policy>`, `Snatched<T>`. The
+  token itself dictates how the captured variable can be accessed, preserving RazorForge's memory safety guarantees.
 
-```
-let data = MyData().share() # Create a shared token
+- **Cannot capture**: `Hijacked<T>`, `Viewed<T>`, `Seized<T>`, `Inspected<T>` - these are scope-bound access tokens.
+
+```razorforge
+let data = MyData().share()  # Create a shared token
 
 # The lambda captures the 'Shared<MyData>' token, not the raw object.
 let results = my_list.select(item => item.process_with(data))
@@ -63,7 +40,7 @@ model.
 list.where(x => x > 0)              # Keep elements matching predicate
 list.where_not(x => x.invalid)      # Keep elements NOT matching predicate
 
-# Transform elements  
+# Transform elements
 list.select(x => x * 2)             # Project/transform each element
 list.select_many(x => x.children)   # Flatten nested collections
 
@@ -328,7 +305,7 @@ routine analyze_data(data: Referred<List<DataPoint>>) -> Stats {
 1. **Lazy by default** — Operations don't execute until needed
 2. **Use `force()` carefully** — Forces full evaluation
 3. **Prefer single pass** — Chain operations to avoid multiple iterations
-4. **Watch for materialization** — `to_list()` trigger execution
+4. **Watch for materialization** — `to_list()` triggers execution
 5. **Consider memory** — Some operations like `group_by` may hold the entire result in memory
 
 ## Comparison with Other Languages
@@ -342,3 +319,9 @@ routine analyze_data(data: Referred<List<DataPoint>>) -> Stats {
 | Reduce    | `accumulate`  | `Aggregate`   | `reduce`/`functools`  | `fold`        | `reduce`   |
 | Sum/Count | `sum`/`count` | `Sum`/`Count` | `sum`/`len`           | `sum`/`count` | N/A        |
 | Lazy eval | ✅ Default     | ✅ Default     | ❌ Must use generators | ✅ Default     | ❌ Not lazy |
+
+## See Also
+
+- [RazorForge Memory Model](RazorForge-Memory-Model.md) - Memory tokens and access patterns
+- [RazorForge Core](RazorForge-Core.md) - Core collection types
+- [Suflae Itertools](Suflae-Itertools.md) - Suflae version

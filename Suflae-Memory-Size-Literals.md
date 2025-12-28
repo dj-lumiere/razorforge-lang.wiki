@@ -1,9 +1,9 @@
-# Memory Size Literals
+# Memory Size Literals in Suflae
 
 ## Overview
 
-Both RazorForge and Suflae support memory size literals for expressing sizes in a human-readable way. These literals
-cover both binary (base-2) and decimal (base-10) Byte units.
+Suflae supports memory size literals for expressing sizes in a human-readable way. These literals cover both binary (
+base-2) and decimal (base-10) Byte units.
 
 ## Supported Units
 
@@ -21,7 +21,7 @@ cover both binary (base-2) and decimal (base-10) Byte units.
 
 For larger sizes (terabytes, petabytes), use the `MemorySize` type constructors:
 
-```razorforge
+```suflae
 let large = MemorySize.terabytes(4)      # 4 TB
 let huge = MemorySize.tebibytes(2)       # 2 TiB
 let massive = MemorySize.petabytes(1)    # 1 PB
@@ -29,17 +29,10 @@ let massive = MemorySize.petabytes(1)    # 1 PB
 
 ## Basic Usage
 
-```razorforge
-let size = 100b        # 100 bytes
-let buffer = 256b      # 256 bytes
-let cache = 64kib      # 64 kibibytes (65,536 bytes)
-let heap = 100mib      # 100 mebibytes
-```
-
 ```suflae
 let size = 100b        # 100 bytes
 let buffer = 256b      # 256 bytes
-let cache = 64kib      # 64 kibibytes
+let cache = 64kib      # 64 kibibytes (65,536 bytes)
 let heap = 100mib      # 100 mebibytes
 ```
 
@@ -47,14 +40,10 @@ let heap = 100mib      # 100 mebibytes
 
 ### Memory Allocation
 
-```razorforge
-using get_heap(8kib) as buffer {          # 8,192 bytes
+```suflae
+using get_heap(8kib) as buffer:          # 8,192 bytes
     # Use buffer
-}  # Automatically freed
-
-using get_stack(256b) as temp {           # 256 bytes on stack
-    # Use temp
-}
+# Automatically freed
 
 let large_buffer = get_heap(100mib)       # 104,857,600 bytes
 let network_buffer = get_heap(64kb)       # 64,000 bytes (decimal)
@@ -62,7 +51,7 @@ let network_buffer = get_heap(64kb)       # 64,000 bytes (decimal)
 
 ### Size Calculations
 
-```razorforge
+```suflae
 # Calculate total memory needed
 let per_element = 32b
 let num_elements = 1000
@@ -74,25 +63,23 @@ let num_lines = 1024
 let cache_size = cache_line * num_lines   # 64 KiB
 ```
 
-### Conditional Allocation
+### Size-Based Decisions
 
-```razorforge
-routine allocate_appropriate(size: MemorySize) -> Snatched<U8> {
-    if size < 1kib {
-        return get_stack(size)             # Small: use stack
-    } else if size < 1mib {
-        return get_heap(size)              # Medium: use heap
-    } else {
-        return get_large_pages(size)       # Large: use huge pages
-    }
-}
+```suflae
+routine process_data(data: List<Integer>, size: MemorySize):
+    if size < 1kib:
+        process_small(data)
+    elif size < 1mib:
+        process_medium(data)
+    else:
+        process_large(data)
 ```
 
 ## Type System
 
 Memory size literals create a `MemorySize` type that can be used in calculations:
 
-```razorforge
+```suflae
 let a: MemorySize = 100mb
 let b: MemorySize = 50mb
 let total = a + b                         # 150mb
@@ -102,7 +89,7 @@ let pages = 1gib / 4kib                   # 262,144 pages
 
 ## Common Conversions
 
-```razorforge
+```suflae
 # Convert between units
 let kb_size = 1024b.kb_size()                   # 1.024 kb (decimal)
 let kib_size = 1024b.kib_size()                 # 1 kib (binary)
@@ -118,7 +105,7 @@ let mib_in_bytes = 1mib.byte_size()             # 1,048,576
 
 ### Example of the Difference
 
-```razorforge
+```suflae
 let ram_size = 8gib           # 8,589,934,592 bytes (8 × 1024³)
 let disk_size = 8gb           # 8,000,000,000 bytes (8 × 1000³)
 let difference = ram_size - disk_size  # 589,934,592 bytes (~590 MB)
@@ -137,7 +124,7 @@ let difference = ram_size - disk_size  # 589,934,592 bytes (~590 MB)
     - Network-related calculations
 
 3. **Always use the appropriate unit**:
-   ```razorforge
+   ```suflae
    # Good
    let cache = 64kib          # Clear it's binary
    let buffer = 4mib          # Common buffer size
@@ -148,18 +135,6 @@ let difference = ram_size - disk_size  # 589,934,592 bytes (~590 MB)
 
 4. **Be consistent within a module**:
    Don't mix binary and decimal units unless necessary for the domain.
-
-## Platform Considerations
-
-```razorforge
-# Get platform-specific sizes
-let page_size = Runtime/CompilerService.page_size()      # Usually 4kib
-let cache_line = Runtime/CompilerService.cache_line()    # Usually 64b
-let word_size = Runtime/CompilerService.word_size()      # 4b or 8b
-
-# Align allocations
-let aligned_size = (size + page_size - 1) / page_size * page_size
-```
 
 ## Removed Units
 
@@ -172,3 +147,9 @@ The following units are **not supported** as literals. Use constructors when nee
 
 **Rationale**: Bit-based units are rarely used in code (more common in network specs), and terabyte/petabyte sizes are
 uncommon enough to warrant explicit constructors.
+
+## See Also
+
+- [Suflae Core](Suflae-Core.md) - Core types
+- [Suflae Numeric Types](Suflae-Numeric-Types.md) - Numeric types
+- [RazorForge Memory Size Literals](RazorForge-Memory-Size-Literals.md) - RazorForge version

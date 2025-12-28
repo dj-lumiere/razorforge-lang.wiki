@@ -16,21 +16,44 @@
 - [Code Style](Suflae-Code-Style)
 - [Control Flow](Suflae-Control-Flow)
 - [Error Handling](Suflae-Error-Handling)
+- [Pattern Matching](Suflae-Pattern-Matching)
 
 **Type System**
 
 - [Data Types](Suflae-Data-Types)
+- [Numeric Types](Suflae-Numeric-Types)
 - [Records](Suflae-Records)
 - [Entities](Suflae-Entities)
 - [Choices](Suflae-Choices)
 - [Variants](Suflae-Variants)
+- [Generics](Suflae-Generics)
 - [Routines](Suflae-Routines)
 - [Protocols](Suflae-Protocols)
+
+**Operators**
+
+- [Operators](Suflae-Operators)
+- [Numeric Operators](Suflae-Numeric-Operators)
+- [Comparison Operators](Suflae-Comparison-Operators)
+- [Operator Overloading](Suflae-Operator-Overloading)
 
 **Data Structures**
 
 - [Collections](Suflae-Collections)
 - [Text](Suflae-Text)
+- [Range Records](Suflae-Range-Records)
+- [DateTime & Duration](Suflae-DateTime-Duration)
+- [Itertools](Suflae-Itertools)
+
+**Modules & I/O**
+
+- [Modules and Imports](Suflae-Modules-and-Imports)
+- [Access Modifiers](Suflae-Access-Modifiers)
+- [Attributes](Suflae-Attributes)
+- [Console IO](Suflae-Console-IO)
+- [File IO](Suflae-File-IO)
+- [Memory Size Literals](Suflae-Memory-Size-Literals)
+- [Runtime](Suflae-Runtime)
 
 **Memory & Concurrency**
 
@@ -45,24 +68,48 @@
 - [Code Style](RazorForge-Code-Style)
 - [Control Flow](RazorForge-Control-Flow)
 - [Error Handling](RazorForge-Error-Handling)
+- [Pattern Matching](RazorForge-Pattern-Matching)
 
 **Type System**
 
 - [Data Types](RazorForge-Data-Types)
+- [Numeric Types](RazorForge-Numeric-Types)
 - [Records](RazorForge-Records)
 - [Entities](RazorForge-Entities)
 - [Residents](RazorForge-Residents)
 - [Choices](RazorForge-Choices)
 - [Variants](RazorForge-Variants)
+- [Generics](RazorForge-Generics)
 - [Routines](RazorForge-Routines)
 - [Protocols](RazorForge-Protocols)
+
+**Operators**
+
+- [Operators](RazorForge-Operators)
+- [Numeric Operators](RazorForge-Numeric-Operators)
+- [Comparison Operators](RazorForge-Comparison-Operators)
+- [Operator Overloading](RazorForge-Operator-Overloading)
 
 **Data Structures**
 
 - [Collections](RazorForge-Collections)
 - [Text](RazorForge-Text)
+- [Range Records](RazorForge-Range-Records)
+- [DateTime & Duration](RazorForge-DateTime-Duration)
+- [Itertools](RazorForge-Itertools)
 
-**Memory System** ⭐  
+**Modules & I/O**
+
+- [Modules and Imports](RazorForge-Modules-and-Imports)
+- [Access Modifiers](RazorForge-Access-Modifiers)
+- [Attributes](RazorForge-Attributes)
+- [Console IO](RazorForge-Console-IO)
+- [File IO](RazorForge-File-IO)
+- [Memory Size Literals](RazorForge-Memory-Size-Literals)
+- [Runtime](RazorForge-Runtime)
+
+**Memory System**
+
 _Core Concepts (read in order)_
 
 - [Memory Model](RazorForge-Memory-Model)
@@ -75,7 +122,7 @@ _Containers_
 - [Containers & Iterators](RazorForge-Containers-And-Iterators)
 - [Memory Access Rules](RazorForge-Memory-Access-Rules)
 
-_Concurrency (start here ↓)_
+_Concurrency_
 
 - [Concurrency Model](RazorForge-Concurrency-Model)
 - [Lock Policies](RazorForge-Lock-Policies)
@@ -91,49 +138,14 @@ _Concurrency (start here ↓)_
 - [C Subsystem](RazorForge-C-Subsystem)
 - [Reality Bender](RazorForge-Reality-Bender)
 
-## Language Features
-
-### Common Features
-
-- [Generics](Generics)
-- [Pattern Matching](Pattern-Matching)
-- [Modules and Imports](Modules-and-Imports)
-- [Access Modifiers](Access-Modifiers)
-- [Attributes](Attributes)
-
-### Operators
-
-- [Operators](Operators)
-- [Numeric Operators](Numeric-Operators)
-- [Comparison Operators](Comparison-Operators)
-- [Operator Overloading (RF)](RazorForge-Operator-Overloading)
-- [Operator Overloading (SF)](Suflae-Operator-Overloading)
-
-### Data Types
-
-- [Numeric Types](Numeric-Types)
-- [Range Records](Range-Records)
-- [DateTime & Duration](DateTime-Duration)
-
-### Literals
-
-- [Memory Size Literals](Memory-Size-Literals)
-
-## Standard Libraries
-
-- [Standard Libraries](Standard-Libraries)
-- [Console IO](Console-IO)
-- [File IO](File-IO)
-- [Itertools](Itertools)
-
-## Comparisons & References
+## References
 
 - [Keyword Comparison](Keyword-Comparison)
+- [Standard Libraries](Standard-Libraries)
 
 ## Development
 
 - [Build System](Build-System)
-- [Runtime](Runtime)
 - [IDE Support](IDE-Support)
 
 ## Implementation Details
