@@ -131,7 +131,7 @@ routine process(data: Data?) {
 let result = check_parse("42")
 
 when result {
-    is Crashable err => show(f"Error: {err.crash_message()}")
+    is Crashable err => show(f"Error: {err.message()}")
     else value => show(f"Parsed: {value}")  # value is the success type
 }
 ```
@@ -142,7 +142,7 @@ when result {
 when check_open_file(path) {
     is FileNotFoundError e => show(f"Not found: {e.path}")
     is PermissionError e => show(f"Access denied: {e.path}")
-    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    is Crashable e => show(f"Unknown error: {e.message()}")
     else file => file.read()
 }
 ```
@@ -153,7 +153,7 @@ when check_open_file(path) {
 when check_http_request(url) {
     is NetworkError e if e.code == 404 => show("Not found")
     is NetworkError e if e.code == 500 => show("Server error")
-    is Crashable e => show(f"Error: {e.crash_message()}")
+    is Crashable e => show(f"Error: {e.message()}")
     else response => process(response)
 }
 ```
@@ -187,7 +187,7 @@ routine get_user!(id: u64) -> User {
 
 # Three-way pattern matching:
 when find_get_user(42) {
-    is Crashable e => show(f"Error: {e.crash_message()}")  # Database error
+    is Crashable e => show(f"Error: {e.message()}")  # Database error
     is None => show("User not found")                       # absent was hit
     else user => show(f"Found: {user.name}")               # Success
 }
@@ -459,7 +459,7 @@ when number {
 when data {
     is NetworkError e if e.code == 404 => show("Not found")
     is NetworkError e if e.code >= 500 => show("Server error")
-    is Crashable e => show(f"Error: {e.crash_message()}")
+    is Crashable e => show(f"Error: {e.message()}")
     else value => process(value)
 }
 ```
@@ -558,7 +558,7 @@ when value:
 ```suflae
 when find_user(42):
     is DatabaseError e => show(f"DB Error: {e.message}")
-    is Crashable e => show(f"Error: {e.crash_message()}")
+    is Crashable e => show(f"Error: {e.message()}")
     is None => show("User not found")
     else user => show(f"Found: {user.name}")
 ```

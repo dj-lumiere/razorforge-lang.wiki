@@ -144,9 +144,9 @@ when status {
 
 # Variant destructuring
 when message {
-    is Message.Text(content) => process(content)
-    is Message.Number(n) => compute(n)
-    is Message.Quit => exit()
+    is Message.TEXT content => process(content)
+    is Message.NUMBER n => compute(n)
+    is Message.QUIT => exit()
 }
 ```
 

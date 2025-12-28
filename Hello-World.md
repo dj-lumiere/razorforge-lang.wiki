@@ -87,7 +87,7 @@ razorforge build hello.rf -o my_program
 ```suflae
 routine start():
     show("What's your name?")  # @prelude - no import needed
-    let name = input_line()  # @prelude - no import needed
+    let name = get_line!()  # @prelude - no import needed
 
     unless name:
         show("No name provided!")
@@ -103,9 +103,9 @@ routine start() {
     show("What's your name?")  # @prelude - no import needed
 
     # Unhappy path first
-    when check_input_line() {
-        is Error e => show(f"Error reading input: {e}")
-        name => show(f"Hello, {name}! Welcome to RazorForge!")
+    when check_get_line() {
+        is Crashable e => show(f"Error reading input: {e}")
+        else name => show(f"Hello, {name}! Welcome to RazorForge!")
     }
 }
 ```

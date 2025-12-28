@@ -126,7 +126,7 @@ routine start() {
 }
 
 # Conditional debug output
-when DEBUG {
+if mode == DEBUG {
     alert("Debug mode active")
     alert("Memory usage:", get_memory_usage())
 }

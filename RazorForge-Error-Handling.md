@@ -308,14 +308,15 @@ let result = check_s32("42")
 
 # Pattern match - check for Crashable types
 when result {
-    is Crashable e => show(f"Error: {e.crash_message()}")
+    is Crashable e => show(f"Error: {e.message()}")
     else value => show(f"Parsed: {value}")  # Auto-unwrapped
 }
 
-# Match specific error types
+# Match specific error types, then match all other errors.
 when result {
-    is ValidationError e => show(f"Validation: {e.crash_message()}")
-    is ParseError e => show(f"Parse error: {e.crash_message()}")
+    is ValidationError e => show(f"Validation: {e.message()}")
+    is ParseError e => show(f"Parse error: {e.message()}")
+    is Crashable e => breach!()
     else n => show(f"Number: {n}")
 }
 ```
@@ -376,7 +377,7 @@ entity MyError follows Crashable {
 }
 
 @readonly
-routine MyError.crash_message() -> Text {
+routine MyError.message() -> Text {
     return me.message
 }
 
@@ -417,7 +418,7 @@ entity NetworkError follows Crashable {
 }
 
 @readonly
-routine NetworkError.crash_message() -> Text {
+routine NetworkError.message() -> Text {
     return f"Network error {me.code}: {me.message}"
 }
 
@@ -435,7 +436,7 @@ entity ParseError follows Crashable {
 }
 
 @readonly
-routine ParseError.crash_message() -> Text {
+routine ParseError.message() -> Text {
     return f"Parse error at {me.line}:{me.column} - {me.reason}"
 }
 
@@ -452,8 +453,8 @@ routine fetch_and_parse!(url: Text) -> Data {
 # Usage: Using the compiler-generated check_ variant
 let result = check_fetch_and_parse(url)
 when result {
-    is NetworkError e => show(f"Network error: {e.crash_message()}")
-    is ParseError e => show(f"Parse error: {e.crash_message()}")
+    is NetworkError e => show(f"Network error: {e.message()}")
+    is ParseError e => show(f"Parse error: {e.message()}")
     else data => process(data)
 }
 ```
@@ -488,7 +489,7 @@ let parsed: s32 = check_s32(input) ?? check_s32(fallback) ?? 0
 routine process_input(input: Text) {
     let result = check_s32(input)
     if result is Crashable e {
-        show(f"Error: {e.crash_message()}")
+        show(f"Error: {e.message()}")
         return
     }
     # result is auto-unwrapped to s32 here
@@ -499,7 +500,7 @@ routine process_input(input: Text) {
 # ✅ Pattern 3: when - exhaustive pattern matching (when you need all branches)
 let num = when result {
     is Crashable e => {
-        show(f"Error: {e.crash_message()}")
+        show(f"Error: {e.message()}")
         0  # Return default
     }
     else value => {
@@ -511,9 +512,9 @@ let num = when result {
 
 # ✅ Match specific error types
 when result {
-    is ValidationError e => show(f"Validation: {e.crash_message()}")
-    is ParseError e => show(f"Parse error: {e.crash_message()}")
-    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    is ValidationError e => show(f"Validation: {e.message()}")
+    is ParseError e => show(f"Parse error: {e.message()}")
+    is Crashable e => show(f"Unknown error: {e.message()}")
     else n => show(f"Number: {n}")
 }
 ```
@@ -571,15 +572,15 @@ let result = find_get_user(42)
 
 # Three-way pattern match
 when result {
-    is Crashable e => show(f"Error: {e.crash_message()}")  # From fail
+    is Crashable e => show(f"Error: {e.message()}")  # From fail
     is None => show("User not found")                      # From absent keyword
     else user => show(f"Found: {user.name}")               # From return - auto-unwrapped
 }
 
 # Match specific error types
 when result {
-    is DatabaseError e => show(f"DB error: {e.crash_message()}")
-    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is DatabaseError e => show(f"DB error: {e.message()}")
+    is ValidationError e => show(f"Validation: {e.message()}")
     is Crashable e => unreachable!()
     is None => show("Not found")  # Pattern matches the absent case
     else user => show(f"User: {user.name}")
@@ -659,7 +660,7 @@ routine process_user(id: u64) {
     let result = find_user(id)
 
     if result is Crashable e {
-        show(f"Database error: {e.crash_message()}")
+        show(f"Database error: {e.message()}")
         return
     }
     # result narrowed to: None | User
@@ -677,7 +678,7 @@ routine process_user(id: u64) {
 # ✅ Pattern 3: when - exhaustive three-way pattern matching
 when result {
     is Crashable e => {
-        show(f"Error: {e.crash_message()}")
+        show(f"Error: {e.message()}")
     }
     is None => {
         show("User not found")
@@ -690,9 +691,9 @@ when result {
 
 # ✅ Match specific error types
 when result {
-    is DatabaseError e => show(f"DB error: {e.crash_message()}")
-    is ValidationError e => show(f"Validation: {e.crash_message()}")
-    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    is DatabaseError e => show(f"DB error: {e.message()}")
+    is ValidationError e => show(f"Validation: {e.message()}")
+    is Crashable e => show(f"Unknown error: {e.message()}")
     is None => show("Not found")
     else user => show(f"User: {user.name}")
 }
@@ -758,7 +759,7 @@ entity CacheError follows Crashable {
 }
 
 @readonly
-routine CacheError.crash_message() -> Text {
+routine CacheError.message() -> Text {
     return f"Cache error: {me.message}"
 }
 
@@ -851,7 +852,7 @@ entity FileError follows Crashable {
 }
 
 @readonly
-routine FileError.crash_message() -> Text {
+routine FileError.message() -> Text {
     return f"File error at '{me.path}': {me.reason}"
 }
 
@@ -868,7 +869,7 @@ entity ParseError follows Crashable {
 }
 
 @readonly
-routine ParseError.crash_message() -> Text {
+routine ParseError.message() -> Text {
     return f"Parse error at line {me.line}: {me.message}"
 }
 
@@ -920,7 +921,7 @@ let result = check_load_config()
 when result {
     is FileError fe => show(f"File problem: {fe.path} - {fe.reason}")
     is ParseError pe => show(f"Parse problem at line {pe.line}")
-    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    is Crashable e => show(f"Unknown error: {e.message()}")
     else config => {
         show("Config loaded successfully!")
         config.apply()

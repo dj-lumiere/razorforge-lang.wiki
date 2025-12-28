@@ -118,14 +118,14 @@ danger! {
 
 **Safety model:**
 
-| Operation | Requires danger! | Reason |
-|-----------|------------------|--------|
-| `snatch!()` | ✅ Yes | Creates pointer, bypasses ownership |
-| `Snatched<T>(address: ...)` | ✅ Yes | Creates pointer from raw address |
-| Storing in record field | ❌ No | Just storing an address (bytes) |
-| Copying record with Snatched | ❌ No | Just copying addresses |
-| `.read()`, `.write()` | ✅ Yes | Dereferences pointer |
-| `.invalidate!()` | ✅ Yes | Frees memory |
+| Operation                    | Requires danger! | Reason                              |
+|------------------------------|------------------|-------------------------------------|
+| `snatch!()`                  | ✅ Yes            | Creates pointer, bypasses ownership |
+| `Snatched<T>(address: ...)`  | ✅ Yes            | Creates pointer from raw address    |
+| Storing in record field      | ❌ No             | Just storing an address (bytes)     |
+| Copying record with Snatched | ❌ No             | Just copying addresses              |
+| `.read()`, `.write()`        | ✅ Yes            | Dereferences pointer                |
+| `.invalidate!()`             | ✅ Yes            | Frees memory                        |
 
 This is similar to Rust where structs can contain `*const T`/`*mut T`, but dereferencing requires `unsafe`.
 

@@ -351,7 +351,8 @@ when weak2.try_recover() {
 - Observer patterns without memory leaks
 - Works seamlessly across single and multi-threaded code
 
-**Key insight**: `Tracked<T>` is a weak reference to the inner data. Recovery returns the appropriate `Shared<T>` or `Shared<T, Policy>` depending on whether it was single-threaded or multi-threaded.
+**Key insight**: `Tracked<T>` is a weak reference to the inner data. Recovery returns the appropriate `Shared<T>` or
+`Shared<T, Policy>` depending on whether it was single-threaded or multi-threaded.
 
 ## Downgrading Seized to Inspected
 

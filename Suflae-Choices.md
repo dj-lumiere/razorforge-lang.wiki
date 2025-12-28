@@ -329,7 +329,8 @@ let invalid = get_mode_from_env("INVALID")  # AppMode.DEVELOPMENT (default)
 
 ### No Arithmetic Operations
 
-Choice values do **not** support arithmetic operations. You cannot add, subtract, multiply, or perform any math on choice values:
+Choice values do **not** support arithmetic operations. You cannot add, subtract, multiply, or perform any math on
+choice values:
 
 ```suflae
 choice HttpStatus:
@@ -358,7 +359,8 @@ let different = status != OK    # Inequality comparison
 
 ### No Custom Operator Overloading
 
-Choices only support the compiler-generated operators (`==`, `!=`, `is`, `isnot`). You **cannot** define custom operator overloads on choice types:
+Choices only support the compiler-generated operators (`==`, `!=`, `is`, `isnot`). You **cannot** define custom operator
+overloads on choice types:
 
 ```suflae
 # ❌ INVALID - Cannot overload operators on choices

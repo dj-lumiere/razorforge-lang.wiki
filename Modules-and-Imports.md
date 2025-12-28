@@ -154,8 +154,8 @@ record RuntimeError follows Crashable {
     message_handle: Snatched<Text>
 }
 
-routine RuntimeError.crash_message() -> Text {
-    return @intrinsic.ptr_to_text(me.message_handle.ptr)
+routine RuntimeError.message() -> Text {
+    return @intrinsic.ptr_to_text(me.message_handle.address)
 }
 
 # Import: import errors/RuntimeError
@@ -576,16 +576,16 @@ record DivisionByZeroError follows Crashable {
     message_handle: Snatched<Text
 }
 
-routine DivisionByZeroError.crash_message() -> Text {
-    return @intrinsic.ptr_to_text(me.message_handle.ptr)
+routine DivisionByZeroError.message() -> Text {
+    return @intrinsic.ptr_to_text(me.message_handle.address)
 }
 
 record IntegerOverflowError follows Crashable {
     message_handle: Snatched<Text>
 }
 
-routine IntegerOverflowError.crash_message() -> Text {
-    return @intrinsic.ptr_to_text(me.message_handle.ptr)
+routine IntegerOverflowError.message() -> Text {
+    return @intrinsic.ptr_to_text(me.message_handle.address)
 }
 ```
 

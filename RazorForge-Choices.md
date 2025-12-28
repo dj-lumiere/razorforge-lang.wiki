@@ -405,7 +405,8 @@ if status.is_error() {
 
 ### No Arithmetic Operations
 
-Choice values do **not** support arithmetic operations. You cannot add, subtract, multiply, or perform any math on choice values:
+Choice values do **not** support arithmetic operations. You cannot add, subtract, multiply, or perform any math on
+choice values:
 
 ```razorforge
 choice HttpStatus {
@@ -435,7 +436,8 @@ let different = status != OK # Inequality comparison
 
 ### No Custom Operator Overloading
 
-Choices only support the compiler-generated operators (`==`, `!=`, `is`, `isnot`). You **cannot** define custom operator overloads on choice types:
+Choices only support the compiler-generated operators (`==`, `!=`, `is`, `isnot`). You **cannot** define custom operator
+overloads on choice types:
 
 ```razorforge
 # ❌ INVALID - Cannot overload operators on choices

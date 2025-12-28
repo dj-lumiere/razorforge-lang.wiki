@@ -218,16 +218,16 @@ when opt {
 
 ## When to Use Which Type?
 
-| Need                                 | Use            | Why                                        |
-|--------------------------------------|----------------|----------------------------------------    |
-| Small fixed-size values              | `record`       | Stack-allocated, fast, value semantics     |
-| Global state with stable address     | `resident`     | Only type that can be global               |
-| Dynamic collections or complex state | `entity`       | Heap-allocated, dynamic size               |
-| Simple enumeration without data      | `choice`       | Type-safe states                           |
-| Multiple forms with different data   | `variant`      | Random box, immediate dismantling          |
-| Hardware buffers or FFI              | `resident`     | Stable address, fixed size                 |
-| Math operations on small data        | `record`       | Fast, predictable memory layout            |
-| Raw pointers / unsafe memory access  | `Snatched<T>`  | Record type, operations require `danger!`  |
+| Need                                 | Use           | Why                                       |
+|--------------------------------------|---------------|-------------------------------------------|
+| Small fixed-size values              | `record`      | Stack-allocated, fast, value semantics    |
+| Global state with stable address     | `resident`    | Only type that can be global              |
+| Dynamic collections or complex state | `entity`      | Heap-allocated, dynamic size              |
+| Simple enumeration without data      | `choice`      | Type-safe states                          |
+| Multiple forms with different data   | `variant`     | Random box, immediate dismantling         |
+| Hardware buffers or FFI              | `resident`    | Stable address, fixed size                |
+| Math operations on small data        | `record`      | Fast, predictable memory layout           |
+| Raw pointers / unsafe memory access  | `Snatched<T>` | Record type, operations require `danger!` |
 
 ---
 

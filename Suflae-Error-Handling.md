@@ -282,16 +282,17 @@ let parsed: Integer = check_Integer(input) ?? check_Integer(fallback) ?? 0
 routine process_input(input: Text):
     let result = check_Integer(input)
     if result is Crashable e:
-        show(f"Error: {e.crash_message()}")
+        show(f"Error: {e.message()}")
         return
     # result is auto-unwrapped to Integer here
     show(f"Success: {result}")
     use(result)
 
+[//]: # (TODO: This should be rethought)
 # ✅ Pattern 3: when - exhaustive pattern matching (when you need all branches)
 let num = when result:
     is Crashable e:
-        show(f"Error: {e.crash_message()}")
+        show(f"Error: {e.message()}")
         0  # Return default
     else value:
         # value is Integer, auto-unwrapped in else branch
@@ -300,8 +301,8 @@ let num = when result:
 
 # ✅ Match specific error types
 when result:
-    is ValidationError e => show(f"Validation: {e.crash_message()}")
-    is ParseError e => show(f"Parse error: {e.crash_message()}")
+    is ValidationError e => show(f"Validation: {e.message()}")
+    is ParseError e => show(f"Parse error: {e.message()}")
     is Crashable e => breach!()
     else n => show(f"Number: {n}")
 ```
@@ -362,7 +363,7 @@ catch FileNotFoundError e:
 catch PermissionError e:
     show(f"Permission denied: {e.message}")
 catch Crashable e:
-    show(f"Unknown error: {e.crash_message()}")
+    show(f"Unknown error: {e.message()}")
 finally:
     show("Cleanup always runs")
 ```
@@ -463,7 +464,7 @@ catch TimeoutError e:
     show("Operation timed out")
     cancel_operation()
 catch Crashable e:
-    show(f"Unexpected error: {e.crash_message()}")
+    show(f"Unexpected error: {e.message()}")
     log_error(e)
 ```
 
@@ -622,14 +623,14 @@ let result = find_get_user(42)
 
 # Three-way pattern match
 when result:
-    is Crashable e => show(f"Error: {e.crash_message()}"),   # From throw keyword
+    is Crashable e => show(f"Error: {e.message()}"),   # From throw keyword
     is None => show("User not found"),                       # From absent keyword
     else user => show(f"Found: {user.name}")                 # From return - auto-unwrapped
 
 # Match specific error types
 when result:
-    is DatabaseError e => show(f"DB error: {e.crash_message()}")
-    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is DatabaseError e => show(f"DB error: {e.message()}")
+    is ValidationError e => show(f"Validation: {e.message()}")
     is Crashable e => breach!()
     is None => show("Not found")  # Pattern matches the absent case
     else user => show(f"User: {user.name}")
@@ -703,7 +704,7 @@ routine process_user(id: Integer):
     let result = find_get_user(id)
 
     if result is Crashable e:
-        show(f"Database error: {e.crash_message()}")
+        show(f"Database error: {e.message()}")
         return
     # result narrowed to: None | User
 
@@ -718,7 +719,7 @@ routine process_user(id: Integer):
 # ✅ Pattern 3: when - exhaustive three-way pattern matching
 when result:
     is Crashable e:
-        show(f"Error: {e.crash_message()}")
+        show(f"Error: {e.message()}")
     is None:
         show("User not found")
     else user:
@@ -727,9 +728,9 @@ when result:
 
 # ✅ Match specific error types
 when result:
-    is DatabaseError e => show(f"DB error: {e.crash_message()}")
-    is ValidationError e => show(f"Validation: {e.crash_message()}")
-    is Crashable e => show(f"Unknown error: {e.crash_message()}")
+    is DatabaseError e => show(f"DB error: {e.message()}")
+    is ValidationError e => show(f"Validation: {e.message()}")
+    is Crashable e => show(f"Unknown error: {e.message()}")
     is None => show("Not found")
     else user => show(f"User: {user.name}")
 ```
@@ -760,7 +761,7 @@ when maybe:
 # 2. find_ variant - Lookup (distinguishes errors from absent)
 let lookup: Lookup<Value> = find_get_from_cache("key")
 when lookup:
-    is Crashable e => show(f"Error: {e.crash_message()}")
+    is Crashable e => show(f"Error: {e.message()}")
     is None => show("Not found")  # Pattern matches absent
     else value => show(f"Found: {value}")
 
@@ -926,7 +927,7 @@ routine load_and_validate_config!() -> Config:
         let validated = check_validate_config(config)
         when validated:
             is Crashable e:
-                show(f"Validation failed: {e.crash_message()}")
+                show(f"Validation failed: {e.message()}")
                 absent
             else cfg:
                 return cfg
@@ -940,7 +941,7 @@ routine load_and_validate_config!() -> Config:
         absent
 
     catch Crashable e:
-        show(f"Unexpected error: {e.crash_message()}")
+        show(f"Unexpected error: {e.message()}")
         absent
 
     finally:
@@ -973,7 +974,7 @@ shared entity Worker:
 
         catch Crashable e:
             # Unexpected error
-            show(f"Task failed: {e.crash_message()}")
+            show(f"Task failed: {e.message()}")
             me.task_count -= 1
             throw e
 
@@ -1066,7 +1067,7 @@ routine with_resource!() -> Data:
         resource = acquire_resource!()
         return resource.use()
     catch Crashable e:
-        show(f"Error: {e.crash_message()}")
+        show(f"Error: {e.message()}")
         absent
     finally:
         unless resource is None:
