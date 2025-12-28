@@ -186,14 +186,14 @@ Use `Result<T>` when:
 **Critical:** Users write the `!` function with `throw`, and the compiler automatically generates safe variants:
 
 ```razorforge
-# Error type - just your custom data
-entity DivisionError follows Crashable {
-    msg: Text
+# Error type - just your custom data (record = value type)
+record DivisionError follows Crashable {
+    msg: ValueText<64>
 }
 
 # Extension method implementing Crashable
 @readonly
-routine DivisionError.message() -> Text {
+routine DivisionError.message() -> ValueText<128> {
     return me.msg
 }
 
@@ -225,24 +225,24 @@ All error types must implement the `Crashable` protocol with one method:
 # From stdlib/errors/Crashable.rf
 protocol Crashable {
     @readonly
-    routine Me.message() -> Text
+    routine Me.message() -> ValueText<128>
 }
 ```
 
 ### Error Types
 
-Error types are entities with your custom data, implementing `Crashable` via extension method:
+Error types are **records** in RazorForge (stack-allocated, no heap), implementing `Crashable` via extension method:
 
 ```razorforge
-# Custom error type - just your data
-entity FileError follows Crashable {
-    path: Text
-    reason: Text
+# Custom error type - just your data (record = value type)
+record FileError follows Crashable {
+    path: ValueText<64>
+    reason: ValueText<64>
 }
 
 # Extension method implementing Crashable protocol
 @readonly
-routine FileError.message() -> Text {
+routine FileError.message() -> ValueText<128> {
     return f"File error at '{me.path}': {me.reason}"
 }
 
@@ -264,15 +264,15 @@ routine open_file!(path: Text) -> File {
 ### Custom Error Types
 
 ```razorforge
-entity ValidationError follows Crashable {
-    field_name: Text
-    reason: Text
+record ValidationError follows Crashable {
+    field_name: ValueText<32>
+    reason: ValueText<64>
     code: s32
 }
 
 # Extension method
 @readonly
-routine ValidationError.message() -> Text {
+routine ValidationError.message() -> ValueText<128> {
     return f"Validation failed for {me.field_name}: {me.reason} (code: {me.code})"
 }
 
@@ -365,25 +365,18 @@ let result = divide!(10, 0)  # Program crashes with DivisionError
 ### Difference: `return` vs `throw`
 
 ```razorforge
-entity MyError follows Crashable {
-    message_handle: Snatched<Text
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
-    message: Text
+record MyError follows Crashable {
+    msg: ValueText<64>
 }
 
 @readonly
-routine MyError.message() -> Text {
-    return me.message
+routine MyError.message() -> ValueText<128> {
+    return me.msg
 }
 
 # User writes the ! function with throw only
 routine crash_operation!() -> s32 {
-    throw MyError(message: "Failed")  # Crashes on error
+    throw MyError(msg: "Failed")  # Crashes on error
 }
 
 # Compiler automatically generates (throw only → check_ + try_):
@@ -405,38 +398,24 @@ let result2 = crash_operation!()  # Crashes if error occurs
 Because all errors implement `Crashable`, you can return different error types:
 
 ```razorforge
-entity NetworkError follows Crashable {
-    message_handle: Snatched<Text
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
+record NetworkError follows Crashable {
     code: s32
-    message: Text
+    msg: ValueText<64>
 }
 
 @readonly
-routine NetworkError.message() -> Text {
-    return f"Network error {me.code}: {me.message}"
+routine NetworkError.message() -> ValueText<128> {
+    return f"Network error {me.code}: {me.msg}"
 }
 
-entity ParseError follows Crashable {
-    message_handle: Snatched<Text
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
+record ParseError follows Crashable {
     line: s32
     column: s32
-    reason: Text
+    reason: ValueText<64>
 }
 
 @readonly
-routine ParseError.message() -> Text {
+routine ParseError.message() -> ValueText<128> {
     return f"Parse error at {me.line}:{me.column} - {me.reason}"
 }
 
@@ -747,20 +726,13 @@ routine get_logger!(name: Text) -> SystemLogger {
 ### Complete Example: Cache with Lookup
 
 ```razorforge
-entity CacheError follows Crashable {
-    message_handle: Snatched<Text
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
-    message: Text
+record CacheError follows Crashable {
+    msg: ValueText<64>
 }
 
 @readonly
-routine CacheError.message() -> Text {
-    return f"Cache error: {me.message}"
+routine CacheError.message() -> ValueText<128> {
+    return f"Cache error: {me.msg}"
 }
 
 record Cache {
@@ -770,7 +742,7 @@ record Cache {
     # User writes the ! function with absent keyword
     routine get!(key: ValueText<256>) -> Value {
         unless me.connected {
-            throw CacheError(message: "Cache disconnected")
+            throw CacheError(msg: "Cache disconnected")
         }
 
         unless me.items.has(key) {
@@ -839,38 +811,24 @@ show(f"Value: {value}")
 ## Complete Example: File Processing
 
 ```razorforge
-entity FileError follows Crashable {
-    message_handle: Snatched<Text
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
-    path: Text
-    reason: Text
+record FileError follows Crashable {
+    path: ValueText<64>
+    reason: ValueText<64>
 }
 
 @readonly
-routine FileError.message() -> Text {
+routine FileError.message() -> ValueText<128> {
     return f"File error at '{me.path}': {me.reason}"
 }
 
-entity ParseError follows Crashable {
-    message_handle: Snatched<Text
-    stack_trace: StackTrace
-    file_id: u32
-    routine_id: u32
-    line_no: u32
-    column_no: u32
-    error_code: u32
+record ParseError follows Crashable {
     line: s32
-    message: Text
+    msg: ValueText<64>
 }
 
 @readonly
-routine ParseError.message() -> Text {
-    return f"Parse error at line {me.line}: {me.message}"
+routine ParseError.message() -> ValueText<128> {
+    return f"Parse error at line {me.line}: {me.msg}"
 }
 
 # ✅ User writes ! functions - compiler generates try_/check_ variants
@@ -898,7 +856,7 @@ routine parse_config!(content: Text) -> Config {
     let lines = content.split("\n")
     for line, index in lines.enumerate() {
         unless line.is_valid_config_line() {
-            throw ParseError(line: index + 1, message: "Invalid syntax")
+            throw ParseError(line: index + 1, msg: "Invalid syntax")
         }
     }
     return Config(lines)

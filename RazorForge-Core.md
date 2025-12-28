@@ -96,13 +96,29 @@ All types in the `core` namespace are available without imports:
 
 **Error protocol:**
 
-- `Crashable` - Protocol for error types
+- `Crashable` - Protocol for error types (record-based in RazorForge)
+
+```razorforge
+protocol Crashable {
+    @readonly
+    routine Me.message() -> ValueText<128>
+}
+```
+
+**Why `ValueText<128>`:**
+
+- Errors are **records** in RazorForge (stack-allocated, no heap)
+- `ValueText<128>` is also a record - keeps error handling entirely on the stack
+- 128 letters (512 bytes) is sufficient for most error messages
+- Supports f-string formatting: `f"index {idx} out of bounds"`
+- No circular dependency with `Text` (which requires import)
 
 **Why in core:**
 
 - Essential for safe error handling
-- Every function can return `Maybe<T>` or `Result<T, E>`
+- Every function can return `Maybe<T>`, `Result<T>`, or `Lookup<T>`
 - Core to RazorForge's safety guarantees
+- Error types are records - simple value types that can live in core
 
 ### Memory Management
 

@@ -186,15 +186,17 @@ routine divide!(a: Integer, b: Integer) -> Integer:
 All error types must implement the `Crashable` protocol with one method:
 
 ```suflae
-# From stdlib/errors/Crashable.rf
+# From stdlib/errors/Crashable.sf
 protocol Crashable:
     @readonly
     routine Me.message() -> Text
 ```
 
+**Note:** In Suflae, `Crashable.message()` returns `Text` (heap-allocated), unlike RazorForge which uses `ValueText<128>` (stack-allocated). This reflects Suflae's philosophy of automatic memory management and unlimited message sizes.
+
 ### Error Types
 
-Error types are entities with your custom data, implementing `Crashable` via extension method:
+Error types are **entities** in Suflae (heap-allocated, reference counted), implementing `Crashable` via extension method:
 
 ```suflae
 # Custom error type

@@ -202,19 +202,32 @@ routine process_data()
 **Optional types:**
 
 - `Maybe<T>` - Optional value (value or `None`)
-- `Result<T, E>` - Result with error (value or error)
+- `Result<T>` - Result with error (value or error)
 - `Lookup<T>` - Lookup result (value, error, or `None`)
 
-**Error types:**
+**Error protocol:**
 
-- `Crashable` - Protocol for errors that can crash the program
-- `Error` - Base error type
+- `Crashable` - Protocol for error types (entity-based in Suflae)
+
+```suflae
+protocol Crashable:
+    @readonly
+    routine Me.message() -> Text
+```
+
+**Why `Text`:**
+
+- Errors are **entities** in Suflae (heap-allocated, reference counted)
+- `Text` is also an entity - natural fit for Suflae's memory model
+- No size limitations on error messages
+- Suflae has automatic memory management, so heap allocation is not a concern
 
 **Why in core:**
 
 - Essential for safe error handling
-- Every function can return `Maybe<T>` or `Result<T, E>`
+- Every function can return `Maybe<T>`, `Result<T>`, or `Lookup<T>`
 - Core to Suflae's safety guarantees
+- Error types are entities - fits Suflae's high-level design
 
 **Example:**
 
