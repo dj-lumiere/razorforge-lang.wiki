@@ -62,11 +62,11 @@ For simple conditional expressions, RazorForge provides an inline ternary-like s
 let result = if condition then value1 else value2
 
 # Practical examples
-routine min(a: s32, b: s32) -> s32 {
+routine min(a: S32, b: S32) -> S32 {
     return if a < b then a else b
 }
 
-routine max(a: s32, b: s32) -> s32 {
+routine max(a: S32, b: S32) -> S32 {
     return if a > b then a else b
 }
 
@@ -124,7 +124,7 @@ when value {
 
 ```razorforge
 when value {
-    is s32 n => show(f"Integer: {n}")      # n is s32
+    is S32 n => show(f"Integer: {n}")      # n is S32
     is Text t => show(f"Text: {t}")        # t is Text
     is Point p => show(f"Point: {p.x}")    # p is Point
     else => show("Unknown type")
@@ -154,9 +154,9 @@ when message {
 
 ```razorforge
 when value {
-    is s32 n if n > 0 => show("Positive")
-    is s32 n if n < 0 => show("Negative")
-    is s32 n => show("Zero")
+    is S32 n if n > 0 => show("Positive")
+    is S32 n if n < 0 => show("Negative")
+    is S32 n => show("Zero")
     else => show("Not an integer")
 }
 ```
@@ -276,7 +276,7 @@ for i in 0 to 100 {
 Exit from the current routine:
 
 ```razorforge
-routine get_index!(items: List<s32>, target: s32) -> s32 {
+routine get_index!(items: List<S32>, target: S32) -> S32 {
     for (index, item) in items.enumerate() {
         if item == target {
             return index
@@ -305,7 +305,7 @@ routine log_message!(msg: Text) {
 Terminate execution with an error message:
 
 ```razorforge
-routine divide!(a: s32, b: s32) -> s32 {
+routine divide!(a: S32, b: S32) -> S32 {
     if b == 0 {
         stop!("Division by zero")
     }
@@ -320,7 +320,7 @@ Note: This is for prototyping, and it is ALWAYS recommended to generate PROPER e
 Assert a condition - crashes if the condition is false:
 
 ```razorforge
-routine process_data(data: List<s32>) {
+routine process_data(data: List<S32>) {
     verify!(data.length() > 0, "Data cannot be empty")
     verify!(data[0] >= 0)  # Message is optional
 
@@ -333,7 +333,7 @@ routine process_data(data: List<s32>) {
 Mark unreachable code - crashes if execution reaches this point:
 
 ```razorforge
-routine get_sign(n: s32) -> Text {
+routine get_sign(n: S32) -> Text {
     when {
         n > 0 => return "positive"
         n < 0 => return "negative"

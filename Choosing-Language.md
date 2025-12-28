@@ -54,13 +54,13 @@
 
 Feature Group Details  
 ¹ Core Application Features: Includes arbitrary-precision math, collections, `Maybe<T>`/`Result<T>`,
-compiler service, reflection, the default `Text`/`letter` (32-bit) type, `Duration`/`MemorySize` literals,
+compiler service, reflection, the default `Text`/`Letter` (32-bit) type, `Duration`/`MemorySize` literals,
 concurrency features (with automatic `shared` keyword in Suflae), and file system API.
 
 ² Performance Value Types: `record`s, fixed-size collections (`ValueList`),
 and fixed-width numeric types.
 
-³ In Suflae, these features are opt-in via explicit imports (e.g., `import std/numerics/{s32, f64}`).
+³ In Suflae, these features are opt-in via explicit imports (e.g., `import std/numerics/{S32, F64}`).
 
 ⁴ Explicit Systems Control: Manual token-based memory management (`share`, `track`),
 all fixed-width numeric types‡, SIMD, and advanced compile-time features.

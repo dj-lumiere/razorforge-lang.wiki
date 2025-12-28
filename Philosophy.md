@@ -179,7 +179,7 @@ We believe memory management requires **different tools for different jobs**.
 **Last resort (HOW-focused, only when necessary):**
 
 - `SHA256Hash`—Algorithm matters, not substitutable (LSP fails)
-- `f32`, `f64`—Precision matters, not substitutable
+- `F32`, `F64`—Precision matters, not substitutable
 
 **Bad (HOW-focused without justification):**
 
@@ -245,7 +245,7 @@ let doc: Document = ...      # Guaranteed: never None
 **No hidden control flow:**
 
 ```razorforge
-routine divide!(a: s32, b: s32) -> s32 {
+routine divide!(a: S32, b: S32) -> S32 {
     if b == 0:
         throw DivisionError(message: "Division by zero")
     return a // b

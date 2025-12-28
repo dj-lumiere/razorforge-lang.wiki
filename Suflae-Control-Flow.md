@@ -368,7 +368,7 @@ routine validate(value: Integer) -> Integer:
 # From stdlib/errors/Crashable.rf
 protocol Crashable:
     @readonly
-    routine Me.message() -> Text
+    routine Me.crash_message() -> Text
 
 # Standard crashable types (implement Crashable protocol)
 entity ValueError follows Crashable
@@ -379,7 +379,7 @@ entity PermissionError follows Crashable
 entity NetworkError follows Crashable
 entity TimeoutError follows Crashable
 
-# Each standard error type has extension method implementing .message()
+# Each standard error type has extension method implementing .crash_message()
 ```
 
 ### `try` as Expression

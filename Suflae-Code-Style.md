@@ -153,7 +153,7 @@ let value = me.byte_value as Integer
 let value = Integer(me.byte_value)
 
 # If the constructor can crash, just add ! to the routine name.
-let value2 = u32!(123u64)
+let value2 = U32!(123u64)
 ```
 
 ### Record and Entity Constructors
@@ -221,8 +221,8 @@ routine start():
 # ✅ GOOD - Type shows structure, methods declared separately
 public entity List<T>:
     private var buffer: pointer
-    private var count: uaddr
-    public var capacity: uaddr
+    private var count: UAddr
+    public var capacity: UAddr
 
 routine List<T>.push(value: T):
     # Implementation
@@ -252,7 +252,7 @@ public entity List<T>:
 # File: stdlib/Collections/List.sf
 public entity List<T>:
     private var buffer: pointer
-    internal var count: uaddr
+    internal var count: UAddr
 
 routine List<T>.push(value: T):
     # Core method
@@ -763,8 +763,8 @@ let pattern = r"\d+\.\d+"
 - `\t` - tab
 - `\\` - backslash
 - `\"` - double quote
-- `\uXX` - Code point for byte (Bytes)
-- `\uXXXXXXXX` - Unicode code point for letter (Text)
+- `\uXX` - Code point for Byte (Bytes)
+- `\uXXXXXXXX` - Unicode code point for Letter (Text)
 
 **Recommendation:**
 

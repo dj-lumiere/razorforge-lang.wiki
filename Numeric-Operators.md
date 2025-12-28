@@ -22,7 +22,7 @@ programming.
 
 ### Overflow-Aware Variants
 
-For signed and unsigned integer types (`s8`, `s16`, `s32`, `s64`, `s128`, `u8`, `u16`, `u32`, `u64`, `u128`):
+For signed and unsigned integer types (`S8`, `S16`, `S32`, `S64`, `S128`, `U8`, `U16`, `U32`, `U64`, `U128`):
 
 | Suffix | Name       | Behavior                             |
 |--------|------------|--------------------------------------|
@@ -51,8 +51,8 @@ let result = third * 9   # Exactly 3, not 2.999...
 
 ```razorforge
 # Default behavior (crashing on overflow)
-let a: s32 = 2_000_000_000
-let b: s32 = 2_000_000_000
+let a: S32 = 2_000_000_000
+let b: S32 = 2_000_000_000
 let crash = a + b  # Crashes: overflow detected
 
 # Wrapping arithmetic (like C/Rust)
@@ -68,14 +68,14 @@ let safe = a +? b  # Returns None
 ### Floating Point Types
 
 ```razorforge
-# Binary floating point (f16, f32, f64, f128)
-let x: f64 = 3.14159
-let y: f64 = 2.71828
+# Binary floating point (F16, F32, F64, F128)
+let x: F64 = 3.14159
+let y: F64 = 2.71828
 let result = x * y + 1.0  # Standard IEEE 754 arithmetic
 
-# Decimal floating point (d32, d64, d128)
-let price: d64 = 19.99
-let tax: d64 = 0.08
+# Decimal floating point (D32, D64, D128)
+let price: D64 = 19.99
+let tax: D64 = 0.08
 let total = price * (1.0 + tax)  # Exact decimal arithmetic, no binary rounding
 ```
 
@@ -83,12 +83,12 @@ let total = price * (1.0 + tax)  # Exact decimal arithmetic, no binary rounding
 
 ```razorforge
 # System types always use wrapping arithmetic
-let addr: uaddr = 0xFFFF_FFFF_FFFF_FFFF
+let addr: UAddr = 0xFFFF_FFFF_FFFF_FFFF
 let next = addr +% 1  # Wraps to 0x0000_0000_0000_0000
 
 # Only wrapping variants are available for sys types
-let offset: saddr = -1000
-let adjusted = addr +% offset  # uaddr dominates type coercion
+let offset: SAddr = -1000
+let adjusted = addr +% offset  # UAddr dominates type coercion
 ```
 
 ## Division Operations
@@ -117,8 +117,8 @@ The `/` operator is a **compile error** - must use `//` instead:
 
 ```razorforge
 # Native integer types - / is NOT supported
-let x: s32 = 7
-let y: s32 = 3
+let x: S32 = 7
+let y: S32 = 3
 
 # ❌ COMPILE ERROR - / not supported for native integers
 # let result = x / y  # ERROR: Use // for integer division
@@ -132,9 +132,9 @@ let quotient = x // y  # 2 (floor division)
 The `/` operator performs exact division:
 
 ```razorforge
-# Binary floating point division (f16, f32, f64, f128)
-let x: f64 = 7.0
-let y: f64 = 3.0
+# Binary floating point division (F16, F32, F64, F128)
+let x: F64 = 7.0
+let y: F64 = 3.0
 let quotient = x / y  # 2.333... (IEEE 754 double)
 
 # Floating point division by zero produces infinity/NaN
@@ -148,9 +148,9 @@ let nan = 0.0 / 0.0    # NaN
 The `/` operator performs exact decimal division:
 
 ```razorforge
-# Decimal division (d32, d64, d128)
-let price: d64 = 19.99
-let count: d64 = 3.0
+# Decimal division (D32, D64, D128)
+let price: D64 = 19.99
+let count: D64 = 3.0
 let each = price / count  # Exact decimal result
 ```
 
@@ -159,11 +159,11 @@ let each = price / count  # Exact decimal result
 | Type Category                                                         | `/` Support | Returns           | Notes                                 |
 |-----------------------------------------------------------------------|-------------|-------------------|---------------------------------------|
 | `Integer` (arbitrary precision, Suflae)                               | ✅ Yes       | `Fraction`        | Exact rational result                 |
-| Native integers (`s8`, `s16`, `s32`, `s64`, `s128`, `u8`,..., `u128`) | ❌ No        | Compile Error     | Must use `//` instead                 |
-| Floating point (`f16`, `f32`, `f64`, `f128`)                          | ✅ Yes       | Same float type   | IEEE 754 division                     |
-| Decimal (`d32`, `d64`, `d128`)                                        | ✅ Yes       | Same decimal type | Exact decimal division                |
+| Native integers (`S8`, `S16`, `S32`, `S64`, `S128`, `U8`,..., `U128`) | ❌ No        | Compile Error     | Must use `//` instead                 |
+| Floating point (`F16`, `F32`, `F64`, `F128`)                          | ✅ Yes       | Same float type   | IEEE 754 division                     |
+| Decimal (`D32`, `D64`, `D128`)                                        | ✅ Yes       | Same decimal type | Exact decimal division                |
 | `Fraction` (Suflae)                                                   | ✅ Yes       | `Fraction`        | Exact rational division               |
-| System types (`uaddr`, `saddr`)                                       | ❌ No        | Compile Error     | Must use `//` with wrapping semantics |
+| System types (`UAddr`, `SAddr`)                                       | ❌ No        | Compile Error     | Must use `//` with wrapping semantics |
 
 ### Floor Division (`//`)
 
@@ -182,7 +182,7 @@ let quot4 = -7 // -3  # 2
 let error = 7 // 0    # Throws DivideByZeroError at runtime
 
 # With overflow variants
-let big: s32 = S32_MAX
+let big: S32 = S32_MAX
 let safe_quot = big //? 1  # S32_MAX
 let safe_quot2 = big //? -1  # None
 let zero_div = 7 //? 0  # None (checked division by zero)
@@ -235,21 +235,21 @@ Fixed-width numeric types require exact matching—no automatic promotions betwe
 
 ```razorforge
 # Same types work fine
-let a: s32 = 100
-let b: s32 = 200
-let result = a + b  # s32 (same type)
+let a: S32 = 100
+let b: S32 = 200
+let result = a + b  # S32 (same type)
 
 # Different bit widths require explicit conversion
-let x: s8 = 100
-let y: s32 = 200
-# let error = x + y    # Compile error: s8 and s32 are incompatible
-let correct = s32(x) + y  # OK: explicit conversion
+let x: S8 = 100
+let y: S32 = 200
+# let error = x + y    # Compile error: S8 and S32 are incompatible
+let correct = S32(x) + y  # OK: explicit conversion
 
 # Different type families require explicit conversion
-let u: u32 = 100
-let s: s32 = 200
-# let error = u + s    # Compile error: u32 and s32 are incompatible
-let correct = s32!(u) + s  # OK: explicit conversion (check range first!)
+let u: U32 = 100
+let s: S32 = 200
+# let error = u + s    # Compile error: U32 and S32 are incompatible
+let correct = S32!(u) + s  # OK: explicit conversion (check range first!)
 ```
 
 ### Arbitrary Precision Type Promotions (Suflae Only)
@@ -274,17 +274,17 @@ let exact = f + d   # Decimal (Fraction promoted to Decimal)
 
 ### System Type Dominance (RazorForge Only)
 
-System types (`uaddr`, `saddr`) dominate all other numeric types in RazorForge:
+System types (`UAddr`, `SAddr`) dominate all other numeric types in RazorForge:
 
 ```razorforge
 # System types win in mixed operations
-let x: u64 = 1000
-let y: uaddr = 2000
-let addr = x + y    # uaddr (system type dominates)
+let x: U64 = 1000
+let y: UAddr = 2000
+let addr = x + y    # UAddr (system type dominates)
 
-let a: s32 = 42
-let b: saddr = -100
-let offset = a + b  # saddr (system type dominates)
+let a: S32 = 42
+let b: SAddr = -100
+let offset = a + b  # SAddr (system type dominates)
 ```
 
 ### Floating Point Type Matching
@@ -293,42 +293,42 @@ Binary and decimal floating point types also require exact matching:
 
 ```razorforge
 # Same precision works
-let a: f32 = 3.14
-let b: f32 = 2.71
-let result = a * b  # f32
+let a: F32 = 3.14
+let b: F32 = 2.71
+let result = a * b  # F32
 
 # Different precisions require explicit conversion
-let c: f32 = 3.14
-let d: f64 = 2.71
-# let error = c * d    # Compile error: f32 and f64 are incompatible
-let correct = f64(c) * d  # OK: explicit conversion
+let c: F32 = 3.14
+let d: F64 = 2.71
+# let error = c * d    # Compile error: F32 and F64 are incompatible
+let correct = F64(c) * d  # OK: explicit conversion
 
 # Binary and decimal floats never mix implicitly
-let binary: f64 = 1.1
-let decimal: d64 = 2.2
+let binary: F64 = 1.1
+let decimal: D64 = 2.2
 # let error = binary + decimal  # Compile error: different float families
-let corrected = d64(binary) + decimal  # OK: explicit conversion
+let corrected = D64(binary) + decimal  # OK: explicit conversion
 ```
 
 ### Conversion Guidelines
 
 ```razorforge
 # Use explicit conversions for clarity and safety
-routine convert_safely(value: s8) -> s32 {
-    return s32(value)  # Sign extension is safe
+routine convert_safely(value: S8) -> S32 {
+    return S32(value)  # Sign extension is safe
 }
 
-routine convert_with_check!(value: s64) -> s32 {
-    if s64(S32_MIN) <= value <= s64(S32_MAX) {
-        return s32(value)
+routine convert_with_check!(value: S64) -> S32 {
+    if S64(S32_MIN) <= value <= S64(S32_MAX) {
+        return S32(value)
     } else {
         absent
     }
 }
 
 # System types accept implicit conversions from other types
-let normal: u32 = 1000
-let sys: uaddr = normal  # OK: implicit conversion to system type
+let normal: U32 = 1000
+let sys: UAddr = normal  # OK: implicit conversion to system type
 ```
 
 ## Advanced Examples
@@ -336,12 +336,12 @@ let sys: uaddr = normal  # OK: implicit conversion to system type
 ### Safe Arithmetic Patterns
 
 ```razorforge
-routine safe_multiply(a: s32, b: s32) -> Maybe<s32> {
+routine safe_multiply(a: S32, b: S32) -> Maybe<S32> {
     return a *? b
 }
 
-routine saturating_add_list(arr: List<u8>) -> u8 {
-    let sum: u8 = 0
+routine saturating_add_list(arr: List<U8>) -> U8 {
+    let sum: U8 = 0
     for value in arr {
         sum = sum +^ value  # Never overflows, clamps to 255
     }
@@ -353,13 +353,13 @@ routine saturating_add_list(arr: List<u8>) -> u8 {
 
 ```razorforge
 # Use wrapping arithmetic for performance when overflow is acceptable
-routine hash_combine(a: uaddr, b: uaddr) -> uaddr {
+routine hash_combine(a: UAddr, b: UAddr) -> UAddr {
     # Wrapping operations are often faster (no overflow checks)
     return a +% (b *% 0x9e3779b9)  # Golden ratio hash mixing
 }
 
 # Use system types for pointer arithmetic
-routine array_offset(base: uaddr, index: uaddr, size: uaddr) -> uaddr {
+routine array_offset(base: UAddr, index: UAddr, size: UAddr) -> UAddr {
     return base +% (index *% size)  # Address calculation
 }
 ```
@@ -379,12 +379,12 @@ routine compound_interest(principal: Decimal, rate: Decimal, years: Integer) -> 
 
 1. **Default Overflow Behavior**: Most integer operations panic on overflow for safety
 2. **Euclidean Division**: Unlike C/Python, `//` and `%` use Euclidean division
-3. **System Type Dominance**: `uaddr` and `saddr` always dominate type coercion
+3. **System Type Dominance**: `UAddr` and `SAddr` always dominate type coercion
 4. **No Implicit Conversions**: Binary and decimal floats require explicit conversion
 5. **Division Operator Behavior**:
     - For `Integer` (arbitrary precision): `/` returns `Fraction` (exact rational result)
-    - For native integers (`s8`, `s16`, etc.): `/` is a compile error, must use `//`
-    - For floating point (`f32`, `f64`, etc.): `/` performs exact division
+    - For native integers (`S8`, `S16`, etc.): `/` is a compile error, must use `//`
+    - For floating point (`F32`, `F64`, etc.): `/` performs exact division
     - For `Decimal`: `/` performs exact decimal division
 6. **Performance Variants**: Use `%` suffix for maximum performance when overflow is acceptable
 

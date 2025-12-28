@@ -121,7 +121,7 @@ Rust does not separate these concepts clearly:
 
 ```rust
 // Same `struct` syntax, different semantics depending on usage
-struct Point { x: f32, y: f32 }
+struct Point { x: F32, y: F32 }
 
 let p1 = Point { x: 1.0, y: 2.0 };  // Stack-allocated, value semantics
 let p2 = p1;  // Bitwise copy
@@ -137,22 +137,22 @@ let moved = boxed;  // Moves the Box handle, invalidates source
 ```razorforge
 # Value type - always copied
 record Point {
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 }
 let p1 = Point(x: 1.0, y: 2.0)
 let p2 = p1  # Always copies
 
 # Reference type (fixed size) - handle-based
 resident Logger {
-    var count: s32
+    var count: S32
 }
 global var logger = Logger(count: 0)
 # Direct access - no tokens needed
 
 # Reference type (dynamic size) - handle-based
 entity Node {
-    var value: s32
+    var value: S32
 }
 let node = Node(value: 42)
 let shared = node.share()  # Explicit token creation
@@ -267,7 +267,7 @@ let node2 = Node { value: 2, next: Some(Box::new(node1)) };
 
 ```razorforge
 entity Node {
-    var value: s32,
+    var value: S32,
     var next: Shared<Node>?  # Shared wrapper for reference counting}
 
 let node1 = Node(value: 1, next: None)

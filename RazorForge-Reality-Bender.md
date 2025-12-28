@@ -91,7 +91,7 @@ Raw, untagged unions with zero validation. Available in `danger!` blocks for max
 - direct bit pattern manipulation
 - zero-overhead member access
 - exact C union layout matching
-- raw byte-level control
+- raw Byte-level control
 - maximum performance memory reinterpretation
 
 **Dangers**:
@@ -209,7 +209,7 @@ Reads the value of a private field by name, completely bypassing access controls
 ```razorforge
 entity BankAccount {
     public var account_number: Text
-    private var balance: s64  # Should be protected!
+    private var balance: S64  # Should be protected!
 }
 
 danger! {
@@ -531,9 +531,9 @@ danger! {
 
     # Define a mutant (C-style union)
     mutant NumberUnion {
-        AS_INT: s32
-        AS_FLOAT: f32
-        AS_BYTES: ValueList<u8, 4>
+        AS_INT: S32
+        AS_FLOAT: F32
+        AS_BYTES: ValueList<U8, 4>
     }
 
     let num = NumberUnion()
@@ -542,8 +542,8 @@ danger! {
     mutant.set_member(num, "AS_INT", 42)
 
     # Read a different member—UNDEFINED BEHAVIOR!
-    let float_view = mutant.get_member<f32>(num, "AS_FLOAT")
-    # This reads the s32 42 as if it were a float!
+    let float_view = mutant.get_member<F32>(num, "AS_FLOAT")
+    # This reads the S32 42 as if it were a float!
 }
 ```
 
@@ -555,9 +555,9 @@ Mutants use **overlay memory** where all members share the same memory location:
 ┌──────────────────────────────────────┐
 │ Shared Memory (largest member)       │
 ├──────────────────────────────────────┤
-│ AS_INT: s32                (4 bytes) │
-│ AS_FLOAT: f32              (4 bytes) │  ← All occupy same memory
-│ AS_BYTES: ValueList<u8, 4> (4 bytes) │
+│ AS_INT: S32                (4 bytes) │
+│ AS_FLOAT: F32              (4 bytes) │  ← All occupy same memory
+│ AS_BYTES: ValueList<U8, 4> (4 bytes) │
 └──────────────────────────────────────┘
 Total size: 4 bytes (size of largest member)
 ```
@@ -573,15 +573,15 @@ Sets the value of a specific member. **Invalidates all other members**.
 ```razorforge
 danger! {
     mutant IpAddress {
-        AS_IPV4: ValueList<u8, 4>
-        AS_U32: u32
+        AS_IPV4: ValueList<U8, 4>
+        AS_U32: U32
     }
 
     let ip = IpAddress()
     mutant.set_member(ip, "AS_IPV4", [192, 168, 1, 1])
 
     # Now AS_U32 contains the bit pattern of the IPv4 address
-    let as_number = mutant.get_member<u32>(ip, "AS_U32")
+    let as_number = mutant.get_member<U32>(ip, "AS_U32")
 }
 ```
 
@@ -592,10 +592,10 @@ Reads a member value **without any validation**. You must ensure the correct mem
 ```razorforge
 danger! {
     # SAFE: Reading the member we just set
-    let correct = mutant.get_member<s32>(num, "AS_INT")
+    let correct = mutant.get_member<S32>(num, "AS_INT")
 
     # UNSAFE: Reading a different member than we set
-    let garbage = mutant.get_member<f32>(num, "AS_FLOAT")  # Undefined behavior!
+    let garbage = mutant.get_member<F32>(num, "AS_FLOAT")  # Undefined behavior!
 }
 ```
 
@@ -634,9 +634,9 @@ danger! {
         show("Member: {member.name}, Type: {member.type}, Size: {member.size}")
     }
     # Output:
-    # Member: as_int, Type: s32, Size: 4
-    # Member: as_float, Type: f32, Size: 4
-    # Member: as_bytes, Type: FixedList<u8, 4>, Size: 4
+    # Member: as_int, Type: S32, Size: 4
+    # Member: as_float, Type: F32, Size: 4
+    # Member: as_bytes, Type: FixedList<U8, 4>, Size: 4
 }
 ```
 
@@ -666,7 +666,7 @@ danger! {
     mutant.copy_bits(source, target)
 
     # target now has the same bit pattern as source
-    let copied_int = mutant.get_member<s32>(target, "AS_INT")  # 42
+    let copied_int = mutant.get_member<S32>(target, "AS_INT")  # 42
 }
 ```
 
@@ -677,31 +677,31 @@ Fills the mutant with zero bytes.
 ```razorforge
 danger! {
     mutant.zero_memory(num)
-    let zero_int = mutant.get_member<s32>(num, "AS_INT")  # 0
+    let zero_int = mutant.get_member<S32>(num, "AS_INT")  # 0
 }
 ```
 
-#### mutant.get_raw_bytes(union) -> ValueList<u8>
+#### mutant.get_raw_bytes(union) -> ValueList<U8>
 
-Returns the raw byte representation of the mutant.
+Returns the raw Byte representation of the mutant.
 
 ```razorforge
 danger! {
     mutant.set_member(num, "AS_INT", 0x12345678)
     let bytes = mutant.get_raw_bytes(num)
-    # Returns: ValueList<u8>([0x78, 0x56, 0x34, 0x12]) (little-endian)
+    # Returns: ValueList<U8>([0x78, 0x56, 0x34, 0x12]) (little-endian)
 }
 ```
 
-#### mutant.set_raw_bytes(union, bytes: ValueList<u8>)
+#### mutant.set_raw_bytes(union, bytes: ValueList<U8>)
 
 Sets the mutant from raw bytes.
 
 ```razorforge
 danger! {
-    let raw_data: ValueList<u8> = [0xFF, 0xFF, 0xFF, 0xFF]
+    let raw_data: ValueList<U8> = [0xFF, 0xFF, 0xFF, 0xFF]
     mutant.set_raw_bytes(num, raw_data)
-    let result = mutant.get_member<s32>(num, "AS_INT")  # -1 (all bits set)
+    let result = mutant.get_member<S32>(num, "AS_INT")  # -1 (all bits set)
 }
 ```
 
@@ -714,9 +714,9 @@ danger! {
 danger! {
     # C code: union value { int i; float f; char bytes[4]; };
     mutant CValue {
-        I: s32
-        F: f32
-        BYTES: ValueList<u8, 4>
+        I: S32
+        F: F32
+        BYTES: ValueList<U8, 4>
     }
 
     routine call_c_function(val: CValue) {
@@ -731,17 +731,17 @@ danger! {
 ```razorforge
 danger! {
     mutant FloatBits {
-        AS_FLOAT: f32
-        AS_INT: s32
-        AS_BYTES: ValueList<u8, 4>
+        AS_FLOAT: F32
+        AS_INT: S32
+        AS_BYTES: ValueList<U8, 4>
     }
 
-    routine inspect_float(f: f32) {
+    routine inspect_float(f: F32) {
         let bits = FloatBits()
         mutant.set_member(bits, "AS_FLOAT", f)
 
-        let int_view = mutant.get_member<s32>(bits, "AS_INT")
-        let bytes = mutant.get_member<ValueList<u8, 4>>(bits, "AS_BYTES")
+        let int_view = mutant.get_member<S32>(bits, "AS_INT")
+        let bytes = mutant.get_member<ValueList<U8, 4>>(bits, "AS_BYTES")
 
         show("Float {f} as int: {int_view}")
         show("As bytes: {bytes}")
@@ -755,18 +755,18 @@ danger! {
 danger! {
     mutant PacketHeader {
         AS_STRUCT: PacketStruct
-        AS_BYTES: ValueList<u8, 20>
+        AS_BYTES: ValueList<U8, 20>
     }
 
     record PacketStruct {
-        version: u8,
-        type: u8,
-        length: u16,
-        checksum: u32,
-        payload: ValueList<u8, 12>
+        version: U8,
+        type: U8,
+        length: U16,
+        checksum: U32,
+        payload: ValueList<U8, 12>
     }
 
-    routine parse_packet(raw_bytes: ValueList<u8, 20>) -> PacketStruct {
+    routine parse_packet(raw_bytes: ValueList<U8, 20>) -> PacketStruct {
         let header = PacketHeader()
         mutant.set_member(header, "AS_BYTES", raw_bytes)
         return mutant.get_member<PacketStruct>(header, "AS_STRUCT")
@@ -789,17 +789,17 @@ entity SafeNumberUnion {
     private var data: NumberUnion
     private var active_member: Text
 
-    routine set_int(value: s32) {
+    routine set_int(value: S32) {
         danger! {
             mutant.set_member(me.data, "AS_INT", value)
         }
         me.active_member = "AS_INT"
     }
 
-    routine get_int!() -> s32 {
+    routine get_int!() -> S32 {
         if me.active_member == "AS_INT" {
             danger! {
-                return mutant.get_member<s32>(me.data, "AS_INT")
+                return mutant.get_member<S32>(me.data, "AS_INT")
             }
         } else {
             absent
@@ -822,11 +822,11 @@ danger! {
     mutant.set_member(bad, "AS_INT", 42)
 
     # UNDEFINED BEHAVIOR—reading float representation of integer
-    let garbage = mutant.get_member<f32>(bad, "AS_FLOAT")
+    let garbage = mutant.get_member<F32>(bad, "AS_FLOAT")
 
     # ALSO BAD—uninitialized access
     let uninitialized = NumberUnion()
-    let random = mutant.get_member<s32>(uninitialized, "AS_INT")  # Random memory!
+    let random = mutant.get_member<S32>(uninitialized, "AS_INT")  # Random memory!
 }
 ```
 
@@ -859,7 +859,7 @@ NumberUnion @ 0x7fff5fbff6bc:
   Hex: 2A 00 00 00
   as_int: 42
   as_float: 5.88e-44 (likely garbage)
-  as_bytes: ValueList<u8> [42, 0, 0, 0]
+  as_bytes: ValueList<U8> [42, 0, 0, 0]
 ```
 
 ## Security Implications
@@ -871,15 +871,15 @@ Mutants can create serious security vulnerabilities:
 ```razorforge
 danger! {
     mutant Exploit {
-        SAFE_VALUE: s32
-        FUNCTION_POINTER: uaddr  # Pointer to function
+        SAFE_VALUE: S32
+        FUNCTION_POINTER: UAddr  # Pointer to function
     }
 
     let attack = Exploit()
     mutant.set_member(attack, "SAFE_VALUE", 42)
 
     # Attacker controls safe_value, reads as function pointer
-    let evil_ptr = mutant.get_member<uaddr>(attack, "FUNCTION_POINTER")
+    let evil_ptr = mutant.get_member<UAddr>(attack, "FUNCTION_POINTER")
     # Could jump to arbitrary code!
 }
 ```
@@ -889,15 +889,15 @@ danger! {
 ```razorforge
 danger! {
     mutant SizeConfusion {
-        SMALL_BUFFER: ValueList<u8, 4>
-        LARGE_BUFFER: ValueList<u8, 1024>
+        SMALL_BUFFER: ValueList<U8, 4>
+        LARGE_BUFFER: ValueList<U8, 1024>
     }
 
     # Set small buffer
-    mutant.set_member(data, "SMALL_BUFFER", ValueList<u8> [1, 2, 3, 4])
+    mutant.set_member(data, "SMALL_BUFFER", ValueList<U8> [1, 2, 3, 4])
 
     # Read as large buffer—accesses memory beyond bounds!
-    let overflow = mutant.get_member<ValueList<u8, 1024>>(data, "LARGE_BUFFER")
+    let overflow = mutant.get_member<ValueList<U8, 1024>>(data, "LARGE_BUFFER")
 }
 ```
 
@@ -918,7 +918,7 @@ danger! {
 ```razorforge
 # Instead of mutant for bit manipulation:
 # Use bitwise operations on integers:
-let packed = (u32(r)) << 24 | (u32(g)) << 16 | (u32(b)) << 8 | (u32(a))
+let packed = (U32(r)) << 24 | (U32(g)) << 16 | (U32(b)) << 8 | (U32(a))
 
 # Instead of mutant for serialization:
 # Use proper serialization libraries
@@ -930,7 +930,7 @@ let packed = (u32(r)) << 24 | (u32(g)) << 16 | (u32(b)) << 8 | (u32(a))
 
 1. **Exact C FFI matching**—C library requires specific union layout
 2. **Performance-critical bit manipulation**—Hot loops where every cycle counts
-3. **Memory-constrained systems**—Embedded where every byte matters
+3. **Memory-constrained systems**—Embedded where every Byte matters
 4. **Legacy protocol compatibility**—Must match existing binary formats
 
 ## Migration Strategy
@@ -941,27 +941,27 @@ If you have mutant code, consider safer alternatives:
 # Before (mutant):
 danger! {
     mutant IpAddress {
-        AS_BYTES: ValueList<u8, 4>
-        AS_U32: u32
+        AS_BYTES: ValueList<U8, 4>
+        AS_U32: U32
     }
 }
 
 # After (safe record):
 record IpAddress {
-    bytes: ValueList<u8, 4>
+    bytes: ValueList<U8, 4>
 }
-routine u32.__create__(from: IpAddress) -> u32 {
-    return u32(from[0]) << 24 |
-           u32(from[1]) << 16 |
-           u32(from[2]) << 8 |
-           u32(from[3])
+routine U32.__create__(from: IpAddress) -> U32 {
+    return U32(from[0]) << 24 |
+           U32(from[1]) << 16 |
+           U32(from[2]) << 8 |
+           U32(from[3])
 }
-routine IpAddress.__create__(from: u32) -> IpAddress {
+routine IpAddress.__create__(from: U32) -> IpAddress {
     return IpAddress([
-        u8(from >> 24),
-        u8(from >> 16),
-        u8(from >> 8),
-        u8(from)
+        U8(from >> 24),
+        U8(from >> 16),
+        U8(from >> 8),
+        U8(from)
     ])
 }
 ```

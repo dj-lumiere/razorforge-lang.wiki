@@ -3,7 +3,7 @@
 ## Overview
 
 Both RazorForge and Suflae support memory size literals for expressing sizes in a human-readable way. These literals
-cover both binary (base-2) and decimal (base-10) byte units.
+cover both binary (base-2) and decimal (base-10) Byte units.
 
 ## Supported Units
 
@@ -11,7 +11,7 @@ cover both binary (base-2) and decimal (base-10) byte units.
 
 | Literal | Name     | Value               | Type    |
 |---------|----------|---------------------|---------|
-| `b`     | Byte     | 1 byte              | Base    |
+| `b`     | Byte     | 1 Byte              | Base    |
 | `kb`    | Kilobyte | 1,000 bytes         | Decimal |
 | `kib`   | Kibibyte | 1,024 bytes         | Binary  |
 | `mb`    | Megabyte | 1,000,000 bytes     | Decimal |
@@ -77,7 +77,7 @@ let cache_size = cache_line * num_lines   # 64 KiB
 ### Conditional Allocation
 
 ```razorforge
-routine allocate_appropriate(size: MemorySize) -> Snatched<u8> {
+routine allocate_appropriate(size: MemorySize) -> Snatched<U8> {
     if size < 1kib {
         return get_stack(size)             # Small: use stack
     } else if size < 1mib {

@@ -81,12 +81,14 @@ list.push(shared)          # Shared reference added
 
 ```razorforge
 # ✅ ALLOWED - Record as key (value type)
-record UserId { id: s64 }
+record UserId {
+    id: S64
+`}
 let dict: Dict<UserId, User> = Dict()
 dict.insert(UserId(id: 42), user.consume())
 
 # ✅ ALLOWED - Primitives as key (value type)
-let dict: Dict<s32, Node> = Dict()
+let dict: Dict<S32, Node> = Dict()
 dict.insert(42, node.consume())
 
 # ❌ FORBIDDEN - Entity as key (reference type with identity)
@@ -106,10 +108,10 @@ let dict: Dict<Shared<User>, Data> = Dict()  # COMPILER ERROR
 
 ```razorforge
 # Owned list in dict
-Dict<s32, List<Node>>  # Dict owns Lists, Lists own Nodes
+Dict<S32, List<Node>>  # Dict owns Lists, Lists own Nodes
 
 # Mixed ownership
-Dict<s32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
+Dict<S32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
 ```
 
 ---

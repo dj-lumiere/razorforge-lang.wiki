@@ -37,7 +37,7 @@ Language fundamentals and low-level primitives:
 
 - **`core/primitives`**: Fundamental built-in types
     - `sN`, `uN`, `fN`, `dN` numeric types
-    - `letter` character types
+    - `Letter` character types
     - `boolean`
 
 - **`core/language`**: Core language feature support
@@ -154,8 +154,8 @@ Features planned after the initial release:
 - `TextBuffer` - UTF-32 (mutable)
 - `Bytes` - UTF-8 (I/O boundaries, immutable)
 - `BytesBuffer` - UTF-8 (mutable)
-- `letter` - 32-bit Unicode codepoint
-- `byte` - 8-bit UTF-8 code unit
+- `Letter` - 32-bit Unicode codepoint
+- `Byte` - 8-bit UTF-8 code unit
 - `ValueText<N>` - Immutable fixed-size text (record, hashable) (Only for RazorForge)
 - `ValueBytes<N>` - Immutable fixed-size bytes (Only for RazorForge)
 
@@ -212,7 +212,7 @@ let pretty = json.stringify_pretty(data, indent: 2)
 ```suflae
 choice Value:
     Null
-    Boolean(bool)
+    Boolean(Bool)
     Number(Decimal)
     String(Text)
     List(List<Value>)
@@ -276,7 +276,7 @@ let censored = email_regex.replace_all(text, "[EMAIL]")
 entity Regex:
     pass
 
-routine Regex.matches(text: Text) -> bool
+routine Regex.matches(text: Text) -> Bool
 routine Regex.find(text: Text) -> Maybe<Match>
 routine Regex.find_all(text: Text) -> List<Match>
 routine Regex.replace(text: Text, replacement: Text) -> Text
@@ -738,7 +738,7 @@ entity Task<T>:
     pass
 
 suspended routine Task<T>.wait() -> T  # Called via 'waitfor task'
-routine Task<T>.is_done() -> bool
+routine Task<T>.is_done() -> Bool
 routine Task<T>.cancel()
 
 routine spawn_task<T>(routine: routine, ...args) -> Task<T>
@@ -840,7 +840,7 @@ test "async operation":
         assert result.is_ok()
 
 # Assertions
-routine assert(condition: bool, message: Text)
+routine assert(condition: Bool, message: Text)
 routine assert_eq<T>(left: T, right: T, message: Text)
 routine assert_ne<T>(left: T, right: T, message: Text)
 ```
@@ -869,9 +869,9 @@ All tests passed (3/3)
 import Runtime/CompilerService
 
 # Type information (compile-time)
-let type_name = CompilerService.get_compile_type_name<List<s32>>()
-let size = CompilerService.size_of<s32>()
-let align = CompilerService.align_of<f64>()
+let type_name = CompilerService.get_compile_type_name<List<S32>>()
+let size = CompilerService.size_of<S32>()
+let align = CompilerService.align_of<F64>()
 
 # Field information
 let fields = CompilerService.field_names<Person>()
@@ -879,7 +879,7 @@ let types = CompilerService.field_types<Person>()
 let count = CompilerService.field_count<Person>()
 
 # Method checking
-if CompilerService.has_method<List<s32>>("push"):
+if CompilerService.has_method<List<S32>>("push"):
     show("List has push method")
 
 # Source location (debugging)
@@ -934,9 +934,9 @@ using get_stack(256b) as ptr {
 
 # Direct memory operations (in danger! blocks)
 danger! {
-    let addr: uaddr = 0x1000
-    write_as<s32>(addr, 42)
-    let value = read_as<s32>(addr)
+    let addr: UAddr = 0x1000
+    write_as<S32>(addr, 42)
+    let value = read_as<S32>(addr)
 }
 ```
 
@@ -948,14 +948,14 @@ danger! {
 import C_subsystem
 
 imported("C") {
-    routine malloc(size: uaddr) -> cptr<cvoid>
-    routine free(ptr: cptr<cvoid>)
-    routine strlen(s: cptr<cchar>) -> uaddr
+    routine malloc(size: UAddr) -> cptr<CVoid>
+    routine free(ptr: cptr<CVoid>)
+    routine strlen(s: cptr<CChar>) -> UAddr
 }
 
 # Create C-compatible functions
 @[no_mangle]
-imported("C") routine add(a: cint, b: cint) -> cint {
+imported("C") routine add(a: CInt, b: CInt) -> CInt {
     return a + b
 }
 ```

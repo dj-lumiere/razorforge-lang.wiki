@@ -55,14 +55,14 @@ keywords:
 
 ```razorforge
 # ! suffix allows throw and absent
-routine divide!(a: s32, b: s32) -> s32 {
+routine divide!(a: S32, b: S32) -> S32 {
     if b == 0 {
         throw DivisionByZeroError()  # Only allowed in ! routines
     }
     return a // b
 }
 
-routine get_user!(id: u64) -> User {
+routine get_user!(id: U64) -> User {
     unless database.has(id) {
         absent  # Only allowed in ! routines - indicates "not found"
     }
@@ -131,7 +131,7 @@ routine process(data: Data?) {
 let result = check_parse("42")
 
 when result {
-    is Crashable err => show(f"Error: {err.message()}")
+    is Crashable err => show(f"Error: {err.crash_message()}")
     else value => show(f"Parsed: {value}")  # value is the success type
 }
 ```
@@ -142,7 +142,7 @@ when result {
 when check_open_file(path) {
     is FileNotFoundError e => show(f"Not found: {e.path}")
     is PermissionError e => show(f"Access denied: {e.path}")
-    is Crashable e => show(f"Unknown error: {e.message()}")
+    is Crashable e => show(f"Unknown error: {e.crash_message()}")
     else file => file.read()
 }
 ```
@@ -153,7 +153,7 @@ when check_open_file(path) {
 when check_http_request(url) {
     is NetworkError e if e.code == 404 => show("Not found")
     is NetworkError e if e.code == 500 => show("Server error")
-    is Crashable e => show(f"Error: {e.message()}")
+    is Crashable e => show(f"Error: {e.crash_message()}")
     else response => process(response)
 }
 ```
@@ -174,7 +174,7 @@ This is generated when a `!` routine contains **both** `throw` AND `absent`.
 
 ```razorforge
 # User writes:
-routine get_user!(id: u64) -> User {
+routine get_user!(id: U64) -> User {
     unless database.connected() {
         throw DatabaseError("Not connected")  # Error case
     }
@@ -187,7 +187,7 @@ routine get_user!(id: u64) -> User {
 
 # Three-way pattern matching:
 when find_get_user(42) {
-    is Crashable e => show(f"Error: {e.message()}")  # Database error
+    is Crashable e => show(f"Error: {e.crash_message()}")  # Database error
     is None => show("User not found")                       # absent was hit
     else user => show(f"Found: {user.name}")               # Success
 }
@@ -242,7 +242,7 @@ When the variant type is known from context (e.g., from the variable's type), yo
 ```razorforge
 variant Message {
     TEXT: Text
-    NUMBER: s32
+    NUMBER: S32
     QUIT
 }
 
@@ -290,7 +290,7 @@ cannot be destructured in pattern matching.
 ```razorforge
 record Circle {
     center: Point
-    radius: f64
+    radius: F64
 }
 
 record Rectangle {
@@ -299,13 +299,13 @@ record Rectangle {
 }
 
 record Point {
-    x: f64
-    y: f64
+    x: F64
+    y: F64
 }
 
 record Size {
-    width: f64
-    height: f64
+    width: F64
+    height: F64
 }
 
 variant Shape {
@@ -360,7 +360,7 @@ when shape {
 
 ```razorforge
 record SecureData {
-    public_field: s32
+    public_field: S32
     hidden private_field: Text  # Private field
 }
 
@@ -386,12 +386,12 @@ The same destructuring syntax works for regular `let` bindings, not just pattern
 ```razorforge
 record Circle {
     center: Point
-    radius: f64
+    radius: F64
 }
 
 record Point {
-    x: f64
-    y: f64
+    x: F64
+    y: F64
 }
 
 # Field-name matching
@@ -419,8 +419,8 @@ Use `is` to match on the actual runtime type:
 
 ```razorforge
 when value {
-    is s32 n => show(f"Integer: {n}")
-    is f64 f => show(f"Float: {f}")
+    is S32 n => show(f"Integer: {n}")
+    is F64 f => show(f"Float: {f}")
     is Text t => show(f"Text: {t}")
     is Point p => show(f"Point: ({p.x}, {p.y})")
     else => show("Unknown type")
@@ -446,9 +446,9 @@ when value {
 
 ```razorforge
 when number {
-    is s32 n if n < 0 => show("Negative")
-    is s32 n if n == 0 => show("Zero")
-    is s32 n if n > 0 => show("Positive")
+    is S32 n if n < 0 => show("Negative")
+    is S32 n if n == 0 => show("Zero")
+    is S32 n if n > 0 => show("Positive")
     else => show("Not an integer")
 }
 ```
@@ -459,7 +459,7 @@ when number {
 when data {
     is NetworkError e if e.code == 404 => show("Not found")
     is NetworkError e if e.code >= 500 => show("Server error")
-    is Crashable e => show(f"Error: {e.message()}")
+    is Crashable e => show(f"Error: {e.crash_message()}")
     else value => process(value)
 }
 ```
@@ -557,8 +557,8 @@ when value:
 
 ```suflae
 when find_user(42):
-    is DatabaseError e => show(f"DB Error: {e.message}")
-    is Crashable e => show(f"Error: {e.message()}")
+    is DatabaseError e => show(f"DB Error: {e.crash_message()}")
+    is Crashable e => show(f"Error: {e.crash_message()}")
     is None => show("User not found")
     else user => show(f"Found: {user.name}")
 ```

@@ -91,7 +91,7 @@ entity Point:
     y: Decimal
 
 # Implement just __eq__, compiler generates __ne__ automatically
-routine Point.__eq__(you: Point) -> bool:
+routine Point.__eq__(you: Point) -> Bool:
     return me.x == you.x and me.y == you.y
 
 let p1 = Point(x: 1.0, y: 2.0)
@@ -109,7 +109,7 @@ p1 != p3  # true (compiler-generated Point.__ne__(Point))
 entity User:
     var username: Text
 
-routine User.__eq__(you: User) -> bool:
+routine User.__eq__(you: User) -> Bool:
     return me.username.to_lower() == you.username.to_lower()
 
 let alice1 = User(username: "Alice")
@@ -125,7 +125,7 @@ entity Temperature:
     celsius: Decimal
 
 # Temperature equality with epsilon tolerance
-routine Temperature.__eq__(you: Temperature) -> bool:
+routine Temperature.__eq__(you: Temperature) -> Bool:
     preset EPSILON: Decimal = 0.001
     return (me.celsius - you.celsius).abs() < EPSILON
 
@@ -177,10 +177,10 @@ choice ComparisonSign:
 
 **When you implement `Version.__cmp__(you: Version)`, the compiler automatically generates:**
 
-- `Version.__lt__(you: Version) -> bool` - checks if `__cmp__` returns `LEFT_SMALL`
-- `Version.__le__(you: Version) -> bool` - checks if `__cmp__` returns `LEFT_SMALL` or `EQUAL`
-- `Version.__gt__(you: Version) -> bool` - checks if `__cmp__` returns `RIGHT_SMALL`
-- `Version.__ge__(you: Version) -> bool` - checks if `__cmp__` returns `RIGHT_SMALL` or `EQUAL`
+- `Version.__lt__(you: Version) -> Bool` - checks if `__cmp__` returns `LEFT_SMALL`
+- `Version.__le__(you: Version) -> Bool` - checks if `__cmp__` returns `LEFT_SMALL` or `EQUAL`
+- `Version.__gt__(you: Version) -> Bool` - checks if `__cmp__` returns `RIGHT_SMALL`
+- `Version.__ge__(you: Version) -> Bool` - checks if `__cmp__` returns `RIGHT_SMALL` or `EQUAL`
 
 ### Basic Example
 
@@ -218,7 +218,7 @@ v2 > v1   # true - uses Version.__gt__(Version) (compiler-generated from __cmp__
 # List<T> is Comparable if T is Comparable
 entity List<T>
 requires T follows Comparable:
-    public private(set) var count: uaddr
+    public private(set) var count: UAddr
     # ... implementation
 
 @readonly
@@ -378,18 +378,18 @@ Text operators are built-in for `Text` type, but you can implement them for cust
 
 ```suflae
 entity MutableString:
-    private var buffer: List<letter>
+    private var buffer: List<Letter>
 
 # Concatenation
 routine MutableString.__add__(you: MutableString) -> MutableString:
-    let result = MutableString(buffer: List<letter>())
+    let result = MutableString(buffer: List<Letter>())
     result.buffer.extend(me.buffer)
     result.buffer.extend(you.buffer)
     return result
 
 # Repetition
 routine MutableString.__mul__(count: Integer) -> MutableString:
-    let result = MutableString(buffer: List<letter>())
+    let result = MutableString(buffer: List<Letter>())
     for _ in 0 to count - 1:
         result.buffer.extend(me.buffer)
     return result
@@ -442,7 +442,7 @@ routine Permissions.__xor__(you: Permissions) -> Permissions:
 routine Permissions.__not__() -> Permissions:
     return Permissions(bits: ~me.bits)
 
-routine Permissions.has(perm: Integer) -> bool:
+routine Permissions.has(perm: Integer) -> Bool:
     return (me.bits & perm) == perm
 
 let read_write = Permissions(bits: READ | WRITE)
@@ -512,17 +512,17 @@ let shifted_right = bits >> 1   # 0b0101
 ```suflae
 entity DynamicList<T>:
     private var buffer: pointer
-    private var count: uaddr
-    private var capacity: uaddr
+    private var count: UAddr
+    private var capacity: UAddr
 
-routine DynamicList<T>.__getitem__(index: uaddr) -> T:
+routine DynamicList<T>.__getitem__(index: UAddr) -> T:
     if index >= me.count:
         throw IndexOutOfBoundsError(index: index, length: me.count)
     danger!:
         # SAFETY: Index is validated above
         return me.buffer.offset(index).read()
 
-routine DynamicList<T>.__setitem__(index: uaddr, value: T):
+routine DynamicList<T>.__setitem__(index: UAddr, value: T):
     if index >= me.count:
         throw IndexOutOfBoundsError(index: index, length: me.count)
     danger!:
@@ -534,8 +534,8 @@ arr.push(10)
 arr.push(20)
 arr.push(30)
 
-let val = arr[1]   # 20 (calls DynamicList<Integer>.__getitem__(uaddr))
-arr[1] = 25        # Calls DynamicList<Integer>.__setitem__(uaddr, Integer)
+let val = arr[1]   # 20 (calls DynamicList<Integer>.__getitem__(UAddr))
+arr[1] = 25        # Calls DynamicList<Integer>.__setitem__(UAddr, Integer)
 ```
 
 ### Dictionary-like Example
@@ -639,23 +639,23 @@ If you implement one comparison operator, implement all related ones:
 
 ```suflae
 # ❌ BAD - Incomplete
-routine Point.__eq__(you: Point) -> bool:
+routine Point.__eq__(you: Point) -> Bool:
     pass
 # Missing: __ne__ (but compiler generates this)
 
 # ❌ BAD - Incomplete Comparable
-routine Point.__lt__(you: Point) -> bool:
+routine Point.__lt__(you: Point) -> Bool:
     pass
 # Missing: __le__, __gt__, __ge__
 
 # ✅ GOOD - Complete Comparable
-routine Point.__lt__(you: Point) -> bool:
+routine Point.__lt__(you: Point) -> Bool:
     pass
-routine Point.__le__(you: Point) -> bool:
+routine Point.__le__(you: Point) -> Bool:
     pass
-routine Point.__gt__(you: Point) -> bool:
+routine Point.__gt__(you: Point) -> Bool:
     pass
-routine Point.__ge__(you: Point) -> bool:
+routine Point.__ge__(you: Point) -> Bool:
     pass
 ```
 
@@ -672,11 +672,11 @@ Maintain expected properties when possible:
 
 ```suflae
 # ❌ BAD - Allocates new string every comparison
-routine CaseInsensitiveString.__eq__(you: CaseInsensitiveString) -> bool:
+routine CaseInsensitiveString.__eq__(you: CaseInsensitiveString) -> Bool:
     return me.to_lower() == you.to_lower()  # Creates temp strings!
 
 # ✅ GOOD - Direct character comparison
-routine CaseInsensitiveString.__eq__(you: CaseInsensitiveString) -> bool:
+routine CaseInsensitiveString.__eq__(you: CaseInsensitiveString) -> Bool:
     if me.length() != you.length():
         return false
     for i in 0 to me.length() - 1:
@@ -763,7 +763,7 @@ entity ApproximateValue:
     value: Decimal
     tolerance: Decimal
 
-routine ApproximateValue.__eq__(you: ApproximateValue) -> bool:
+routine ApproximateValue.__eq__(you: ApproximateValue) -> Bool:
     let diff = (me.value - you.value).abs()
     let max_tolerance = if me.tolerance > you.tolerance then me.tolerance else you.tolerance
     return diff <= max_tolerance

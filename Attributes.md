@@ -45,9 +45,9 @@ Prevents the compiler from generating safe variants (`try_`, `check_`, `find_`) 
 
 ```razorforge
 # Without @crash_only, compiler generates:
-# - try_divide(a, b) -> Maybe<s32>
-# - check_divide(a, b) -> Result<s32>
-routine divide!(a: s32, b: s32) -> s32 {
+# - try_divide(a, b) -> Maybe<S32>
+# - check_divide(a, b) -> Result<S32>
+routine divide!(a: S32, b: S32) -> S32 {
     if b == 0 {
         throw DivisionByZeroError()
     }
@@ -56,7 +56,7 @@ routine divide!(a: s32, b: s32) -> s32 {
 
 # With @crash_only, no variants are generated
 @crash_only
-routine internal_divide!(a: s32, b: s32) -> s32 {
+routine internal_divide!(a: S32, b: S32) -> S32 {
     if b == 0 {
         throw DivisionByZeroError()
     }
@@ -84,7 +84,7 @@ Marks a routine as mutating. Use this to make intent explicit when a routine wri
 
 ```razorforge
 @writable
-public routine Account.deposit(amount: s64) {
+public routine Account.deposit(amount: S64) {
     me.balance_cents = me.balance_cents + amount
 }
 ```
@@ -149,7 +149,7 @@ import Runtime/Reflection
 @reflectable
 entity User {
     name: Text
-    age: s32
+    age: S32
 }
 
 routine inspect_user(user: User) {
@@ -199,7 +199,7 @@ These intrinsics represent unrecoverable errors that cannot be safely wrapped in
 
 ```razorforge
 # No need for @crash_only - implicitly applied due to breach!()
-routine unreachable_code!(value: s32) -> s32 {
+routine unreachable_code!(value: S32) -> S32 {
     when value {
         0 => return 0
         1 => return 1
@@ -208,7 +208,7 @@ routine unreachable_code!(value: s32) -> s32 {
 }
 
 # No need for @crash_only - implicitly applied due to verify!()
-routine must_be_positive!(value: s32) -> s32 {
+routine must_be_positive!(value: S32) -> S32 {
     verify!(value > 0, "value must be positive")
     return value
 }
@@ -256,7 +256,7 @@ routine debug_log(msg: Text) {
 }
 
 @config(feature: "metrics")
-routine record_metric(name: Text, value: f64) {
+routine record_metric(name: Text, value: F64) {
     metrics_system.record(name, value)
 }
 ```
@@ -343,7 +343,7 @@ Document parameter values:
 ### @params width The width of the rectangle
 ### @params height The height of the rectangle
 ### @return The area (width * height)
-routine calculate_area(width: s32, height: s32) -> s32 {
+routine calculate_area(width: S32, height: S32) -> S32 {
     return width * height
 }
 ```
@@ -354,7 +354,7 @@ Document return value:
 
 ```razorforge
 ### @return Exit code (0 for success)
-routine open_file!(file_dir: Text) -> s32 {
+routine open_file!(file_dir: Text) -> S32 {
     return 0
 }
 ```
@@ -367,7 +367,7 @@ Attributes work the same in Suflae with Python-style syntax:
 
 ```suflae
 @crash_only
-routine internal_op!(value: s32) -> s32:
+routine internal_op!(value: S32) -> S32:
     if value < 0:
         throw ValueError("negative")
     return value

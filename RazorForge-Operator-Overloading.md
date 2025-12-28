@@ -33,8 +33,8 @@ implementing **dunder methods** (double-underscore methods like `__add__`, `__eq
 
 ```razorforge
 record Vector2 {
-    x: f64
-    y: f64
+    x: F64
+    y: F64
 }
 
 routine Vector2.__add__(you: Vector2) -> Vector2 {
@@ -89,12 +89,12 @@ Which types can overload which operators:
 
 ```razorforge
 record Point {
-    x: f64
-    y: f64
+    x: F64
+    y: F64
 }
 
 # Implement just __eq__, compiler generates __ne__ automatically
-routine Point.__eq__(you: Point) -> bool {
+routine Point.__eq__(you: Point) -> Bool {
     return me.x == you.x and me.y == you.y
 }
 
@@ -114,7 +114,7 @@ entity User {
     var username: Text
 }
 
-routine User.__eq__(you: User) -> bool {
+routine User.__eq__(you: User) -> Bool {
     return me.username.to_lower() == you.username.to_lower()
 }
 
@@ -128,12 +128,12 @@ alice1 == alice2  # true (case-insensitive)
 
 ```razorforge
 record Temperature {
-    celsius: f64
+    celsius: F64
 }
 
 # Temperature equality with epsilon tolerance
-routine Temperature.__eq__(you: Temperature) -> bool {
-    preset EPSILON: f64 = 0.001
+routine Temperature.__eq__(you: Temperature) -> Bool {
+    preset EPSILON: F64 = 0.001
     return (me.celsius - you.celsius).abs() < EPSILON
 }
 
@@ -187,18 +187,18 @@ choice ComparisonSign {
 
 **When you implement `Version.__cmp__(you: Version)`, the compiler automatically generates:**
 
-- `Version.__lt__(you: Version) -> bool` - checks if `__cmp__` returns `LEFT_SMALL`
-- `Version.__le__(you: Version) -> bool` - checks if `__cmp__` returns `LEFT_SMALL` or `EQUAL`
-- `Version.__gt__(you: Version) -> bool` - checks if `__cmp__` returns `RIGHT_SMALL`
-- `Version.__ge__(you: Version) -> bool` - checks if `__cmp__` returns `RIGHT_SMALL` or `EQUAL`
+- `Version.__lt__(you: Version) -> Bool` - checks if `__cmp__` returns `LEFT_SMALL`
+- `Version.__le__(you: Version) -> Bool` - checks if `__cmp__` returns `LEFT_SMALL` or `EQUAL`
+- `Version.__gt__(you: Version) -> Bool` - checks if `__cmp__` returns `RIGHT_SMALL`
+- `Version.__ge__(you: Version) -> Bool` - checks if `__cmp__` returns `RIGHT_SMALL` or `EQUAL`
 
 ### Basic Example
 
 ```razorforge
 record Version {
-    major: s32
-    minor: s32
-    patch: s32
+    major: S32
+    minor: S32
+    patch: S32
 }
 
 # Implement __cmp__ - compiler generates __lt__, __le__, __gt__, __ge__
@@ -234,7 +234,7 @@ v2 > v1   # true - uses Version.__gt__(Version) (compiler-generated from __cmp__
 # List<T> is Comparable if T is Comparable
 entity List<T>
 requires T follows Comparable {
-    public private(set) var count: uaddr
+    public private(set) var count: UAddr
     # ... implementation
 }
 
@@ -289,9 +289,9 @@ requires T follows Comparable {
 
 ```razorforge
 record Vector3 {
-    x: f64
-    y: f64
-    z: f64
+    x: F64
+    y: F64
+    z: F64
 }
 
 # Vector addition
@@ -313,7 +313,7 @@ routine Vector3.__sub__(you: Vector3) -> Vector3 {
 }
 
 # Scalar multiplication
-routine Vector3.__mul__(scalar: f64) -> Vector3 {
+routine Vector3.__mul__(scalar: F64) -> Vector3 {
     return Vector3(
         x: me.x * scalar,
         y: me.y * scalar,
@@ -327,7 +327,7 @@ routine Vector3.__neg__() -> Vector3 {
 }
 
 # Dot product (different method, not operator)
-routine Vector3.dot(you: Vector3) -> f64 {
+routine Vector3.dot(you: Vector3) -> F64 {
     return me.x * you.x + me.y * you.y + me.z * you.z
 }
 
@@ -348,18 +348,18 @@ Remember: `a + b` and `b + a` are DIFFERENT implementations!
 
 ```razorforge
 # Vector * Scalar
-routine Vector3.__mul__(scalar: f64) -> Vector3 {
+routine Vector3.__mul__(scalar: F64) -> Vector3 {
     return Vector3(x: me.x * scalar, y: me.y * scalar, z: me.z * scalar)
 }
 
 # Scalar * Vector (different type!)
-routine f64.__mul__(vec: Vector3) -> Vector3 {
+routine F64.__mul__(vec: Vector3) -> Vector3 {
     return Vector3(x: me * vec.x, y: me * vec.y, z: me * vec.z)
 }
 
 let v = Vector3(x: 1.0, y: 2.0, z: 3.0)
-let scaled1 = v * 2.0    # Calls Vector3.__mul__(f64)
-let scaled2 = 2.0 * v    # Calls f64.__mul__(Vector3)
+let scaled1 = v * 2.0    # Calls Vector3.__mul__(F64)
+let scaled2 = 2.0 * v    # Calls F64.__mul__(Vector3)
 ```
 
 ### Wrapping/Saturating/Checked Variants
@@ -368,7 +368,7 @@ Only applicable to fixed-size integers (`sN`, `uN`):
 
 ```razorforge
 record FixedPoint {
-    value: s32  # Fixed-point with 16 fractional bits
+    value: S32  # Fixed-point with 16 fractional bits
 }
 
 # Wrapping arithmetic
@@ -409,12 +409,12 @@ Text operators are built-in for `Text<Letter>`/`TextBuffer<Letter>`/`FixedText<L
 
 ```razorforge
 entity MutableText {
-    private var buffer: List<letter>
+    private var buffer: List<Letter>
 }
 
 # Concatenation
 routine MutableText.__add__(you: MutableText) -> MutableText {
-    let result = MutableText(buffer: List<letter>())
+    let result = MutableText(buffer: List<Letter>())
     result.buffer.extend(me.buffer)
     result.buffer.extend(you.buffer)
     return result
@@ -422,7 +422,7 @@ routine MutableText.__add__(you: MutableText) -> MutableText {
 
 # Repetition
 routine MutableText.__mul__(count: Integral) -> MutableText {
-    let result = MutableText(buffer: List<letter>())
+    let result = MutableText(buffer: List<Letter>())
     for _ in 0 to count - 1 {
         result.buffer.extend(me.buffer)
     }
@@ -459,12 +459,12 @@ Primarily used for integer types, but can be useful for flags, permissions, etc.
 
 ```razorforge
 record Permissions {
-    bits: u32
+    bits: U32
 }
 
-preset READ: u32 = 0b001
-preset WRITE: u32 = 0b010
-preset EXECUTE: u32 = 0b100
+preset READ: U32 = 0b001
+preset WRITE: U32 = 0b010
+preset EXECUTE: U32 = 0b100
 
 routine Permissions.__and__(you: Permissions) -> Permissions {
     return Permissions(bits: me.bits & you.bits)
@@ -482,7 +482,7 @@ routine Permissions.__not__() -> Permissions {
     return Permissions(bits: ~me.bits)
 }
 
-routine Permissions.has(perm: u32) -> bool {
+routine Permissions.has(perm: U32) -> Bool {
     return (me.bits & perm) == perm
 }
 
@@ -516,22 +516,22 @@ read_write.has(EXECUTE) # false
 
 ```razorforge
 record BitSet {
-    bits: u64
+    bits: U64
 }
 
-routine BitSet.__ashl__(amount: u32) -> BitSet {
+routine BitSet.__ashl__(amount: U32) -> BitSet {
     return BitSet(bits: me.bits << amount)
 }
 
-routine BitSet.__ashr__(amount: u32) -> BitSet {
+routine BitSet.__ashr__(amount: U32) -> BitSet {
     return BitSet(bits: me.bits >> amount)
 }
 
-routine BitSet.__lshl__(amount: u32) -> BitSet {
+routine BitSet.__lshl__(amount: U32) -> BitSet {
     return BitSet(bits: me.bits <<< amount)
 }
 
-routine BitSet.__lshr__(amount: u32) -> BitSet {
+routine BitSet.__lshr__(amount: U32) -> BitSet {
     return BitSet(bits: me.bits >>> amount)
 }
 
@@ -558,11 +558,11 @@ let shifted_right = bits >> 1   # 0b0101
 ```razorforge
 entity DynamicList<T> {
     private var buffer: Snatched<T>
-    private var count: uaddr
-    private var capacity: uaddr
+    private var count: UAddr
+    private var capacity: UAddr
 }
 
-routine DynamicList<T>.__getitem__(index: uaddr) -> T {
+routine DynamicList<T>.__getitem__(index: UAddr) -> T {
     if index >= me.count {
         throw IndexOutOfBoundsError(index: index, length: me.count)
     }
@@ -572,7 +572,7 @@ routine DynamicList<T>.__getitem__(index: uaddr) -> T {
     }
 }
 
-routine DynamicList<T>.__setitem__(index: uaddr, value: T) {
+routine DynamicList<T>.__setitem__(index: UAddr, value: T) {
     if index >= me.count {
         throw IndexOutOfBoundsError(index: index, length: me.count)
     }
@@ -582,13 +582,13 @@ routine DynamicList<T>.__setitem__(index: uaddr, value: T) {
     }
 }
 
-let arr = DynamicList<s32>()
+let arr = DynamicList<S32>()
 arr.push(10)
 arr.push(20)
 arr.push(30)
 
-let val = arr[1]   # 20 (calls DynamicList<s32>.__getitem__(uaddr))
-arr[1] = 25        # Calls DynamicList<s32>.__setitem__(uaddr, s32)
+let val = arr[1]   # 20 (calls DynamicList<S32>.__getitem__(UAddr))
+arr[1] = 25        # Calls DynamicList<S32>.__setitem__(UAddr, S32)
 ```
 
 ### Dictionary-like Example
@@ -619,11 +619,11 @@ routine StringDict<V>.__setitem__(key: Text, value: V) {
     bucket.push((key, value))
 }
 
-let dict = StringDict<s32>()
-dict["Alice"] = 30    # Calls StringDict<s32>.__setitem__(Text, s32)
+let dict = StringDict<S32>()
+dict["Alice"] = 30    # Calls StringDict<S32>.__setitem__(Text, S32)
 dict["Bob"] = 25
 
-let age = dict["Alice"]  # 30 (calls StringDict<s32>.__getitem__(Text))
+let age = dict["Alice"]  # 30 (calls StringDict<S32>.__getitem__(Text))
 ```
 
 ---
@@ -644,10 +644,10 @@ The unwrap operator (`??`) is a **built-in, non-overloadable** operator that wor
 
 ```razorforge
 # Maybe<T> - None | T
-let maybe_value: Maybe<s32> = None
+let maybe_value: Maybe<S32> = None
 let value = maybe_value ?? 42  # 42 (default, since None)
 
-let some_value: Maybe<s32> = 10
+let some_value: Maybe<S32> = 10
 let value2 = some_value ?? 42  # 10 (unwrapped value)
 ```
 
@@ -655,11 +655,11 @@ let value2 = some_value ?? 42  # 10 (unwrapped value)
 
 ```razorforge
 # Result<T> - Crashable | T
-routine parse!(text: Text) -> s32 {
+routine parse!(text: Text) -> S32 {
     # Can throw errors
 }
 
-let result = check_parse("not a number")  # Returns Result<s32>
+let result = check_parse("not a number")  # Returns Result<S32>
 let value = result ?? 0  # 0 (default, since error occurred)
 
 let ok_result = check_parse("42")
@@ -670,7 +670,7 @@ let value2 = ok_result ?? 0  # 42 (unwrapped value)
 
 ```razorforge
 # Lookup<T> - Crashable | None | T
-routine find_user(id: s32) -> User {
+routine find_user(id: S32) -> User {
     # Can throw errors OR return absent
 }
 
@@ -699,18 +699,18 @@ If you implement one comparison operator, implement all related ones:
 
 ```razorforge
 # ❌ BAD - Incomplete
-routine Point.__eq__(you: Point) -> bool { ... }
+routine Point.__eq__(you: Point) -> Bool { ... }
 # Missing: __ne__ (but compiler generates this)
 
 # ❌ BAD - Incomplete Comparable
-routine Point.__lt__(you: Point) -> bool { ... }
+routine Point.__lt__(you: Point) -> Bool { ... }
 # Missing: __le__, __gt__, __ge__
 
 # ✅ GOOD - Complete Comparable
-routine Point.__lt__(you: Point) -> bool { ... }
-routine Point.__le__(you: Point) -> bool { ... }
-routine Point.__gt__(you: Point) -> bool { ... }
-routine Point.__ge__(you: Point) -> bool { ... }
+routine Point.__lt__(you: Point) -> Bool { ... }
+routine Point.__le__(you: Point) -> Bool { ... }
+routine Point.__gt__(you: Point) -> Bool { ... }
+routine Point.__ge__(you: Point) -> Bool { ... }
 ```
 
 ### 2. Respect Mathematical Properties
@@ -726,12 +726,12 @@ Maintain expected properties when possible:
 
 ```razorforge
 # ❌ BAD - Allocates new string every comparison
-routine CaseInsensitiveString.__eq__(you: CaseInsensitiveString) -> bool {
+routine CaseInsensitiveString.__eq__(you: CaseInsensitiveString) -> Bool {
     return me.to_lower() == you.to_lower()  # Creates temp strings!
 }
 
 # ✅ GOOD - Direct character comparison
-routine CaseInsensitiveString.__eq__(you: CaseInsensitiveString) -> bool {
+routine CaseInsensitiveString.__eq__(you: CaseInsensitiveString) -> Bool {
     if me.length() != you.length() {
         return false
     }
@@ -779,15 +779,15 @@ Wrap a primitive type with custom operators:
 
 ```razorforge
 record Meters {
-    value: f64
+    value: F64
 }
 
 record Seconds {
-    value: f64
+    value: F64
 }
 
 record MetersPerSecond {
-    value: f64
+    value: F64
 }
 
 # Meters / Seconds = MetersPerSecond
@@ -823,11 +823,11 @@ let query = QueryBuilder()
 
 ```razorforge
 record ApproximateValue {
-    value: f64
-    tolerance: f64
+    value: F64
+    tolerance: F64
 }
 
-routine ApproximateValue.__eq__(you: ApproximateValue) -> bool {
+routine ApproximateValue.__eq__(you: ApproximateValue) -> Bool {
     let diff = (me.value - you.value).abs()
     let max_tolerance = if me.tolerance > you.tolerance {
         me.tolerance
@@ -842,8 +842,8 @@ routine ApproximateValue.__eq__(you: ApproximateValue) -> bool {
 
 ```razorforge
 record Complex {
-    real: f64
-    imag: f64
+    real: F64
+    imag: F64
 }
 
 routine Complex.__add__(you: Complex) -> Complex {

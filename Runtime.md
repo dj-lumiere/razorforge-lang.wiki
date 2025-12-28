@@ -41,8 +41,8 @@ routine debug_type<T>(value: T) {
 Returns the compile-time type name as it appears in source code.
 
 ```razorforge
-let name = type_name<List<s32>>()
-# Returns: "List<s32>"
+let name = type_name<List<S32>>()
+# Returns: "List<S32>"
 ```
 
 ### field_names<T>() -> List<Text>
@@ -50,12 +50,14 @@ let name = type_name<List<s32>>()
 Returns a list of field names for records and entities.
 
 ```razorforge
-record Person { name: Text, age: s32 }
+record Person {
+    name: Text, age: S32
+}
 let fields = field_names<Person>()
 # Returns: ["name", "age"]
 ```
 
-### field_count<T>() -> s64
+### field_count<T>() -> S64
 
 Returns the number of fields in the type.
 
@@ -69,7 +71,7 @@ let count = field_count<Person>()
 Returns the memory size of the type in bytes.
 
 ```razorforge
-let size = data_size<s32>()
+let size = data_size<S32>()
 # Returns: 4B
 ```
 
@@ -78,18 +80,18 @@ let size = data_size<s32>()
 Returns the memory alignment requirement of the type.
 
 ```razorforge
-let align = align_size<s32>()
+let align = align_size<S32>()
 # Returns: 4B
 ```
 
 ## Method Inspection
 
-### has_method<T>(name: Text) -> bool
+### has_method<T>(name: Text) -> Bool
 
 Checks if a type has a method with the given name at compile time.
 
 ```razorforge
-let has_push = has_method<List<s32>>("push")
+let has_push = has_method<List<S32>>("push")
 # Returns: true
 ```
 
@@ -97,11 +99,11 @@ let has_push = has_method<List<s32>>("push")
 
 These functions provide source code location information for debugging and error reporting.
 
-### get_line_number() -> s64
+### get_line_number() -> S64
 
 Returns the current line number in source code.
 
-### get_column_number() -> s64
+### get_column_number() -> S64
 
 Returns the current column position in source code.
 
@@ -166,7 +168,7 @@ import Runtime/Reflection
 @reflectable
 entity User {
     name: Text
-    age: s32
+    age: S32
     email: Text
 }
 
@@ -217,7 +219,7 @@ routine inspect_anything(obj: SuflaeObject) {
 Returns the runtime type name of an object.
 
 ```razorforge
-entity Person { name: Text, age: s32 }
+entity Person { name: Text, age: S32 }
 let p = Person("Alice", 30)
 let name = reflection.get_type_name(p)
 # Returns: "Person"
@@ -241,7 +243,7 @@ Returns all protocols implemented by the object's type.
 
 ```razorforge
 protocol Drawable { routine draw() }
-entity Circle follows Drawable { radius: f32 }
+entity Circle follows Drawable { radius: F32 }
 
 let circle = Circle(5.0)
 let protocols = reflection.get_protocols(circle)

@@ -8,27 +8,27 @@ RazorForge has comprehensive C interoperability for system programming.
 
 | C Type                   | RazorForge            | Meaning / Size                                     |
 |:-------------------------|:----------------------|:---------------------------------------------------|
-| **`void`**               | **`cvoid`**           | Empty / Generic type (0 bytes)                     |
-| **`void*`**              | **`Snatched<cvoid>`** | Generic Raw Pointer                                |
-| **`NULL`**               | **`cnullptr`**        | Null Pointer Constant                              |
-| **`_Bool`**              | **`bool`**            | Standard Boolean (1 byte)                          |
-| **`char`**               | **`cchar`**           | 8-bit Character (Text unit)                        |
-| **`wchar_t`**            | **`cwchar`**          | Wide Character (Text unit)                         |
+| **`void`**               | **`CVoid`**           | Empty / Generic type (0 bytes)                     |
+| **`void*`**              | **`Snatched<CVoid>`** | Generic Raw Pointer                                |
+| **`NULL`**               | **`C_NULL_PTR`**      | Null Pointer Constant                              |
+| **`_Bool`**              | **`Bool`**            | Standard Boolean (1 Byte)                          |
+| **`char`**               | **`CChar`**           | 8-bit Character (Text unit)                        |
+| **`wchar_t`**            | **`CWChar`**          | Wide Character (Text unit)                         |
 | **`signed char`**        | **`cschar`**          | 8-bit Signed Integer                               |
-| **`unsigned char`**      | **`cuchar`**          | 8-bit Unsigned Integer (Byte)                      |
-| **`short`**              | **`cshort`**          | 16-bit Signed Integer                              |
-| **`unsigned short`**     | **`cushort`**         | 16-bit Unsigned Integer                            |
-| **`int`**                | **`cint`**            | 32-bit Signed Integer                              |
-| **`unsigned int`**       | **`cuint`**           | 32-bit Unsigned Integer                            |
-| **`long`**               | **`clong`**           | **Platform Varies:** 32-bit (Win) / 64-bit (Linux) |
-| **`unsigned long`**      | **`culong`**          | **Platform Varies:** 32-bit (Win) / 64-bit (Linux) |
-| **`long long`**          | **`clonglong`**       | 64-bit Signed Integer                              |
-| **`unsigned long long`** | **`culonglong`**      | 64-bit Unsigned Integer                            |
-| **`float`**              | **`cfloat`**          | 32-bit IEEE Float                                  |
-| **`double`**             | **`cdouble`**         | 64-bit IEEE Float                                  |
+| **`unsigned char`**      | **`CUChar`**          | 8-bit Unsigned Integer (Byte)                      |
+| **`short`**              | **`CShort`**          | 16-bit Signed Integer                              |
+| **`unsigned short`**     | **`CUShort`**         | 16-bit Unsigned Integer                            |
+| **`int`**                | **`CInt`**            | 32-bit Signed Integer                              |
+| **`unsigned int`**       | **`CUInt`**           | 32-bit Unsigned Integer                            |
+| **`long`**               | **`CLong`**           | **Platform Varies:** 32-bit (Win) / 64-bit (Linux) |
+| **`unsigned long`**      | **`CULong`**          | **Platform Varies:** 32-bit (Win) / 64-bit (Linux) |
+| **`long long`**          | **`CLongLong`**       | 64-bit Signed Integer                              |
+| **`unsigned long long`** | **`CULongLong`**      | 64-bit Unsigned Integer                            |
+| **`float`**              | **`CFloat`**          | 32-bit IEEE Float                                  |
+| **`double`**             | **`CDouble`**         | 64-bit IEEE Float                                  |
 | **`T*`**                 | **`Snatched<T>`**     | **Raw Pointer** (Unsafe/Unmanaged)                 |
-| **`intptr_t`**           | **`saddr`**           | Signed Pointer-Sized Integer                       |
-| **`uintptr_t`**          | **`uaddr`**           | Unsigned Pointer-Sized Integer                     |
+| **`intptr_t`**           | **`SAddr`**           | Signed Pointer-Sized Integer                       |
+| **`uintptr_t`**          | **`UAddr`**           | Unsigned Pointer-Sized Integer                     |
 
 #### Memory Allocation and Management
 
@@ -38,7 +38,7 @@ The `using` statement provides automatic memory management for C-allocated resou
 # Automatic heap allocation and cleanup
 using get_heap(1024b) as heap_ptr {         # malloc(1024)
     # Use heap_ptr
-    write_as<s32>(heap_ptr, 42)
+    write_as<S32>(heap_ptr, 42)
 }  # Automatically freed via use_logout
 
 using get_stack(256b) as stack_ptr {        # alloca(256)
@@ -64,10 +64,10 @@ C-allocated memory is properly freed even if errors occur.
 
 ```razorforge
 imported("C") {
-    routine malloc(size: uaddr) -> Snatched<cvoid>
-    routine free(ptr: Snatched<cvoid>)
-    routine strlen(s: cstr) -> uaddr
-    routine printf(fmt: cstr, ...) -> cint
+    routine malloc(size: UAddr) -> Snatched<CVoid>
+    routine free(ptr: Snatched<CVoid>)
+    routine strlen(s: CStr) -> UAddr
+    routine printf(fmt: CStr, ...) -> CInt
 }
 ```
 
@@ -75,7 +75,7 @@ imported("C") {
 
 ```razorforge
 @[no_mangle]
-imported("C") routine razorforge_add(a: cint, b: cint) -> cint {
+imported("C") routine razorforge_add(a: CInt, b: CInt) -> CInt {
     return a + b
 }
 ```
@@ -94,10 +94,10 @@ Example:
 ```razorforge
 # math_wrapper.rf
 imported("C") {
-    routine c_sqrt(x: f64) -> f64
+    routine c_sqrt(x: F64) -> F64
 }
 
-public routine sqrt_wrapper(x: f64) -> f64 {
+public routine sqrt_wrapper(x: F64) -> F64 {
     return c_sqrt(x)
 }
 ```

@@ -59,7 +59,7 @@ Fixed-size list with value semantics. All elements are copied when the list is a
 **Example**:
 
 ```razorforge
-let coords: ValueList<f64, 3> = [1.0, 2.0, 3.0]
+let coords: ValueList<F64, 3> = [1.0, 2.0, 3.0]
 let copy = coords  # Full copy of all 3 elements
 
 # Accessing elements
@@ -133,7 +133,7 @@ Fixed-capacity list that can grow up to N elements. Optimized for small sizes (t
 **Example**:
 
 ```razorforge
-let buffer: FixedList<u8, 16> = FixedList()
+let buffer: FixedList<U8, 16> = FixedList()
 
 buffer.push(42)  # O(1) - can grow up to 16 elements
 buffer.push(13)
@@ -151,7 +151,7 @@ write!(buffer.count)  # Prints: 4 (not 3!)
 **Methods**:
 
 ```razorforge
-let list: FixedList<s32, 10> = FixedList()
+let list: FixedList<S32, 10> = FixedList()
 
 # Adding elements
 list.push(42)       # O(1) - append to end
@@ -244,7 +244,7 @@ Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin 
 **Example**:
 
 ```razorforge
-let cache: FixedDict<ValueText<32>, s32, 16> = FixedDict()
+let cache: FixedDict<ValueText<32>, S32, 16> = FixedDict()
 
 cache.insert(ValueText("key"), 42)
 cache[ValueText("another")] = 13
@@ -257,7 +257,7 @@ if cache.is_full() { }  # Check capacity
 **Methods**:
 
 ```razorforge
-let dict: FixedDict<ValueText<32>, s32, 32> = FixedDict()
+let dict: FixedDict<ValueText<32>, S32, 32> = FixedDict()
 
 # Inserting
 dict.insert(ValueText<32>("apple"), 42)
@@ -265,7 +265,7 @@ dict[ValueText<32>("banana")] = 13
 
 # Accessing
 if dict.contains_key(ValueText<32>("apple")) { }
-let value = dict.get(ValueText<32>("apple"))  # Returns Option<s32>
+let value = dict.get(ValueText<32>("apple"))  # Returns Option<S32>
 let value = dict[ValueText<32>("apple")]      # Panics if not found
 
 # Removing
@@ -283,13 +283,13 @@ let count = dict.count
 resident FixedDict<K, V, N> {
     var entries: FixedList<Entry<K, V>, ceil(N/0.85)>  # 85% load factor
     var count: usize
-    var max_probe: u8
+    var max_probe: U8
 }
 
 record Entry<K, V> {
     key: K?             # None = empty slot
     value: V
-    probe_dist: u8      # Robin Hood hashing distance
+    probe_dist: U8      # Robin Hood hashing distance
 }
 ```
 
@@ -312,7 +312,7 @@ Fixed-capacity hash set with maximum N unique elements. Uses open addressing wit
 **Example**:
 
 ```razorforge
-let active: FixedSet<s32, 32> = FixedSet()
+let active: FixedSet<S32, 32> = FixedSet()
 
 active.insert(5)
 active.insert(5)  # No effect - already present
@@ -404,7 +404,7 @@ deque.rotate_right(3)
 All `resident` types have reference semantics, unlike `record` types:
 
 ```razorforge
-let list1: FixedList<s32, 5> = FixedList()
+let list1: FixedList<S32, 5> = FixedList()
 list1.push(1)
 list1.push(2)
 
@@ -448,7 +448,7 @@ Dynamic array (like std::vector or Vec). Grows by doubling capacity.
 **Example**:
 
 ```razorforge
-let items = List<s32>()
+let items = List<S32>()
 
 items.push(42)  # Amortized O(1)
 items.push(13)
@@ -532,7 +532,7 @@ collisions efficiently with ordered traversal.
 
 ```razorforge
 # Keys must be records
-let users = Dict<s32, User>()
+let users = Dict<S32, User>()
 users[123] = User("Alice")
 
 if users.contains_key(123) {
@@ -615,7 +615,7 @@ B-tree set. Always sorted, O(log n) operations. Range queries efficient. Support
 **Example**:
 
 ```razorforge
-let sorted = SortedSet<s32>()
+let sorted = SortedSet<S32>()
 
 sorted.insert(5)
 sorted.insert(1)
@@ -640,7 +640,7 @@ B-tree that allows duplicates. Maintains sort order, supports O(log n) indexing.
 **Example**:
 
 ```razorforge
-let grades = SortedList<f64>()
+let grades = SortedList<F64>()
 
 grades.insert(85.5)
 grades.insert(85.5)  # Duplicates allowed
@@ -663,7 +663,7 @@ Binary min-heap by default. O(log n) insert/extract-min. For task scheduling, pa
 **Example**:
 
 ```razorforge
-let tasks = PriorityQueue<Task, s32>()
+let tasks = PriorityQueue<Task, S32>()
 
 tasks.push(high_priority_task, 1)
 tasks.push(low_priority_task, 10)
@@ -750,13 +750,13 @@ RazorForge collections integrate with three memory spaces:
 
 ```razorforge
 # Value type - temporary space (stack)
-let point: ValueList<f64, 3> = [1.0, 2.0, 3.0]
+let point: ValueList<F64, 3> = [1.0, 2.0, 3.0]
 
 # Resident type - persistent space (global) or dynamic space (local)
-let buffer: FixedList<u8, 16> = FixedList()
+let buffer: FixedList<U8, 16> = FixedList()
 
 # Entity type - dynamic space (heap)
-let items = List<s32>()
+let items = List<S32>()
 ```
 
 ---
@@ -773,7 +773,7 @@ let items = List<s32>()
 
 ```razorforge
 # Embedded sensor buffer
-let sensor_data: FixedList<f32, 100> = FixedList()
+let sensor_data: FixedList<F32, 100> = FixedList()
 
 # Process in real-time with bounded operations
 for sample in sensor_stream {
@@ -814,7 +814,7 @@ let next = task_queue.pop_front()
 
 ```razorforge
 # Cache-friendly lookup table
-let lookup: FixedDict<u8, Result, 64> = FixedDict()
+let lookup: FixedDict<U8, Result, 64> = FixedDict()
 ```
 
 ---
@@ -828,7 +828,7 @@ let lookup: FixedDict<u8, Result, 64> = FixedDict()
 
 ```razorforge
 # Global state in embedded system
-let global_cache: FixedDict<u32, Data, 32> = FixedDict()
+let global_cache: FixedDict<U32, Data, 32> = FixedDict()
 ```
 
 ---
@@ -841,18 +841,18 @@ Collections require explicit type parameters:
 
 ```razorforge
 # Entity collections
-let list = List<s32>()
+let list = List<S32>()
 
 # Note: Dict keys must be records in RazorForge
 let dict = Dict<ValueText<64>, User>()
-let sorted = SortedSet<f64>()
+let sorted = SortedSet<F64>()
 
 # Resident collections
-let fixed: FixedList<s32, 16> = FixedList()
-let cache: FixedDict<ValueText<32>, s32, 32> = FixedDict()
+let fixed: FixedList<S32, 16> = FixedList()
+let cache: FixedDict<ValueText<32>, S32, 32> = FixedDict()
 
 # Value collections
-let buffer: ValueList<u8, 256> = [1, 2, 3]
+let buffer: ValueList<U8, 256> = [1, 2, 3]
 ```
 
 ---
@@ -860,7 +860,7 @@ let buffer: ValueList<u8, 256> = [1, 2, 3]
 ### Range Queries with Sorted Collections
 
 ```razorforge
-let scores = SortedSet<s32>()
+let scores = SortedSet<S32>()
 
 scores.insert(95)
 scores.insert(87)
@@ -895,7 +895,7 @@ In RazorForge, Dict keys must be record types:
 
 ```razorforge
 # Integer keys (records)
-let users = Dict<s32, User>()
+let users = Dict<S32, User>()
 users[123] = user
 
 # Text keys - use ValueText
@@ -904,7 +904,7 @@ cache["key"] = result
 
 # Custom record keys
 record UserId {
-    id: s32
+    id: S32
 }
 
 let lookup = Dict<UserId, User>()

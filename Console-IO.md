@@ -155,7 +155,7 @@ routine start():
 ### Menu Systems
 
 ```razorforge
-routine show_menu() -> s32 {
+routine show_menu() -> S32 {
     show("Choose an option:")
     show("1. Create file")
     show("2. Read file")
@@ -177,7 +177,7 @@ routine show_menu() -> s32 {
 
 ```razorforge
 # Simple progress bar
-routine show_progress(current: s32, total: s32) {
+routine show_progress(current: S32, total: S32) {
     let percent = (current * 100) // total
     let bar_length = 50
     let filled = (current * bar_length) // total

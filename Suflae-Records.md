@@ -31,8 +31,8 @@ use the `with` statement to create modified copies.
 
 ```suflae
 record Point:
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 
 let p1 = Point(x: 10f32, y: 20f32)
 let p2 = p1  # p2 is a complete, new COPY of p1
@@ -50,13 +50,13 @@ Records declare fields **without** `var` or `let` keywords:
 ```suflae
 # ✅ Correct
 record Point:
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 
 # ❌ Incorrect - Don't use var/let in records
 record Point:
-    var x: f32  # ERROR: Records don't use var/let
-    var y: f32
+    var x: F32  # ERROR: Records don't use var/let
+    var y: F32
 ```
 
 **Why no `var`/`let`?** Records are immutable value types. All fields are implicitly immutable.
@@ -70,7 +70,7 @@ record Point:
 * Fields declared **without** `var`/`let` keywords (entities use `var`/`let` for field mutability).
 * Must have a **fixed size** known at compile time.
 * Can **only** contain:
-    - Numeric types (s32, s64, s128, u32, u64, u128, f32, f64, d128)
+    - Numeric types (S32, S64, S128, U32, U64, U128, F32, F64, D128)
     - Bool type
     - Other `record`s
 * **Cannot** contain:
@@ -88,16 +88,16 @@ All records automatically get these methods with default implementations. You ca
 | `RecordType.to_debug() -> Text`          | Instance | Same as `to_text()` (all fields visible) | Custom debug info                   |
 | `RecordType.memory_size() -> MemorySize` | Instance | `sizeof(RecordType)` - fixed size        | Rarely needed                       |
 | `RecordType.hash() -> Integer`           | Instance | Hash of all fields combined              | Custom hash strategy                |
-| `RecordType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison          | Custom equality logic               |
-| `RecordType.__ne__(you: Me) -> bool`     | Operator | `not (me == you)`                        | Never override (Compiler Generated) |
+| `RecordType.__eq__(you: Me) -> Bool`     | Operator | Field-by-field value comparison          | Custom equality logic               |
+| `RecordType.__ne__(you: Me) -> Bool`     | Operator | `not (me == you)`                        | Never override (Compiler Generated) |
 | `is`, `isnot`                            | Operator | Type check                               | Built-in, cannot override           |
 
 ### Default Implementations
 
 ```suflae
 record Point:
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 
 # Compiler generates (you can override any of these):
 
@@ -111,7 +111,7 @@ routine Point.to_debug() -> Text:
 
 # 3. memory_size() - Fixed size
 routine Point.memory_size() -> MemorySize:
-    return 8b  # sizeof(Point) = 2 * sizeof(f32) = 8 bytes
+    return 8b  # sizeof(Point) = 2 * sizeof(F32) = 8 bytes
 
 # 4. hash() - Content hash
 routine Point.hash() -> Integer:
@@ -121,11 +121,11 @@ routine Point.hash() -> Integer:
     return combine_hash(h1, h2)
 
 # 5. __eq__() - Value equality
-routine Point.__eq__(you: Point) -> bool:
+routine Point.__eq__(you: Point) -> Bool:
     return me.x == you.x and me.y == you.y
 
 # 6. __ne__() - Not equal
-routine Point.__ne__(you: Point) -> bool:
+routine Point.__ne__(you: Point) -> Bool:
     return not (me == you)
 ```
 
@@ -135,7 +135,7 @@ Override when the default behavior isn't suitable:
 
 ```suflae
 record Temperature:
-    celsius: f32
+    celsius: F32
 
 # Override to_text() for custom format
 routine Temperature.to_text() -> Text:
@@ -145,11 +145,11 @@ routine Temperature.to_text() -> Text:
 # Custom: "25.0°C (77.0°F)"
 
 record FloatPair:
-    a: f32
-    b: f32
+    a: F32
+    b: F32
 
 # Override __eq__ for approximate equality
-routine FloatPair.__eq__(you: FloatPair) -> bool:
+routine FloatPair.__eq__(you: FloatPair) -> Bool:
     let epsilon = 0.0001
     return abs(me.a - you.a) < epsilon and abs(me.b - you.b) < epsilon
 # Default would be exact comparison
@@ -163,8 +163,8 @@ expressions. This is the idiomatic way to create variations of records:
 
 ```suflae
 record Point:
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 
 let p1 = Point(x: 1.0, y: 2.0)
 
@@ -181,9 +181,9 @@ This is particularly useful for creating variations while maintaining immutabili
 
 ```suflae
 record PlayerState:
-    health: f32
+    health: F32
     position: Point
-    inventory_size: u32
+    inventory_size: U32
 
 let player = PlayerState(
     health: 100.0,
@@ -206,15 +206,15 @@ For nested records, use lens dot-notation:
 
 ```suflae
 record Date:
-    year: u32
-    month: u32
-    day: u32
+    year: U32
+    month: U32
+    day: U32
 
 record TimeStamp:
     date: Date
-    hour: u32
-    minute: u32
-    second: u32
+    hour: U32
+    minute: U32
+    second: U32
 
 let event = TimeStamp(
     date: Date(year: 2024, month: 12, day: 25),
@@ -242,8 +242,8 @@ let updated_event = event with (
 
 ```suflae
 record Point:
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 
 let p1 = Point(10.0, 20.0)
 let p2 = Point(10.0, 20.0)
@@ -268,12 +268,12 @@ positions[Point(5.0, 15.0)] = "Player 2"
 
 ```suflae
 record Color:
-    r: f32
-    g: f32
-    b: f32
-    a: f32
+    r: F32
+    g: F32
+    b: F32
+    a: F32
 
-public routine Color.with_alpha(alpha: f32) -> Color:
+public routine Color.with_alpha(alpha: F32) -> Color:
     return Color(me.r, me.g, me.b, alpha)
 
 # Creating and copying records

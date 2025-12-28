@@ -37,8 +37,8 @@ Wrapping arithmetic wraps around on overflow (modular arithmetic):
 | `**%`    | Wrapping Power    | `__pow_wrap__` | `a **% b` | `sN`, `uN`    |
 
 ```razorforge
-let a: u8 = 250
-let b: u8 = 10
+let a: U8 = 250
+let b: U8 = 10
 let result = a +% b  # 4 (wraps around: 260 % 256)
 ```
 
@@ -54,8 +54,8 @@ Saturating arithmetic clamps to min/max on overflow:
 | `**^`    | Saturating Power    | `__pow_sat__` | `a **^ b` | `sN`, `uN`    |
 
 ```razorforge
-let a: u8 = 250
-let b: u8 = 10
+let a: U8 = 250
+let b: U8 = 10
 let result = a +^ b  # 255 (clamped to max)
 ```
 
@@ -73,8 +73,8 @@ Checked arithmetic returns `Maybe<T>`:
 | `**?`    | Checked Power          | `__pow_checked__`      | `a **? b` | `sN`, `uN`    |
 
 ```razorforge
-let a: s32 = S32_MAX
-let b: s32 = 1
+let a: S32 = S32_MAX
+let b: S32 = 1
 let result = a +? b  # None (overflow detected)
 
 when result {
@@ -212,9 +212,9 @@ info.
 
 | Operator | Name        | Example   | Applicable To |
 |----------|-------------|-----------|---------------|
-| `and`    | Logical AND | `a and b` | bool          |
-| `or`     | Logical OR  | `a or b`  | bool          |
-| `not`    | Logical NOT | `not a`   | bool          |
+| `and`    | Logical AND | `a and b` | Bool          |
+| `or`     | Logical OR  | `a or b`  | Bool          |
+| `not`    | Logical NOT | `not a`   | Bool          |
 
 **Note:** Use `and`, `or`, `not` keywords (not `&&`, `||`, `!`).
 
@@ -256,8 +256,8 @@ if a() or b() { ... }
 | `~`      | Bitwise NOT | `__not__` | `~a`     | `sN`, `uN`, `Integer` |
 
 ```razorforge
-let flags: u32 = 0b1010
-let mask: u32 = 0b1100
+let flags: U32 = 0b1010
+let mask: U32 = 0b1100
 
 let result = flags & mask    # 0b1000
 let combined = flags | mask  # 0b1110
@@ -297,11 +297,11 @@ let inverted = ~flags        # All bits flipped
 **Note:** For `uN`, `<<`/`<<<` and `>>`/`>>>` are identical since there's no sign to consider.
 
 ```razorforge
-let x: s32 = -3  # 0xFFFFFFFD
+let x: S32 = -3  # 0xFFFFFFFD
 
 # Arithmetic shifts (sign-aware)
 x << 1   # -6 (sign preserved, can crash on overflow)
-x <<? 1  # Maybe<s32> - None if overflow
+x <<? 1  # Maybe<S32> - None if overflow
 x >> 1   # -2 (sign-extends)
 
 # Logical shifts (raw bits)
@@ -309,7 +309,7 @@ x <<< 1  # 0xFFFFFFFA (just shifts bits, wraps)
 x >>> 1  # 0x7FFFFFFE (zero-fills)
 
 # For unsigned, << and <<< behave the same
-let y: u32 = 0x80000000
+let y: U32 = 0x80000000
 y << 1   # 0x00000000
 y <<< 1  # 0x00000000 (identical)
 ```
@@ -321,7 +321,7 @@ y <<< 1  # 0x00000000 (identical)
 ### Simple Assignment
 
 ```razorforge
-var x: s32 = 10
+var x: S32 = 10
 x = 20
 ```
 
@@ -402,7 +402,7 @@ Used in `when` patterns for type matching:
 
 ```razorforge
 when value {
-    is s32 n => show(f"Integer: {n}")
+    is S32 n => show(f"Integer: {n}")
     is Text t => show(f"Text: {t}")
     else => show("Unknown")
 }
@@ -479,8 +479,8 @@ Operators are implemented via dunder methods:
 
 ```razorforge
 record Vector2 {
-    x: f64
-    y: f64
+    x: F64
+    y: F64
 }
 
 routine Vector2.__add__(you: Vector2) -> Vector2 {
@@ -491,7 +491,7 @@ routine Vector2.__sub__(you: Vector2) -> Vector2 {
     return Vector2(x: me.x - you.x, y: me.y - you.y)
 }
 
-routine Vector2.__mul__(scalar: f64) -> Vector2 {
+routine Vector2.__mul__(scalar: F64) -> Vector2 {
     return Vector2(x: me.x * scalar, y: me.y * scalar)
 }
 

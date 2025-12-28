@@ -29,8 +29,8 @@ var dynamic_buffer = DynamicSlice(64b)    # 64 bytes dynamically allocated
 #### Generic Methods
 
 ```razorforge
-buffer.write<s32>!(0, 42)          # Write s32 value at offset 0
-let value = buffer.read<s32>!(0)   # Read s32 value from offset 0
+buffer.write<S32>!(0, 42)          # Write S32 value at offset 0
+let value = buffer.read<S32>!(0)   # Read S32 value from offset 0
 ```
 
 #### Memory Operations
@@ -57,8 +57,8 @@ let shared = buffer.share()     # Single-threaded RC
 ```razorforge
 danger! {
     let addr = 0xDEADBEEF
-    write_as<s32>!(addr, 999)
-    let value = read_as<s32>!(addr)
+    write_as<S32>!(addr, 999)
+    let value = read_as<S32>!(addr)
     let obj_addr = address_of!(some_object)
 }
 ```
@@ -107,7 +107,7 @@ All new nodes implement the visitor pattern for traversal and transformation.
 
 **Memory Slice Validation:**
 
-- Type checking for slice constructors (size must be `uaddr`)
+- Type checking for slice constructors (size must be `UAddr`)
 - Generic method validation (`read<T>!`, `write<T>!` with proper types)
 - Memory operation validation (correct argument counts and types)
 - Integration with memory model for wrapper type operations
@@ -122,7 +122,7 @@ private object? HandleMemoryModelOperation(MemoryOperationExpression node, TypeI
 
 **Safety Checks:**
 
-- Offset parameters must be `uaddr` type
+- Offset parameters must be `UAddr` type
 - Generic type arguments must match value types
 - Memory operations validate argument counts
 - Danger block tracking for unsafe operations
@@ -153,11 +153,11 @@ private string MapRazorForgeTypeToLLVM(string razorForgeType)
 {
     return razorForgeType switch
     {
-        "s32" => "i32",
-        "s64" => "i64",
-        "f32" => "float",
-        "f64" => "double",
-        "uaddr" => "i64",
+        "S32" => "i32",
+        "S64" => "i64",
+        "F32" => "float",
+        "F64" => "double",
+        "UAddr" => "i64",
         "DynamicSlice" => "ptr",
         // ... more mappings
     };
@@ -169,32 +169,32 @@ private string MapRazorForgeTypeToLLVM(string razorForgeType)
 **Core Functions:**
 
 ```c
-uaddr dynamic_alloc(uaddr bytes);        // Dynamic allocation
-uaddr temporary_alloc(uaddr bytes);      // Temporary allocation (LLVM alloca)
-void dynamic_free(uaddr address);          // Dynamic deallocation
-uaddr dynamic_realloc(uaddr address, uaddr new_bytes);  // Reallocation
-void memory_copy(uaddr src, uaddr dst, uaddr bytes); // Memory copy
+UAddr dynamic_alloc(UAddr bytes);        // Dynamic allocation
+UAddr temporary_alloc(UAddr bytes);      // Temporary allocation (LLVM alloca)
+void dynamic_free(UAddr address);          // Dynamic deallocation
+UAddr dynamic_realloc(UAddr address, UAddr new_bytes);  // Reallocation
+void memory_copy(UAddr src, UAddr dst, UAddr bytes); // Memory copy
 ```
 
 **Slice Operations:**
 
 ```c
-uaddr slice_size(void* slice);             // Get slice size
-uaddr slice_address(void* slice);          // Get slice address
-bool slice_is_valid(void* slice);            // Check validity
-uaddr slice_unsafe_ptr(void* slice, uaddr offset);  // Unsafe pointer
-void* slice_subslice(void* slice, uaddr offset, uaddr bytes);  // Sub-slice
+UAddr slice_size(void* slice);             // Get slice size
+UAddr slice_address(void* slice);          // Get slice address
+Bool slice_is_valid(void* slice);            // Check validity
+UAddr slice_unsafe_ptr(void* slice, UAddr offset);  // Unsafe pointer
+void* slice_subslice(void* slice, UAddr offset, UAddr bytes);  // Sub-slice
 ```
 
 **Danger Zone Operations:**
 
 ```c
-void read_as_bytes(uaddr address, void* output, uaddr bytes);
-void write_as_bytes(uaddr address, const void* input, uaddr bytes);
-void volatile_read_bytes(uaddr address, void* output, uaddr bytes);
-void volatile_write_bytes(uaddr address, const void* input, uaddr bytes);
-uaddr address_of(const void* object);
-void invalidate_memory(uaddr address);
+void read_as_bytes(UAddr address, void* output, UAddr bytes);
+void write_as_bytes(UAddr address, const void* input, UAddr bytes);
+void volatile_read_bytes(UAddr address, void* output, UAddr bytes);
+void volatile_write_bytes(UAddr address, const void* input, UAddr bytes);
+UAddr address_of(const void* object);
+void invalidate_memory(UAddr address);
 ```
 
 ### 4. Build System Integration
@@ -279,8 +279,8 @@ DynamicSlice created with size: 128
 Slice constructor test completed
 
 === Testing Generic Methods ===
-Read s32 values: 42, 100
-Read f32 value: 3.14
+Read S32 values: 42, 100
+Read F32 value: 3.14
 Generic method test completed
 
 ...

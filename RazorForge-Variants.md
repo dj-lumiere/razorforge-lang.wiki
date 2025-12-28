@@ -137,7 +137,7 @@ variant Message {
 
 # ❌ Invalid - cannot hold variants (no nesting)
 variant Nested {
-    OPTION: Maybe<s32>        # ERROR: Cannot hold variant
+    OPTION: Maybe<S32>        # ERROR: Cannot hold variant
     RESULT: Result<Text>      # ERROR: Cannot hold variant
 }
 
@@ -189,7 +189,7 @@ All of these are compile errors:
 ```razorforge
 variant Box {
     OPTION1: Text
-    OPTION2: s32
+    OPTION2: S32
 }
 
 # ❌ Cannot store in entity field
@@ -231,7 +231,7 @@ Variants support natural producer-consumer flow by allowing returns:
 
 ```razorforge
 variant ParseResult {
-    SUCCESS: s32
+    SUCCESS: S32
     ERROR: Text
 }
 
@@ -259,7 +259,7 @@ routine process() {
 **Or extract and return the data instead:**
 
 ```razorforge
-routine parse!(input: Text) -> s32 {
+routine parse!(input: Text) -> S32 {
     let result = parse_number(input)  # Get variant
 
     # Dismantle and return extracted data
@@ -279,15 +279,15 @@ Variants have **fixed size** determined by the largest branch:
 
 ```razorforge
 record Small {
-    value: u8
+    value: U8
 }
 
 record Large {
-    data: ValueList<u8, 1024>
+    data: ValueList<U8, 1024>
 }
 
 variant Data {
-    SMALL: Small           # 1 byte
+    SMALL: Small           # 1 Byte
     LARGE: Large           # 1024 bytes
     SHARED: Shared<Large>  # Pointer size (8 bytes on 64-bit)
 }
@@ -360,8 +360,8 @@ routine handle_file() {
 # ❌ Bad: Trying to use variant for persistent state
 variant GameState {
     MENU
-    PLAYING: s32
-    PAUSED: s32
+    PLAYING: S32
+    PAUSED: S32
 }
 
 # Cannot store, pass, or reuse this!
@@ -369,7 +369,7 @@ variant GameState {
 # ✅ Good: Use entity with state fields
 entity GameState {
     var current_mode: GameMode  # choice type
-    var score: s32
+    var score: S32
     var world: Shared<GameWorld>
 }
 
@@ -438,7 +438,7 @@ routine update_game(state: Shared<GameState>) {
 ```razorforge
 variant Message {
     TEXT: Text
-    NUMBER: s32
+    NUMBER: S32
 }
 
 let msg = Message.TEXT("hello")
@@ -501,7 +501,7 @@ variant Result {
 }
 
 # This would be a COMPILE ERROR:
-# routine Result.is_success(me: Result) -> bool { ... }  # ERROR!
+# routine Result.is_success(me: Result) -> Bool { ... }  # ERROR!
 
 let result = Result.SUCCESS("done")
 

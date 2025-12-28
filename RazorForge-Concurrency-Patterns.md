@@ -54,7 +54,7 @@ seizing counter as c {
 
 ```razorforge
 record Task {
-    id: s32
+    id: S32
     data: ValueText<512>
 }
 

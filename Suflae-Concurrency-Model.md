@@ -31,12 +31,12 @@ Use the `.share()` method to create an actor:
 
 ```suflae
 entity Counter:
-    var value: s32
+    var value: S32
 
 routine Counter.increment():
     me.value += 1
 
-routine Counter.get() -> s32:
+routine Counter.get() -> S32:
     return me.value
 
 # Create an actor (spawns a thread)
@@ -73,7 +73,7 @@ let value = counter.get()  # Sends "get" message, waits for response
 
 ```suflae
 entity Counter:
-    var value: s32
+    var value: S32
 
 routine Counter.increment():
     me.value += 1
@@ -81,7 +81,7 @@ routine Counter.increment():
 routine Counter.decrement():
     me.value -= 1
 
-routine Counter.get() -> s32:
+routine Counter.get() -> S32:
     return me.value
 
 let counter = Counter(value: 0).share()  # Type: Shared<Counter>
@@ -183,9 +183,9 @@ if shared_account.balance >= 100:  # Read message 1
 
 ```suflae
 entity BankAccount:
-    var balance: s32
+    var balance: S32
 
-routine BankAccount.withdraw_if_available(amount: s32) -> bool:
+routine BankAccount.withdraw_if_available(amount: S32) -> Bool:
     # This entire method runs atomically in the actor
     if me.balance >= amount:
         me.balance -= amount
@@ -288,7 +288,7 @@ multiple tasks.
 
 ```suflae
 record Task:
-    id: s32
+    id: S32
     data: Text
 
 # Use an actor as the task queue
@@ -307,7 +307,7 @@ let queue = TaskQueue(tasks: []).share()  # Type: Shared<TaskQueue>
 
 # Spawn worker pool
 for i in 0 to 4:
-    suspended routine worker(id: s32):
+    suspended routine worker(id: S32):
         loop:
             when queue.pop():
                 is None => {}  # Queue empty, try again
@@ -352,15 +352,15 @@ suspended routine fetch_with_cache(key: Text) -> Text:
 
 ```suflae
 entity Counter:
-    var counts: Dict<Text, s32>
+    var counts: Dict<Text, S32>
 
-routine Counter.increment(name: Text) -> s32:
+routine Counter.increment(name: Text) -> S32:
     let current = me.counts.get(name).unwrap_or(0)
     let new_value = current + 1
     me.counts[name] = new_value
     return new_value
 
-routine Counter.get(name: Text) -> s32:
+routine Counter.get(name: Text) -> S32:
     return me.counts.get(name).unwrap_or(0)
 
 let counter = Counter(counts: {}).share()  # Type: Shared<Counter>
@@ -475,7 +475,7 @@ Error: Cannot access field 'value' on Shared<Counter>
    |     ^^^^^^^^^^^^^ Shared<T> types must use methods, not field access
    |
 Help: Define a method in the Counter entity:
-   routine Counter.set_value(new_value: s32):
+   routine Counter.set_value(new_value: S32):
        me.value = new_value
 Then call:
    counter.set_value(100)
@@ -515,7 +515,7 @@ Suflae provides **one concurrency model: actors.**
 ```suflae
 # Define an entity
 entity MyService:
-    var state: s32
+    var state: S32
 
 routine MyService.do_thing():
     me.state += 1

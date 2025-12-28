@@ -33,7 +33,7 @@ when you are ready for them.
 
 **Step 2: The "Sport Mode"** — First Taste of Performance (Still in Suflae)
 
-- Import fixed-width types like `s64` for tight loops
+- Import fixed-width types like `S64` for tight loops
 - Convert `entity` to `record` to avoid allocation overhead
 - Learn trade-offs between safety and performance
 

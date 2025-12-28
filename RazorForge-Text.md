@@ -21,20 +21,20 @@ RazorForge provides text types organized by memory model:
 
 Two character types for different use cases:
 
-- `letter` — 32-bit Unicode codepoint (UTF-32)
-- `byte` — 8-bit (UTF-8)
+- `Letter` — 32-bit Unicode codepoint (UTF-32)
+- `Byte` — 8-bit (UTF-8)
 
-**Important**: A `letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single
+**Important**: A `Letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single
 visible character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed
-of multiple `letter` values. RazorForge does not support grapheme cluster separation.
+of multiple `Letter` values. RazorForge does not support grapheme cluster separation.
 
 ```razorforge
-let a: letter = 'A'        # Latin letter (32-bit)
-let emoji: letter = '😀'   # Emoji (single codepoint)
-let cjk: letter = '中'     # CJK character
+let a: Letter = 'A'        # Latin Letter (32-bit)
+let emoji: Letter = '😀'   # Emoji (single codepoint)
+let cjk: Letter = '中'     # CJK character
 
-let ascii: byte = b'A'     # 8-bit character
-let space: byte = b' '     # 8-bit space
+let ascii: Byte = b'A'     # 8-bit character
+let space: Byte = b' '     # 8-bit space
 ```
 
 ---
@@ -104,7 +104,7 @@ buffer[0] = 'h'  # OK: TextBuffer is mutable
 ```razorforge
 let utf8: Bytes = b"Hello, 世界!"
 
-let first: byte = utf8[0]
+let first: Byte = utf8[0]
 let slice = utf8[0 to 5]
 ```
 
@@ -216,11 +216,11 @@ let formatted: Text = f"Value: {x}"
 let formatted_bytes: Bytes = bf"Value: {x}"
 
 # Character literals
-let ch: letter = 'A'       # 32-bit character
-let ch_byte: byte = b'A'   # 8-bit character
+let ch: Letter = 'A'       # 32-bit character
+let ch_byte: Byte = b'A'   # 8-bit character
 
 # Unicode escapes
-let unicode: letter = '\u12345678'  # Unicode escape (up to 8 hex digits)
+let unicode: Letter = '\u12345678'  # Unicode escape (up to 8 hex digits)
 ```
 
 ---
@@ -233,7 +233,7 @@ let unicode: letter = '\u12345678'  # Unicode escape (up to 8 hex digits)
 let text: Text = "Hello"
 
 # Indexing (read-only)
-let first = text[0]  # Get first letter
+let first = text[0]  # Get first Letter
 # text[0] = 'h'  # ERROR: Text is immutable
 
 # Length
@@ -272,7 +272,7 @@ let len = buffer.count
 
 # Iteration
 for letter in buffer {
-    process(letter)
+    process(Letter)
 }
 ```
 
@@ -290,7 +290,7 @@ let mutable = immutable.to_buffer()  # TextBuffer
 let back_to_text = mutable.to_text() # Text
 
 # UTF-16 conversion (for Windows FFI)
-let utf16_data: List<u16> = text.to_utf16()
+let utf16_data: List<U16> = text.to_utf16()
 
 danger! {
     MessageBoxW(0, utf16_data.snatch(), ...)
@@ -300,7 +300,7 @@ danger! {
 ### Letter Operations
 
 ```razorforge
-let ch: letter = 'A'
+let ch: Letter = 'A'
 
 # Don't allow arithmetic (prevents bugs)
 # ch + 1  # ERROR: Can't add to letters
@@ -311,7 +311,7 @@ let prev = ch.rewind(1)    # '@'
 
 # Or work with codepoints
 let code = ch.codepoint()           # 65u32
-let new_letter = letter(code + 1)   # Explicit
+let new_letter = Letter(code + 1)   # Explicit
 ```
 
 ---
@@ -323,8 +323,8 @@ RazorForge does not have a first-class UTF-16 text type. UTF-16 is handled via c
 ```razorforge
 let text: Text = "Hello Windows"
 
-# Convert to u16 list for Windows API
-let utf16: List<u16> = text.to_utf16()
+# Convert to U16 list for Windows API
+let utf16: List<U16> = text.to_utf16()
 
 danger! {
     # Pass to Windows API
@@ -396,9 +396,9 @@ let width = display.width(text)  # Handles wide chars
 | Type          | Memory per ASCII | Memory per CJK | Indexing |
 |---------------|------------------|----------------|----------|
 | `Text`        | 4 bytes          | 4 bytes        | O(1)     |
-| `Bytes`       | 1 byte           | 3 bytes        | O(1)     |
+| `Bytes`       | 1 Byte           | 3 bytes        | O(1)     |
 | `TextBuffer`  | 4 bytes          | 4 bytes        | O(1)     |
-| `BytesBuffer` | 1 byte           | 3 bytes        | O(1)     |
+| `BytesBuffer` | 1 Byte           | 3 bytes        | O(1)     |
 
 **Recommendation:**
 
@@ -419,8 +419,8 @@ let width = display.width(text)  # Handles wide chars
 
 | Type     | Size   | Purpose           |
 |----------|--------|-------------------|
-| `letter` | 32-bit | Unicode codepoint |
-| `byte`   | 8-bit  | UTF-8 code unit   |
+| `Letter` | 32-bit | Unicode codepoint |
+| `Byte`   | 8-bit  | UTF-8 code unit   |
 
 ---
 

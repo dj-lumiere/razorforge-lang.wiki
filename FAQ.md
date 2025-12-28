@@ -56,7 +56,7 @@ Suflae uses **automatic reference counting (ARC) + garbage collection (GC)**:
 - You never manually manage memory
 - No manual `free()` or `delete`
 
-### What's the difference between Suflae's Integer and RazorForge's s32/s64?
+### What's the difference between Suflae's Integer and RazorForge's S32/S64?
 
 **Suflae:**
 
@@ -66,7 +66,7 @@ Suflae uses **automatic reference counting (ARC) + garbage collection (GC)**:
 
 **RazorForge:**
 
-- `s32`, `s64`, etc. - Fixed-size integers
+- `S32`, `S64`, etc. - Fixed-size integers
 - Explicit conversions required
 - Best for: Performance, when you know the exact size needed
 
@@ -166,7 +166,7 @@ You control *access*, not deallocation.
 ```razorforge
 danger! {
     # Unsafe operations allowed here
-    let ptr = buffer.snatch!()  # Raw pointer
+    let ptr = buffer.snatch()  # Raw pointer
     # ... manipulate raw memory ...
 }
 ```
@@ -273,7 +273,7 @@ For most applications, Suflae is fast enough. Use RazorForge for the 10% that ne
 
 Yes! Use "Sport Mode":
 
-- Import fixed-width types: `import s64, f32`
+- Import fixed-width types: `import S64, F32`
 - Use `record` instead of `entity` for small data
 - Avoid repeated allocations in hot loops
 

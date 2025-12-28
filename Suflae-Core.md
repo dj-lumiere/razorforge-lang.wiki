@@ -55,11 +55,11 @@ let precise = 0.1 + 0.2             # Decimal (exact 0.3)
 Fixed-width types available via import when needed:
 
 ```suflae
-import std/numerics/{s32, f64}
+import std/numerics/{S32, F64}
 
-routine calculate() -> s32:
-    let x: s32 = 42
-    let y: f64 = 3.14
+routine calculate() -> S32:
+    let x: S32 = 42
+    let y: F64 = 3.14
     return x
 ```
 
@@ -212,15 +212,40 @@ routine process_data()
 ```suflae
 protocol Crashable:
     @readonly
-    routine Me.message() -> Text
+    routine Me.crash_message() -> Text
 ```
 
-**Why `Text`:**
+**How `crash_message()` works:**
 
-- Errors are **entities** in Suflae (heap-allocated, reference counted)
-- `Text` is also an entity - natural fit for Suflae's memory model
-- No size limitations on error messages
-- Suflae has automatic memory management, so heap allocation is not a concern
+The `crash_message()` method is a **compile-time specification**, not a runtime allocation:
+
+1. **Compiler extracts** the format string from the method body → stores in `.rodata`
+2. **At `throw` site**, the runtime:
+    - Formats the message using stored format string + field values
+    - Writes directly to stderr (no intermediate allocation)
+    - Releases resources and performs cleanup
+    - Terminates or unwinds the program
+
+```suflae
+entity FileNotFoundError follows Crashable:
+    path: Text
+
+@readonly
+routine FileNotFoundError.crash_message() -> Text:
+    return f"File not found: {me.path}"  # Compiler extracts this pattern
+
+# When throw happens:
+throw FileNotFoundError(path: some_path)
+# → Runtime formats and writes to stderr: "File not found: /actual/path"
+# → No Text allocation occurs
+```
+
+**Why `Text` return type:**
+
+- The return type is **conceptual** - describes what the message looks like
+- Actual formatting happens at `throw` site, writing directly to stderr
+- No heap allocation for error messages
+- Format strings are deduplicated in static memory
 
 **Why in core:**
 
@@ -254,11 +279,11 @@ These low-level types are **not** in Suflae core:
 
 ```suflae
 # These would require import (if available)
-import core/primitives/s64
-import core/primitives/u64
+import core/primitives/S64
+import core/primitives/U64
 
 routine use_fixed_width()
-    let x: s64 = 42  # Explicit opt-in for fixed-width
+    let x: S64 = 42  # Explicit opt-in for fixed-width
 ```
 
 **Why not in core:**
@@ -289,10 +314,10 @@ routine manual_memory()
 
 ```suflae
 # Would require import
-import ffi/cstr
+import ffi/CStr
 
 routine call_c_function()
-    let c_string: cstr = ...  # C interop
+    let c_string: CStr = ...  # C interop
 ```
 
 **Why not in core:**
@@ -415,7 +440,7 @@ Suflae is designed for **application programming** where:
 
 Unlike systems languages with manual memory control, Suflae:
 
-- **Hides hardware details** - `Integer` not `s64`
+- **Hides hardware details** - `Integer` not `S64`
 - **Manages memory automatically** - Collections grow as needed
 - **Provides high-level I/O** - `show()` available via @prelude
 - **Favors safety over control** - No overflow, no manual memory
@@ -424,13 +449,13 @@ Unlike systems languages with manual memory control, Suflae:
 
 | Type           | RazorForge Core | Suflae Core | Why Different?                                     |
 |----------------|-----------------|-------------|----------------------------------------------------|
-| `s64`          | ✅ Yes           | ❌ No        | RazorForge: systems, Suflae: applications          |
+| `S64`          | ✅ Yes           | ❌ No        | RazorForge: systems, Suflae: applications          |
 | `Integer`      | ❌ No            | ✅ Yes       | Suflae default, RazorForge opt-in                  |
 | `DynamicSlice` | ✅ Yes           | ❌ No        | RazorForge: manual memory, Suflae: automatic       |
 | `Text`         | ❌ No            | ✅ Yes       | Suflae: always needed, RazorForge: specialized     |
 | `Maybe<T>`     | ✅ Yes           | ✅ Yes       | Both: essential for safety                         |
 | `Console`      | ❌ No            | ✅ Yes       | Suflae: I/O common, RazorForge: systems don't use  |
-| `cstr`         | ✅ Yes           | ❌ No        | RazorForge: C interop, Suflae: high-level wrappers |
+| `CStr`         | ✅ Yes           | ❌ No        | RazorForge: C interop, Suflae: high-level wrappers |
 | `List<T>`      | ❌ No            | ✅ Yes       | Suflae: always needed, RazorForge: build your own  |
 
 ### The "Zero Import Hello World" Test

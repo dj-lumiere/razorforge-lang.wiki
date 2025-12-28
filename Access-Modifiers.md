@@ -37,19 +37,19 @@ public entity Account {
     private var transaction_log: List<Transaction>
 
     # Internal: Same module can access (for banking algorithms)
-    internal var balance_cents: s64
-    internal var overdraft_limit: s64
+    internal var balance_cents: S64
+    internal var overdraft_limit: S64
 
     # Public with private setter: Anyone can read, only this file can write
     public private(set) var account_number: Text
     public private(set) var holder_name: Text
 
     # Public: Anyone can read and write
-    public var is_active: bool
+    public var is_active: Bool
 }
 
 # Private helper - only this file
-private routine Account.log_transaction(amount: s64, desc: Text) {
+private routine Account.log_transaction(amount: S64, desc: Text) {
     me.transaction_log.push(Transaction(
         amount: amount,
         description: desc,
@@ -58,12 +58,12 @@ private routine Account.log_transaction(amount: s64, desc: Text) {
 }
 
 # Public API
-public routine Account.deposit(amount: s64) {
+public routine Account.deposit(amount: S64) {
     me.balance_cents = me.balance_cents + amount
     me.log_transaction(amount, "Deposit")  # ✅ Can call private (same file)
 }
 
-public routine Account.withdraw!(amount: s64) {
+public routine Account.withdraw!(amount: S64) {
     if me.balance_cents - amount < -me.overdraft_limit {
         throw InsufficientFundsError(
             requested: amount,
@@ -88,7 +88,7 @@ public routine Account.balance() -> Decimal {
 namespace banking
 
 # Internal routine - only banking module can use
-internal routine Account.calculate_interest() -> s64 {
+internal routine Account.calculate_interest() -> S64 {
     # ✅ Can access internal fields (same module)
     if me.balance_cents > 0 {
         return me.balance_cents * 5 / 100  # 5% interest
@@ -105,7 +105,7 @@ public routine Account.apply_monthly_interest() {
 }
 
 @readonly
-public routine Account.is_overdrawn() -> bool {
+public routine Account.is_overdrawn() -> Bool {
     return me.balance_cents < 0  # ✅ internal accessible
 }
 ```
@@ -178,7 +178,7 @@ public entity Character:
     public private(set) var level: Integer
 
     # Public: Full access
-    public var is_alive: bool
+    public var is_alive: Bool
 
 # Private helper - same file only
 private routine Character.apply_damage_modifiers(base: Integer) -> Integer:
@@ -305,8 +305,8 @@ namespace banking
 
 public entity Account {
     private var transaction_log: List<Transaction>
-    internal var balance_cents: s64
-    public var is_active: bool
+    internal var balance_cents: S64
+    public var is_active: Bool
 }
 ```
 
@@ -315,7 +315,7 @@ public entity Account {
 namespace banking  # ✅ SAME module
 
 # Extension method in same module
-public routine Account.audit_balance() -> bool {
+public routine Account.audit_balance() -> Bool {
     # me.transaction_log  # ❌ CE: private is file-only
     me.balance_cents      # ✅ OK: internal accessible in same module
     me.is_active          # ✅ OK: public
@@ -397,13 +397,13 @@ private < internal < public
 ```razorforge
 public entity List<T> {
     # Public read, private write (most common pattern)
-    public private(set) var count: uaddr
+    public private(set) var count: UAddr
 
     # Module read, private write
-    internal private(set) var version: u32
+    internal private(set) var version: U32
 
     # Public read, module write (allows same-module optimization)
-    public internal(set) var capacity: uaddr
+    public internal(set) var capacity: UAddr
 
     # Fully public (mutable)
     public var name: Text
@@ -419,18 +419,18 @@ public entity List<T> {
 
 ```razorforge
 # ✅ Valid: Setter is more restrictive than getter
-public private(set) var x: s32      # public read, private write
-public internal(set) var y: s32     # public read, internal write
-internal private(set) var z: s32    # internal read, private write
+public private(set) var x: S32      # public read, private write
+public internal(set) var y: S32     # public read, internal write
+internal private(set) var z: S32    # internal read, private write
 ```
 
 **Invalid combinations** violate the hierarchy:
 
 ```razorforge
 # ❌ CE: Setter cannot be less restrictive than getter
-private public(set) var x: s32      # ❌ Compile Error
-private internal(set) var y: s32    # ❌ Compile Error
-internal public(set) var z: s32     # ❌ Compile Error
+private public(set) var x: S32      # ❌ Compile Error
+private internal(set) var y: S32    # ❌ Compile Error
+internal public(set) var z: S32     # ❌ Compile Error
 ```
 
 ### Common Patterns
@@ -440,7 +440,7 @@ internal public(set) var z: s32     # ❌ Compile Error
 ```razorforge
 public entity Database {
     # Users can read count, but only internal code can modify
-    public private(set) var connection_count: u32
+    public private(set) var connection_count: U32
 }
 
 routine Database.connect() {
@@ -461,8 +461,8 @@ namespace banking
 
 public entity Account {
     # External code can read, same module can write
-    public internal(set) var credit_score: s32
-    internal private(set) var risk_level: s32  # Module read, private write
+    public internal(set) var credit_score: S32
+    internal private(set) var risk_level: S32  # Module read, private write
 }
 
 # File: banking/Account.Risk.rf
@@ -478,7 +478,7 @@ routine Account.recalculate_risk() {
 
 | Language              | Getter/Setter Syntax                 | Notes                         |
 |-----------------------|--------------------------------------|-------------------------------|
-| **RazorForge/Suflae** | `public private(set) var x: s32`     | 6 valid combinations          |
+| **RazorForge/Suflae** | `public private(set) var x: S32`     | 6 valid combinations          |
 | **Swift**             | `public private(set) var x: Int`     | Similar approach, inspiration |
 | **C#**                | `public int X { get; private set; }` | Property syntax, verbose      |
 | **Kotlin**            | `var x: Int private set`             | Similar but reversed order    |

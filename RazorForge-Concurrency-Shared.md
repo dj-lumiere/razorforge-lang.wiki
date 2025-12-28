@@ -213,7 +213,7 @@ strategy.
 
 ```razorforge
 entity Counter {
-    var value: s32
+    var value: S32
 }
 routine Counter.increment() {
     me.value += 1

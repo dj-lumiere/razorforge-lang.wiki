@@ -11,7 +11,7 @@ organization while controlling visibility and name resolution.
 
 1. **Search Order**: standard library → project root → external packages
 
-2. **Unqualified Access**: After import, use types directly (e.g., `List<s32>` not `Collections.List<s32>`)
+2. **Unqualified Access**: After import, use types directly (e.g., `List<S32>` not `Collections.List<S32>`)
 
 3. **Explicit Dependencies**: Transitive imports are not visible - you must explicitly import each dependency
 
@@ -48,8 +48,8 @@ Use `as` to import under a different name (required when resolving collisions):
 import Collections/List as L
 import external/List as ExtList    # Resolve collision with alias
 
-let list1 = L<s32>()
-let list2 = ExtList<s32>()
+let list1 = L<S32>()
+let list2 = ExtList<S32>()
 ```
 
 ### Selective Imports
@@ -110,10 +110,10 @@ routine Console.show(text: Bytes) {
 ```
 
 ```razorforge
-# File: stdlib/NativeDataTypes/s64.rf
+# File: stdlib/NativeDataTypes/S64.rf
 namespace Core
 
-record s64 {
+record S64 {
     value: LlvmNativeS64
 }
 
@@ -154,7 +154,7 @@ record RuntimeError follows Crashable {
     message_handle: Snatched<Text>
 }
 
-routine RuntimeError.message() -> Text {
+routine RuntimeError.crash_message() -> Text {
     return @intrinsic.ptr_to_text(me.message_handle.address)
 }
 
@@ -228,7 +228,7 @@ routine start() {
 ```
 
 **Note**: The namespace prefix in the routine definition (`Console.show`) distinguishes namespace routines from type
-methods (`s64.add`). The compiler uses the namespace declaration to determine which is which.
+methods (`S64.add`). The compiler uses the namespace declaration to determine which is which.
 
 For non-@prelude items from the namespace, you would need to import and can optionally qualify:
 
@@ -251,7 +251,7 @@ fundamental types that are essential for programming.
 
 **What's in core differs between RazorForge and Suflae** based on their design philosophies:
 
-- **RazorForge Core** - Low-level primitives for systems programming (s64, u64, DynamicSlice, cstr, etc.)
+- **RazorForge Core** - Low-level primitives for systems programming (S64, U64, DynamicSlice, CStr, etc.)
 - **Suflae Core** - High-level abstractions for application programming (Integer, Text, Console, List, etc.)
 
 **See the language-specific core documentation:**
@@ -313,8 +313,8 @@ routine start() {
 ```razorforge
 # RazorForge - core contains low-level types
 routine start() {
-    let x: s64 = 42              # ✅ core type - always available
-    let m: Maybe<u32> = None     # ✅ core type - always available
+    let x: S64 = 42              # ✅ core type - always available
+    let m: Maybe<U32> = None     # ✅ core type - always available
 
     show("Hello!")               # ✅ @prelude routine - no import needed
     let input = get_line()       # ✅ @prelude routine - no import needed
@@ -333,7 +333,7 @@ routine start():
 
 **Key distinction:**
 
-- **Core types** (s64, Maybe, Integer, etc.) - Always available, no import needed
+- **Core types** (S64, Maybe, Integer, etc.) - Always available, no import needed
 - **@prelude routines** (show, get_line, etc.) - Available without qualification, no namespace prefix needed
 - **Non-prelude items** - Require import and may need qualification
 
@@ -496,16 +496,16 @@ Items declared as `public` are accessible when the module is imported:
 ```razorforge
 # In MyModule.rf
 public record Point {
-    public x: s32
-    public y: s32
+    public x: S32
+    public y: S32
 }
 
-public routine create_point(x: s32, y: s32) -> Point {
+public routine create_point(x: S32, y: S32) -> Point {
     return Point(x: x, y: y)
 }
 
 # Private helper (not exported)
-private routine internal_validate(p: Point) -> bool {
+private routine internal_validate(p: Point) -> Bool {
     return p.x >= 0 and p.y >= 0
 }
 ```
@@ -541,7 +541,7 @@ import Collections/List
 import Text/Text
 
 routine start() {
-    let items = List<s32>()
+    let items = List<S32>()
     items.push!(1)
     items.push!(2)
     items.push!(3)
@@ -560,8 +560,8 @@ import Collections/List
 import third_party/List as TPList
 
 routine start() {
-    let my_list = List<s32>()           # Uses Collections/List
-    let other_list = TPList<s32>()      # Uses third_party/List
+    let my_list = List<S32>()           # Uses Collections/List
+    let other_list = TPList<S32>()      # Uses third_party/List
 }
 ```
 
@@ -573,10 +573,10 @@ routine start() {
 namespace errors
 
 record DivisionByZeroError follows Crashable {
-    message_handle: Snatched<Text
+    message_handle: Snatched<Text>
 }
 
-routine DivisionByZeroError.message() -> Text {
+routine DivisionByZeroError.crash_message() -> Text {
     return @intrinsic.ptr_to_text(me.message_handle.address)
 }
 
@@ -584,7 +584,7 @@ record IntegerOverflowError follows Crashable {
     message_handle: Snatched<Text>
 }
 
-routine IntegerOverflowError.message() -> Text {
+routine IntegerOverflowError.crash_message() -> Text {
     return @intrinsic.ptr_to_text(me.message_handle.address)
 }
 ```
@@ -604,7 +604,7 @@ entity List<T> {
 import Collections/List
 
 routine start() {
-    let list = List<s32>()    # Works - List is imported
+    let list = List<S32>()    # Works - List is imported
 
     # let slice = DynamicSlice()  # ERROR! DynamicSlice not imported
     # Must explicitly import:
@@ -744,7 +744,7 @@ The compiler ensures `config` module loads and initializes before `logger` modul
 2. **Implicit namespaces** - No namespace declaration = file path becomes namespace
 3. **Explicit overrides** - `namespace` declaration overrides file path
 4. **Stdlib search hierarchy** - `--stdlib` flag → source dir → compiler dir → env var
-5. **Unqualified access** - After import, use types directly: `List<s32>`, not `Collections.List<s32>`
+5. **Unqualified access** - After import, use types directly: `List<S32>`, not `Collections.List<S32>`
 6. **Collision = error** - Two imports with same name → compiler error (must alias)
 7. **Explicit deps** - Transitive imports not visible (must import each dependency)
 8. **Import search order** - stdlib → project root → external packages

@@ -7,8 +7,8 @@ see [RazorForge-Text](RazorForge-Text.md).
 
 | Suflae Type   | Description                  |
 |:--------------|:-----------------------------|
-| `letter`      | 32-bit character (UTF-32)    |
-| `byte`        | 8-bit character (UTF-8)      |
+| `Letter`      | 32-bit character (UTF-32)    |
+| `Byte`        | 8-bit character (UTF-8)      |
 | `Text`        | Immutable 32-bit text        |
 | `TextBuffer`  | Mutable 32-bit text buffer   |
 | `Bytes`       | Immutable 8-bit text (UTF-8) |
@@ -18,21 +18,21 @@ see [RazorForge-Text](RazorForge-Text.md).
 
 Suflae provides two character types:
 
-- `letter` — 32-bit character (UTF-32). This is the default character type.
-- `byte` — 8-bit character (UTF-8). Use for memory-efficient text or binary data.
+- `Letter` — 32-bit character (UTF-32). This is the default character type.
+- `Byte` — 8-bit character (UTF-8). Use for memory-efficient text or binary data.
 
-**Important**: A `letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single visible
-character (like an emoji with skin tone modifier) may be composed of multiple `letter` values.
+**Important**: A `Letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single visible
+character (like an emoji with skin tone modifier) may be composed of multiple `Letter` values.
 
 ```suflae
-# letter (32-bit) - default character type
-let a: letter = 'A'      # Latin letter
-let emoji: letter = '😀'  # Emoji (single codepoint)
-let cjk: letter = '中'   # CJK character
+# Letter (32-bit) - default character type
+let a: Letter = 'A'      # Latin Letter
+let emoji: Letter = '😀'  # Emoji (single codepoint)
+let cjk: Letter = '中'   # CJK character
 
-# byte (8-bit) - for UTF-8 or binary data
-let ascii: byte = b'A'
-let space: byte = b' '
+# Byte (8-bit) - for UTF-8 or binary data
+let ascii: Byte = b'A'
+let space: Byte = b' '
 ```
 
 ## Text (Immutable)
@@ -91,7 +91,7 @@ buffer[0] = 'h'  # OK: TextBuffer is mutable
 ```suflae
 let utf8: Bytes = b"Hello"
 
-let first: byte = utf8[0]
+let first: Byte = utf8[0]
 let slice = utf8[0 to 5]
 ```
 
@@ -126,8 +126,8 @@ let formatted: Text = f"Value: {x}"
 let formatted_bytes: Bytes = bf"Value: {x}"
 
 # Character literals
-let ch: letter = 'A'        # 32-bit character
-let ch_byte: byte = b'A'    # 8-bit character
+let ch: Letter = 'A'        # 32-bit character
+let ch_byte: Byte = b'A'    # 8-bit character
 ```
 
 ## Common Operations
@@ -138,7 +138,7 @@ let ch_byte: byte = b'A'    # 8-bit character
 let text: Text = "Hello"
 
 # Indexing (read-only)
-let first = text[0]  # Get first letter
+let first = text[0]  # Get first Letter
 # text[0] = 'h'  # ERROR: Text is immutable
 
 # Length
@@ -151,8 +151,8 @@ let sub = text[1 to 4]  # "ell"
 let result = text + ", World!"
 
 # Iteration
-for letter in text:
-    process(letter)
+for Letter in text:
+    process(Letter)
 ```
 
 ### TextBuffer Operations (Mutable)
@@ -161,12 +161,12 @@ for letter in text:
 let buffer: TextBuffer = TextBuffer()
 
 # Appending
-buffer.append('H')       # Add single letter
+buffer.append('H')       # Add single Letter
 buffer.extend("ello!")   # Add multiple letters
 
 # Indexing and modification
 buffer[0] = 'h'          # Modify in place
-let first = buffer[0]    # Get first letter
+let first = buffer[0]    # Get first Letter
 
 # Inserting
 buffer.insert(5, ',')    # Insert at position
@@ -175,8 +175,8 @@ buffer.insert(5, ',')    # Insert at position
 let len = buffer.count
 
 # Iteration
-for letter in buffer:
-    process(letter)
+for Letter in buffer:
+    process(Letter)
 ```
 
 ### Conversion Between Types
@@ -196,7 +196,7 @@ let back_to_text = mutable.to_text() # Text
 ### Letter Operations
 
 ```suflae
-let ch: letter = 'A'
+let ch: Letter = 'A'
 
 # Don't allow arithmetic (prevents bugs)
 # ch + 1  # ERROR: Can't add to letters
@@ -207,7 +207,7 @@ let prev = ch.rewind(1)    # '@'
 
 # Or work with codepoints
 let code = ch.codepoint()           # 65u32
-let new_letter = letter(code + 1)   # Explicit
+let new_letter = Letter(code + 1)   # Explicit
 ```
 
 ### Text Building
@@ -308,7 +308,7 @@ let num_str = locale.format_number(1234.56)
 
 | Operation         | `Bytes` (8-bit) | `Text` (32-bit) |
 |-------------------|-----------------|-----------------|
-| Memory per ASCII  | 1 byte          | 4 bytes         |
+| Memory per ASCII  | 1 Byte          | 4 bytes         |
 | Memory per CJK    | 3 bytes         | 4 bytes         |
 | Indexing          | O(1)            | O(1)            |
 | Modification      | N/A (immut.)    | N/A (immut.)    |
@@ -367,8 +367,8 @@ This separation provides:
 
 | Type     | Size   | Purpose           |
 |----------|--------|-------------------|
-| `letter` | 32-bit | Unicode codepoint |
-| `byte`   | 8-bit  | UTF-8 code unit   |
+| `Letter` | 32-bit | Unicode codepoint |
+| `Byte`   | 8-bit  | UTF-8 code unit   |
 
 ---
 

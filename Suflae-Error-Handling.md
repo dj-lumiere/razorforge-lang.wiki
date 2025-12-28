@@ -161,9 +161,9 @@ Use `Result<T>` when:
 entity DivisionError follows Crashable:
     msg: Text
 
-# Extension method implementing Crashable
+# Extension method implementing Crashable (compile-time specification)
 @readonly
-routine DivisionError.message() -> Text:
+routine DivisionError.crash_message() -> Text:
     return me.msg
 
 # ✅ CORRECT - User writes ! function with throw
@@ -173,7 +173,7 @@ routine divide!(a: Integer, b: Integer) -> Integer:
         # Compiler at 'throw' site automatically:
         # - Captures stack trace
         # - Records file/line/column location
-        # - Calls console.alert() with error.message() + debug info
+        # - Formats crash_message() pattern + field values to stderr
     return a // b
 # Compiler generates: check_divide(a: Integer, b: Integer) -> Result<Integer>
 #                     try_divide(a: Integer, b: Integer) -> Integer?
@@ -189,14 +189,22 @@ All error types must implement the `Crashable` protocol with one method:
 # From stdlib/errors/Crashable.sf
 protocol Crashable:
     @readonly
-    routine Me.message() -> Text
+    routine Me.crash_message() -> Text
 ```
 
-**Note:** In Suflae, `Crashable.message()` returns `Text` (heap-allocated), unlike RazorForge which uses `ValueText<128>` (stack-allocated). This reflects Suflae's philosophy of automatic memory management and unlimited message sizes.
+**Important:** The `crash_message()` method is a **compile-time specification**, not a runtime method that allocates and
+returns a string. The `throw` keyword handles all the actual work:
+
+1. **At compile time:** Extracts format strings from `crash_message()` bodies → stores in `.rodata`
+2. **At runtime (`throw` site):** Formats directly to stderr using stored pattern + field values
+3. **No allocation:** Error messages never allocate heap memory
+4. **Cleanup:** Resources are released, stack is unwound
+5. **Termination:** Program terminates with error information
 
 ### Error Types
 
-Error types are **entities** in Suflae (heap-allocated, reference counted), implementing `Crashable` via extension method:
+Error types are **entities** in Suflae (heap-allocated, reference counted), implementing `Crashable` via extension
+method:
 
 ```suflae
 # Custom error type
@@ -204,9 +212,9 @@ entity FileError follows Crashable:
     path: Text
     reason: Text
 
-# Extension method implementing protocol
+# Extension method implementing protocol (compile-time specification)
 @readonly
-routine FileError.message() -> Text:
+routine FileError.crash_message() -> Text:
     return f"File error at '{me.path}': {me.reason}"
 
 # User writes ! function with throw
@@ -228,9 +236,9 @@ entity ValidationError follows Crashable:
     reason: Text
     code: Integer
 
-# Extension method
+# Extension method (compile-time specification)
 @readonly
-routine ValidationError.message() -> Text:
+routine ValidationError.crash_message() -> Text:
     return f"Validation failed for {me.field_name}: {me.reason} (code: {me.code})"
 
 # User writes ! function with throw
@@ -284,7 +292,7 @@ let parsed: Integer = check_Integer(input) ?? check_Integer(fallback) ?? 0
 routine process_input(input: Text):
     let result = check_Integer(input)
     if result is Crashable e:
-        show(f"Error: {e.message()}")
+        show(f"Error: {e.crash_message()}")
         return
     # result is auto-unwrapped to Integer here
     show(f"Success: {result}")
@@ -294,7 +302,7 @@ routine process_input(input: Text):
 # ✅ Pattern 3: when - exhaustive pattern matching (when you need all branches)
 let num = when result:
     is Crashable e:
-        show(f"Error: {e.message()}")
+        show(f"Error: {e.crash_message()}")
         0  # Return default
     else value:
         # value is Integer, auto-unwrapped in else branch
@@ -303,8 +311,8 @@ let num = when result:
 
 # ✅ Match specific error types
 when result:
-    is ValidationError e => show(f"Validation: {e.message()}")
-    is ParseError e => show(f"Parse error: {e.message()}")
+    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is ParseError e => show(f"Parse error: {e.crash_message()}")
     is Crashable e => breach!()
     else n => show(f"Number: {n}")
 ```
@@ -365,7 +373,7 @@ catch FileNotFoundError e:
 catch PermissionError e:
     show(f"Permission denied: {e.message}")
 catch Crashable e:
-    show(f"Unknown error: {e.message()}")
+    show(f"Unknown error: {e.crash_message()}")
 finally:
     show("Cleanup always runs")
 ```
@@ -386,9 +394,9 @@ entity InvalidConfigError follows Crashable:
     key: Text
     reason: Text
 
-# Extension method
+# Extension method (compile-time specification)
 @readonly
-routine InvalidConfigError.message() -> Text:
+routine InvalidConfigError.crash_message() -> Text:
     return f"Invalid config for '{me.key}': {me.reason}"
 
 routine load_config!(path: Text) -> Config:
@@ -424,9 +432,9 @@ routine connect!(url: Text) -> Connection
 entity MyError follows Crashable:
     msg: Text
 
-# Extension method
+# Extension method (compile-time specification)
 @readonly
-routine MyError.message() -> Text:
+routine MyError.crash_message() -> Text:
     return me.msg
 
 # User writes ! function with throw
@@ -466,7 +474,7 @@ catch TimeoutError e:
     show("Operation timed out")
     cancel_operation()
 catch Crashable e:
-    show(f"Unexpected error: {e.message()}")
+    show(f"Unexpected error: {e.crash_message()}")
     log_error(e)
 ```
 
@@ -625,14 +633,14 @@ let result = find_get_user(42)
 
 # Three-way pattern match
 when result:
-    is Crashable e => show(f"Error: {e.message()}"),   # From throw keyword
+    is Crashable e => show(f"Error: {e.crash_message()}"),   # From throw keyword
     is None => show("User not found"),                       # From absent keyword
     else user => show(f"Found: {user.name}")                 # From return - auto-unwrapped
 
 # Match specific error types
 when result:
-    is DatabaseError e => show(f"DB error: {e.message()}")
-    is ValidationError e => show(f"Validation: {e.message()}")
+    is DatabaseError e => show(f"DB error: {e.crash_message()}")
+    is ValidationError e => show(f"Validation: {e.crash_message()}")
     is Crashable e => breach!()
     is None => show("Not found")  # Pattern matches the absent case
     else user => show(f"User: {user.name}")
@@ -706,7 +714,7 @@ routine process_user(id: Integer):
     let result = find_get_user(id)
 
     if result is Crashable e:
-        show(f"Database error: {e.message()}")
+        show(f"Database error: {e.crash_message()}")
         return
     # result narrowed to: None | User
 
@@ -721,7 +729,7 @@ routine process_user(id: Integer):
 # ✅ Pattern 3: when - exhaustive three-way pattern matching
 when result:
     is Crashable e:
-        show(f"Error: {e.message()}")
+        show(f"Error: {e.crash_message()}")
     is None:
         show("User not found")
     else user:
@@ -730,9 +738,9 @@ when result:
 
 # ✅ Match specific error types
 when result:
-    is DatabaseError e => show(f"DB error: {e.message()}")
-    is ValidationError e => show(f"Validation: {e.message()}")
-    is Crashable e => show(f"Unknown error: {e.message()}")
+    is DatabaseError e => show(f"DB error: {e.crash_message()}")
+    is ValidationError e => show(f"Validation: {e.crash_message()}")
+    is Crashable e => show(f"Unknown error: {e.crash_message()}")
     is None => show("Not found")
     else user => show(f"User: {user.name}")
 ```
@@ -763,7 +771,7 @@ when maybe:
 # 2. find_ variant - Lookup (distinguishes errors from absent)
 let lookup: Lookup<Value> = find_get_from_cache("key")
 when lookup:
-    is Crashable e => show(f"Error: {e.message()}")
+    is Crashable e => show(f"Error: {e.crash_message()}")
     is None => show("Not found")  # Pattern matches absent
     else value => show(f"Found: {value}")
 
@@ -810,14 +818,14 @@ routine get_session(token: Text) -> Session:
 entity CacheError follows Crashable:
     msg: Text
 
-# Extension method
+# Extension method (compile-time specification)
 @readonly
-routine CacheError.message() -> Text:
+routine CacheError.crash_message() -> Text:
     return f"Cache error: {me.msg}"
 
 record Cache:
     items: Dict<Text, Value>
-    connected: bool
+    connected: Bool
 
     # Base function with absent keyword
     routine get!(key: Text) -> Value:
@@ -885,9 +893,9 @@ entity ValidationError follows Crashable:
     field_name: Text
     reason: Text
 
-# Extension method
+# Extension method (compile-time specification)
 @readonly
-routine ValidationError.message() -> Text:
+routine ValidationError.crash_message() -> Text:
     return f"Validation error in {me.field_name}: {me.reason}"
 
 # Maybe: Optional environment variable
@@ -929,7 +937,7 @@ routine load_and_validate_config!() -> Config:
         let validated = check_validate_config(config)
         when validated:
             is Crashable e:
-                show(f"Validation failed: {e.message()}")
+                show(f"Validation failed: {e.crash_message()}")
                 absent
             else cfg:
                 return cfg
@@ -943,7 +951,7 @@ routine load_and_validate_config!() -> Config:
         absent
 
     catch Crashable e:
-        show(f"Unexpected error: {e.message()}")
+        show(f"Unexpected error: {e.crash_message()}")
         absent
 
     finally:
@@ -976,7 +984,7 @@ shared entity Worker:
 
         catch Crashable e:
             # Unexpected error
-            show(f"Task failed: {e.message()}")
+            show(f"Task failed: {e.crash_message()}")
             me.task_count -= 1
             throw e
 
@@ -1069,7 +1077,7 @@ routine with_resource!() -> Data:
         resource = acquire_resource!()
         return resource.use()
     catch Crashable e:
-        show(f"Error: {e.message()}")
+        show(f"Error: {e.crash_message()}")
         absent
     finally:
         unless resource is None:

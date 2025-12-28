@@ -112,14 +112,14 @@ Types can implement multiple protocols:
 
 ```suflae
 protocol Drawable:
-    routine draw()
+    routine Me.draw()
 
 protocol Collidable:
-    routine collides_with(you: me) -> bool
-    routine bounds() -> Rectangle
+    routine Me.collides_with(you: Me) -> Bool
+    routine Me.bounds() -> Rectangle
 
 protocol Updateable:
-    routine update(delta_time: Decimal)
+    routine Me.update(delta_time: Decimal)
 
 entity Sprite follows Drawable, Collidable, Updateable:
     var position: Point
@@ -131,7 +131,7 @@ routine Sprite.draw():
     # Render sprite
     pass
 
-routine Sprite.collides_with(you: Sprite) -> bool:
+routine Sprite.collides_with(you: Sprite) -> Bool:
     # Collision detection
     pass
 
@@ -307,16 +307,16 @@ For custom error types (see [Suflae Error Handling](Suflae-Error-Handling.md)):
 # From stdlib/errors/Crashable.rf
 protocol Crashable:
     @readonly
-    routine Me.message() -> Text
+    routine Me.crash_message() -> Text
 
 # Custom error type
 entity ValidationError follows Crashable:
     field_name: Text
     reason: Text
 
-# Extension method implementing protocol
+# Extension method implementing protocol (compile-time specification)
 @readonly
-routine ValidationError.message() -> Text:
+routine ValidationError.crash_message() -> Text:
     return f"Validation failed for {me.field_name}: {me.reason}"
 
 routine validate_email!(email: Text) -> Text:

@@ -115,7 +115,7 @@ routine get_hijack(node: Node) -> Hijacked<Node> {
 
 ```razorforge
 # Return the VALUE, not the token
-routine get_value(node: Node) -> s32 {
+routine get_value(node: Node) -> S32 {
     return node.view().value
 }
 
@@ -188,7 +188,7 @@ You cannot selectively view or hijack parts of an object.
 
 ```razorforge
 entity Config {
-    var setting1: s32,
+    var setting1: S32,
     var setting2: Text
 }
 
@@ -334,7 +334,7 @@ use(escaped)  # Would be dangling!
 ### ✅ Correct - Extract Values:
 
 ```razorforge
-var value: s32
+var value: S32
 
 viewing node as v {
     value = v.value  # OK: Extract the value, not the token
@@ -350,7 +350,7 @@ Global residents use **direct access** — no tokens needed:
 
 ```razorforge
 resident Database {
-    var connection_count: s32
+    var connection_count: S32
     var query_cache: List<Text>
 }
 
@@ -372,7 +372,7 @@ routine writer_task() {
     db.connection_count -= 1
 }
 
-routine validate_cache_integrity(cache_size: s32) {
+routine validate_cache_integrity(cache_size: S32) {
     show(f"Cache has {cache_size} entries")
 }
 ```
@@ -385,7 +385,7 @@ routine validate_cache_integrity(cache_size: s32) {
 entity Document {
     var title: Text
     var content: Text\
-    var version: s32
+    var version: S32
 }
 
 routine process_document() {

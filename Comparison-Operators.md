@@ -132,17 +132,17 @@ if a < __b and __b == __c and __c <= d {
 ### Range Checking
 
 ```suflae
-routine validate_age(age: Integer) -> bool:
+routine validate_age(age: Integer) -> Bool:
     return 0 <= age <= 150
 
-routine in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> bool:
+routine in_bounds(x: Integer, y: Integer, width: Integer, height: Integer) -> Bool:
     return 0 <= x < width and 0 <= y < height
 ```
 
 ### Finding Patterns
 
 ```razorforge
-routine find_plateau(arr: List<s32>, i: uaddr) -> bool {
+routine find_plateau(arr: List<S32>, i: UAddr) -> Bool {
     if i == 0 or i >= arr.len() - 1 {
         return false
     }
@@ -153,7 +153,7 @@ routine find_plateau(arr: List<s32>, i: uaddr) -> bool {
 ### Validating Sorted Lists with Duplicates
 
 ```suflae
-routine is_sorted_segment(arr: List<Integer>, i: Integer) -> bool:
+routine is_sorted_segment(arr: List<Integer>, i: Integer) -> Bool:
     if i <= 0 or i >= arr.length - 2:
         return false
     return arr[i - 1] <= arr[i] == arr[i + 1] <= arr[i + 2]

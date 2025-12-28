@@ -61,7 +61,7 @@ show(status.to_integer())  # Output: 200
 - Values use colon syntax: `CASE_NAME: value`
 - If no values are specified, the choice uses zero-based auto-increment (0, 1, 2, ...)
 - **All-or-nothing:** Either ALL cases have explicit values, or NONE do (no mixing)
-- Explicit values are accessible via the `.s32()` method
+- Explicit values are accessible via the `.S32()` method
 
 ```razorforge
 # ✅ Valid: No explicit values (auto-increment: 0, 1, 2, 3)
@@ -154,8 +154,8 @@ All choices automatically get these built-in methods:
 | `ChoiceType.__ne__(you: Me)`                       | Operator | Inequality operator `!=` - checks if two choice values differ                               |
 | `is`, `isnot`                                      | Operator | Type check - verifies if a value is of a specific choice type                               |
 | `to_text(me: ChoiceType) -> Text`                  | Instance | Returns the name of the case as a string (e.g., `"READ"`)                                   |
-| `ChoiceType.hash() -> s64`                         | Instance | Provides a hash value, making choice usable as a dictionary key                             |
-| `ChoiceType.s32() -> s32`                          | Instance | Returns the integer value (explicit or auto-increment)                                      |
+| `ChoiceType.hash() -> S64`                         | Instance | Provides a hash value, making choice usable as a dictionary key                             |
+| `ChoiceType.S32() -> S32`                          | Instance | Returns the integer value (explicit or auto-increment)                                      |
 | `ChoiceType.__create__!(from: Text) -> ChoiceType` | Instance | Parses a string into a choice case (e.g., `"READ" -> FileAccess.READ`). Crashes if invalid. |
 | `all_cases() -> List<ChoiceType>`                  | Common   | Returns a list of all possible cases, allowing iteration                                    |
 
@@ -179,7 +179,7 @@ let mode = FileAccess.WRITE
 
 # Using instance methods
 show(mode.to_text())      # Output: "WRITE"
-show(mode.s32())          # Output: 1
+show(mode.S32())          # Output: 1
 show(mode.hash())         # Output: (some hash value)
 
 # Using common methods
@@ -221,7 +221,7 @@ entity File {
     var status: FileStatus
 }
 
-routine File.can_read() -> bool {
+routine File.can_read() -> Bool {
     when me.access {
         is READ => return me.status == OPEN
         is READ_WRITE => return me.status == OPEN
@@ -229,7 +229,7 @@ routine File.can_read() -> bool {
     }
 }
 
-routine File.can_write() -> bool {
+routine File.can_write() -> Bool {
     when me.access {
         is WRITE => return me.status == OPEN
         is READ_WRITE => return me.status == OPEN
@@ -321,7 +321,7 @@ choice Priority {
 routine print_all_priorities() {
     show("Available priorities:")
     for priority in Priority.all_cases {
-        show(f"  {priority.s32()}: {priority.to_text()}")
+        show(f"  {priority.S32()}: {priority.to_text()}")
     }
 }
 
@@ -346,8 +346,8 @@ choice LogLevel {
 }
 
 # User-defined methods
-routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> bool {
-    return me.s32() >= threshold.s32()
+routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> Bool {
+    return me.S32() >= threshold.S32()
 }
 
 routine LogLevel.color_code(me: LogLevel) -> Text {
@@ -378,15 +378,15 @@ choice HttpStatus {
 }
 
 # User-defined comparison methods
-routine HttpStatus.is_success(me: HttpStatus) -> bool {
+routine HttpStatus.is_success(me: HttpStatus) -> Bool {
     return me == OK
 }
 
-routine HttpStatus.is_error(me: HttpStatus) -> bool {
+routine HttpStatus.is_error(me: HttpStatus) -> Bool {
     return me != OK
 }
 
-routine HttpStatus.to_code(me: HttpStatus) -> s32 {
+routine HttpStatus.to_code(me: HttpStatus) -> S32 {
     return when me {
         is OK => 200
         is NOT_FOUND => 404
@@ -422,7 +422,7 @@ let status = HttpStatus.OK
 # let z = OK + NOT_FOUND
 
 # ✅ Valid operations:
-let code = status.s32()      # Get the underlying integer value
+let code = status.S32()      # Get the underlying integer value
 let equal = status == OK     # Equality comparison
 let different = status != OK # Inequality comparison
 ```
@@ -431,7 +431,7 @@ let different = status != OK # Inequality comparison
 
 - Choices are **semantic identifiers**, not numbers
 - Adding `OK + NOT_FOUND` has no meaningful interpretation
-- If you need arithmetic, extract the `.s32()` value first
+- If you need arithmetic, extract the `.S32()` value first
 - This prevents accidental misuse and maintains type safety
 
 ### No Custom Operator Overloading
@@ -442,12 +442,12 @@ overloads on choice types:
 ```razorforge
 # ❌ INVALID - Cannot overload operators on choices
 routine HttpStatus.__add__(you: Me) -> HttpStatus { ... }
-routine HttpStatus.__lt__(you: Me) -> bool { ... }
+routine HttpStatus.__lt__(you: Me) -> Bool { ... }
 routine HttpStatus.__cmp__(you: Me) -> ComparisonSign { ... }
 
 # ✅ Valid - Use regular methods instead
-routine HttpStatus.is_error(me: HttpStatus) -> bool {
-    return me.s32() >= 400
+routine HttpStatus.is_error(me: HttpStatus) -> Bool {
+    return me.S32() >= 400
 }
 ```
 

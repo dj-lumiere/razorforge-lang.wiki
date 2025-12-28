@@ -39,7 +39,7 @@ protocol Drawable {
 # Implement the protocol
 record Circle follows Drawable {
     center: Point
-    radius: f32
+    radius: F32
 }
 
 # Methods implemented outside (standard RazorForge pattern)
@@ -82,9 +82,9 @@ To respect RazorForge's 80-character line limit, protocols follow this pattern:
 protocol Serializable {
     # Abstract methods - no body, must implement
     @readonly
-    routine Me.to_bytes() -> List<u8>
+    routine Me.to_bytes() -> List<U8>
 
-    routine Me.__create__!(data: List<u8>) -> Me
+    routine Me.__create__!(data: List<U8>) -> Me
 }
 
 # Default implementation - outside to save indentation
@@ -122,15 +122,15 @@ choice ComparisonSign {
 }
 
 # Compiler automatically generates these from __cmp__:
-# - Me.__lt__(you: Me) -> bool  (checks LEFT_SMALL)
-# - Me.__le__(you: Me) -> bool  (checks LEFT_SMALL or EQUAL)
-# - Me.__gt__(you: Me) -> bool  (checks RIGHT_SMALL)
-# - Me.__ge__(you: Me) -> bool  (checks RIGHT_SMALL or EQUAL)
+# - Me.__lt__(you: Me) -> Bool  (checks LEFT_SMALL)
+# - Me.__le__(you: Me) -> Bool  (checks LEFT_SMALL or EQUAL)
+# - Me.__gt__(you: Me) -> Bool  (checks RIGHT_SMALL)
+# - Me.__ge__(you: Me) -> Bool  (checks RIGHT_SMALL or EQUAL)
 
 # Example: Point implements __cmp__, gets all ordering operators
 record Point follows Comparable {
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 }
 
 # Implement __cmp__ - compare by distance from origin
@@ -181,7 +181,7 @@ Protocol methods must declare their **mutation category** using annotations. Thi
 protocol Stack<T> {
     # Read-only - can be called on any token
     @readonly
-    routine Me.is_empty() -> bool
+    routine Me.is_empty() -> Bool
 
     @readonly
     routine Me.peek!() -> T
@@ -217,7 +217,7 @@ protocol Describable {
 
 record Person follows Describable {
     name: ValueText<256>
-    age: s32
+    age: S32
 }
 
 @readonly
@@ -237,8 +237,8 @@ protocol Parseable {
 }
 
 record Point follows Parseable {
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 }
 
 # Implementation uses concrete type
@@ -248,8 +248,8 @@ routine Point.__create__!(input: Text) -> Point {
         throw ParseError(message: "Expected 2 parts")
     }
     return Point(
-        x: f32!(parts[0]),
-        y: f32!(parts[1])
+        x: F32!(parts[0]),
+        y: F32!(parts[1])
     )
 }
 
@@ -270,7 +270,7 @@ Default implementations provide reusable behavior. They go **outside** the proto
 protocol Sequence<T> {
     # Abstract - must implement
     @readonly
-    routine Me.count() -> uaddr
+    routine Me.count() -> UAddr
 
     @readonly
     routine Me.__getitem__!(index: Integral) -> T
@@ -281,7 +281,7 @@ protocol Sequence<T> {
 
 # Default implementations outside (saves 4 spaces of indentation!)
 @readonly
-routine Sequence<T>.is_empty() -> bool {
+routine Sequence<T>.is_empty() -> Bool {
     return me.count == 0  # Access field, not method call
 }
 
@@ -307,14 +307,14 @@ routine Sequence<T>.last!() -> T {
 ```razorforge
 entity List<T> follows Container<T> {
     private var buffer: DynamicSlice
-    # Inherits: private var count: uaddr
+    # Inherits: private var count: UAddr
 }
 
 # Must implement abstract methods
 @readonly
 routine List<T>.__getitem__(index: Integral) -> T {
     danger! {
-        return me.buffer.read_as<T>(offset: uaddr!(index))
+        return me.buffer.read_as<T>(offset: UAddr!(index))
     }
 }
 
@@ -325,7 +325,7 @@ routine List<T>.push(value: T) {
 # Inherits count(), is_empty(), first(), last()
 # Can optionally override for efficiency:
 @readonly
-routine List<T>.is_empty() -> bool {
+routine List<T>.is_empty() -> Bool {
     return me.count == 0  # Same as default, but explicit
 }
 ```
@@ -344,7 +344,7 @@ protocol Drawable {
 
 protocol Collidable {
     @readonly
-    routine Me.collides_with(you: Me) -> bool
+    routine Me.collides_with(you: Me) -> Bool
 
     @readonly
     routine Me.bounds() -> Rectangle
@@ -352,7 +352,7 @@ protocol Collidable {
 
 protocol Updateable {
     @writable
-    routine Me.update(delta_time: f32)
+    routine Me.update(delta_time: F32)
 }
 
 entity Sprite follows Drawable, Collidable, Updateable {
@@ -367,7 +367,7 @@ routine Sprite.draw() {
 }
 
 @readonly
-routine Sprite.collides_with(you: Sprite) -> bool {
+routine Sprite.collides_with(you: Sprite) -> Bool {
     # Collision detection
 }
 
@@ -418,7 +418,7 @@ requires T follows Comparable {
 
 # Usage
 record Score follows Comparable {
-    value: s32
+    value: S32
 }
 
 @readonly
@@ -510,15 +510,15 @@ For types that can be hashed (used as dictionary keys):
 ```razorforge
 protocol Hashable {
     @readonly
-    routine Me.hash() -> u64
+    routine Me.hash() -> U64
 }
 
 # Records automatically implement Hashable if all fields are hashable
 record Point {
-    x: s32
-    y: s32
+    x: S32
+    y: S32
 }
-# Point is automatically Hashable (s32 is hashable)
+# Point is automatically Hashable (S32 is hashable)
 
 # Manual implementation
 record CustomKey follows Hashable {
@@ -526,7 +526,7 @@ record CustomKey follows Hashable {
 }
 
 @readonly
-routine CustomKey.hash() -> u64 {
+routine CustomKey.hash() -> U64 {
     return me.id.hash()
 }
 ```
@@ -549,9 +549,9 @@ choice ComparisonSign {
 }
 
 record Version follows Comparable {
-    major: s32
-    minor: s32
-    patch: s32
+    major: S32
+    minor: S32
+    patch: S32
 }
 
 @readonly
@@ -580,7 +580,7 @@ For custom error types (see [RazorForge Error Handling](RazorForge-Error-Handlin
 # From stdlib/errors/Crashable.rf
 protocol Crashable {
     @readonly
-    routine Me.message() -> Text
+    routine Me.crash_message() -> Text
 }
 
 # Custom error type
@@ -589,9 +589,9 @@ entity ValidationError follows Crashable {
     reason: Text
 }
 
-# Extension method implementing protocol
+# Extension method implementing protocol (compile-time specification)
 @readonly
-routine ValidationError.message() -> Text {
+routine ValidationError.crash_message() -> Text {
     return f"Validation failed for {me.field_name}: {me.reason}"
 }
 
@@ -623,7 +623,7 @@ protocol Displayable {
 # Most types automatically implement Displayable
 # Custom implementation:
 record User follows Displayable {
-    id: u64
+    id: U64
     name: ValueText<128>
     email: ValueText<128>
 }
@@ -654,7 +654,7 @@ implementations with **different field visibility**:
 ```razorforge
 entity Account {
     public var balance: Decimal
-    internal var transaction_count: u32
+    internal var transaction_count: U32
     private var encryption_key: ValueText<64>
 }
 
@@ -747,7 +747,7 @@ protocol Serializable {
 
 record Config follows Serializable {
     host: ValueText<128>
-    port: s32
+    port: S32
 }
 
 routine Config.deserialize!(data: Text) -> Config {
@@ -757,7 +757,7 @@ routine Config.deserialize!(data: Text) -> Config {
     }
 
     let host = parts[0]
-    let port = s32!(parts[1])
+    let port = S32!(parts[1])
     return Config(host: host, port: port)
 }
 
@@ -785,16 +785,16 @@ Protocols work with all RazorForge types:
 ```razorforge
 protocol Transformable {
     @readonly
-    routine Me.scale(factor: f32) -> Me
+    routine Me.scale(factor: F32) -> Me
 }
 
 record Point follows Transformable {
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 }
 
 @readonly
-routine Point.scale(factor: f32) -> Point {
+routine Point.scale(factor: F32) -> Point {
     return Point(x: me.x * factor, y: me.y * factor)
 }
 ```
@@ -834,7 +834,7 @@ protocol Logger {
 
 resident SystemLogger follows Logger {
     buffer: FixedBytesBuffer<4096>,
-    write_pos: u32
+    write_pos: U32
 }
 
 @writable
@@ -856,7 +856,7 @@ Combine multiple protocols for rich interfaces:
 ```razorforge
 protocol Identifiable {
     @readonly
-    routine Me.id() -> u64
+    routine Me.id() -> U64
 }
 
 protocol Timestamped {
@@ -874,7 +874,7 @@ protocol Taggable {
 
 # Compose multiple protocols
 entity BlogPost follows Identifiable, Timestamped, Taggable {
-    var post_id: u64
+    var post_id: U64
     var title: ValueText<256>
     var content: Text  # Dynamic text for blog content
     var created: DateTime
@@ -883,7 +883,7 @@ entity BlogPost follows Identifiable, Timestamped, Taggable {
 }
 
 @readonly
-routine BlogPost.id() -> u64 {
+routine BlogPost.id() -> U64 {
     return me.post_id
 }
 

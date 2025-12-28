@@ -121,10 +121,10 @@ methods directly on the wrapper without unwrapping:
 
 ```razorforge
 entity Counter {
-    var value: s32
+    var value: S32
 
     @readonly
-    routine get_value() -> s32 {
+    routine get_value() -> S32 {
         return me.value
     }
 

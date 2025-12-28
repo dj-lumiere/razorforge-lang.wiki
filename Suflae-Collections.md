@@ -55,7 +55,7 @@ Dynamic array that grows automatically. Optimized for append operations and rand
 **Example**:
 
 ```suflae
-let items = List<s32>()
+let items = List<S32>()
 items.push(42)
 items.push(13)
 items.push(7)
@@ -73,7 +73,7 @@ let popped = items.pop()  # Remove and return last element
 **Common Methods**:
 
 ```suflae
-let list = List<s32>()
+let list = List<S32>()
 
 # Adding elements
 list.push(5)
@@ -197,7 +197,7 @@ collision chains.
 **Example**:
 
 ```suflae
-let users = Dict<s32, User>()
+let users = Dict<S32, User>()
 
 # Inserting
 users[123] = User("Alice")
@@ -223,7 +223,7 @@ for (id, user) in users:
 **Common Methods**:
 
 ```suflae
-let dict = Dict<Text, s32>()
+let dict = Dict<Text, S32>()
 
 dict["apple"] = 5
 dict["banana"] = 3
@@ -270,8 +270,8 @@ if unique.contains("apple"):
     write!("Apple found")
 
 # Set operations
-let set1 = Set<s32>()
-let set2 = Set<s32>()
+let set1 = Set<S32>()
+let set2 = Set<S32>()
 
 let union = set1.union(set2)
 let intersection = set1.intersection(set2)
@@ -337,7 +337,7 @@ B-tree set with elements always in sorted order. Supports indexing and range que
 **Example**:
 
 ```suflae
-let scores = SortedSet<s32>()
+let scores = SortedSet<S32>()
 
 scores.insert(95)
 scores.insert(87)
@@ -377,7 +377,7 @@ B-tree that allows duplicate elements. Maintains sort order with efficient index
 **Example**:
 
 ```suflae
-let grades = SortedList<f64>()
+let grades = SortedList<F64>()
 
 grades.insert(85.5)
 grades.insert(92.0)
@@ -412,7 +412,7 @@ Binary min-heap for priority-based processing. Elements with lowest priority val
 **Example**:
 
 ```suflae
-let tasks = PriorityQueue<Task, s32>()
+let tasks = PriorityQueue<Task, S32>()
 
 tasks.push(critical_task, 1)      # Priority 1 (highest)
 tasks.push(normal_task, 5)        # Priority 5
@@ -478,23 +478,23 @@ All use B-tree structures for balanced performance:
 
 ```suflae
 # Entity collections with type inference
-let list = List<s32>()
+let list = List<S32>()
 let dict = Dict<Text, User>()
-let set = Set<f64>()
-let sorted = SortedDict<Text, s32>()
-let queue = PriorityQueue<Task, s32>()
+let set = Set<F64>()
+let sorted = SortedDict<Text, S32>()
+let queue = PriorityQueue<Task, S32>()
 
 # With initial values
-let numbers = List<s32>([1, 2, 3, 4, 5])
+let numbers = List<S32>([1, 2, 3, 4, 5])
 ```
 
 ### Working with Nested Collections
 
 ```suflae
 # List of lists
-let matrix = List<List<f64>>()
-matrix.push(List<f64>([1.0, 2.0, 3.0]))
-matrix.push(List<f64>([4.0, 5.0, 6.0]))
+let matrix = List<List<F64>>()
+matrix.push(List<F64>([1.0, 2.0, 3.0]))
+matrix.push(List<F64>([4.0, 5.0, 6.0]))
 
 let cell = matrix[0][1]  # 2.0
 
@@ -507,7 +507,7 @@ groups["admins"].push(admin_user)
 ### Range Queries with Sorted Collections
 
 ```suflae
-let timestamps = SortedList<f64>()
+let timestamps = SortedList<F64>()
 timestamps.insert(1.5)
 timestamps.insert(2.3)
 timestamps.insert(4.7)
@@ -523,8 +523,8 @@ let count = timestamps.count_range(2.0, 4.0)  # 2
 ### Set Operations
 
 ```suflae
-let set1 = Set<s32>([1, 2, 3, 4])
-let set2 = Set<s32>([3, 4, 5, 6])
+let set1 = Set<S32>([1, 2, 3, 4])
+let set2 = Set<S32>([3, 4, 5, 6])
 
 let union = set1.union(set2)              # {1, 2, 3, 4, 5, 6}
 let intersection = set1.intersection(set2) # {3, 4}
@@ -539,9 +539,9 @@ if set1.is_subset(set2):
 ```suflae
 record Task:
     name: Text
-    deadline: f64
+    deadline: F64
 
-let scheduler = PriorityQueue<Task, f64>()
+let scheduler = PriorityQueue<Task, F64>()
 
 # Add tasks with deadlines as priority
 scheduler.push(Task("Deploy", 1.5), 1.5)
@@ -570,7 +570,7 @@ if cache.contains_key(key):
     cache[key] = new_value
 
 # Counting pattern
-let word_counts = Dict<Text, s32>()
+let word_counts = Dict<Text, S32>()
 for word in words:
     if word_counts.contains_key(word):
         word_counts[word] = word_counts[word] + 1
@@ -584,7 +584,7 @@ All Suflae collections are automatically managed:
 
 ```suflae
 def process_data():
-    let temp_list = List<s32>()
+    let temp_list = List<S32>()
     temp_list.push(1)
     temp_list.push(2)
     # temp_list is automatically deallocated when function returns

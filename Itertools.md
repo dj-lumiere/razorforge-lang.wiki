@@ -239,11 +239,11 @@ viewing users as u {
 | `.to_list()`        | `List<T>`    | Collect into a list                |
 | `.to_dict(key_rtn)` | `Dict<K, V>` | Collect into a dictionary          |
 | `.to_set()`         | `Set<T>`     | Collect into a set                 |
-| `.count()`          | `uaddr`      | Count elements (terminal)          |
+| `.count()`          | `UAddr`      | Count elements (terminal)          |
 | `.first()`          | `T?`         | Get first element (terminal)       |
 | `.last()`           | `T?`         | Get last element (terminal)        |
-| `.any()`            | `bool`       | Check if any match (terminal)      |
-| `.all()`            | `bool`       | Check if all match (terminal)      |
+| `.any()`            | `Bool`       | Check if any match (terminal)      |
+| `.all()`            | `Bool`       | Check if all match (terminal)      |
 | `.sum()`            | `T`          | Sum elements (terminal)            |
 | `.force()`          | `()`         | Force execution without collecting |
 
@@ -266,7 +266,7 @@ Itertools respect RazorForge's memory model:
 
 ```razorforge
 # Operations on different wrapper types
-routine process_shared(items: Shared<List<s32>, Mutex>) {
+routine process_shared(items: Shared<List<S32>, Mutex>) {
     # Shared allows mutation through seizing
     seizing items as i {
         i.where(x => x > 0)
@@ -275,13 +275,13 @@ routine process_shared(items: Shared<List<s32>, Mutex>) {
     }
 }
 
-routine process_referred(items: Referred<List<s32>>) {
+routine process_referred(items: Referred<List<S32>>) {
     # Referred allows read-only operations
     let sum = items.sum(x => x)
     let max = items.max(x => x)
 }
 
-routine process_hijacked(items: Hijacked<List<s32>>) {
+routine process_hijacked(items: Hijacked<List<S32>>) {
     # Hijacked allows full mutation
     items.where(x => x < 0)
          .for_each(x => x.negate!())  # Mutate in place

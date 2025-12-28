@@ -187,7 +187,7 @@ requires T follows Comparable {
 # Multiple protocols
 entity IndexedSet<T>
 requires T follows Hashable, Comparable, Serializable {
-    var items: Dict<s32, T>
+    var items: Dict<S32, T>
 }
 ```
 
@@ -199,7 +199,7 @@ requires T follows Comparable:
 # Multiple protocols
 entity IndexedSet<T>
 requires T follows Hashable, Comparable, Serializable:
-    items: Dict<s32, T>
+    items: Dict<S32, T>
 ```
 
 ### Type Kind Constraints (`is`)
@@ -246,33 +246,33 @@ let cache = Cache<Player>()                  # ❌ ERROR: Player is entity
 Constrain const generic parameters (compile-time values) to specific primitive types:
 
 ```razorforge
-# Const generic with type constraint - N must be uaddr
+# Const generic with type constraint - N must be UAddr
 resident FixedList<T, N>
-requires N is uaddr {
-    private count: uaddr
+requires N is UAddr {
+    private count: UAddr
     # Compiler allocates N slots of T inline
 }
 
 # Multiple const generics
 resident FixedGrid<T, Rows, Cols>
-requires Rows is uaddr
-requires Cols is uaddr {
+requires Rows is UAddr
+requires Cols is UAddr {
     # 2D array with compile-time dimensions
 }
 
 # Mixing type parameters and const generics
 resident FixedDict<K, V, N>
 requires K follows Hashable
-requires N is uaddr {
-    private count: uaddr
-    # N slots of (K, V, u8, uaddr) stored inline
+requires N is UAddr {
+    private count: UAddr
+    # N slots of (K, V, U8, UAddr) stored inline
 }
 
 # Usage examples
-let buffer = FixedList<s32, 256>()           # ✅ OK: 256 is compile-time constant
-let matrix = FixedGrid<f64, 3, 3>()         # ✅ OK: 3x3 matrix
+let buffer = FixedList<S32, 256>()           # ✅ OK: 256 is compile-time constant
+let matrix = FixedGrid<F64, 3, 3>()         # ✅ OK: 3x3 matrix
 
-let cache = FixedDict<Text, s32, 64>()       # ✅ OK: Text follows Hashable, 64 is uaddr
+let cache = FixedDict<Text, S32, 64>()       # ✅ OK: Text follows Hashable, 64 is UAddr
 ```
 
 ```suflae
@@ -295,18 +295,18 @@ requires T is resident:
 record Wrapper<T is record>:
     var inner: T
 
-# Const generic with type constraint - N must be uaddr
+# Const generic with type constraint - N must be UAddr
 resident FixedList<T, N>
-requires N is uaddr:
-    private count: uaddr
+requires N is UAddr:
+    private count: UAddr
     # Compiler allocates N slots of T inline
 
 # Mixing type parameters and const generics
 resident FixedDict<K, V, N>
 requires K follows Hashable
-requires N is uaddr:
-    private count: uaddr
-    # N slots of (K, V, u8, uaddr) stored inline
+requires N is UAddr:
+    private count: UAddr
+    # N slots of (K, V, U8, UAddr) stored inline
 ```
 
 **When to use type kind constraints:**
@@ -317,8 +317,8 @@ requires N is uaddr:
 
 **When to use const generic constraints:**
 
-- **`is uaddr`** (most common): For compile-time sizes, capacities, and buffer lengths
-- **`is s32/u32/etc.`**: When you need specific integer types for const values
+- **`is UAddr`** (most common): For compile-time sizes, capacities, and buffer lengths
+- **`is S32/U32/etc.`**: When you need specific integer types for const values
 - Use const generics when the value must be known at compile time and affects memory layout
 
 ### Const Generic Literal Types
@@ -335,14 +335,14 @@ Const generics support four literal types:
 ```razorforge
 # Integer const generic (most common)
 resident FixedBuffer<T, N>
-requires N is uaddr {
+requires N is UAddr {
     # N slots allocated at compile time
 }
-let buf = FixedBuffer<u8, 1024>()
+let buf = FixedBuffer<U8, 1024>()
 
 # Boolean const generic (compile-time flag)
 record OptionalValidation<T, Validate>
-requires Validate is bool {
+requires Validate is Bool {
     value: T
 }
 let strict = OptionalValidation<Text, true>()
@@ -350,7 +350,7 @@ let relaxed = OptionalValidation<Text, false>()
 
 # Letter const generic (delimiter/separator)
 record CSVParser<Delim>
-requires Delim is letter {
+requires Delim is Letter {
     # Parses using compile-time delimiter
 }
 let csv_parser = CSVParser<','>()
@@ -374,20 +374,20 @@ let prod_logger = Logger<LogLevel.ERROR>()
 ```suflae
 # Integer const generic (most common)
 resident FixedBuffer<T, N>
-requires N is uaddr:
+requires N is UAddr:
     # N slots allocated at compile time
-let buf = FixedBuffer<u8, 1024>()
+let buf = FixedBuffer<U8, 1024>()
 
 # Boolean const generic (compile-time flag)
 record OptionalValidation<T, Validate>
-requires Validate is bool:
+requires Validate is Bool:
     value: T
 let strict = OptionalValidation<Text, true>()
 let relaxed = OptionalValidation<Text, false>()
 
 # Letter const generic (delimiter/separator)
 record CSVParser<Delim>
-requires Delim is letter:
+requires Delim is Letter:
     # Parses using compile-time delimiter
 let csv_parser = CSVParser<','>()
 let tsv_parser = CSVParser<'\t'>()
@@ -432,15 +432,15 @@ requires V is entity {
 resident FixedCache<K, V, Size>
 requires K follows Hashable
 requires V is entity
-requires Size is uaddr {
+requires Size is UAddr {
     entries: FixedDict<K, V, Size>
 }
 
 # Multiple const generics
 resident Matrix<T, Rows, Cols>
 requires T follows Numeric
-requires Rows is uaddr
-requires Cols is uaddr {
+requires Rows is UAddr
+requires Cols is UAddr {
     # Rows × Cols matrix stored inline
 }
 ```
@@ -463,14 +463,14 @@ requires V is entity:
 resident FixedCache<K, V, Size>
 requires K follows Hashable
 requires V is entity
-requires Size is uaddr:
+requires Size is UAddr:
     entries: FixedDict<K, V, Size>
 
 # Multiple const generics
 resident Matrix<T, Rows, Cols>
 requires T follows Numeric
-requires Rows is uaddr
-requires Cols is uaddr:
+requires Rows is UAddr
+requires Cols is UAddr:
     # Rows × Cols matrix stored inline
 ```
 
@@ -580,14 +580,14 @@ requires T follows Serializable {
 The compiler infers types requires possible:
 
 ```razorforge
-let list = List<s32>()  # Explicit
-list.push(42)           # T inferred as s32
+let list = List<S32>()  # Explicit
+list.push(42)           # T inferred as S32
 
 routine identity<T>(x: T) -> T {
     return x
 }
 
-let result = identity(5)  # T inferred as s32
+let result = identity(5)  # T inferred as S32
 ```
 
 ## Suflae Specifics
@@ -643,9 +643,9 @@ routine Stack<T>.pop!() -> T {
 }
 
 # Usage
-let int_stack = Stack<s32>()
+let int_stack = Stack<S32>()
 int_stack.push(42)
-let value = int_stack.try_pop()  # s32?
+let value = int_stack.try_pop()  # S32?
 ```
 
 ### Constrained Generic Function
@@ -661,7 +661,7 @@ requires T follows Numeric {
 }
 
 # Usage
-let numbers = List<f64>([1.5, 2.5, 3.5])
+let numbers = List<F64>([1.5, 2.5, 3.5])
 let total = sum(numbers)  # 7.5
 ```
 

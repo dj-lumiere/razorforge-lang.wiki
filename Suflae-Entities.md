@@ -166,8 +166,8 @@ All entities automatically get these methods with default implementations. You c
 | `EntityType.hash() -> Integer`           | Instance | Hash based on unique `id()` (identity hash)   | Custom hash strategy                |
 | `EntityType.id() -> Integer`             | Instance | Unique object identity (memory address-based) | Never override                      |
 | `EntityType.copy() -> EntityType`        | Instance | Deep copy of all fields                       | Custom copy logic                   |
-| `EntityType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison               | Custom equality logic               |
-| `EntityType.__ne__(you: Me) -> bool`     | Operator | `!(me == you)`                                | Never override (Compiler Generated) |
+| `EntityType.__eq__(you: Me) -> Bool`     | Operator | Field-by-field value comparison               | Custom equality logic               |
+| `EntityType.__ne__(you: Me) -> Bool`     | Operator | `!(me == you)`                                | Never override (Compiler Generated) |
 | `===`, `!==`                             | Operator | Reference equality/inequality check           | Special compiler operator           |
 | `is`, `isnot`                            | Operator | Type check                                    | Built-in, cannot override           |
 
@@ -221,14 +221,14 @@ routine Document.copy() -> Document:
     )
 
 # 7. __eq__() - Value equality (field comparison)
-routine Document.__eq__(you: Document) -> bool:
+routine Document.__eq__(you: Document) -> Bool:
     return me.id == you.id and
            me.title == you.title and
            me.content == you.content and
            me.internal_state == you.internal_state
 
 # 8. __ne__() - Not equal
-routine Document.__ne__(you: Document) -> bool:
+routine Document.__ne__(you: Document) -> Bool:
     return !(me == you)
 
 # Note: ===, !==, is, isnot are special compiler operators and cannot be overridden
@@ -273,7 +273,7 @@ entity Product:
     var name: Text
     var price: Decimal
 
-routine Product.__eq__(you: Product) -> bool:
+routine Product.__eq__(you: Product) -> Bool:
     # Consider products equal if they have the same ID
     # (ignore name/price changes)
     return me.product_id == you.product_id

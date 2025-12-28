@@ -25,7 +25,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 **Unsafe raw access:**
 
-- **`Snatched<T>`** – Raw memory access (from `.snatch!()` in `danger!` blocks)
+- **`Snatched<T>`** – Raw memory access (from `.snatch()` in `danger!` blocks)
 
 **Key rules:**
 
@@ -217,7 +217,7 @@ list.push(node.consume())  # Explicit ownership transfer
 
 ```razorforge
 entity Counter {
-    var value: s32
+    var value: S32
 }
 
 let counter = Counter(value: 0)
@@ -345,7 +345,7 @@ routine get_view(node: Node) -> Viewed<Node> {
 }
 
 # ✅ ALLOWED - Return the data, not the token
-routine get_value(node: Node) -> s32 {
+routine get_value(node: Node) -> S32 {
     return node.hijack().value  # Return the VALUE, not the token
 }
 
@@ -459,19 +459,19 @@ routine get_view(node: Node) -> Viewed<Node> {
 }
 
 # ✅ CORRECT - Return the value, not the token
-routine get_value(node: Node) -> s32 {
+routine get_value(node: Node) -> S32 {
     return node.hijack().value  # Return the VALUE, not the token
 }
 ```
 
 ## Memory Operation Matrix
 
-| From ↓ To →           | transferred | share 🟢       | track 🟤       | snatch! ⚠️ (danger!) |
-|-----------------------|-------------|----------------|----------------|----------------------|
-| **Entity (floating)** | ✅ Container | ✅              | ❌              | ❌                    |
-| **Shared 🟢**         | ❌           | ✅ Inc RC       | ✅ → Tracked<T> | ✅ → Snatched<T>      |
-| **Tracked<T> 🟤**     | ❌           | ✅ Via recover! | ✅ Clone weak   | ❌                    |
-| **Snatched<T> ⚠️**    | ⚠️ Unsafe   | ⚠️ reveal_as   | ❌              | N/A                  |
+| From ↓ To →           | transferred | share 🟢       | track 🟤       | snatch ⚠️ (danger!) |
+|-----------------------|-------------|----------------|----------------|---------------------|
+| **Entity (floating)** | ✅ Container | ✅              | ❌              | ❌                   |
+| **Shared 🟢**         | ❌           | ✅ Inc RC       | ✅ → Tracked<T> | ✅ → Snatched<T>     |
+| **Tracked<T> 🟤**     | ❌           | ✅ Via recover! | ✅ Clone weak   | ❌                   |
+| **Snatched<T> ⚠️**    | ⚠️ Unsafe   | ⚠️ reveal_as   | ❌              | N/A                 |
 
 **Key points:**
 
@@ -497,7 +497,7 @@ this matrix. They exist only within the current scope and cannot be converted to
 
 ```razorforge
 entity Node {
-    var value: s32,
+    var value: S32,
     var next: Shared<Node>?,
     var prev: Tracked<Node>?  # Weak to prevent cycles
 }
@@ -629,7 +629,7 @@ RazorForge's single-threaded memory model provides:
 
 - **Temporary access**: `Viewed<T>`, `Hijacked<T>` (via `.view()`/`.hijack()` methods, cannot be returned)
 - **Long-lived**: `Shared<T>` (direct access), `Tracked<T>` (weak refs)
-- **Unsafe**: `Snatched<T>` (raw pointer from `.snatch!()` in `danger!`)
+- **Unsafe**: `Snatched<T>` (raw pointer from `.snatch()` in `danger!`)
 
 ✅ **Explicit** — Every memory operation is visible (`.view()`, `.hijack()`, `.consume()`, `.share()`)
 ✅ **No lifetimes** — Tokens cannot be returned, eliminating lifetime annotations entirely

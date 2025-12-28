@@ -29,7 +29,7 @@ Mastering these types is the key to writing sharp, performant, and safe system-l
 **Key behavior:** Value semantics—copied on assignment. Fixed size, mostly stack-allocated.
 
 ```razorforge
-record Point { x: f32, y: f32 }
+record Point { x: F32, y: F32 }
 
 let p1 = Point(1.0, 2.0)
 let p2 = p1  # p2 is a copy
@@ -161,15 +161,15 @@ RazorForge has a **strong, static type system** with the following characteristi
 ### Type Categories
 
 - **Numeric Types**
-    - Signed fixed-size integers: `s8`, `s16`, `s32`, `s64`, `s128`
-    - Unsigned fixed-size integers: `u8`, `u16`, `u32`, `u64`, `u128`
-    - IEEE754 binary floating point: `f16`, `f32`, `f64`, `f128`
-    - IEEE754 decimal floating point: `d32`, `d64`, `d128`
-    - System-specific integers: `saddr`, `uaddr`
+    - Signed fixed-size integers: `S8`, `S16`, `S32`, `S64`, `S128`
+    - Unsigned fixed-size integers: `U8`, `U16`, `U32`, `U64`, `U128`
+    - IEEE754 binary floating point: `F16`, `F32`, `F64`, `F128`
+    - IEEE754 decimal floating point: `D32`, `D64`, `D128`
+    - System-specific integers: `SAddr`, `UAddr`
 - **Text Types**: `Text`
 - **Memory Wrappers**: `Viewed<T>`, `Hijacked<T>`, `Shared<T>`, `Shared<T, P>`,
   `Tracked<T>`, `Tracked<T, P>`
-- **Unsafe Pointer**: `Snatched<T>` (record type—raw pointer from `.snatch!()`, operations require `danger!`)
+- **Unsafe Pointer**: `Snatched<T>` (record type—raw pointer from `.snatch()`, operations require `danger!`)
 - **Variants**: `Maybe<T>`, `Result<T>`
 - **Collections**: `List<T>`, `Dict<K, V>`, etc.
 
@@ -180,10 +180,10 @@ RazorForge has a **strong, static type system** with the following characteristi
 **Important**: No types are allowed to interoperate without explicit conversion.
 
 ```razorforge
-let x: s32 = 42
-let y: s64 = 100
-# let z = x + y  # ERROR: Cannot add s32 and s64
-let z = x.s64() + y  # OK: Explicit conversion
+let x: S32 = 42
+let y: S64 = 100
+# let z = x + y  # ERROR: Cannot add S32 and S64
+let z = x.S64() + y  # OK: Explicit conversion
 ```
 
 This ensures:
@@ -200,14 +200,14 @@ This ensures:
 RazorForge uses the `?` suffix for nullable types, integrated with control flow:
 
 ```razorforge
-let maybe_value: s32? = try_get_value()
+let maybe_value: S32? = try_get_value()
 unless maybe_value:
     show("No value!")
     return
 # maybe_value is auto-unwrapped here
 
 # Maybe<T> also available for compatibility
-let opt: Maybe<s32> = try_something()
+let opt: Maybe<S32> = try_something()
 when opt {
     is None => show("Nothing")
     else value => show(value)
@@ -249,12 +249,12 @@ You can add methods to any type from anywhere with typename.routinename() syntax
 own.
 
 ```razorforge
-# Extend s32 with a new method
-routine s32.is_even() -> bool {
+# Extend S32 with a new method
+routine S32.is_even() -> Bool {
     return me % 2 == 0
 }
 
-routine s32.squared() -> s32 {
+routine S32.squared() -> S32 {
     return me * me
 }
 

@@ -39,17 +39,17 @@ Methods are routines associated with a type. **Methods MUST be declared outside 
 
 ```suflae
 record Point:
-    x: s32
-    y: s32
+    x: S32
+    y: S32
 
 # ✅ Correct: Methods declared outside type scope
-routine Point.distance_to(you: Point) -> f64:
-    let dx = f64(me.x - you.x)
-    let dy = f64(me.y - you.y)
+routine Point.distance_to(you: Point) -> F64:
+    let dx = F64(me.x - you.x)
+    let dy = F64(me.y - you.y)
     return (dx * dx + dy * dy).sqrt()
 
-routine Point.abs() -> f64:
-    return (f64(me.x) ** 2 + f64(me.y) ** 2).sqrt()
+routine Point.abs() -> F64:
+    return (F64(me.x) ** 2 + F64(me.y) ** 2).sqrt()
 ```
 
 **❌ In-scope methods are BANNED:**
@@ -57,10 +57,10 @@ routine Point.abs() -> f64:
 ```suflae
 # ❌ Compile Error: Methods cannot be declared inside type scope
 record Point:
-    x: s32
-    y: s32
+    x: S32
+    y: S32
 
-    routine distance_to(you: Point) -> f64:  # ❌ NOT ALLOWED
+    routine distance_to(you: Point) -> F64:  # ❌ NOT ALLOWED
         # ...
 ```
 
@@ -77,7 +77,7 @@ record Point:
 Inside a method, `me` refers to the instance the method is called on:
 
 ```suflae
-routine Point.is_origin() -> bool:
+routine Point.is_origin() -> Bool:
     return me.x == 0 and me.y == 0
 
 # Usage
@@ -193,7 +193,7 @@ see [Access Modifiers](Access-Modifiers.md)):
 Standard routine declaration:
 
 ```suflae
-routine calculate(a: s32, b: s32) -> s32:
+routine calculate(a: S32, b: S32) -> S32:
     return a + b
 ```
 
@@ -203,12 +203,12 @@ routine calculate(a: s32, b: s32) -> s32:
 
 ```suflae
 entity Counter:
-    var count: s32 = 0
+    var count: S32 = 0
 
 common routine Counter.create() -> Counter:
     return Counter(count: 0)
 
-common routine Counter.from_value(initial: s32) -> Counter:
+common routine Counter.from_value(initial: S32) -> Counter:
     return Counter(count: initial)
 
 # Usage
@@ -236,12 +236,12 @@ suspended routine start():
 The `!` suffix indicates a routine that has the potential to crash. This opens the `throw` and `absent` keywords:
 
 ```suflae
-routine divide!(a: s32, b: s32) -> s32:
+routine divide!(a: S32, b: S32) -> S32:
     if b == 0:
         throw DivisionByZeroError()
     return a // b
 
-routine get_user!(id: u64) -> User:
+routine get_user!(id: U64) -> User:
     unless database.has(id):
         absent  # Value not found
     return database.get(id)
@@ -259,14 +259,14 @@ Based on what keywords a `!` routine uses, the compiler generates safe variants:
 
 ```suflae
 # User writes:
-routine divide!(a: s32, b: s32) -> s32:
+routine divide!(a: S32, b: S32) -> S32:
     if b == 0:
         throw DivisionByZeroError()
     return a // b
 
 # Compiler generates:
-# - try_divide(a, b) -> Maybe<s32>
-# - check_divide(a, b) -> Result<s32>
+# - try_divide(a, b) -> Maybe<S32>
+# - check_divide(a, b) -> Result<S32>
 ```
 
 ### `@crash_only` Attribute
@@ -275,7 +275,7 @@ Use `@crash_only` to prevent the compiler from generating safe variants:
 
 ```suflae
 @crash_only
-routine internal_divide!(a: s32, b: s32) -> s32:
+routine internal_divide!(a: S32, b: S32) -> S32:
     if b == 0:
         throw DivisionByZeroError()
     return a // b
@@ -289,7 +289,7 @@ routine internal_divide!(a: s32, b: s32) -> s32:
 ### Required Parameters
 
 ```suflae
-routine greet(name: Text, age: s32):
+routine greet(name: Text, age: S32):
     show(f"Hello {name}, you are {age}")
 ```
 
@@ -309,7 +309,7 @@ greet("Bob", greeting: "Hi")      # "Hi, Bob!"
 Use `name: value` syntax to pass arguments by name:
 
 ```suflae
-routine create_rect(width: s32, height: s32, x: s32 = 0, y: s32 = 0) -> Rect:
+routine create_rect(width: S32, height: S32, x: S32 = 0, y: S32 = 0) -> Rect:
     return Rect(width, height, x, y)
 
 # Usage with named arguments
@@ -352,7 +352,7 @@ let output3 = format_list(100)  # Single vararg value
 **Varargs with required named parameters:**
 
 ```suflae
-routine print_with_prefix(items...: Text, prefix: Text, uppercase: bool = false):
+routine print_with_prefix(items...: Text, prefix: Text, uppercase: Bool = false):
     for item in items:
         let output = if uppercase then item.to_uppercase() else item
         show(f"{prefix}{output}")
@@ -423,7 +423,7 @@ routine swap<T>(a: T, b: T) -> (T, T):
     return (b, a)
 
 # Usage
-let x = identity<s32>(42)
+let x = identity<S32>(42)
 let (a, b) = swap<Text>("first", "second")
 ```
 
@@ -467,7 +467,7 @@ let get_value = () => 42
 ### Lambda with Type Annotations
 
 ```suflae
-let typed_add = (a: s32, b: s32) -> s32 => a + b
+let typed_add = (a: S32, b: S32) -> S32 => a + b
 ```
 
 ### Restriction: Single Expression Only
@@ -516,26 +516,26 @@ where
 | Syntax                     | Meaning                           |
 |----------------------------|-----------------------------------|
 | `Routine<Blank>`           | zero params, returns Blank        |
-| `Routine<s32>`             | zero params, returns s32          |
-| `Routine<s32, Blank>`      | one s32 param, returns Blank      |
-| `Routine<s32, s32>`        | one s32 param, returns s32        |
-| `Routine<s32, s32, s32>`   | two s32 params, returns s32       |
-| `Routine<Text, s32, bool>` | Text and s32 params, returns bool |
+| `Routine<S32>`             | zero params, returns S32          |
+| `Routine<S32, Blank>`      | one S32 param, returns Blank      |
+| `Routine<S32, S32>`        | one S32 param, returns S32        |
+| `Routine<S32, S32, S32>`   | two S32 params, returns S32       |
+| `Routine<Text, S32, Bool>` | Text and S32 params, returns Bool |
 
 ```suflae
-# A routine that takes two s32 and returns s32
-let add: Routine<s32, s32, s32> = (a, b) => a + b
+# A routine that takes two S32 and returns S32
+let add: Routine<S32, S32, S32> = (a, b) => a + b
 
-# A routine that takes no params and returns s32
-let get_value: Routine<s32> = () => 42
+# A routine that takes no params and returns S32
+let get_value: Routine<S32> = () => 42
 
-# A routine that takes s32 and returns nothing
-let log_number: Routine<s32, Blank> = n => show(n)
+# A routine that takes S32 and returns nothing
+let log_number: Routine<S32, Blank> = n => show(n)
 ```
 
 ### Why No Tuple Syntax?
 
-You might expect `Routine<(s32, s32), s32>` to group parameters, but Suflae intentionally has **no tuple types**.
+You might expect `Routine<(S32, S32), S32>` to group parameters, but Suflae intentionally has **no tuple types**.
 
 **Rationale:**
 
@@ -548,10 +548,10 @@ For "multiple returns", define a named record:
 
 ```suflae
 record DivisionResult:
-    quotient: s32
-    remainder: s32
+    quotient: S32
+    remainder: S32
 
-routine divmod(a: s32, b: s32) -> DivisionResult:
+routine divmod(a: S32, b: S32) -> DivisionResult:
     return DivisionResult(quotient: a // b, remainder: a % b)
 ```
 
@@ -569,7 +569,7 @@ use [RazorForge](RazorForge-Routines.md) with the [C-Subsystem](RazorForge-C-Sub
 Custom constructors for types:
 
 ```suflae
-routine Point.__create__(x: s32, y: s32) -> Point:
+routine Point.__create__(x: S32, y: S32) -> Point:
     me.x = x
     me.y = y
     return me
@@ -597,7 +597,7 @@ routine Buffer.__copy__(you: Buffer) -> Buffer:
 routine Point.__add__(you: Point) -> Point:
     return Point(x: me.x + you.x, y: me.y + you.y)
 
-routine Point.__eq__(you: Point) -> bool:
+routine Point.__eq__(you: Point) -> Bool:
     return me.x == you.x and me.y == you.y
 
 routine Point.__neg__() -> Point:
@@ -617,14 +617,14 @@ When a constructor has exactly one argument, it can be called as a method on tha
 
 ```suflae
 # Constructor declaration
-routine s32.__create__!(from_text: Text) -> s32:
-    # parse text to s32
+routine S32.__create__!(from_text: Text) -> S32:
+    # parse text to S32
 
 # Traditional call syntax
-let x = s32!("42")
+let x = S32!("42")
 
 # Method-chain syntax (equivalent)
-let x = "42".s32!()
+let x = "42".S32!()
 ```
 
 ### Fluent Conversion Chains
@@ -635,18 +635,18 @@ line:
 ```suflae
 # Chain multiple conversions - each on its own line
 let result = "42"
-    .s32!()
-    .f64!()
+    .S32!()
+    .F64!()
 
 # Complex transformation chain
 let processed = raw_input
     .trim()
-    .s32!()
+    .S32!()
     .abs()
-    .f64!()
+    .F64!()
 
 # Single element - no need to break
-let parsed = "42".s32!()
+let parsed = "42".S32!()
 ```
 
 ### Benefits
@@ -690,7 +690,7 @@ Prevents generation of safe variants for `!` routines:
 
 ```suflae
 @crash_only
-routine internal_op!(value: s32) -> s32:
+routine internal_op!(value: S32) -> S32:
     if value < 0:
         throw ValueError("negative")
     return value
@@ -703,14 +703,14 @@ routine internal_op!(value: s32) -> s32:
 ### Explicit Return
 
 ```suflae
-routine add(a: s32, b: s32) -> s32:
+routine add(a: S32, b: S32) -> S32:
     return a + b
 ```
 
 ### Early Return
 
 ```suflae
-routine get_index!(items: List<s32>, target: s32) -> s32:
+routine get_index!(items: List<S32>, target: S32) -> S32:
     for (index, item) in items.enumerate():
         if item == target:
             return index
@@ -722,7 +722,7 @@ routine get_index!(items: List<s32>, target: s32) -> s32:
 In `!` routines, use `absent` to indicate "not found":
 
 ```suflae
-routine get_item!(index: s32) -> Item:
+routine get_item!(index: S32) -> Item:
     unless index >= 0 and index < me.length:
         absent
     return me.items[index]
@@ -735,7 +735,7 @@ routine get_item!(index: s32) -> Item:
 Suflae supports `try`/`catch`/`finally` for exception handling:
 
 ```suflae
-routine safe_divide(a: s32, b: s32) -> s32:
+routine safe_divide(a: S32, b: S32) -> S32:
     try:
         return a // b
     catch DivisionByZeroError as e:
@@ -770,7 +770,7 @@ routine process_file(path: Text) -> Text:
 | Constraint        | `requires T follows P`        | Generic constraint      |
 | Lambda            | `x => x * 2`                  | Anonymous function      |
 | Constructor       | `__create__`                  | Custom construction     |
-| Method-chain ctor | `"42".s32!()`                 | Fluent constructor call |
+| Method-chain ctor | `"42".S32!()`                 | Fluent constructor call |
 | Destructor        | `__destroy__`                 | Cleanup on destroy      |
 | Operator          | `__add__`, `__eq__`, etc.     | Operator overload       |
 

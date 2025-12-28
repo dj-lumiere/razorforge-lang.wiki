@@ -26,16 +26,16 @@ overhead.
 
 ```razorforge
 record Mutex follows LockPolicy {
-    private locked: Atomic<bool>
+    private locked: Atomic<Bool>
 }
 ```
 
 **Methods:**
 
 - `acquire()` - Block until lock is acquired
-- `try_acquire() -> bool` - Try to acquire without blocking
+- `try_acquire() -> Bool` - Try to acquire without blocking
 - `release()` - Release the lock
-- `is_locked() -> bool` - Check if locked (debugging)
+- `is_locked() -> Bool` - Check if locked (debugging)
 
 **Performance:**
 
@@ -71,21 +71,21 @@ seizing shared as s {
 
 ```razorforge
 record MultiReadLock follows LockPolicy {
-    private readers: Atomic<s32>  # Number of active readers
-    private writer: Atomic<bool>  # Is a writer active?
+    private readers: Atomic<S32>  # Number of active readers
+    private writer: Atomic<Bool>  # Is a writer active?
 }
 ```
 
 **Methods:**
 
 - `acquire_read()` - Block until read lock acquired (shared)
-- `try_acquire_read() -> bool` - Try to acquire read lock
+- `try_acquire_read() -> Bool` - Try to acquire read lock
 - `release_read()` - Release read lock
 - `acquire_write()` - Block until write lock acquired (exclusive)
-- `try_acquire_write() -> bool` - Try to acquire write lock
+- `try_acquire_write() -> Bool` - Try to acquire write lock
 - `release_write()` - Release write lock
-- `reader_count() -> s32` - Get active reader count (debugging)
-- `is_write_locked() -> bool` - Check if write-locked (debugging)
+- `reader_count() -> S32` - Get active reader count (debugging)
+- `is_write_locked() -> Bool` - Check if write-locked (debugging)
 
 **Performance:**
 
@@ -246,11 +246,11 @@ All `Shared<T, P>` have the same size regardless of policy:
 ```razorforge
 record Shared<T, P>
 requires P follows LockPolicy {
-    private controller: Snatched<MultiShareController>  # uaddr
-    private data_ptr: Snatched<T>                        # uaddr
-    private lock: Snatched<P>                            # uaddr
+    private controller: Snatched<MultiShareController>  # UAddr
+    private data_ptr: Snatched<T>                        # UAddr
+    private lock: Snatched<P>                            # UAddr
 }
-# Size: 3 × uaddr (always)
+# Size: 3 × UAddr (always)
 ```
 
 Even though `RejectEdit` is empty and `MultiReadLock` has two fields, all `Shared<T, *>` are the same size because

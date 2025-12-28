@@ -204,7 +204,7 @@ entity User:
     public var name: Text
     public var role: UserRole
 
-public routine User.has_permission(perm: Permission) -> bool:
+public routine User.has_permission(perm: Permission) -> Bool:
     when me.role:
         is ADMIN => return true  # Admins can do anything
         is EDITOR => return perm != MANAGE_USERS
@@ -261,7 +261,7 @@ choice LogLevel:
     ERROR
 
 # User-defined methods
-routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> bool:
+routine LogLevel.should_log(me: LogLevel, threshold: LogLevel) -> Bool:
     return me.to_integer() >= threshold.to_integer()
 
 routine LogLevel.color_code(me: LogLevel) -> Text:
@@ -288,10 +288,10 @@ choice HttpStatus:
     SERVER_ERROR
 
 # User-defined comparison methods
-routine HttpStatus.is_success(me: HttpStatus) -> bool:
+routine HttpStatus.is_success(me: HttpStatus) -> Bool:
     return me == OK
 
-routine HttpStatus.is_error(me: HttpStatus) -> bool:
+routine HttpStatus.is_error(me: HttpStatus) -> Bool:
     return me != OK
 
 routine HttpStatus.to_code(me: HttpStatus) -> Integer:
@@ -367,11 +367,11 @@ overloads on choice types:
 routine HttpStatus.__add__(you: Me) -> HttpStatus:
     ...
 
-routine HttpStatus.__lt__(you: Me) -> bool:
+routine HttpStatus.__lt__(you: Me) -> Bool:
     ...
 
 # ✅ Valid - Use regular methods instead
-routine HttpStatus.is_error(me: HttpStatus) -> bool:
+routine HttpStatus.is_error(me: HttpStatus) -> Bool:
     return me.to_integer() >= 400
 ```
 

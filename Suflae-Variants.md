@@ -234,13 +234,13 @@ Variants have **fixed size** determined by the largest branch:
 
 ```suflae
 record Small:
-    var value: u8
+    var value: U8
 
 entity Large:
-    var data: List<u8>  # Can grow, but pointer is fixed size
+    var data: List<U8>  # Can grow, but pointer is fixed size
 
 variant Data:
-    SMALL: Small        # ~1 byte
+    SMALL: Small        # ~1 Byte
     LARGE: Large        # Pointer size (8 bytes on 64-bit)
     ACTOR: Shared<Worker> # Pointer size
 
@@ -442,7 +442,7 @@ variant Result:
     ERROR: Text
 
 # This would be a COMPILE ERROR:
-# routine Result.is_success(me: Result) -> bool:  # ERROR!
+# routine Result.is_success(me: Result) -> Bool:  # ERROR!
 #     ...
 
 let result = Result.SUCCESS("done")

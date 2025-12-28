@@ -355,8 +355,8 @@ declare.toml.**
 
 # Simple "bump" allocator for the dynamic memory space
 # These globals live in the persistent space
-global next_free: uaddr = 0
-global dynamic_end: uaddr = 0
+global next_free: UAddr = 0
+global dynamic_end: UAddr = 0
 
 # Initialization routine called from _start
 routine initialize() {
@@ -365,13 +365,13 @@ routine initialize() {
 }
 
 @[dynamic_allocator]
-routine my_allocator(size: uaddr, align: uaddr) -> cptr<u8> {
+routine my_allocator(size: UAddr, align: UAddr) -> cptr<U8> {
     if next_free + size > dynamic_end {
-        return cnullptr  # Out of memory
+        return C_NULL_PTR  # Out of memory
     }
     let current_addr = next_free
     next_free += size
-    return cptr<u8>(current_addr)
+    return cptr<U8>(current_addr)
 }
 ```
 

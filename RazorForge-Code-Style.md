@@ -64,7 +64,7 @@ Use snake_case:
 let user_name = "Alice"
 let total_count = 42
 
-routine calculate_total(items: List<Item>) -> s32 {
+routine calculate_total(items: List<Item>) -> S32 {
     # Calculate sum
     return items.sum(by: x => x.value)
 }
@@ -82,7 +82,7 @@ These rules are **enforced by the compiler** and will result in compile errors i
 
 ```razorforge
 # ✅ Valid
-routine divide!(a: s32, b: s32) -> s32 {
+routine divide!(a: S32, b: S32) -> S32 {
     if b == 0 {
         throw DivisionByZeroError()
     }
@@ -90,7 +90,7 @@ routine divide!(a: s32, b: s32) -> s32 {
 }
 
 # ❌ CE: Missing ! suffix
-routine divide(a: s32, b: s32) -> s32 {
+routine divide(a: S32, b: S32) -> S32 {
     if b == 0 {
         throw DivisionByZeroError()
     }  # Error!
@@ -98,8 +98,8 @@ routine divide(a: s32, b: s32) -> s32 {
 }
 
 # ❌ CE: Reserved prefix
-routine try_parse(text: Text) -> Maybe<s32> { ... }   # Error!
-routine check_bounds(i: s32) -> Result<s32> { ... }   # Error!
+routine try_parse(text: Text) -> Maybe<S32> { ... }   # Error!
+routine check_bounds(i: S32) -> Result<S32> { ... }   # Error!
 routine find_item(list: List<T>) -> Lookup<T> { ... } # Error!
 
 # ❌ CE: Reserved dunder
@@ -112,7 +112,7 @@ Use PascalCase:
 
 ```razorforge
 record UserAccount {
-    user_id: s64,
+    user_id: S64,
     created_at: DateTime
 }
 
@@ -163,13 +163,13 @@ Always use constructor form for type conversions. Never use Rust-style `as` cast
 
 ```razorforge
 # Wrong - Rust style
-let value = me.byte_value as u32
+let value = me.byte_value as U32
 
 # Right - Constructor form
-let value = u32(me.byte_value)
+let value = U32(me.byte_value)
 
 # If the constructor can crash, just add ! to the routine name.
-let value2 = u32!(123u64)
+let value2 = U32!(123u64)
 ```
 
 ### Record and Entity Constructors
@@ -189,14 +189,14 @@ field (including private fields):
 
 ```razorforge
 record Letter {
-    private value: u8
+    private value: U8
 }
 
 # Constructor form works with private fields
 preset LETTER_A: Letter = Letter(value: 0x41)
 
 entity Counter {
-    private var count: s32
+    private var count: S32
 }
 
 # Same for entities
@@ -255,8 +255,8 @@ import ErrorHandling/Result
 # ✅ GOOD - Type shows structure, methods declared separately
 public entity List<T> {
     private var buffer: pointer
-    private var count: uaddr
-    public var capacity: uaddr
+    private var count: UAddr
+    public var capacity: UAddr
 }
 
 routine List<T>.push(value: T) {
@@ -290,7 +290,7 @@ routine List.push(value: T) {  # ❌ Compile Error
 # File: stdlib/Collections/List.rf
 public entity List<T> {
     private var buffer: pointer
-    internal var count: uaddr
+    internal var count: UAddr
 }
 
 routine List<T>.push(value: T) {
@@ -312,10 +312,10 @@ Use `__create__` for constructors (declared outside type scope):
 ```razorforge
 entity Person {
     var name: Text
-    var age: s32
+    var age: S32
 }
 
-routine Person.__create__(name: Text, age: s32) {
+routine Person.__create__(name: Text, age: S32) {
     me.name = name
     me.age = age
 }
@@ -329,7 +329,7 @@ Use `__destroy__` for destructors (declared outside type scope):
 
 ```razorforge
 entity FileHandle {
-    var fd: cint
+    var fd: CInt
 }
 
 routine FileHandle.__create__(path: Text) {
@@ -369,18 +369,18 @@ if condition {
 Single-argument constructors can be called using method-chain syntax:
 
 ```razorforge
-let data = List<s32>()
-let shared = data.share()  # Convert to Shared<List<s32>>
+let data = List<S32>()
+let shared = data.share()  # Convert to Shared<List<S32>>
 let text = "42"
-let num = text.s32!()         # Parse to s32 (method-chain style)
-let num2 = s32!("42")         # Traditional style (equivalent)
+let num = text.S32!()         # Parse to S32 (method-chain style)
+let num2 = S32!("42")         # Traditional style (equivalent)
 ```
 
 Multi-argument constructors with `forward` parameter enable method-chain syntax:
 
 ```razorforge
 # Constructor declaration with forward keyword
-routine s32.__create__!(forward from_text: Text, base: s32 = 10) -> s32 {
+routine S32.__create__!(forward from_text: Text, base: S32 = 10) -> S32 {
     # Parse with specified base
     danger! {
         return @native.parse_int(text: from_text, base: base)
@@ -388,10 +388,10 @@ routine s32.__create__!(forward from_text: Text, base: s32 = 10) -> s32 {
 }
 
 # Method-chain style - "FF" is forwarded as first argument
-let hex = "FF".s32!(base: 16)
+let hex = "FF".S32!(base: 16)
 
 # Traditional style (equivalent)
-let hex2 = s32!("FF", base: 16)
+let hex2 = S32!("FF", base: 16)
 ```
 
 Fluent conversion chains:
@@ -399,8 +399,8 @@ Fluent conversion chains:
 ```razorforge
 # Chain with multiple elements - each on its own line
 let result = "42"
-    .s32!()
-    .f64!()
+    .S32!()
+    .F64!()
 ```
 
 ### Method Chain Indentation
@@ -412,10 +412,10 @@ For longer chains, break after the initial expression and indent subsequent chai
 # ✅ GOOD - Each chain element on its own line, one indent deeper
 me.tree_max_level = me
     .member_count
-    .f64()
+    .F64()
     .log2!()
     .ceil()
-    .u64()
+    .U64()
 
 # ✅ GOOD - Starting from a variable
 let normalized = raw_input
@@ -428,7 +428,7 @@ let score = player
     .stats
     .current_level
     .experience_points
-    .f64()
+    .F64()
     .sqrt()
 
 # ❌ BAD - No indentation
@@ -456,13 +456,13 @@ If a chain has more than one element, put each element on its own line:
 # ✅ GOOD - Chain length > 1, each on its own line
 let doubled = value
     .abs()
-    .f64()
+    .F64()
 
 # ✅ GOOD - Single element, no need to break
 let absolute = value.abs()
 
 # ❌ BAD - Multiple chain elements on one line
-let doubled = value.abs().f64()
+let doubled = value.abs().F64()
 
 # ✅ GOOD - Longer chains
 let processed = data
@@ -490,7 +490,7 @@ Use `###` for documentation:
 ###
 ### Example:
 ###   factorial(5)  # Returns 120
-routine factorial(n: s32) -> s32 {
+routine factorial(n: S32) -> S32 {
     if n <= 0 {
         # n <= 0 is true, the value is always 1
         return 1
@@ -650,7 +650,7 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 # Allowed for pattern matching ONLY
 when value {
     is None => show("Nothing")
-    is s32 i => show("Number: {i}")
+    is S32 i => show("Number: {i}")
     is Text t => show("Text: {t}")
     else => show("Unknown")
 }
@@ -860,13 +860,13 @@ See [RazorForge Danger Blocks](RazorForge-Danger-Block.md) for full documentatio
 danger! {
     # SAFETY: Pointer is guaranteed valid by hardware memory map
     let ptr = buffer.snatch()
-    write_to_hardware(ptr.reveal_as<u8>())
+    write_to_hardware(ptr.reveal_as<U8>())
 }
 
 # Bad - no explanation
 danger! {
     let ptr = buffer.snatch()
-    write_to_hardware(ptr.reveal_as<u8>())
+    write_to_hardware(ptr.reveal_as<U8>())
 }
 ```
 
@@ -989,11 +989,11 @@ these:
 
 ```razorforge
 # ❌ WRONG - Don't manually create prefixed versions
-routine divide!(a: s32, b: s32) -> s32 { ... }
-routine try_divide(a: s32, b: s32) -> Maybe<s32> { ... }  # DON'T DO THIS
+routine divide!(a: S32, b: S32) -> S32 { ... }
+routine try_divide(a: S32, b: S32) -> Maybe<S32> { ... }  # DON'T DO THIS
 
 # ✅ RIGHT - Just define the ! routine, compiler generates the rest
-routine divide!(a: s32, b: s32) -> s32 {
+routine divide!(a: S32, b: S32) -> S32 {
     if b == 0 {
         throw DivisionByZero()
     }
@@ -1001,9 +1001,9 @@ routine divide!(a: s32, b: s32) -> s32 {
 }
 
 # Compiler automatically generates:
-# - try_divide(a: s32, b: s32) -> Maybe<s32>
-# - check_divide(a: s32, b: s32) -> Result<s32> (if only throw keyword is present)
-# - find_divide(a: s32, b: s32) -> Lookup<s32> (if both throw and absent keywords are present)
+# - try_divide(a: S32, b: S32) -> Maybe<S32>
+# - check_divide(a: S32, b: S32) -> Result<S32> (if only throw keyword is present)
+# - find_divide(a: S32, b: S32) -> Lookup<S32> (if both throw and absent keywords are present)
 ```
 
 ### Pattern Match Unhappy Path First (Enforced)
@@ -1031,7 +1031,7 @@ when check_parse(input) {
 
 # ❌ Compile Error - value before error
 when check_parse(input) {
-    is s32 value => process(value)
+    is S32 value => process(value)
     is Crashable e => handle_error(e)  # Error: errors must come before value
 }
 
@@ -1087,8 +1087,8 @@ The `!` suffix should describe what can go wrong:
 
 ```razorforge
 # ✅ GOOD - Clear what can crash
-routine get_item!(index: s32) -> Item { ... }      # Out of bounds
-routine parse!(text: Text) -> s32 { ... }          # Invalid format
+routine get_item!(index: S32) -> Item { ... }      # Out of bounds
+routine parse!(text: Text) -> S32 { ... }          # Invalid format
 routine open!(path: Text) -> File { ... }          # File not found
 
 # ❌ BAD - Unclear failure mode
@@ -1273,7 +1273,7 @@ Point(x: 10, y: 20)
 ```razorforge
 entity User {
     public var name: Text
-    internal var age: s32
+    internal var age: S32
     private var password_hash: Text
 }
 
@@ -1332,12 +1332,12 @@ by the compiler.
 ```razorforge
 # ✅ Recommended
 @crash_only
-routine internal_op!(value: s32) -> s32 {
+routine internal_op!(value: S32) -> S32 {
     ...
 }
 
 # ⚠️ Valid but not recommended
-@crash_only routine internal_op!(value: s32) -> s32 { ... }
+@crash_only routine internal_op!(value: S32) -> S32 { ... }
 ```
 
 ### Parameters
@@ -1373,14 +1373,14 @@ routine process(@erased handler: Callable, config: Config) { ... }
 # ✅ Recommended
 record Config {
     @deprecated("Use 'timeout_ms' instead")
-    timeout: s32,
-    timeout_ms: s64
+    timeout: S32,
+    timeout_ms: S64
 }
 
 # ⚠️ Valid but not recommended
 record Config {
-    @deprecated("Use 'timeout_ms' instead") timeout: s32,
-    timeout_ms: s64
+    @deprecated("Use 'timeout_ms' instead") timeout: S32,
+    timeout_ms: S64
 }
 ```
 

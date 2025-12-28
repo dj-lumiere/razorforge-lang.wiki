@@ -17,13 +17,13 @@ All types in the `core` namespace are available without imports:
 
 **Signed integers:**
 
-- `s8`, `s16`, `s32`, `s64`, `s128` - Fixed-width signed integers
-- `saddr` - Platform-dependent signed address-sized integer
+- `S8`, `S16`, `S32`, `S64`, `S128` - Fixed-width signed integers
+- `SAddr` - Platform-dependent signed address-sized integer
 
 **Unsigned integers:**
 
-- `u8`, `u16`, `u32`, `u64`, `u128` - Fixed-width unsigned integers
-- `uaddr` - Platform-dependent unsigned address-sized integer
+- `U8`, `U16`, `U32`, `U64`, `U128` - Fixed-width unsigned integers
+- `UAddr` - Platform-dependent unsigned address-sized integer
 
 **Operations available:**
 
@@ -44,11 +44,11 @@ All types in the `core` namespace are available without imports:
 
 **Binary floating point:**
 
-- `f16`, `f32`, `f64`, `f128` - IEEE 754 binary floating point
+- `F16`, `F32`, `F64`, `F128` - IEEE 754 binary floating point
 
 **Decimal floating point:**
 
-- `d32`, `d64`, `d128` - IEEE 754 decimal floating point
+- `D32`, `D64`, `D128` - IEEE 754 decimal floating point
 
 **Why in core:**
 
@@ -58,7 +58,7 @@ All types in the `core` namespace are available without imports:
 
 ### Boolean Type
 
-- `bool` - Boolean values (`true`, `false`)
+- `Bool` - Boolean values (`true`, `false`)
 
 **Why in core:**
 
@@ -77,13 +77,13 @@ All types in the `core` namespace are available without imports:
 
 ### Character Types
 
-- `letter` - Unicode codepoint (32-bit, UTF-32)
-- `byte` - UTF-8 code unit (8-bit)
+- `Letter` - Unicode codepoint (32-bit, UTF-32)
+- `Byte` - UTF-8 code unit (8-bit)
 
 **Why in core:**
 
 - Building blocks for text processing
-- `Text` uses `letter`, `Bytes` uses `byte`
+- `Text` uses `Letter`, `Bytes` uses `Byte`
 - Low-level string manipulation
 
 ### Error Handling Types
@@ -101,17 +101,43 @@ All types in the `core` namespace are available without imports:
 ```razorforge
 protocol Crashable {
     @readonly
-    routine Me.message() -> ValueText<128>
+    routine Me.crash_message() -> Text
 }
 ```
 
-**Why `ValueText<128>`:**
+**How `crash_message()` works:**
 
-- Errors are **records** in RazorForge (stack-allocated, no heap)
-- `ValueText<128>` is also a record - keeps error handling entirely on the stack
-- 128 letters (512 bytes) is sufficient for most error messages
-- Supports f-string formatting: `f"index {idx} out of bounds"`
-- No circular dependency with `Text` (which requires import)
+The `crash_message()` method is a **compile-time specification**, not a runtime allocation:
+
+1. **Compiler extracts** the format string from the method body → stores in `.rodata`
+2. **At `throw` site**, the runtime:
+    - Formats the message using stored format string + field values
+    - Writes directly to stderr (no intermediate allocation)
+    - Releases resources and performs cleanup
+    - Terminates or unwinds the program
+
+```razorforge
+record FileNotFoundError follows Crashable {
+    path: ValueText<256>
+}
+
+@readonly
+routine FileNotFoundError.crash_message() -> Text {
+    return f"File not found: {me.path}"  # Compiler extracts this pattern
+}
+
+# When throw happens:
+throw FileNotFoundError(path: some_path)
+# → Runtime formats and writes to stderr: "File not found: /actual/path"
+# → No Text allocation occurs
+```
+
+**Why `Text` return type:**
+
+- The return type is **conceptual** - describes what the message looks like
+- Actual formatting happens at `throw` site, writing directly to stderr
+- No heap allocation for error messages
+- Format strings are deduplicated in static memory
 
 **Why in core:**
 
@@ -135,8 +161,8 @@ protocol Crashable {
 
 ### Foreign Function Interface (FFI)
 
-- `cstr` - C-style null-terminated string pointer
-- `cint` - C-compatible integer types
+- `CStr` - C-style null-terminated string pointer
+- `CInt` - C-compatible integer types
 - Other C interop types
 
 **Why in core:**
@@ -181,18 +207,18 @@ protocol Crashable {
 No imports needed for core types:
 
 ```razorforge
-routine calculate!(input: s64) -> u64 {
+routine calculate!(input: S64) -> U64 {
     # All types available without import!
-    let x: s64 = 42
-    let y: uaddr = 1024
-    let result: u64? = 100
+    let x: S64 = 42
+    let y: UAddr = 1024
+    let result: U64? = 100
     let slice: DynamicSlice = ...
 
     if input < 0 {
         absent
     }
 
-    return u64(input)
+    return U64(input)
 }
 ```
 
@@ -226,7 +252,7 @@ routine process_text() {
 import Collections/List
 
 routine use_collections() {
-    let list: List<s64> = List<s64>()
+    let list: List<S64> = List<S64>()
 }
 ```
 
@@ -253,16 +279,16 @@ import Fraction   # Fraction type
 stdlib/
 ├── core/                        # Always-loaded (namespace: core)
 │   ├── primitives/
-│   │   ├── s8.rf - s128.rf     (namespace core)
-│   │   ├── u8.rf - u128.rf     (namespace core)
-│   │   ├── f16.rf - f128.rf    (namespace core)
-│   │   ├── d32.rf - d128.rf    (namespace core)
-│   │   ├── saddr.rf            (namespace core)
-│   │   ├── uaddr.rf            (namespace core)
-│   │   └── bool.rf             (namespace core)
+│   │   ├── S8.rf - S128.rf     (namespace core)
+│   │   ├── U8.rf - U128.rf     (namespace core)
+│   │   ├── F16.rf - F128.rf    (namespace core)
+│   │   ├── D32.rf - D128.rf    (namespace core)
+│   │   ├── SAddr.rf            (namespace core)
+│   │   ├── UAddr.rf            (namespace core)
+│   │   └── Bool.rf             (namespace core)
 │   ├── text/
-│   │   ├── letter.rf           (namespace core)
-│   │   └── byte.rf             (namespace core)
+│   │   ├── Letter.rf           (namespace core)
+│   │   └── Byte.rf             (namespace core)
 │   ├── errors/
 │   │   ├── Maybe.rf            (namespace core)
 │   │   ├── Result.rf           (namespace core)
@@ -270,8 +296,8 @@ stdlib/
 │   │   ├── Crashable.rf        (namespace core)
 │   │   └── Error.rf            (namespace core)
 │   ├── ffi/
-│   │   ├── cstr.rf             (namespace core)
-│   │   └── cint.rf             (namespace core)
+│   │   ├── CStr.rf             (namespace core)
+│   │   └── CInt.rf             (namespace core)
 │   ├── memory/
 │   │   ├── DynamicSlice.rf     (namespace core)
 │   │   └── MemorySize.rf       (namespace core)
@@ -295,14 +321,14 @@ RazorForge is designed for **systems programming** where:
 1. **Performance matters** - Fixed-width integers map directly to hardware
 2. **Memory control is essential** - DynamicSlice provides manual memory management
 3. **Platform interop is common** - FFI types enable C library integration
-4. **Explicit types prevent bugs** - `s64` vs `u64` makes signedness clear
+4. **Explicit types prevent bugs** - `S64` vs `U64` makes signedness clear
 5. **Overflow control is critical** - Wrapping (`+%`) vs checked (`+?`) operations
 
 ### RazorForge vs High-Level Languages
 
 Unlike languages with auto-growing integers or garbage collection, RazorForge:
 
-- **Exposes hardware types** - `s64` not "just a number"
+- **Exposes hardware types** - `S64` not "just a number"
 - **Makes memory explicit** - Manual allocation with `DynamicSlice`
 - **Requires explicit overflow handling** - No silent wraparound
 - **Provides C interop types** - Essential for OS/driver development
@@ -311,13 +337,13 @@ Unlike languages with auto-growing integers or garbage collection, RazorForge:
 
 | Type           | In RazorForge Core? | Why?                                      |
 |----------------|---------------------|-------------------------------------------|
-| `s64`          | ✅ Yes               | Hardware primitive, always needed         |
+| `S64`          | ✅ Yes               | Hardware primitive, always needed         |
 | `Integer`      | ❌ No                | Arbitrary precision, high-level           |
 | `DynamicSlice` | ✅ Yes               | Manual memory control, systems primitive  |
 | `Text<T>`      | ❌ No                | High-level string type, not always needed |
 | `Maybe<T>`     | ✅ Yes               | Error handling, used everywhere           |
 | `Console`      | ❌ No                | I/O operations, application-level         |
-| `cstr`         | ✅ Yes               | C interop, essential for FFI              |
+| `CStr`         | ✅ Yes               | C interop, essential for FFI              |
 | `List<T>`      | ❌ No                | Collection, built on DynamicSlice         |
 
 ---

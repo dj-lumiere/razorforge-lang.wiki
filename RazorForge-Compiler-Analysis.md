@@ -54,15 +54,15 @@ Without compile-time knowledge of which methods mutate `me`, the language would 
 # ❌ WITHOUT INFERENCE - Need separate methods for viewed/hijacked
 entity List<T> {
     private var buffer: pointer
-    private var count: uaddr
+    private var count: UAddr
 }
 
-routine List<T>.get(index: uaddr) -> Viewed<T> {
+routine List<T>.get(index: UAddr) -> Viewed<T> {
     # Read-only version for Viewed<List<T>>
     return me.buffer[index].view()
 }
 
-routine List<T>.get_mut(index: uaddr) -> Hijacked<T> {
+routine List<T>.get_mut(index: UAddr) -> Hijacked<T> {
     # Mutable version for Hijacked<List<T>>
     return me.buffer[index].hijack()
 }
@@ -90,11 +90,11 @@ RazorForge's compiler **automatically infers** which methods mutate `me` by anal
 
 ```razorforge
 entity Counter {
-    private var value: s32
+    private var value: S32
 }
 
 # Compiler infers: NOT mutating (only reads me.value)
-routine Counter.get_value() -> s32 {
+routine Counter.get_value() -> S32 {
     return me.value
 }
 
@@ -104,7 +104,7 @@ routine Counter.increment() {
 }
 
 # Compiler infers: mutating (calls increment which mutates)
-routine Counter.add(amount: s32) {
+routine Counter.add(amount: S32) {
     for i in 0 to amount - 1 {
         me.increment()  # Calls mutating method
     }
@@ -143,11 +143,11 @@ The real power shows with container element access:
 ```razorforge
 entity List<T> {
     private var buffer: pointer
-    private var count: uaddr
+    private var count: UAddr
 }
 
 # Single method adapts to caller's token type
-routine List<T>.get!(index: uaddr) -> T {
+routine List<T>.get!(index: UAddr) -> T {
     if index >= me.count {
         throw IndexOutOfBounds()
     }
@@ -173,13 +173,13 @@ Unlike C++ const correctness, RazorForge's mutation inference is **not viral**:
 
 ```razorforge
 # ❌ C++ style would require const annotations everywhere
-# routine Counter.get_value() const -> s32 { ... }
+# routine Counter.get_value() const -> S32 { ... }
 # routine show(const Counter& c) { ... }
 # routine process(const List<Counter>& list) { ... }
 # # Const annotations spread through entire call chain!
 
 # ✅ RazorForge - no annotations needed
-routine Counter.get_value() -> s32 {
+routine Counter.get_value() -> S32 {
     return me.value  # Compiler infers: not mutating
 }
 
@@ -268,7 +268,7 @@ capacity in ways that trigger reallocation), rather than just writing data withi
 ```razorforge
 entity List<T> {
     private var buffer: DynamicSlice  # The key: heap allocation control structure
-    private var count: uaddr
+    private var count: UAddr
 }
 
 # Compiler infers: MIGRATABLE (can relocate buffer)
@@ -284,13 +284,13 @@ routine List<T>.pop!() -> T {
 }
 
 # Compiler infers: MIGRATABLE (can relocate buffer)
-routine List<T>.remove(index: uaddr) -> T {
+routine List<T>.remove(index: UAddr) -> T {
     # Removes element, shifts data, potentially reallocates
     # Can trigger buffer relocation → migratable
 }
 
 # Compiler infers: NON-MIGRATABLE (only reads data)
-routine List<T>.__getitem__(index: uaddr) -> T {
+routine List<T>.__getitem__(index: UAddr) -> T {
     # Called via list[index] - reads element only
     danger! {
         return me.buffer.read_as<T>(offset: index)
@@ -299,7 +299,7 @@ routine List<T>.__getitem__(index: uaddr) -> T {
 }
 
 # Compiler infers: NON-MIGRATABLE (only writes data in-place)
-routine List<T>.__setitem__(index: uaddr, value: T) {
+routine List<T>.__setitem__(index: UAddr, value: T) {
     # Called via list[index] = value - mutates element in-place
     danger! {
         me.buffer.write_as<T>(offset: index, value: value)
@@ -320,7 +320,7 @@ The compiler performs migratable analysis similar to mutation inference:
 method is migratable. This ensures safety across all possible execution paths.
 
 ```razorforge
-routine List<T>.maybe_push(value: T, condition: bool) {
+routine List<T>.maybe_push(value: T, condition: Bool) {
     if condition {
         me.push(value)  # Migratable operation in conditional branch
     }
@@ -448,7 +448,7 @@ The compiler determines which variants to generate based on the presence of `thr
 
 ```razorforge
 # User writes:
-routine get_item!(id: u64) -> Item {
+routine get_item!(id: U64) -> Item {
     unless storage.has(id) {
         absent  # Only absent, no throw
     }
@@ -456,7 +456,7 @@ routine get_item!(id: u64) -> Item {
 }
 
 # Compiler generates:
-# routine try_get_item(id: u64) -> Item? {
+# routine try_get_item(id: U64) -> Item? {
 #     unless storage.has(id) {
 #         return None
 #     }
@@ -474,7 +474,7 @@ routine get_item!(id: u64) -> Item {
 
 ```razorforge
 # User writes:
-routine divide!(a: s32, b: s32) -> s32 {
+routine divide!(a: S32, b: S32) -> S32 {
     if b == 0 {
         throw DivisionError(message: "Division by zero")
     }
@@ -482,14 +482,14 @@ routine divide!(a: s32, b: s32) -> s32 {
 }
 
 # Compiler generates:
-# routine try_divide(a: s32, b: s32) -> s32? {
+# routine try_divide(a: S32, b: S32) -> S32? {
 #     if b == 0 {
 #         return None  # Errors become None
 #     }
 #     return a // b
 # }
 #
-# routine check_divide(a: s32, b: s32) -> Result<s32> {
+# routine check_divide(a: S32, b: S32) -> Result<S32> {
 #     if b == 0 {
 #         return DivisionError(message: "Division by zero")
 #     }
@@ -499,15 +499,15 @@ routine divide!(a: s32, b: s32) -> s32 {
 
 **Generated behavior:**
 
-- `try_divide()` returns `s32?` - errors become `None`
-- `check_divide()` returns `Result<s32>` - preserves error information
+- `try_divide()` returns `S32?` - errors become `None`
+- `check_divide()` returns `Result<S32>` - preserves error information
 - User's `divide!()` crashes immediately on error
 
 ### Case 3: Both `throw` AND `absent` - Generates `try_` and `find_` variants
 
 ```razorforge
 # User writes:
-routine get_user!(id: u64) -> User {
+routine get_user!(id: U64) -> User {
     if id == 0 {
         throw ValidationError(message: "Invalid ID")
     }
@@ -520,7 +520,7 @@ routine get_user!(id: u64) -> User {
 }
 
 # Compiler generates:
-# routine try_get_user(id: u64) -> User? {
+# routine try_get_user(id: U64) -> User? {
 #     if id == 0 {
 #         return None  # Errors become None
 #     }
@@ -530,7 +530,7 @@ routine get_user!(id: u64) -> User {
 #     return database.get(id)
 # }
 #
-# routine find_get_user(id: u64) -> Lookup<User> {
+# routine find_get_user(id: U64) -> Lookup<User> {
 #     if id == 0 {
 #         return ValidationError(message: "Invalid ID")
 #     }
@@ -553,19 +553,19 @@ Type constructors follow the same pattern:
 
 ```razorforge
 # Built-in type constructor (user doesn't write this, but conceptually):
-# routine s32.__create__!(text: Text) -> s32 {
+# routine S32.__create__!(text: Text) -> S32 {
 #     # Parse text, throw ParseError if invalid
 # }
 
 # Compiler generates:
-# - s32!(text) - crashable constructor (built-in)
-# - check_s32(text) -> Result<s32> - safe with error info
-# - try_s32(text) -> s32? - safe, errors become None
+# - S32!(text) - crashable constructor (built-in)
+# - check_s32(text) -> Result<S32> - safe with error info
+# - try_s32(text) -> S32? - safe, errors become None
 
 # Usage:
-let num1 = s32!("42")           # Crashes on invalid input
-let num2 = check_s32("42")      # Returns Result<s32>
-let num3 = try_s32("42")        # Returns s32?
+let num1 = S32!("42")           # Crashes on invalid input
+let num2 = check_s32("42")      # Returns Result<S32>
+let num3 = try_s32("42")        # Returns S32?
 ```
 
 ### Analysis Algorithm
@@ -619,7 +619,7 @@ Conditional presence of `throw` or `absent` still marks the entire function:
 
 ```razorforge
 # Has throw in conditional branch → generates check_ variant
-routine maybe_fail!(condition: bool) -> s32 {
+routine maybe_fail!(condition: Bool) -> S32 {
     if condition {
         throw SomeError(message: "Failed")
     }

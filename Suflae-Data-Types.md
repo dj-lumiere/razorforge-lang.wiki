@@ -25,8 +25,8 @@ and confidence.
 
 ```suflae
 record Point:
-    var x: f32
-    var y: f32
+    var x: F32
+    var y: F32
 
 let p1 = Point(10.0, 20.0)
 let p2 = p1  # Copied
@@ -131,7 +131,7 @@ All types inherit from `SuflaeObject`:
 ```
 SuflaeObject
 ├── Integer, Decimal, Fraction
-├── bool, Text
+├── Bool, Text
 ├── List<T>, Dict<K,V>, Set<T>
 └── User-defined entities
 ```
@@ -167,7 +167,7 @@ You can add methods to any type from anywhere using extension syntax. This allow
 
 ```suflae
 # Extend Integer with a new method
-routine Integer.is_even() -> bool:
+routine Integer.is_even() -> Bool:
     return me % 2 == 0
 
 routine Integer.squared() -> Integer:

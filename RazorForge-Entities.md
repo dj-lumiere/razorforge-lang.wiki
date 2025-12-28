@@ -142,11 +142,11 @@ All entities automatically get these methods with default implementations. You c
 | `EntityType.to_text() -> Text`           | Instance | Type name with public/internal fields only                     | Custom display format               |
 | `EntityType.to_debug() -> Text`          | Instance | All fields including private, with ID                          | Deep inspection format              |
 | `EntityType.memory_size() -> MemorySize` | Instance | Shallow size (structural data only, not actual allocated data) | Deep memory accounting              |
-| `EntityType.hash() -> s64`               | Instance | **NOT AVAILABLE** (entities not hashable except `Text<T>`)     | N/A                                 |
-| `EntityType.id() -> u64`                 | Instance | Unique object identity (memory address-based)                  | Never override                      |
+| `EntityType.hash() -> S64`               | Instance | **NOT AVAILABLE** (entities not hashable except `Text<T>`)     | N/A                                 |
+| `EntityType.id() -> U64`                 | Instance | Unique object identity (memory address-based)                  | Never override                      |
 | `EntityType.copy!() -> EntityType`       | Instance | Deep copy of all fields                                        | Custom copy logic                   |
-| `EntityType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison                                | Custom equality logic               |
-| `EntityType.__ne__(you: Me) -> bool`     | Operator | `not (me == you)`                                              | Never override (Compiler Generated) |
+| `EntityType.__eq__(you: Me) -> Bool`     | Operator | Field-by-field value comparison                                | Custom equality logic               |
+| `EntityType.__ne__(you: Me) -> Bool`     | Operator | `not (me == you)`                                              | Never override (Compiler Generated) |
 | `===`, `!==`                             | Operator | Reference equality/inequality check                            | Special compiler operator           |
 | `is`, `isnot`                            | Operator | Type check                                                     | Built-in, cannot override           |
 
@@ -161,10 +161,10 @@ All entities automatically get these methods with default implementations. You c
 
 ```razorforge
 entity Document {
-    let id: u64
+    let id: U64
     var title: Text
     var content: Text
-    private var internal_state: s32
+    private var internal_state: S32
 }
 
 # Compiler generates (you can override any of these):
@@ -186,7 +186,7 @@ routine Document.memory_size() -> MemorySize {
 }
 
 # 4. id() - Unique identity (NEVER override this)
-routine Document.id() -> u64 {
+routine Document.id() -> U64 {
     return internal_object_id(me)  # Based on memory address
 }
 
@@ -201,7 +201,7 @@ routine Document.copy!() -> Document {
 }
 
 # 6. __eq__() - Value equality (field comparison)
-routine Document.__eq__(you: Document) -> bool {
+routine Document.__eq__(you: Document) -> Bool {
     return me.id == you.id and
            me.title == you.title and
            me.content == you.content and
@@ -209,7 +209,7 @@ routine Document.__eq__(you: Document) -> bool {
 }
 
 # 7. __ne__() - Not equal
-routine Document.__ne__(you: Document) -> bool {
+routine Document.__ne__(you: Document) -> Bool {
     return not (me == you)
 }
 
@@ -222,7 +222,7 @@ Override when the default behavior isn't suitable:
 
 ```razorforge
 entity User {
-    let user_id: u64
+    let user_id: U64
     var name: Text
     var email: Text
     private var password_hash: Text
@@ -257,12 +257,12 @@ routine DocumentTree.memory_size() -> MemorySize {
 
 # Override __eq__() for custom equality (e.g., by ID only)
 entity Product {
-    let product_id: u64
+    let product_id: U64
     var name: Text
-    var price: f64
+    var price: F64
 }
 
-routine Product.__eq__(you: Product) -> bool {
+routine Product.__eq__(you: Product) -> Bool {
     # Consider products equal if they have the same ID
     # (ignore name/price changes)
     return me.product_id == you.product_id
@@ -271,7 +271,7 @@ routine Product.__eq__(you: Product) -> bool {
 # Override copy!() for custom copy logic
 entity Connection {
     var socket: SocketHandle
-    var buffer: List<u8>
+    var buffer: List<U8>
 }
 
 routine Connection.copy!() -> Connection {
@@ -293,18 +293,18 @@ pattern for configuration maps, caches, and lookups.
 
 ```razorforge
 # ✓ Text can be used as Dict key (the only hashable entity)
-let config: Dict<Text, s32> = {}
+let config: Dict<Text, S32> = {}
 config.insert("max_connections", 100)
 config.insert("timeout", 5000)
 
 # ✗ Other entities cannot be used as keys or in sets
 entity Document { title: Text }
 # let docs: Set<Document> = {}  # COMPILE ERROR: Document is not hashable
-# let map: Dict<Document, s32> = {}  # COMPILE ERROR: Document is not hashable
+# let map: Dict<Document, S32> = {}  # COMPILE ERROR: Document is not hashable
 
 # ✓ Use records for hashable keys instead
 record DocumentId {
-    id: u64
+    id: U64
 }
 let map: Dict<DocumentId, Document> = {}
 ```
@@ -320,9 +320,9 @@ Entity fields **MUST** declare `var` or `let` for mutability:
 
 ```razorforge
 entity Document {
-    let id: u64              # Immutable - set once at construction
+    let id: U64              # Immutable - set once at construction
     var title: Text          # Mutable - can be changed
-    var version: s32         # Mutable
+    var version: S32         # Mutable
 }
 
 let doc = Document(id: 1, title: "Draft", version: 1)
@@ -343,7 +343,7 @@ hijacking doc as d {
 
 ```razorforge
 entity User {
-    let user_id: u64         # Immutable
+    let user_id: U64         # Immutable
     var name: Text           # Mutable
     var email: Text          # Mutable
 }
@@ -364,7 +364,7 @@ hijacking user as u {
 
 ```razorforge
 entity Document {
-    let id: u64              # Immutable field
+    let id: U64              # Immutable field
     var title: Text          # Mutable field
 }
 
@@ -404,7 +404,7 @@ show(doc5.title)  # Output: "New Title"
 ```razorforge
 entity Task {
     var title: Text,
-    var completed: bool
+    var completed: Bool
 }
 
 routine Task.mark_complete() {
@@ -420,13 +420,13 @@ routine TaskManager.add_task(title: Text) {
     me.tasks.append(task)
 }
 
-routine TaskManager.complete_task(index: s32) {
+routine TaskManager.complete_task(index: S32) {
     if index < me.tasks.length() {
         me.tasks[index].mark_complete()
     }
 }
 
-routine TaskManager.count_completed() -> s32 {
+routine TaskManager.count_completed() -> S32 {
     var count = 0
     for task in me.tasks {
         if task.completed {
@@ -462,7 +462,7 @@ RazorForge requires **explicit memory operations** for entities:
 
 ```razorforge
 entity Data {
-    var value: s32
+    var value: S32
 }
 
 let data = Data(value: 42)

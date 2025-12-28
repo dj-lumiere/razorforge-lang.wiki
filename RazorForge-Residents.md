@@ -112,7 +112,7 @@ compile time.
 
 ```razorforge
 resident SystemLogger {
-    var log_count: s32
+    var log_count: S32
 }
 
 routine SystemLogger.log(message: Text) {
@@ -128,8 +128,8 @@ global var logger = SystemLogger(log_count: 0)
 ```razorforge
 # Record: Value semantics, fixed size
 record Point {
-    x: f32,
-    y: f32
+    x: F32
+    y: F32
 }
 let p1 = Point(x: 1.0, y: 2.0)
 let p2 = p1  # Copies the entire value
@@ -145,8 +145,8 @@ let doc1 = Document(title: "Hello", tags: List())
 
 # Resident: Reference semantics, fixed size, persistent space
 resident SystemLogger {
-    var buffer: FixedBytesBuffer<4096>,  # Fixed size buffer
-    var write_pos: u32
+    var buffer: FixedBytesBuffer<4096>  # Fixed size buffer
+    var write_pos: U32
 }
 global var logger = SystemLogger(
     buffer: FixedTextBuffer(),
@@ -189,7 +189,9 @@ initialization. This is because:
 **Blocked operations:**
 
 ```razorforge
-resident SystemLogger { log_count: u32 }
+resident SystemLogger {
+    log_count: U32
+}
 
 global var logger = SystemLogger(log_count: 0)
 
@@ -348,10 +350,10 @@ All residents automatically get these methods with default implementations. You 
 | `ResidentType.to_text() -> Text`           | Instance | Type name with all fields                                 | Custom display format               |
 | `ResidentType.to_debug() -> Text`          | Instance | All fields with ID and memory location                    | Deep inspection format              |
 | `ResidentType.memory_size() -> MemorySize` | Instance | `sizeof(ResidentType)` - fixed size known at compile time | Rarely needed                       |
-| `ResidentType.hash() -> s64`               | Instance | **NOT AVAILABLE** (residents not hashable)                | N/A                                 |
-| `ResidentType.id() -> u64`                 | Instance | Unique object identity (stable memory address)            | Never override                      |
-| `ResidentType.__eq__(you: Me) -> bool`     | Operator | Field-by-field value comparison                           | Custom equality logic               |
-| `ResidentType.__ne__(you: Me) -> bool`     | Operator | `not (me == you)`                                         | Never override (Compiler Generated) |
+| `ResidentType.hash() -> S64`               | Instance | **NOT AVAILABLE** (residents not hashable)                | N/A                                 |
+| `ResidentType.id() -> U64`                 | Instance | Unique object identity (stable memory address)            | Never override                      |
+| `ResidentType.__eq__(you: Me) -> Bool`     | Operator | Field-by-field value comparison                           | Custom equality logic               |
+| `ResidentType.__ne__(you: Me) -> Bool`     | Operator | `not (me == you)`                                         | Never override (Compiler Generated) |
 | `===`, `!==`                               | Operator | Reference equality/inequality check                       | Special compiler operator           |
 | `is`, `isnot`                              | Operator | Type check                                                | Built-in, cannot override           |
 
@@ -367,8 +369,8 @@ All residents automatically get these methods with default implementations. You 
 
 ```razorforge
 resident SystemLogger {
-    var log_count: s32
-    var max_entries: s32
+    var log_count: S32
+    var max_entries: S32
 }
 
 # Compiler generates (you can override any of these):
@@ -385,22 +387,22 @@ routine SystemLogger.to_debug() -> Text {
 
 # 3. memory_size() - Fixed size (known at compile time)
 routine SystemLogger.memory_size() -> MemorySize {
-    return MemorySize(8)  # sizeof(SystemLogger) = 2 * sizeof(s32) = 8 bytes
+    return MemorySize(8)  # sizeof(SystemLogger) = 2 * sizeof(S32) = 8 bytes
 }
 
 # 4. id() - Unique identity (stable memory address) - NEVER override
-routine SystemLogger.id() -> u64 {
-    return memory_address_of(me) as u64
+routine SystemLogger.id() -> U64 {
+    return memory_address_of(me) as U64
 }
 
 # 5. __eq__() - Value equality (field comparison)
-routine SystemLogger.__eq__(you: SystemLogger) -> bool {
+routine SystemLogger.__eq__(you: SystemLogger) -> Bool {
     return me.log_count == you.log_count and
            me.max_entries == you.max_entries
 }
 
 # 6. __ne__() - Not equal
-routine SystemLogger.__ne__(you: SystemLogger) -> bool {
+routine SystemLogger.__ne__(you: SystemLogger) -> Bool {
     return not (me == you)
 }
 
@@ -413,9 +415,9 @@ Override when the default behavior isn't suitable:
 
 ```razorforge
 resident HardwareRegister {
-    var control: u32
-    var status: u32
-    var data: u32
+    var control: U32
+    var status: U32
+    var data: U32
 }
 
 # Override to_text() for hardware-friendly display
@@ -433,25 +435,25 @@ routine HardwareRegister.to_debug() -> Text {
 
 # Override __eq__() for custom equality (e.g., ignore status register)
 resident CachedConfig {
-    var config_value: s32
-    var last_update_tick: u64  # Timestamp, not part of equality
+    var config_value: S32
+    var last_update_tick: U64  # Timestamp, not part of equality
 }
 
-routine CachedConfig.__eq__(you: CachedConfig) -> bool {
+routine CachedConfig.__eq__(you: CachedConfig) -> Bool {
     # Only compare config_value, ignore timestamp
     return me.config_value == you.config_value
 }
 
 # Example with nested records
 record Point {
-    x: f32
-    y: f32
+    x: F32
+    y: F32
 }
 
 resident Viewport {
     var top_left: Point
     var bottom_right: Point
-    var zoom_level: f32
+    var zoom_level: F32
 }
 
 # Override to_text() for compact display
@@ -468,7 +470,7 @@ routine Viewport.to_text() -> Text {
 
 ```razorforge
 resident SystemLogger {
-    var log_count: s32
+    var log_count: S32
 }
 
 routine SystemLogger.log(message: Text) {
@@ -485,7 +487,7 @@ routine do_work() {
     # Using instance methods directly
     show(logger.to_text())       # Output: "SystemLogger(id: 54321)"
     show(logger.to_debug())      # Output: (detailed debug representation)
-    show(logger.memory_size())   # Output: 4 (size of s32)
+    show(logger.memory_size())   # Output: 4 (size of S32)
     show(logger.id())            # Output: 54321 (unique identifier)
 }
 
@@ -505,14 +507,14 @@ routine compare_residents() {
 
 ```razorforge
 record AppConfig {
-    max_connections: s32,
-    timeout_ms: s32,
-    debug_mode: bool
+    max_connections: S32,
+    timeout_ms: S32,
+    debug_mode: Bool
 }
 
 resident ConfigManager {
     var config: AppConfig,
-    var load_count: s32
+    var load_count: S32
 
     routine get_config() -> AppConfig {
         return me.config
@@ -554,14 +556,14 @@ Residents provide **stable memory addresses**:
 
 ```razorforge
 resident HardwareBuffer {
-    var data: ValueList<u8, 1024>  # Fixed-size array of 1024 bytes
+    var data: ValueList<U8, 1024>  # Fixed-size array of 1024 bytes
 
-    routine get_ptr() -> uaddr {
+    routine get_ptr() -> UAddr {
         return me.data[0].get_address()
     }
 }
 
-global var buffer = HardwareBuffer(data: ValueList<u8, 1024>())
+global var buffer = HardwareBuffer(data: ValueList<U8, 1024>())
 
 routine hardware_operation() {
     let ptr = buffer.get_ptr()
