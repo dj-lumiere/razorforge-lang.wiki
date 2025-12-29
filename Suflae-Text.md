@@ -7,19 +7,19 @@ see [RazorForge-Text](RazorForge-Text.md).
 
 | Suflae Type   | Description                  |
 |:--------------|:-----------------------------|
-| `Letter`      | 32-bit character (UTF-32)    |
-| `Byte`        | 8-bit character (UTF-8)      |
+| `Letter`      | 32-bit Unicode codepoint     |
+| `Byte`        | 8-bit raw byte               |
 | `Text`        | Immutable 32-bit text        |
 | `TextBuffer`  | Mutable 32-bit text buffer   |
-| `Bytes`       | Immutable 8-bit text (UTF-8) |
-| `BytesBuffer` | Mutable 8-bit text buffer    |
+| `Bytes`       | Immutable raw bytes          |
+| `BytesBuffer` | Mutable raw bytes buffer     |
 
 ## Character Types
 
 Suflae provides two character types:
 
-- `Letter` — 32-bit character (UTF-32). This is the default character type.
-- `Byte` — 8-bit character (UTF-8). Use for memory-efficient text or binary data.
+- `Letter` — 32-bit Unicode codepoint (UTF-32). This is the default character type.
+- `Byte` — 8-bit raw byte. Use for binary data or byte-level operations.
 
 **Important**: A `Letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single visible
 character (like an emoji with skin tone modifier) may be composed of multiple `Letter` values.
@@ -114,7 +114,7 @@ buffer[0] = b'h'  # Mutable modification
 # Text literals (32-bit UTF-32)
 let text: Text = "Hello, world!"
 
-# Bytes literals (8-bit UTF-8)
+# Bytes literals (8-bit raw bytes)
 let bytes: Bytes = b"Hello, world!"
 
 # Raw text (no escapes)
@@ -127,7 +127,40 @@ let formatted_bytes: Bytes = bf"Value: {x}"
 
 # Character literals
 let ch: Letter = 'A'        # 32-bit character
-let ch_byte: Byte = b'A'    # 8-bit character
+let ch_byte: Byte = b'A'    # 8-bit byte
+```
+
+## Escape Sequences
+
+### Common Escapes
+
+| Escape | Meaning          |
+|--------|------------------|
+| `\\`   | Backslash        |
+| `\'`   | Single quote     |
+| `\"`   | Double quote     |
+| `\n`   | Newline          |
+| `\r`   | Carriage return  |
+| `\t`   | Tab              |
+| `\0`   | Null             |
+
+### Byte Escape (for Byte/Bytes)
+
+```suflae
+# \xFF - hex byte escape (exactly 2 hex digits)
+let byte: Byte = b'\xFF'
+let bytes: Bytes = b"Hello\x00World"  # Embedded null byte
+```
+
+### Unicode Escape (for Letter/Text)
+
+```suflae
+# \uXXXXXXXX - Unicode codepoint escape (exactly 8 hex digits)
+let letter: Letter = '\u00000041'        # 'A'
+let emoji: Letter = '\u0001F600'         # 😀
+let poop: Letter = '\u0001F4A9'          # 💩
+
+let text: Text = "Hello \u00004E16\u0000754C"  # "Hello 世界"
 ```
 
 ## Common Operations
@@ -368,7 +401,7 @@ This separation provides:
 | Type     | Size   | Purpose           |
 |----------|--------|-------------------|
 | `Letter` | 32-bit | Unicode codepoint |
-| `Byte`   | 8-bit  | UTF-8 code unit   |
+| `Byte`   | 8-bit  | Raw byte          |
 
 ---
 

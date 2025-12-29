@@ -22,7 +22,7 @@ RazorForge provides text types organized by memory model:
 Two character types for different use cases:
 
 - `Letter` — 32-bit Unicode codepoint (UTF-32)
-- `Byte` — 8-bit (UTF-8)
+- `Byte` — 8-bit raw byte
 
 **Important**: A `Letter` represents a single Unicode **codepoint**, not a grapheme cluster. This means a single
 visible character (like an emoji with skin tone modifier or a base character with combining diacritics) may be composed
@@ -204,7 +204,7 @@ let copy = tag  # Full copy, 16 bytes
 # Text literals (32-bit UTF-32)
 let text: Text = "Hello, world!"
 
-# Bytes literals (8-bit UTF-8)
+# Bytes literals (8-bit raw bytes)
 let bytes: Bytes = b"Hello, world!"
 
 # Raw text (no escapes)
@@ -217,10 +217,40 @@ let formatted_bytes: Bytes = bf"Value: {x}"
 
 # Character literals
 let ch: Letter = 'A'       # 32-bit character
-let ch_byte: Byte = b'A'   # 8-bit character
+let ch_byte: Byte = b'A'   # 8-bit byte
+```
 
-# Unicode escapes
-let unicode: Letter = '\u12345678'  # Unicode escape (up to 8 hex digits)
+## Escape Sequences
+
+### Common Escapes
+
+| Escape | Meaning          |
+|--------|------------------|
+| `\\`   | Backslash        |
+| `\'`   | Single quote     |
+| `\"`   | Double quote     |
+| `\n`   | Newline          |
+| `\r`   | Carriage return  |
+| `\t`   | Tab              |
+| `\0`   | Null             |
+
+### Byte Escape (for Byte/Bytes)
+
+```razorforge
+# \xFF - hex byte escape (exactly 2 hex digits)
+let byte: Byte = b'\xFF'
+let bytes: Bytes = b"Hello\x00World"  # Embedded null byte
+```
+
+### Unicode Escape (for Letter/Text)
+
+```razorforge
+# \uXXXXXXXX - Unicode codepoint escape (exactly 8 hex digits)
+let letter: Letter = '\u00000041'        # 'A'
+let emoji: Letter = '\u0001F600'         # 😀
+let poop: Letter = '\u0001F4A9'          # 💩
+
+let text: Text = "Hello \u00004E16\u0000754C"  # "Hello 世界"
 ```
 
 ---
@@ -420,7 +450,7 @@ let width = display.width(text)  # Handles wide chars
 | Type     | Size   | Purpose           |
 |----------|--------|-------------------|
 | `Letter` | 32-bit | Unicode codepoint |
-| `Byte`   | 8-bit  | UTF-8 code unit   |
+| `Byte`   | 8-bit  | Raw byte          |
 
 ---
 
