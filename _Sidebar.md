@@ -35,7 +35,6 @@
 - [Operators](Suflae-Operators)
 - [Numeric Operators](Suflae-Numeric-Operators)
 - [Comparison Operators](Suflae-Comparison-Operators)
-- [Operator Overloading](Suflae-Operator-Overloading)
 
 **Data Structures**
 
@@ -88,7 +87,6 @@
 - [Operators](RazorForge-Operators)
 - [Numeric Operators](RazorForge-Numeric-Operators)
 - [Comparison Operators](RazorForge-Comparison-Operators)
-- [Operator Overloading](RazorForge-Operator-Overloading)
 
 **Data Structures**
 

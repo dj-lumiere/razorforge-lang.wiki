@@ -109,23 +109,23 @@ RazorForge uses lowercase `me` for instances and capitalized `Me` for type refer
 ```razorforge
 protocol Comparable {
     # Abstract - implement three-way comparison
-    # Returns LEFT_SMALL if me < you, EQUAL if me == you, RIGHT_SMALL if me > you
+    # Returns ME_SMALL if me < you, EQUAL if me == you, ME_LARGE if me > you
     @readonly
     routine Me.__cmp__(you: Me) -> ComparisonSign
 }
 
 # ComparisonSign choice type
 choice ComparisonSign {
-    LEFT_SMALL   # me < you
+    ME_SMALL   # me < you
     EQUAL        # me == you
-    RIGHT_SMALL  # me > you
+    ME_LARGE  # me > you
 }
 
 # Compiler automatically generates these from __cmp__:
-# - Me.__lt__(you: Me) -> Bool  (checks LEFT_SMALL)
-# - Me.__le__(you: Me) -> Bool  (checks LEFT_SMALL or EQUAL)
-# - Me.__gt__(you: Me) -> Bool  (checks RIGHT_SMALL)
-# - Me.__ge__(you: Me) -> Bool  (checks RIGHT_SMALL or EQUAL)
+# - Me.__lt__(you: Me) -> Bool  (checks ME_SMALL)
+# - Me.__le__(you: Me) -> Bool  (checks ME_SMALL or EQUAL)
+# - Me.__gt__(you: Me) -> Bool  (checks ME_LARGE)
+# - Me.__ge__(you: Me) -> Bool  (checks ME_LARGE or EQUAL)
 
 # Example: Point implements __cmp__, gets all ordering operators
 record Point follows Comparable {
@@ -140,10 +140,10 @@ routine Point.__cmp__(you: Point) -> ComparisonSign {
     let you_dist = you.x * you.x + you.y * you.y
 
     if my_dist < you_dist {
-        return LEFT_SMALL
+        return ME_SMALL
     }
     if my_dist > you_dist {
-        return RIGHT_SMALL
+        return ME_LARGE
     }
     return EQUAL
 }
@@ -395,9 +395,9 @@ protocol Comparable {
 }
 
 choice ComparisonSign {
-    LEFT_SMALL   # me < you
+    ME_SMALL   # me < you
     EQUAL        # me == you
-    RIGHT_SMALL  # me > you
+    ME_LARGE  # me > you
 }
 
 # Generic function constrained by protocol
@@ -424,10 +424,10 @@ record Score follows Comparable {
 @readonly
 routine Score.__cmp__(you: Score) -> ComparisonSign {
     if me.value < you.value {
-        return LEFT_SMALL
+        return ME_SMALL
     }
     if me.value > you.value {
-        return RIGHT_SMALL
+        return ME_LARGE
     }
     return EQUAL
 }
@@ -539,13 +539,13 @@ For types that can be ordered using three-way comparison:
 protocol Comparable {
     @readonly
     routine Me.__cmp__(you: Me) -> ComparisonSign
-    # Returns: LEFT_SMALL if me < you, EQUAL if equal, RIGHT_SMALL if me > you
+    # Returns: ME_SMALL if me < you, EQUAL if equal, ME_LARGE if me > you
 }
 
 choice ComparisonSign {
-    LEFT_SMALL
+    ME_SMALL
     EQUAL
-    RIGHT_SMALL
+    ME_LARGE
 }
 
 record Version follows Comparable {
@@ -557,16 +557,16 @@ record Version follows Comparable {
 @readonly
 routine Version.__cmp__(you: Version) -> ComparisonSign {
     if me.major != you.major {
-        return if me.major < you.major then LEFT_SMALL else RIGHT_SMALL
+        return if me.major < you.major then ME_SMALL else ME_LARGE
     }
     if me.minor != you.minor {
-        return if me.minor < you.minor then LEFT_SMALL else RIGHT_SMALL
+        return if me.minor < you.minor then ME_SMALL else ME_LARGE
     }
     if me.patch < you.patch {
-        return LEFT_SMALL
+        return ME_SMALL
     }
     if me.patch > you.patch {
-        return RIGHT_SMALL
+        return ME_LARGE
     }
     return EQUAL
 }

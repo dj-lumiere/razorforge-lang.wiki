@@ -153,9 +153,9 @@ protocol Comparable:
     routine Me.__cmp__(you: Me) -> ComparisonSign
 
 choice ComparisonSign:
-    LEFT_SMALL   # me < you
+    ME_SMALL   # me < you
     EQUAL        # me == you
-    RIGHT_SMALL  # me > you
+    ME_LARGE  # me > you
 
 # Generic function constrained by protocol
 routine get_max!<T follows Comparable>(items: List<T>) -> T:
@@ -176,9 +176,9 @@ entity Score follows Comparable:
 @readonly
 routine Score.__cmp__(you: Score) -> ComparisonSign:
     if me.value < you.value:
-        return LEFT_SMALL
+        return ME_SMALL
     if me.value > you.value:
-        return RIGHT_SMALL
+        return ME_LARGE
     return EQUAL
 
 let scores = List<Score>()
@@ -274,12 +274,12 @@ For types that can be ordered using three-way comparison:
 protocol Comparable:
     @readonly
     routine Me.__cmp__(you: Me) -> ComparisonSign
-    # Returns: LEFT_SMALL if me < you, EQUAL if equal, RIGHT_SMALL if me > you
+    # Returns: ME_SMALL if me < you, EQUAL if equal, ME_LARGE if me > you
 
 choice ComparisonSign:
-    LEFT_SMALL
+    ME_SMALL
     EQUAL
-    RIGHT_SMALL
+    ME_LARGE
 
 entity Version follows Comparable:
     major: Integer
@@ -289,13 +289,13 @@ entity Version follows Comparable:
 @readonly
 routine Version.__cmp__(you: Version) -> ComparisonSign:
     if me.major != you.major:
-        return if me.major < you.major then LEFT_SMALL else RIGHT_SMALL
+        return if me.major < you.major then ME_SMALL else ME_LARGE
     if me.minor != you.minor:
-        return if me.minor < you.minor then LEFT_SMALL else RIGHT_SMALL
+        return if me.minor < you.minor then ME_SMALL else ME_LARGE
     if me.patch < you.patch:
-        return LEFT_SMALL
+        return ME_SMALL
     if me.patch > you.patch:
-        return RIGHT_SMALL
+        return ME_LARGE
     return EQUAL
 ```
 
