@@ -219,7 +219,7 @@ The compiler auto-generates safe variants:
 
 - `try_read_file()` → Returns `Text?`
 - `check_read_file()` → Returns `Result<Text>` (if `throw` used)
-- `find_read_file()` → Returns `Lookup<Text>` (if both `throw` and `absent` used)
+- `lookup_read_file()` → Returns `Lookup<Text>` (if both `throw` and `absent` used)
 
 ### How do I handle errors?
 

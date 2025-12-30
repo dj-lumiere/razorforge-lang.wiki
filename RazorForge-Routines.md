@@ -311,7 +311,7 @@ Based on what keywords a `!` routine uses, the compiler generates safe variants:
 |----------------------|-----------------------------------|
 | `absent` only        | `try_` (Maybe)                    |
 | `throw` only         | `try_` (Maybe), `check_` (Result) |
-| `throw` AND `absent` | `try_` (Maybe), `find_` (Lookup)  |
+| `throw` AND `absent` | `try_` (Maybe), `lookup_` (Lookup)|
 
 ```razorforge
 # User writes:
@@ -339,7 +339,7 @@ routine internal_divide!(a: S32, b: S32) -> S32 {
     }
     return a // b
 }
-# No try_/check_/find_ variants generated
+# No try_/check_/lookup_ variants generated
 ```
 
 This is useful for internal operations where you don't want to expose safe variants.

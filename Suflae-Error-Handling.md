@@ -551,7 +551,7 @@ Use `Lookup<T>` when:
 `Lookup<T>` is triggered when a function contains the `absent` keyword:
 
 ```suflae
-# This generates find_ prefix (Lookup<T>)
+# This generates lookup_ prefix (Lookup<T>)
 routine get_user!(id: Integer) -> User:
     let db = connect_database()
     unless db.is_connected():
@@ -563,9 +563,9 @@ routine get_user!(id: Integer) -> User:
     return db.get_user(id)
 
 # Compiler generates these variants:
-# - find_get_user(id) -> Lookup<User>  (main variant - three-way result)
-# - try_get_user(id) -> User?          (ignores errors, returns None on error or absent)
-# - get_user!(id) -> User              (raises exception on error or absent)
+# - lookup_get_user(id) -> Lookup<User>  (main variant - three-way result)
+# - try_get_user(id) -> User?            (ignores errors, returns None on error or absent)
+# - get_user!(id) -> User                (raises exception on error or absent)
 
 # Note: Base get_user!(id) raises AbsentValueError if absent is hit
 ```
@@ -579,7 +579,7 @@ The presence of `throw` and `absent` determines which variants are generated:
 | no      | no       | Compile Error - `!` functions must have `fail` or `absent` |
 | no      | yes      | `try_` only                                                |
 | yes     | no       | `try_`, `check_`                                           |
-| yes     | yes      | `try_`, `find_`                                            |
+| yes     | yes      | `try_`, `lookup_`                                          |
 
 ```suflae
 # Rule 1: No throw, no absent
@@ -609,19 +609,19 @@ routine process_data!(input: Text) -> Data:
 #            check_process_data() -> Result<Data>
 
 # Rule 4: Has BOTH throw AND absent
-# → Generates: try_, find_
+# → Generates: try_, lookup_
 routine get_user!(id: Integer) -> User:
     if id == 0:
         throw ValidationError(message: "Invalid ID")
 
     unless database.has(id):
-        absent  # Has both throw and absent → generates find_
+        absent  # Has both throw and absent → generates lookup_
 
     return database.get(id)
 
 # User wrote: get_user!() -> User (crashes on fail or absent with AbsentValueError)
 # Generated: try_get_user() -> User?
-#            find_get_user() -> Lookup<User>
+#            lookup_get_user() -> Lookup<User>
 ```
 
 ### Pattern Matching on Lookup
@@ -629,7 +629,7 @@ routine get_user!(id: Integer) -> User:
 Three-way pattern matching distinguishes errors, absence, and values using `is None` for the absent case:
 
 ```suflae
-let result = find_get_user(42)
+let result = lookup_get_user(42)
 
 # Three-way pattern match
 when result:
@@ -648,7 +648,7 @@ when result:
 
 ### Function Naming Convention
 
-**User writes `!` functions with `throw` AND `absent`, compiler generates `find_` variants:**
+**User writes `!` functions with `throw` AND `absent`, compiler generates `lookup_` variants:**
 
 ```suflae
 # User writes ! function with both throw and absent:
@@ -657,9 +657,9 @@ routine get_cache_entry!(key: Text) -> Value    # with throw AND absent
 routine get_config!(name: Text) -> Config       # with throw AND absent
 
 # Compiler generates:
-# find_get_user(id: Integer) -> Lookup<User>
-# find_get_cache_entry(key: Text) -> Lookup<Value>
-# find_get_config(name: Text) -> Lookup<Config>
+# lookup_get_user(id: Integer) -> Lookup<User>
+# lookup_get_cache_entry(key: Text) -> Lookup<Value>
+# lookup_get_config(name: Text) -> Lookup<Config>
 # try_get_user(id: Integer) -> User?
 # try_get_cache_entry(key: Text) -> Value?
 # try_get_config(name: Text) -> Config?
@@ -670,16 +670,16 @@ routine get_config!(name: Text) -> Config       # with throw AND absent
 The `??` operator works with Lookup to provide a default when there's an error OR absence:
 
 ```suflae
-let result: Lookup<User> = find_get_user(42)
+let result: Lookup<User> = lookup_get_user(42)
 
 # Using ?? for default value on error OR None
 let user: User = result ?? User.guest()    # Returns value or guest if Error/None
 
 # Chainable with multiple lookups
-let config: Config = find_config("prod") ?? find_config("default") ?? Config.empty()
+let config: Config = lookup_config("prod") ?? lookup_config("default") ?? Config.empty()
 
 # Crash with message if not found
-let user: User = find_get_user(id) ?? stop!(f"User {id} must exist!")
+let user: User = lookup_get_user(id) ?? stop!(f"User {id} must exist!")
 ```
 
 ### Working with Lookup
@@ -701,17 +701,17 @@ let user: User = find_get_user(id) ?? stop!(f"User {id} must exist!")
 **Examples**:
 
 ```suflae
-let result: Lookup<User> = find_get_user(42)
+let result: Lookup<User> = lookup_get_user(42)
 
 # ✅ Pattern 1: ?? operator for simple default (ignores both error and absent)
 let user: User = result ?? User.guest()  # Returns guest if error OR not found
 
 # ✅ Chainable with multiple lookups
-let config: Config = find_config("prod") ?? find_config("default") ?? Config.empty()
+let config: Config = lookup_config("prod") ?? lookup_config("default") ?? Config.empty()
 
 # ✅ Pattern 2: if is - early return pattern (cleanest for control flow)
 routine process_user(id: Integer):
-    let result = find_get_user(id)
+    let result = lookup_get_user(id)
 
     if result is Crashable e:
         show(f"Database error: {e.crash_message()}")
@@ -745,9 +745,9 @@ when result:
     else user => show(f"User: {user.name}")
 ```
 
-### Combining find_ with try_
+### Combining lookup_ with try_
 
-When you have `absent`, the compiler generates `try_` and `find_` but NOT `check_`:
+When you have `absent`, the compiler generates `try_` and `lookup_` but NOT `check_`:
 
 ```suflae
 # The base function with absent keyword
@@ -768,8 +768,8 @@ when maybe:
     is None => show("Either error or not found")
     value => show(f"Found: {value}")
 
-# 2. find_ variant - Lookup (distinguishes errors from absent)
-let lookup: Lookup<Value> = find_get_from_cache("key")
+# 2. lookup_ variant - Lookup (distinguishes errors from absent)
+let lookup: Lookup<Value> = lookup_get_from_cache("key")
 when lookup:
     is Crashable e => show(f"Error: {e.crash_message()}")
     is None => show("Not found")  # Pattern matches absent
@@ -794,22 +794,22 @@ routine get_point!(id: Integer) -> Point:
     unless database.connected():
         throw DatabaseError(message: "Not connected")
     unless database.has_point(id):
-        absent  # Triggers find_get_point()
+        absent  # Triggers lookup_get_point()
     return database.get_point(id)
 
 # Generated: try_get_point() -> Point?
-#            find_get_point() -> Lookup<Point>
+#            lookup_get_point() -> Lookup<Point>
 
 # Lookup with entities
 routine get_session(token: Text) -> Session:
     unless validate_token(token):
         throw InvalidTokenError(token: token)
     unless session_exists(token):
-        absent  # Triggers find_get_session()
+        absent  # Triggers lookup_get_session()
     return fetch_session(token)
 
 # Generated: try_get_session() -> Session?
-#            find_get_session() -> Lookup<Session>
+#            lookup_get_session() -> Lookup<Session>
 ```
 
 ### Complete Example: Cache with Lookup
@@ -839,7 +839,7 @@ record Cache:
 
 # Compiler generates:
 # - try_get(key) -> Value?
-# - find_get(key) -> Lookup<Value>
+# - lookup_get(key) -> Lookup<Value>
 # Note: Base get!(key) raises AbsentValueError if absent is hit
 
 # User can write ! variant explicitly:
@@ -849,8 +849,8 @@ record Cache:
 # Usage
 let cache = Cache(items: dict<Text, Value>(), connected: true)
 
-# Use find_ for three-way handling
-let result = cache.find_get("user_42")
+# Use lookup_ for three-way handling
+let result = cache.lookup_get("user_42")
 when result:
     is CacheError e:
         show("Cache error, try database")
@@ -1005,7 +1005,7 @@ catch Crashable e:
 |------------------------|-------------------------------|-------------------------------------|-----------------------------------------|-------------------------------------|
 | **Purpose**            | Represent absence of value    | Represent success or error          | Represent error, absence, or value      | Handle unexpected errors            |
 | **Return values**      | Value or `None`               | Value or error type                 | Value, error type, or `None`            | Raises to caller                    |
-| **Naming**             | `try_` prefix                 | `check_` prefix                     | `find_` prefix                          | `!` suffix (user-written)           |
+| **Naming**             | `try_` prefix                 | `check_` prefix                     | `lookup_` prefix                        | `!` suffix (user-written)           |
 | **Trigger**            | `absent` only in `!` function | `throw` only in `!` function        | `throw` AND `absent` in `!` function    | Function uses `throw`               |
 | **Error info**         | No error information          | Rich error via `Crashable` protocol | Rich error via `Crashable` protocol     | Rich error via `Crashable` protocol |
 | **Pattern match**      | `None` or value               | `is Crashable e` or `else value`    | `is Crashable e` / `is None` / `else v` | `catch ErrorType e`                 |
@@ -1014,7 +1014,7 @@ catch Crashable e:
 | **Auto-unwrap**        | After `unless` check          | In `else` branch                    | In `else` branch                        | N/A                                 |
 | **Multiple errors**    | N/A                           | Via different `Crashable` types     | Via different `Crashable` types         | Multiple catch blocks               |
 | **User writes**        | `foo!()` with `absent` only   | `foo!()` with `throw` only          | `foo!()` with `throw` AND `absent`      | `!` suffix for crashable version    |
-| **Compiler generates** | `try_` only                   | `try_`, `check_`                    | `try_`, `find_`                         | Nothing (user writes `!`)           |
+| **Compiler generates** | `try_` only                   | `try_`, `check_`                    | `try_`, `lookup_`                       | Nothing (user writes `!`)           |
 | **Base raises?**       | Yes (with `AbsentValueError`) | Yes (on `throw`)                    | Yes (with `AbsentValueError` or error)  | Yes (user-defined `!` functions)    |
 | **Cleanup**            | N/A                           | Manual                              | Manual                                  | `finally` block                     |
 

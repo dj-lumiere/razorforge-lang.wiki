@@ -83,7 +83,7 @@ These rules are **enforced by the compiler** and will result in compile errors i
 | Rule                          | Description                                         | Error |
 |-------------------------------|-----------------------------------------------------|-------|
 | Crashing routines require `!` | Routines with `throw`/`absent` must have `!` suffix | CE    |
-| Reserved prefixes             | `try_`, `check_`, `find_` prefixes are reserved     | CE    |
+| Reserved prefixes             | `try_`, `check_`, `lookup_` prefixes are reserved   | CE    |
 | Reserved dunder               | `__xxx__` names are reserved                        | CE    |
 
 ```razorforge
@@ -104,9 +104,9 @@ routine divide(a: S32, b: S32) -> S32 {
 }
 
 # ❌ CE: Reserved prefix
-routine try_parse(text: Text) -> Maybe<S32> { ... }   # Error!
-routine check_bounds(i: S32) -> Result<S32> { ... }   # Error!
-routine find_item(list: List<T>) -> Lookup<T> { ... } # Error!
+routine try_parse(text: Text) -> Maybe<S32> { ... }     # Error!
+routine check_bounds(i: S32) -> Result<S32> { ... }     # Error!
+routine lookup_item(list: List<T>) -> Lookup<T> { ... } # Error!
 
 # ❌ CE: Reserved dunder
 routine __custom__() { ... }  # Error!
@@ -988,7 +988,7 @@ create_window(title: "App")  # Uses default width and height
 
 ### Use Prefixed Functions
 
-The compiler automatically generates `try_`, `check_`, and `find_` versions of `!` routines. Never manually create
+The compiler automatically generates `try_`, `check_`, and `lookup_` versions of `!` routines. Never manually create
 these:
 
 ```razorforge
@@ -1007,7 +1007,7 @@ routine divide!(a: S32, b: S32) -> S32 {
 # Compiler automatically generates:
 # - try_divide(a: S32, b: S32) -> Maybe<S32>
 # - check_divide(a: S32, b: S32) -> Result<S32> (if only throw keyword is present)
-# - find_divide(a: S32, b: S32) -> Lookup<S32> (if both throw and absent keywords are present)
+# - lookup_divide(a: S32, b: S32) -> Lookup<S32> (if both throw and absent keywords are present)
 ```
 
 ### Pattern Match Unhappy Path First (Enforced)
@@ -1051,7 +1051,7 @@ when check_parse(input) {
 
 ```razorforge
 # ✅ Correct - errors, then None, then value
-when find_user(id) {
+when lookup_user(id) {
     is DatabaseError e => handle_db_error(e)
     is Crashable e => handle_error(e)  # Catch-all error
     is None => handle_not_found()      # Absent case
@@ -1059,14 +1059,14 @@ when find_user(id) {
 }
 
 # ❌ Compile Error - None after value
-when find_user(id) {
+when lookup_user(id) {
     is Crashable e => handle_error(e)
     else u => process(u)
     is None => handle_not_found()      # Error: None must come before value
 }
 
 # ❌ Compile Error - value before None
-when find_user(id) {
+when lookup_user(id) {
     is Crashable e => handle_error(e)
     is User u => process(u)            # Error: value must come after None
     is None => handle_not_found()

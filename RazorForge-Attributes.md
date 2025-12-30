@@ -66,7 +66,7 @@ routine foo!() -> S32 {
 
 ### `@crash_only`
 
-Prevents the compiler from generating safe variants (`try_`, `check_`, `find_`) for failable routines:
+Prevents the compiler from generating safe variants (`try_`, `check_`, `lookup_`) for failable routines:
 
 ```razorforge
 # Without @crash_only, compiler generates:
@@ -218,7 +218,7 @@ Routines that contain calls to unrecoverable intrinsics are implicitly treated a
 | `breach!(message?)`            | Logic breach (unreachable code) | `LogicBreachedError`      |
 | `verify!(condition, message?)` | Assertion/verification failure  | `VerificationFailedError` |
 
-These intrinsics represent unrecoverable errors that cannot be safely wrapped in `try_`/`check_`/`find_` variants:
+These intrinsics represent unrecoverable errors that cannot be safely wrapped in `try_`/`check_`/`lookup_` variants:
 
 ```razorforge
 # No need for @crash_only - implicitly applied due to breach!()

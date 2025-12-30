@@ -442,7 +442,7 @@ The compiler determines which variants to generate based on the presence of `thr
 | no      | no       | **Compile Error** - `!` functions must use `throw` or `absent` | `routine foo!() -> T` |
 | no      | yes      | `try_foo()` → `T?`                                             | `routine foo!() -> T` |
 | yes     | no       | `try_foo()` → `T?`, `check_foo()` → `Result<T>`                | `routine foo!() -> T` |
-| yes     | yes      | `try_foo()` → `T?`, `find_foo()` → `Lookup<T>`                 | `routine foo!() -> T` |
+| yes     | yes      | `try_foo()` → `T?`, `lookup_foo()` → `Lookup<T>`               | `routine foo!() -> T` |
 
 ### Case 1: Only `absent` - Generates `try_` variant
 
@@ -503,7 +503,7 @@ routine divide!(a: S32, b: S32) -> S32 {
 - `check_divide()` returns `Result<S32>` - preserves error information
 - User's `divide!()` crashes immediately on error
 
-### Case 3: Both `throw` AND `absent` - Generates `try_` and `find_` variants
+### Case 3: Both `throw` AND `absent` - Generates `try_` and `lookup_` variants
 
 ```razorforge
 # User writes:
@@ -530,7 +530,7 @@ routine get_user!(id: U64) -> User {
 #     return database.get(id)
 # }
 #
-# routine find_get_user(id: U64) -> Lookup<User> {
+# routine lookup_get_user(id: U64) -> Lookup<User> {
 #     if id == 0 {
 #         return ValidationError(message: "Invalid ID")
 #     }
@@ -544,7 +544,7 @@ routine get_user!(id: U64) -> User {
 **Generated behavior:**
 
 - `try_get_user()` returns `User?` - both errors and absent become `None`
-- `find_get_user()` returns `Lookup<User>` - distinguishes errors from absence
+- `lookup_get_user()` returns `Lookup<User>` - distinguishes errors from absence
 - User's `get_user!()` crashes on error or absent
 
 ### Type Constructor Generation
@@ -591,7 +591,7 @@ Based on (has_throw, has_absent):
     (false, false) → Error
     (false, true)  → Generate try_ only
     (true, false)  → Generate try_ + check_
-    (true, true)   → Generate try_ + find_
+    (true, true)   → Generate try_ + lookup_
 ```
 
 **Phase 3: Code Transformation**
@@ -607,7 +607,7 @@ For each generated variant:
         Replace throw → return error (as-is)
         Keep return value wrapped in Result<T>
 
-    find_ variant:
+    lookup_ variant:
         Replace throw → return error (as-is)
         Replace absent → return None
         Keep return value wrapped in Lookup<T>
@@ -627,7 +627,7 @@ routine maybe_fail!(condition: Bool) -> S32 {
 }
 # Compiler generates: try_maybe_fail(), check_maybe_fail()
 
-# Has absent in loop → generates find_ variant (with throw elsewhere)
+# Has absent in loop → generates lookup_ variant (with throw elsewhere)
 routine search!(items: List<Item>, predicate: Predicate) -> Item {
     if items.is_empty() {
         throw EmptyListError()
@@ -641,7 +641,7 @@ routine search!(items: List<Item>, predicate: Predicate) -> Item {
 
     absent  # Not found
 }
-# Compiler generates: try_search(), find_search()
+# Compiler generates: try_search(), lookup_search()
 ```
 
 ### Performance Characteristics
@@ -663,7 +663,7 @@ routine search!(items: List<Item>, predicate: Predicate) -> Item {
 ✅ **Single source of truth** - Write `!` function once, get all variants
 ✅ **No manual wrapping** - Compiler handles Result/Maybe/Lookup wrapping
 ✅ **Type safety** - All error types checked at compile time
-✅ **Consistent naming** - Automatic try_/check_/find_ prefixes
+✅ **Consistent naming** - Automatic try_/check_/lookup_ prefixes
 ✅ **No boilerplate** - Don't write three versions of each function
 ✅ **Clear intent** - `!` suffix signals "this can fail"
 
@@ -672,7 +672,7 @@ routine search!(items: List<Item>, predicate: Predicate) -> Item {
 | Aspect                | Mutation Inference     | Migratable Inference      | Error Handling Generation     |
 |-----------------------|------------------------|---------------------------|-------------------------------|
 | **Input**             | Field writes           | DynamicSlice relocations  | `throw`/`absent` keywords     |
-| **Output**            | Mutating/non-mutating  | Migratable/non-migratable | try_/check_/find_ variants    |
+| **Output**            | Mutating/non-mutating  | Migratable/non-migratable | try_/check_/lookup_ variants  |
 | **Analysis type**     | Call graph propagation | Call graph propagation    | Keyword detection + transform |
 | **Code generation**   | None                   | None                      | Multiple function variants    |
 | **Compile-time cost** | ~5-10%                 | ~5-10%                    | ~2-5%                         |

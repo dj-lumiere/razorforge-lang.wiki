@@ -68,7 +68,7 @@ These rules are **enforced by the compiler** and will result in compile errors i
 | Rule                          | Description                                     | Error |
 |-------------------------------|-------------------------------------------------|-------|
 | Crashing routines require `!` | Routines with `throw` must have `!` suffix      | CE    |
-| Reserved prefixes             | `try_`, `check_`, `find_` prefixes are reserved | CE    |
+| Reserved prefixes             | `try_`, `check_`, `lookup_` prefixes are reserved | CE    |
 | Reserved dunder               | `__xxx__` names are reserved                    | CE    |
 
 ```suflae
@@ -89,7 +89,7 @@ routine try_parse(text: Text) -> Maybe<Integer>:  # Error!
     ...
 routine check_bounds(i: Integer) -> Result<Integer>:  # Error!
     ...
-routine find_item(list: List<T>) -> Lookup<T>:  # Error!
+routine lookup_item(list: List<T>) -> Lookup<T>:  # Error!
     ...
 
 # ❌ CE: Reserved dunder
@@ -867,7 +867,7 @@ let good = GoodActor(count: 0).share()  # State protected by message passing
 
 ### Use Prefixed Functions
 
-The compiler automatically generates `try_`, `check_`, and `find_` versions of `!` routines. Never manually create
+The compiler automatically generates `try_`, `check_`, and `lookup_` versions of `!` routines. Never manually create
 these:
 
 ```suflae
@@ -886,7 +886,7 @@ routine divide!(divisor: Integer, dividend: Integer) -> Integer:
 # Compiler automatically generates:
 # - try_divide(divisor: Integer, dividend: Integer) -> Integer?
 # - check_divide(divisor: Integer, dividend: Integer) -> Result<Integer> (if only throw is present)
-# - find_divide(divisor: Integer, dividend: Integer) -> Lookup<Integer> (if both throw and absent are present)
+# - lookup_divide(divisor: Integer, dividend: Integer) -> Lookup<Integer> (if both throw and absent are present)
 ```
 
 ### Pattern Match Unhappy Path First (Enforced)
@@ -926,20 +926,20 @@ when check_parse(input):
 
 ```suflae
 # ✅ Correct - errors, then None, then value
-when find_user(id):
+when lookup_user(id):
     is DatabaseError e => handle_db_error(e)
     is Crashable e => handle_error(e)  # Catch-all error
     is None => handle_not_found()      # Absent case
     else u => process(u)               # Value must be last
 
 # ❌ Compile Error - None after value
-when find_user(id):
+when lookup_user(id):
     is Crashable e => handle_error(e)
     else u => process(u)
     is None => handle_not_found()      # Error: None must come before value
 
 # ❌ Compile Error - value before None
-when find_user(id):
+when lookup_user(id):
     is Crashable e => handle_error(e)
     is User u => process(u)            # Error: value must come after None
     is None => handle_not_found()

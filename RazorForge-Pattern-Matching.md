@@ -33,7 +33,7 @@ The following prefixes are **compiler-reserved**:
 |----------|-------------|---------------------------------------|
 | `try_`   | `Maybe<T>`  | Operation that might not find value   |
 | `check_` | `Result<T>` | Operation that might fail with error  |
-| `find_`  | `Lookup<T>` | Operation that might fail OR not find |
+| `lookup_`| `Lookup<T>` | Operation that might fail OR not find |
 
 ## The `!` Suffix for Crashable Routines
 
@@ -120,7 +120,7 @@ when check_open_file(path) {
 3. **Value** - Success with a value
 
 ```razorforge
-when find_get_user(42) {
+when lookup_get_user(42) {
     is Crashable e => show(f"Error: {e.crash_message()}")
     is None => show("User not found")
     else user => show(f"Found: {user.name}")
@@ -234,7 +234,7 @@ Check error/none patterns **FIRST**. The `else` must come last:
 
 ```razorforge
 # ✅ CORRECT - Errors first, then None, then else
-when find_user(id) {
+when lookup_user(id) {
     is DatabaseError e => handle_db_error(e)
     is Crashable e => handle_other_error(e)
     is None => handle_not_found()
