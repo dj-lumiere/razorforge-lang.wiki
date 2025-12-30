@@ -87,8 +87,8 @@ Records can have `Snatched<T>` fields. **Storing a pointer is safe—using it re
 
 ```razorforge
 record DMADescriptor {
-    source: Snatched<U8>
-    dest: Snatched<U8>
+    source: Snatched<Byte>
+    dest: Snatched<Byte>
     length: U32
 }
 
@@ -101,7 +101,7 @@ record LinkedListNode<T> {
 danger! {
     let desc = DMADescriptor(
         source: buffer.snatch(),
-        dest: Snatched<U8>(address: 0x4000_0000_uaddr),
+        dest: Snatched<Byte>(address: 0x4000_0000_uaddr),
         length: 256
     )
 }
@@ -194,10 +194,10 @@ danger! {
 
     # obtain_as<U>() - Cast Snatched pointer type
     let node_ptr = node.snatch()               # Snatched<Node>
-    let byte_ptr = node_ptr.obtain_as<U8>()     # Snatched<U8>
+    let byte_ptr = node_ptr.obtain_as<Byte>()  # Snatched<Byte>
 
     # Now can read as bytes
-    let first_byte = byte_ptr.read()            # Read U8
+    let first_byte = byte_ptr.read()           # Read Byte
 }
 ```
 
@@ -234,7 +234,7 @@ danger! {
     let ptr = node.snatch()       # Snatched<Node>
 
     # From records (value types)
-    let point = Point { x: 1.0, y: 2.0 }
+    let point = Point(x: 1.0, y: 2.0)
     let point_ptr = point.snatch()  # Snatched<Point>
 
     # From primitives
@@ -290,8 +290,8 @@ danger! {
     let unsigned = x.reveal_as<U32>()       # 0xFFFFFFFF
 
     # On structs
-    let point = Point { x: 1.0, y: 2.0 }
-    let bytes = point.reveal_as<FixedList<U8, 16>>() # Raw bytes
+    let point = Point(x: 1.0, y: 2.0)
+    let bytes = point.reveal_as<FixedList<Byte, 16>>() # Raw bytes
 
     # On entities
     let node = Node(value: 42)
@@ -354,11 +354,11 @@ danger! {
     # Call C function with raw pointers
     let buffer = DynamicSlice(256b)
     let ptr = buffer.snatch()
-    let c_str = ptr.obtain_as<S8>()
+    let c_bytes = ptr.obtain_as<Byte>()
 
     # Call external C function
-    imported("C") routine c_function(ptr: Snatched<S8>, len: S32) -> S32
-    let result = c_function(c_str, 256)
+    imported("C") routine c_function(ptr: Snatched<Byte>, len: S32) -> S32
+    let result = c_function(c_bytes, 256)
 
     # Interpret result
     let data = result.reveal_as<MyStruct>()

@@ -40,6 +40,7 @@
 
 - [Collections](Suflae-Collections)
 - [Text](Suflae-Text)
+- [Bytes](Suflae-Bytes)
 - [Range Records](Suflae-Range-Records)
 - [DateTime & Duration](Suflae-DateTime-Duration)
 - [Itertools](Suflae-Itertools)
@@ -92,6 +93,7 @@
 
 - [Collections](RazorForge-Collections)
 - [Text](RazorForge-Text)
+- [Bytes](RazorForge-Bytes)
 - [Range Records](RazorForge-Range-Records)
 - [DateTime & Duration](RazorForge-DateTime-Duration)
 - [Itertools](RazorForge-Itertools)

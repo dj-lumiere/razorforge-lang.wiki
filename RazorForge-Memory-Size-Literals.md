@@ -70,7 +70,7 @@ let cache_size = cache_line * num_lines   # 64 KiB
 ### Conditional Allocation
 
 ```razorforge
-routine allocate_appropriate(size: MemorySize) -> Snatched<U8> {
+routine allocate_appropriate(size: MemorySize) -> Snatched<Byte> {
     if size < 1kib {
         return get_stack(size)             # Small: use stack
     } else if size < 1mib {

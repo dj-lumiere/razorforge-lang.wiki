@@ -625,17 +625,17 @@ imported routine strlen(s: UAddr) -> UAddr
 ### With Calling Convention
 
 ```razorforge
-imported("C") routine malloc(size: U64) -> Snatched<U8>
-imported("C") routine free(ptr: Snatched<U8>) -> CVoid
+imported("C") routine malloc(size: U64) -> Snatched<Byte>
+imported("C") routine free(ptr: Snatched<Byte>) -> CVoid
 ```
 
 ### Generic External
 
 ```razorforge
-imported("C") routine generic_alloc<T>(size: U64) -> Snatched<U8>
+imported("C") routine generic_alloc<T>(size: U64) -> Snatched<Byte>
 requires T is record
 
-imported routine generic_free<T>(ptr: Snatched<U8>) -> CVoid
+imported routine generic_free<T>(ptr: Snatched<Byte>) -> CVoid
 requires T is record
 ```
 

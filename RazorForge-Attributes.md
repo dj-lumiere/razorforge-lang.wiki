@@ -26,6 +26,29 @@ routine windows_only() { }
 routine debug_only() { }
 ```
 
+### Allowed Attribute Values
+
+Attribute arguments must be **compile-time constants**:
+
+| Value Type | Example | Description |
+|------------|---------|-------------|
+| String literal | `"windows"` | Text or bytes literal |
+| Number literal | `42`, `3.14` | Any numeric literal |
+| Boolean literal | `true`, `false` | Boolean constants |
+| Identifier | `SomeEnum.Value` | Preset or choice member |
+
+```razorforge
+# Valid attribute values
+@config(target_os: "linux")           # String
+@buffer_size(1024)                    # Number
+@enabled(true)                        # Boolean
+@level(LogLevel.Debug)                # Identifier (choice member)
+
+# NOT valid - expressions not allowed
+# @buffer_size(1024 * 4)              # Arithmetic
+# @name(get_name())                   # Function call
+```
+
 ### Compound Attributes
 
 Multiple modifiers in a single attribute using `@[...]`:

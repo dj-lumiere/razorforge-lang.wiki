@@ -367,8 +367,8 @@ safe—using them requires `danger!`**:
 ```razorforge
 # FFI structure for DMA controller
 record DMADescriptor {
-    source: Snatched<U8>
-    dest: Snatched<U8>
+    source: Snatched<Byte>
+    dest: Snatched<Byte>
     length: U32
     flags: U32
 }
@@ -383,7 +383,7 @@ record AllocBlock {
 danger! {
     let desc = DMADescriptor(
         source: buffer.snatch(),
-        dest: Snatched<U8>(address: 0x4000_0000_uaddr),
+        dest: Snatched<Byte>(address: 0x4000_0000_uaddr),
         length: 1024,
         flags: 0
     )

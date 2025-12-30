@@ -125,9 +125,10 @@ Features shared by both Suflae and RazorForge:
   types for embedded systems
 - **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)**—RazorForge coding
   conventions
-- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Razorforge-Text)**—String handling and text processing
+- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Text)**—Unicode text handling (Letter, Text, TextBuffer)
+- **[Bytes](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Bytes)**—Raw binary data (Byte, Bytes, BytesBuffer)
 - **[Core Prelude](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Core)**—Always-loaded types and
-  primitives ✨ NEW
+  primitives
 
 ### Advanced Systems Features
 
@@ -154,9 +155,10 @@ Features shared by both Suflae and RazorForge:
 - **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Entities)**—Reference types and object
   lifecycle
 - **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Code-Style)**—Suflae coding conventions
-- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Text)**—String handling and text processing
+- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Text)**—Unicode text handling (Letter, Text, TextBuffer)
+- **[Bytes](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Bytes)**—Raw binary data (Byte, Bytes, BytesBuffer)
 - **[Core Prelude](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Core)**—Always-loaded types and
-  abstractions ✨ NEW
+  abstractions
 
 ### Concurrency
 
