@@ -321,7 +321,7 @@ design philosophies.
 Suflae uses an **automatic actor model** where shared state is managed transparently:
 
 ```suflae
-shared let counter = Counter(value: 0)
+let counter = Counter(value: 0).share()
 
 # Method calls are messages
 counter.increment()  # Automatic locking
@@ -398,7 +398,7 @@ seizing counter as c {
 **Suflae:**
 
 ```suflae
-shared let counter = Counter(value: 0)
+let counter = Counter(value: 0).share()
 
 # Each call is a separate message
 for i in 0 to 1000 {

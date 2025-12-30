@@ -56,11 +56,11 @@ let doc = Document("Report", [])
 spawn_task(worker, doc)  # <- Error: Document is not thread-safe.
 ```
 
-IDE Suggestion: `Change to 'shared let doc ...'` [Click to Apply]
+IDE Suggestion: `Change to 'let doc = Document("Report", []).share()'` [Click to Apply]
 
 ```
 # After: Correct Code
-shared let doc = Document("Report", [])
+let doc = Document("Report", []).share()
 spawn_task(worker, doc)
 ```
 

@@ -34,10 +34,10 @@ let doc = Document("Title", "Content")
 let copy = doc  # Automatic reference counting
 ```
 
-For thread-safe sharing, use the `shared` keyword:
+For thread-safe sharing, use the `share` routine:
 
 ```suflae
-shared let cache = Dict<Text, Data>()
+let cache = Dict<Text, Data>().share()
 spawn_task(worker, cache)  # Safe to share across tasks
 ```
 
@@ -511,5 +511,5 @@ See [Suflae Code Style](Suflae-Code-Style) for actor model best practices.
 - [RazorForge Core](RazorForge-Core) - RazorForge's low-level core prelude
 - [Suflae Collections](Suflae-Collections) - Collection types and APIs
 - [Suflae Text](Suflae-Text) - Text handling in Suflae
-- [Modules and Imports](Modules-and-Imports) - Module system documentation
+- [Modules and Imports](Suflae-Modules-and-Imports) - Module system documentation
 - [Suflae Code Style](Suflae-Code-Style) - Code style guide

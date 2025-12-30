@@ -1095,6 +1095,6 @@ routine with_resource_bad() -> Data?:
 
 - [RazorForge Error Handling](RazorForge-Error-Handling.md) - Error handling in RazorForge
 - [Suflae Protocols](Suflae-Protocols.md) - The `Crashable` protocol
-- [Pattern Matching](Pattern-Matching.md) - Using `when` with Maybe/Result
+- [Pattern Matching](Suflae-Pattern-Matching.md) - Using `when` with Maybe/Result
 - [Suflae Concurrency Model](Suflae-Concurrency-Model.md) - Exception safety in actors
 - [Suflae Data Types](Suflae-Data-Types.md) - Type system overview

@@ -141,16 +141,16 @@ public routine Counter.increment():
 
 ### Opt-In Thread Safety
 
-Use the `shared` keyword to make entities thread-safe:
+Use the `share` routine to make entities thread-safe:
 
 ```suflae
 entity ThreadSafeCounter:
     var value: Integer = 0
 
 public routine ThreadSafeCounter.increment():
-    me.value += 1  # Automatically thread-safe with Arc + Mutex
+    me.value += 1  # Automatically thread-safe with Actor model
 
-shared let thread_safe_counter = ThreadSafeCounter()
+let thread_safe_counter = ThreadSafeCounter().share()
 thread_safe_counter.increment()
 ```
 
@@ -381,7 +381,7 @@ Extension methods have the same access rules as regular methods based on their n
 
 ## See Also
 
-- [Access Modifiers](Access-Modifiers.md)—Detailed guide on access control
+- [Access Modifiers](Suflae-Access-Modifiers.md)—Detailed guide on access control
 - [Suflae Data Types](Suflae-Data-Types.md)—Overview of the three-type system
 - [Suflae Memory Model](Suflae-Memory-Model.md)—Details on ARC and garbage collection
 - [Suflae Concurrency Model](Suflae-Concurrency-Model.md)—Thread safety with `shared` keyword

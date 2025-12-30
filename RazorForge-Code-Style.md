@@ -47,11 +47,17 @@
 
 ## Comments
 
-Use `#` for comments:
+Use `#` for single-line comments and `###` for documentation comments:
 
 ```razorforge
-# This is a comment
+# Single-line comment
 let x = 42  # Inline comment
+
+### Documentation comment for routines, types, fields
+### Supports multiple lines
+routine example() {
+    pass
+}
 ```
 
 ## Naming Conventions
@@ -112,7 +118,7 @@ Use PascalCase:
 
 ```razorforge
 record UserAccount {
-    user_id: S64,
+    user_id: S64
     created_at: DateTime
 }
 
@@ -150,9 +156,9 @@ global var HARDWARE_CONFIG = HardwareConfig()
 Use `!` for operations that can crash:
 
 ```razorforge
-list.get_item!(index)     # Can crash if out of bounds
-file.read!()         # Can crash on I/O error
-divide!(divisor: a, dividend: b)        # Can crash on divide by zero
+list.get!(index)          # Can crash if out of bounds
+file.read!()              # Can crash on I/O error
+divide!(dividend: a, divisor: b)  # Can crash on divide by zero
 ```
 
 ## Type Conversions
@@ -254,7 +260,7 @@ import ErrorHandling/Result
 ```razorforge
 # ✅ GOOD - Type shows structure, methods declared separately
 public entity List<T> {
-    private var buffer: pointer
+    private var buffer: Snatched<T>
     private var count: UAddr
     public var capacity: UAddr
 }
@@ -269,7 +275,7 @@ routine List<T>.pop!() -> T {
 
 # ❌ BAD - In-scope methods not allowed
 public entity List<T> {
-    private var buffer: pointer
+    private var buffer: Snatched<T>
 }
 routine List.push(value: T) {  # ❌ Compile Error
         # ...
@@ -289,7 +295,7 @@ routine List.push(value: T) {  # ❌ Compile Error
 ```razorforge
 # File: stdlib/Collections/List.rf
 public entity List<T> {
-    private var buffer: pointer
+    private var buffer: Snatched<T>
     internal var count: UAddr
 }
 
@@ -376,25 +382,23 @@ let num = text.S32!()         # Parse to S32 (method-chain style)
 let num2 = S32!("42")         # Traditional style (equivalent)
 ```
 
-Multi-argument constructors with `forward` parameter enable method-chain syntax:
+**Exceptions (NOT chainable):**
+- Multi-argument constructors - use traditional call syntax
+- `common` routines - no receiver (`me`), must use `Type.method()` syntax
 
 ```razorforge
-# Constructor declaration with forward keyword
-routine S32.__create__!(forward from_text: Text, base: S32 = 10) -> S32 {
-    # Parse with specified base
-    danger! {
-        return @native.parse_int(text: from_text, base: base)
-    }
-}
+# Single-argument constructors chain naturally
+let num = "42".S32!()  # ✅ Works
 
-# Method-chain style - "FF" is forwarded as first argument
-let hex = "FF".S32!(base: 16)
+# Multi-argument constructors use traditional syntax
+let hex = S32!(from: "FF", base: 16)  # ✅ Traditional call
 
-# Traditional style (equivalent)
-let hex2 = S32!("FF", base: 16)
+# Or with intermediate variable in a chain
+let trimmed = input.trim()
+let hex = S32!(from: trimmed, base: 16)
 ```
 
-Fluent conversion chains:
+### Fluent conversion chains (single-argument only):
 
 ```razorforge
 # Chain with multiple elements - each on its own line
@@ -657,7 +661,7 @@ when value {
 
 # Or with result handling
 when result {
-    is Error e => handle_error(e)
+    is Crashable e => handle_error(e)
     else s => process(s)
 }
 ```
@@ -1167,7 +1171,7 @@ This matches actual hardware memory mapping and allows:
 
 ### Why Tokens Invalidate Sources?
 
-When creating tokens (`.share()`, `.share()`), the source is invalidated to:
+When creating handles (`.share()`, `.track()`), the source is invalidated to:
 
 - **Prevent aliasing bugs** – Can't accidentally use both source and token
 - **Clear ownership** – Explicit transfer of responsibility
@@ -1373,13 +1377,13 @@ routine process(@erased handler: Callable, config: Config) { ... }
 # ✅ Recommended
 record Config {
     @deprecated("Use 'timeout_ms' instead")
-    timeout: S32,
+    timeout: S32
     timeout_ms: S64
 }
 
 # ⚠️ Valid but not recommended
 record Config {
-    @deprecated("Use 'timeout_ms' instead") timeout: S32,
+    @deprecated("Use 'timeout_ms' instead") timeout: S32
     timeout_ms: S64
 }
 ```

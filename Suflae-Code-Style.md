@@ -469,23 +469,28 @@ else:
 
 ### Method Chaining for Conversions
 
-Single-argument methods can be chained:
+Single-argument constructors can be called in method-chain style:
 
 ```suflae
 let data = List<Integer>()
-let shared = data.push(123)
+data.push(123)
 let text = "42"
 let num = text.Integer!()       # Parse to Integer (can crash)
 ```
 
-Multi-argument methods with `forward` parameter:
+**Exceptions (NOT chainable):**
+- Multi-argument constructors - use traditional call syntax
+- `common` routines - no receiver (`me`), must use `Type.method()` syntax
 
 ```suflae
-routine Integer(forward a: Text, base: Integer) -> Integer:
-    # Parse with base
-    return @native.parse_int(text: a, base: base)
+# Single-argument constructors chain naturally
+let num = "42".Integer!()  # ✅ Works
 
-"42".Integer!(base: 16) # "42" goes first due to 'forward'
+# Multi-argument constructors use traditional syntax
+let hex = Integer!("FF", base: 16)  # ✅ Traditional call
+
+# common routines require Type.method() syntax
+let now = DateTime.now()  # ✅ common routine
 ```
 
 ## Method Chaining
@@ -796,7 +801,7 @@ routine Counter.get_count() -> Integer:
     return me.count
 
 # Automatic message passing - shared at instantiation level
-shared let counter = Counter(count: 0)
+let counter = Counter(count: 0).share()
 counter.increment()  # Sends message
 value = counter.get_count()  # Sends message, waits for response
 
@@ -816,7 +821,7 @@ routine Worker.do_work():
     let result = expensive_blocking_call()
     process(result)
 
-shared let worker = Worker()  # Used as actor
+let worker = Worker().share()  # Used as actor
 
 # ✅ GOOD - Delegate blocking work
 entity Worker:
@@ -833,7 +838,7 @@ routine Worker.do_work():
 routine Worker.process_result(result: Data):
     process(result)
 
-shared let worker = Worker()
+let worker = Worker().share()
 ```
 
 ### Keep Actor State Private
@@ -843,7 +848,7 @@ shared let worker = Worker()
 entity BadActor:
     public var count: Integer  # Breaks actor encapsulation!
 
-shared let bad = BadActor()  # Public state accessible across threads!
+let bad = BadActor().share()  # Public state accessible across threads!
 
 # ✅ GOOD - Private state, public accessors
 entity GoodActor:
@@ -855,7 +860,7 @@ public routine GoodActor.get_count() -> Integer:
 public routine GoodActor.increment():
     me.count += 1
 
-shared let good = GoodActor(count: 0)  # State protected by message passing
+let good = GoodActor(count: 0).share()  # State protected by message passing
 ```
 
 ## Error Handling Style

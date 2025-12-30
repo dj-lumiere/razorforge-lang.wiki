@@ -90,7 +90,7 @@ entity Counter:
         me.value += 1
 
 # Shared entity becomes an actor - automatically thread-safe
-shared let counter = Counter()
+let counter = Counter().share()
 
 # Calls are automatically serialized
 counter.increment()  # Safe from multiple threads

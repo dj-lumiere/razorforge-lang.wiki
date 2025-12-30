@@ -197,9 +197,18 @@ routine calculate(a: S32, b: S32) -> S32:
     return a + b
 ```
 
-### Common Routine (Entity-level Static)
+### Common Routine (Type-level Static)
 
-`common routine` defines a routine at the entity level (like static methods):
+`common routine` defines a routine at the type level (like static methods). These have no `me` receiver and are called on the type itself.
+
+**Types that support `common` routines:**
+
+| Type      | Supports `common`? | Common Use Cases                          |
+|-----------|--------------------|--------------------------------------------|
+| `entity`  | ✅ YES              | Factory methods, singletons                |
+| `record`  | ✅ YES              | Factory methods, parsing, constants        |
+| `choice`  | ✅ YES              | Parsing, utilities                         |
+| `variant` | ❌ NO               | No routines allowed (unpacking tool only)  |
 
 ```suflae
 entity Counter:
@@ -208,11 +217,39 @@ entity Counter:
 common routine Counter.create() -> Counter:
     return Counter(count: 0)
 
-common routine Counter.from_value(initial: S32) -> Counter:
-    return Counter(count: initial)
-
 # Usage
 let c = Counter.create()  # Called on type, not instance
+```
+
+**Examples on other types:**
+
+```suflae
+# Record with common routine
+record Point:
+    x: Decimal
+    y: Decimal
+
+common routine Point.origin() -> Point:
+    return Point(x: 0.0, y: 0.0)
+
+# Choice with common routine
+choice HttpMethod:
+    GET
+    POST
+    PUT
+    DELETE
+
+common routine HttpMethod.parse!(text: Text) -> HttpMethod:
+    when text:
+        "GET" => return HttpMethod.GET
+        "POST" => return HttpMethod.POST
+        "PUT" => return HttpMethod.PUT
+        "DELETE" => return HttpMethod.DELETE
+        else => throw ParseError(message: f"Unknown method: {text}")
+
+# Usage
+let origin = Point.origin()
+let method = HttpMethod.parse!("GET")
 ```
 
 ### Suspended Routine (Async)
@@ -608,8 +645,11 @@ routine Point.__neg__() -> Point:
 
 ## Method-Chain Style Constructors
 
-Constructors can be called using method-chain syntax if they are member routine. This enables more fluent, readable
-type conversions.
+Constructors can be called using method-chain syntax when they have **exactly one argument**. This enables fluent, readable type conversions.
+
+**Exceptions (NOT chainable):**
+- Multi-argument constructors - use traditional call syntax
+- `common` routines - no receiver (`me`), must use `Type.method()` syntax
 
 ### Single-Argument Constructors
 
