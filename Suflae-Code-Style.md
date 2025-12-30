@@ -213,6 +213,55 @@ routine start():
     throw FatalError("Initialization failed")
 ```
 
+### File Structure
+
+Files should follow this order with **one blank line between sections**:
+
+```suflae
+namespace MyNamespace
+
+import Collections.[List, Dict]
+import Text.Text
+
+# ... declarations ...
+```
+
+**Rules:**
+
+1. **Namespace first** (optional) - Must be the first declaration if present
+2. **One blank line** - Between namespace and imports
+3. **Imports next** - All imports grouped together
+4. **One blank line** - Between imports and code
+5. **Declarations** - Types, routines, constants, etc.
+
+```suflae
+# ✅ GOOD - Proper spacing
+namespace MyApp
+
+import Collections.List
+import Text.Text
+
+public record Config:
+    # ...
+
+# ❌ BAD - No blank lines
+namespace MyApp
+import Collections.List
+import Text.Text
+public record Config:
+    # ...
+
+# ❌ BAD - Extra blank lines
+namespace MyApp
+
+
+import Collections.List
+
+
+public record Config:
+    # ...
+```
+
 ### Type and Method Declaration
 
 **Methods MUST be declared outside type scope.** In-scope methods are not supported:

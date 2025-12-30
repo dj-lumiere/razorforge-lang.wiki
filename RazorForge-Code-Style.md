@@ -243,14 +243,66 @@ routine start() {
 }
 ```
 
-### Module Structure
+### File Structure
 
-Use `/` for all module paths and namespaces:
+Files should follow this order with **one blank line between sections**:
 
 ```razorforge
-import Collections/{List, Dict}
-import Text/Text
-import ErrorHandling/Result
+namespace MyNamespace
+
+import Collections.[List, Dict]
+import Text.Text
+
+# ... declarations ...
+```
+
+**Rules:**
+
+1. **Namespace first** (optional) - Must be the first declaration if present
+2. **One blank line** - Between namespace and imports
+3. **Imports next** - All imports grouped together
+4. **One blank line** - Between imports and code
+5. **Declarations** - Types, routines, constants, etc.
+
+```razorforge
+# ✅ GOOD - Proper spacing
+namespace MyApp
+
+import Collections.List
+import Text.Text
+
+public record Config {
+    # ...
+}
+
+# ❌ BAD - No blank lines
+namespace MyApp
+import Collections.List
+import Text.Text
+public record Config {
+    # ...
+}
+
+# ❌ BAD - Extra blank lines
+namespace MyApp
+
+
+import Collections.List
+
+
+public record Config {
+    # ...
+}
+```
+
+### Module Imports
+
+Use `.` to access types within a namespace:
+
+```razorforge
+import Collections.[List, Dict]
+import Text.Text
+import ErrorHandling.Result
 ```
 
 ### Type and Method Declaration

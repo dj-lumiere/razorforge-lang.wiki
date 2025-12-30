@@ -27,12 +27,13 @@ while controlling visibility and name resolution.
 
 ### Basic Import
 
-Import a module to access its contents:
+Import an entire namespace or specific types:
 
 ```razorforge
-import Collections/List
-import Text/Text
-import memory/DynamicSlice
+import Collections              # Import entire namespace
+import Collections.List         # Import specific type
+import Text.Text
+import memory.DynamicSlice
 ```
 
 ### Import with Alias
@@ -40,8 +41,8 @@ import memory/DynamicSlice
 Use `as` to import under a different name (required when resolving collisions):
 
 ```razorforge
-import Collections/List as L
-import external/List as ExtList    # Resolve collision with alias
+import Collections.List as L
+import external.List as ExtList    # Resolve collision with alias
 
 let list1 = L<S32>()
 let list2 = ExtList<S32>()
@@ -49,31 +50,65 @@ let list2 = ExtList<S32>()
 
 ### Selective Imports
 
-Import multiple items from the same namespace:
+Import multiple types from the same namespace using `.[...]`:
 
 ```razorforge
-import Collections/{List, Dict, Set}
-import ErrorHandling/{Maybe, Result, Lookup}
+import Collections.[List, Dict, Set]
+import ErrorHandling.[Maybe, Result, Lookup]
 ```
 
 ### Import Path Structure
 
-Import paths use `/` as the separator:
+Import paths use `/` for namespace hierarchy and `.` for type access:
 
 ```
-import namespace/TypeName
+import Namespace                    # Import entire namespace
+import Namespace.TypeName           # Import specific type
+import Namespace.[Type1, Type2]     # Import multiple types
+import Outer/Inner.TypeName         # Nested namespace + type
 ```
 
 Examples:
 
-| Import Path            | Description                         |
-|------------------------|-------------------------------------|
-| `Collections/List`     | List collection                     |
-| `Text/Text`            | Text type                           |
-| `memory/DynamicSlice`  | Dynamic slice from memory namespace |
-| `ErrorHandling/Maybe`  | Maybe type from error handling      |
-| `ErrorHandling/Result` | Result type from error handling     |
-| `core/Integral`        | Integral protocol                   |
+| Import Statement                     | Description                         |
+|--------------------------------------|-------------------------------------|
+| `import Collections`                 | Entire Collections namespace        |
+| `import Collections.List`            | List collection                     |
+| `import Collections.[List, Dict]`    | Multiple types                      |
+| `import Text.Text`                   | Text type                           |
+| `import memory.DynamicSlice`         | Dynamic slice from memory namespace |
+| `import ErrorHandling.Maybe`         | Maybe type from error handling      |
+| `import core.Integral`               | Integral protocol                   |
+
+### Import Restrictions
+
+**No access modifiers on imports:**
+
+```razorforge
+# ✅ Valid
+import Collections
+import Collections.List
+import Collections.List as L
+import Collections.[List, Dict, Set]
+
+# ❌ Invalid - no access modifiers on imports
+public import Collections     # ERROR
+private import Collections    # ERROR
+```
+
+**No re-exports:**
+
+Imports are local to the file. If module A imports module B, users of module A must still explicitly import B if they
+need it:
+
+```razorforge
+# In utils.rf
+import Collections.List
+
+# In main.rf
+import utils           # Does NOT give access to List
+import Collections.List  # Must import explicitly
+```
 
 ---
 
@@ -123,7 +158,7 @@ Use `namespace` to declare an explicit namespace that **overrides** the file pat
 # File: stdlib/errors/common.rf
 namespace errors    # Explicit namespace (matches folder)
 
-import Text/Text
+import Text.Text
 
 record RuntimeError follows Crashable {
     message_handle: Snatched<Text>
@@ -133,7 +168,7 @@ routine RuntimeError.crash_message() -> Text {
     return @intrinsic.ptr_to_text(me.message_handle.address)
 }
 
-# Import: import errors/RuntimeError
+# Import: import errors.RuntimeError
 ```
 
 ```razorforge
@@ -144,8 +179,8 @@ record OldList<T> {
     # ...
 }
 
-# Import: import Collections/OldList
-# NOT: import internal/helpers/OldList
+# Import: import Collections.OldList
+# NOT: import internal/helpers.OldList
 ```
 
 ### Namespace Priority Rule
@@ -155,9 +190,9 @@ The **explicit namespace declaration takes absolute priority** over file path:
 | File Path                     | Namespace Declaration   | Actual Namespace | Import Path               |
 |-------------------------------|-------------------------|------------------|---------------------------|
 | `stdlib/Console.rf`           | (none)                  | `Console`        | `import Console`          |
-| `stdlib/Collections/List.rf`  | `namespace Collections` | `Collections`    | `import Collections/List` |
+| `stdlib/Collections/List.rf`  | `namespace Collections` | `Collections`    | `import Collections.List` |
 | `myproject/src/Utils/Math.rf` | (none)                  | `src/Utils/Math` | `import src/Utils/Math`   |
-| `myproject/src/Utils/Math.rf` | `namespace Math`        | `Math`           | `import Math/Math`        |
+| `myproject/src/Utils/Math.rf` | `namespace Math`        | `Math`           | `import Math.Math`        |
 
 ---
 
@@ -316,9 +351,9 @@ Import statements **must** appear at the top of the file:
 # File structure
 namespace MyNamespace   # 1. Namespace declaration (optional, must be first)
 
-import A/B              # 2. Imports (after namespace, before code)
-import C/D
-import E/{F, G}
+import A.B              # 2. Imports (after namespace, before code)
+import C.D
+import E.[F, G]
 
 # 3. All other declarations (after all imports)
 public record Foo { ... }
@@ -341,8 +376,8 @@ public routine bar() { ... }
 ```razorforge
 # File: my_app/main.rf
 
-import Collections/List
-import Text/Text
+import Collections.List
+import Text.Text
 
 routine start() {
     let items = List<S32>()
@@ -360,12 +395,12 @@ routine start() {
 
 ```razorforge
 # Resolve name collision using alias
-import Collections/List
-import third_party/List as TPList
+import Collections.List
+import third_party.List as TPList
 
 routine start() {
-    let my_list = List<S32>()           # Uses Collections/List
-    let other_list = TPList<S32>()      # Uses third_party/List
+    let my_list = List<S32>()           # Uses Collections.List
+    let other_list = TPList<S32>()      # Uses third_party.List
 }
 ```
 
@@ -389,17 +424,18 @@ routine DivisionByZeroError.crash_message() -> Text {
 
 ## Summary
 
-| Feature           | Syntax                           | Purpose                                   |
-|-------------------|----------------------------------|-------------------------------------------|
-| Basic import      | `import Namespace/Type`          | Import a type                             |
-| Import with alias | `import Namespace/Type as Alias` | Import under different name               |
-| Selective imports | `import Namespace/{A, B, C}`     | Import multiple types                     |
-| Namespace         | `namespace Name`                 | Declare file's namespace                  |
-| Qualified name    | `Namespace.routine()`            | Define/call namespaced routine            |
-| Prelude attribute | `@prelude`                       | Make item available without qualification |
-| Type alias        | `define A as B`                  | Create type alias                         |
-| Public export     | `public`                         | Make item accessible to importers         |
-| Private           | `private`                        | Restrict to current file                  |
+| Feature           | Syntax                          | Purpose                                   |
+|-------------------|---------------------------------|-------------------------------------------|
+| Import namespace  | `import Namespace`              | Import entire namespace                   |
+| Import type       | `import Namespace.Type`         | Import a specific type                    |
+| Selective imports | `import Namespace.[A, B, C]`    | Import multiple types                     |
+| Import with alias | `import Namespace.Type as Alias`| Import under different name               |
+| Namespace         | `namespace Name`                | Declare file's namespace                  |
+| Qualified name    | `Namespace.routine()`           | Define/call namespaced routine            |
+| Prelude attribute | `@prelude`                      | Make item available without qualification |
+| Type alias        | `define A as B`                 | Create type alias                         |
+| Public export     | `public`                        | Make item accessible to importers         |
+| Private           | `private`                       | Restrict to current file                  |
 
 ## See Also
 
