@@ -401,23 +401,23 @@ Suflae handles the memory management boundary automatically.
 stdlib/
 ├── core/                        # Always-loaded (namespace: core)
 │   ├── numeric/
-│   │   ├── Integer.rf          (namespace core)
-│   │   ├── Decimal.rf          (namespace core)
-│   │   └── Fraction.rf         (namespace core)
+│   │   ├── Integer.rf          (namespace Core)
+│   │   ├── Decimal.rf          (namespace Core)
+│   │   └── Fraction.rf         (namespace Core)
 │   ├── text/
-│   │   └── Text.rf             (namespace core)
+│   │   └── Text.rf             (namespace Core)
 │   ├── console/
-│   │   └── Console.rf          (namespace core)
+│   │   └── Console.rf          (namespace Core)
 │   ├── collections/
-│   │   ├── List.rf             (namespace core)
-│   │   ├── Dict.rf             (namespace core)
-│   │   └── Set.rf              (namespace core)
+│   │   ├── List.rf             (namespace Core)
+│   │   ├── Dict.rf             (namespace Core)
+│   │   └── Set.rf              (namespace Core)
 │   ├── errors/
-│   │   ├── Maybe.rf            (namespace core)
-│   │   ├── Result.rf           (namespace core)
-│   │   ├── Lookup.rf           (namespace core)
-│   │   ├── Crashable.rf        (namespace core)
-│   │   └── Error.rf            (namespace core)
+│   │   ├── Maybe.rf            (namespace Core)
+│   │   ├── Result.rf           (namespace Core)
+│   │   ├── Lookup.rf           (namespace Core)
+│   │   ├── Crashable.rf        (namespace Core)
+│   │   └── Error.rf            (namespace Core)
 │   └── ... (other core types)
 └── ... (non-core modules)
 ```
