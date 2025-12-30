@@ -534,6 +534,7 @@ Variants? Just for unpacking on the spot.
 
 ## See Also
 
+- [RazorForge Mutants](RazorForge-Mutants.md) - Untagged unions for FFI and low-level memory
 - [RazorForge Choices](RazorForge-Choices.md) - Simple enumerations without data (can be stored, passed, copied)
 - [RazorForge Records](RazorForge-Records.md) - Value types for persistent data
 - [RazorForge Entities](RazorForge-Entities.md) - Reference types for persistent state

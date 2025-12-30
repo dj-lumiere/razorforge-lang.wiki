@@ -79,6 +79,7 @@
 - [Residents](RazorForge-Residents)
 - [Choices](RazorForge-Choices)
 - [Variants](RazorForge-Variants)
+- [Mutants](RazorForge-Mutants)
 - [Generics](RazorForge-Generics)
 - [Routines](RazorForge-Routines)
 - [Protocols](RazorForge-Protocols)
