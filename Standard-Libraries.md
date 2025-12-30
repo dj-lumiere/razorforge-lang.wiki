@@ -117,7 +117,7 @@ Features planned after the initial release:
 - **`std/os`**: Platform-specific API access
     - `os/windows`, `os/linux`, `os/macos`
 - **`std/realitybender`**: Ultimate "danger zone" tools (separate from a standard library)
-    - `realitybender/objecthacker`, `realitybender/metamorph`, `realitybender/mutant`
+    - `realitybender/objecthacker`, `realitybender/metamorph`
 
 ---
 
@@ -964,12 +964,12 @@ imported("C") routine add(a: CInt, b: CInt) -> CInt {
 
 **Availability:** RazorForge only (danger! blocks)
 
-See [Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender) for full documentation:
+See [Reality Bender](RazorForge-Reality-Bender.md) for full documentation:
 
 - `realitybender/objecthacker` - Break encapsulation
-- `realitybender/mutant` - Untagged unions
-- `realitybender/chimera` - Tagged unions
 - `realitybender/metamorph` - Runtime code execution
+
+**Note:** `mutant` is now a standalone keyword (like `variant`), not part of RealityBender. See [Mutants](RazorForge-Mutants.md).
 
 ### simd
 

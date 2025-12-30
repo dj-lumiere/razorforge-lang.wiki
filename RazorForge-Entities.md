@@ -271,7 +271,7 @@ routine Product.__eq__(you: Product) -> Bool {
 # Override copy!() for custom copy logic
 entity Connection {
     var socket: SocketHandle
-    var buffer: List<U8>
+    var buffer: List<Byte>
 }
 
 routine Connection.copy!() -> Connection {

@@ -193,7 +193,7 @@ resident FixedDict<K, V, N>
 requires K follows Hashable
 requires N is UAddr {
     private count: UAddr
-    # N slots of (K, V, U8, UAddr) stored inline
+    # N slots of (K, V), UAddr stored inline
 }
 
 # Usage examples
@@ -232,7 +232,7 @@ resident FixedBuffer<T, N>
 requires N is UAddr {
     # N slots allocated at compile time
 }
-let buf = FixedBuffer<U8, 1024>()
+let buf = FixedBuffer<Byte, 1024>()
 
 # Boolean const generic (compile-time flag)
 record OptionalValidation<T, Validate>

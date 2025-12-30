@@ -189,7 +189,7 @@ field (including private fields):
 
 ```razorforge
 record Letter {
-    private value: U8
+    private value: U32
 }
 
 # Constructor form works with private fields

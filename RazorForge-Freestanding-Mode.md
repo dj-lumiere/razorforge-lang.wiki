@@ -365,13 +365,13 @@ routine initialize() {
 }
 
 @[dynamic_allocator]
-routine my_allocator(size: UAddr, align: UAddr) -> cptr<U8> {
+routine my_allocator(size: UAddr, align: UAddr) -> Snatched<Byte> {
     if next_free + size > dynamic_end {
         return C_NULL_PTR  # Out of memory
     }
     let current_addr = next_free
     next_free += size
-    return cptr<U8>(current_addr)
+    return Snatched<Byte>(current_addr)
 }
 ```
 

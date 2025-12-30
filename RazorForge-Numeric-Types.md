@@ -134,7 +134,7 @@ let rem = a % b  # 2 (Euclidean remainder, always non-negative)
 ### Type Declarations
 
 ```razorforge
-let Byte: U8 = 255
+let small: U8 = 255
 let counter: S32 = -1000
 let big: S128 = 170141183460469231731687303715884105727
 

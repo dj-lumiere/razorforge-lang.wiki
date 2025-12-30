@@ -8,15 +8,16 @@ Mastering these types is the key to writing sharp, performant, and safe system-l
 
 ---
 
-## The Five Data Types of RazorForge
+## The Six Data Types of RazorForge
 
-| Keyword        | The "Why" (Intent)    | Semantics                           | Size    | Memory Space            |
-|:---------------|:----------------------|:------------------------------------|:--------|:------------------------|
-| **`record`**   | Temporary **Values**  | Value (Copy)                        | Fixed   | Mostly **`temporary`**  |
-| **`resident`** | Permanent **Objects** | Reference (Share)                   | Fixed   | Mostly **`persistent`** |
-| **`entity`**   | Dynamic **Objects**   | Reference (Share)                   | Dynamic | **`dynamic`**           |
-| **`choice`**   | A set of **States**   | Enumeration                         | Fixed   | Mostly **`temporary`**  |
-| **`variant`**  | A set of **Forms**    | Tagged Union, Local-only random box | Fixed   | Mostly **`temporary`**  |
+| Keyword        | The "Why" (Intent)      | Semantics                           | Size    | Memory Space            |
+|:---------------|:------------------------|:------------------------------------|:--------|:------------------------|
+| **`record`**   | Temporary **Values**    | Value (Copy)                        | Fixed   | Mostly **`temporary`**  |
+| **`resident`** | Permanent **Objects**   | Reference (Share)                   | Fixed   | Mostly **`persistent`** |
+| **`entity`**   | Dynamic **Objects**     | Reference (Share)                   | Dynamic | **`dynamic`**           |
+| **`choice`**   | A set of **States**     | Enumeration                         | Fixed   | Mostly **`temporary`**  |
+| **`variant`**  | A set of **Forms**      | Tagged Union, Local-only random box | Fixed   | Mostly **`temporary`**  |
+| **`mutant`**   | **Raw Memory** overlay  | Untagged Union, danger zone only    | Fixed   | Mostly **`temporary`**  |
 
 ---
 
@@ -145,7 +146,39 @@ routine handle_network() {
 }
 ```
 
-**[Read full documentation →](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Variants)**
+**[Read full documentation →](RazorForge-Variants.md)**
+
+---
+
+### `mutant`: The Danger Zone (For Raw Memory)
+
+**Use when:** You need C-style untagged unions for FFI or performance-critical memory reinterpretation.
+
+**Key behavior:** Untagged union—all cases share the same memory with no runtime tag. Requires `danger!` blocks.
+
+```razorforge
+mutant FloatBits {
+    AS_FLOAT: F32
+    AS_INT: S32
+    AS_BYTES: ValueBytes<4>
+}
+
+routine inspect_float(f: F32) {
+    danger! {
+        var bits = FloatBits.AS_FLOAT(f)
+
+        # Reinterpret same memory as integer
+        let int_view = bits.AS_INT
+        show(f"Float {f} has bit pattern: {int_view}")
+    }
+}
+```
+
+**Rules:**
+- All cases must have a type (no empty cases)
+- All types must be unique (type is the discriminator)
+
+**[Read full documentation →](RazorForge-Mutants.md)**
 
 ---
 
@@ -225,6 +258,7 @@ when opt {
 | Dynamic collections or complex state | `entity`      | Heap-allocated, dynamic size              |
 | Simple enumeration without data      | `choice`      | Type-safe states                          |
 | Multiple forms with different data   | `variant`     | Random box, immediate dismantling         |
+| C FFI unions / memory reinterpret    | `mutant`      | Untagged union, requires `danger!`        |
 | Hardware buffers or FFI              | `resident`    | Stable address, fixed size                |
 | Math operations on small data        | `record`      | Fast, predictable memory layout           |
 | Raw pointers / unsafe memory access  | `Snatched<T>` | Record type, operations require `danger!` |
@@ -235,11 +269,11 @@ when opt {
 
 RazorForge has three distinct memory spaces:
 
-| Space        | Used By               | Lifetime           | Characteristics                    |
-|--------------|-----------------------|--------------------|------------------------------------|
-| `temporary`  | `record`, `choice`    | Function scope     | Stack, fast, automatic cleanup     |
-| `persistent` | Global `resident`     | Application        | Fixed address, never moves         |
-| `dynamic`    | `entity`, local types | Managed by runtime | Heap, flexible, explicitly managed |
+| Space        | Used By                                  | Lifetime           | Characteristics                    |
+|--------------|------------------------------------------|--------------------|------------------------------------|
+| `temporary`  | `record`, `choice`, `variant`, `mutant`  | Function scope     | Stack, fast, automatic cleanup     |
+| `persistent` | Global `resident`                        | Application        | Fixed address, never moves         |
+| `dynamic`    | `entity`, local types                    | Managed by runtime | Heap, flexible, explicitly managed |
 
 ---
 
@@ -278,12 +312,12 @@ routine List<T>.second!() -> T {
 
 ### Core Types
 
-- **[Records](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Records)**—Value types with fixed size
-- **[Residents](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Residents)**—Fixed-size reference types
-  for permanent objects
-- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Entities)**—Dynamic reference types
-- **[Choices](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Choices)**—Enumeration types
-- **[Variants](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Variants)**—Tagged unions with data
+- **[Records](RazorForge-Records.md)**—Value types with fixed size
+- **[Residents](RazorForge-Residents.md)**—Fixed-size reference types for permanent objects
+- **[Entities](RazorForge-Entities.md)**—Dynamic reference types
+- **[Choices](RazorForge-Choices.md)**—Enumeration types
+- **[Variants](RazorForge-Variants.md)**—Tagged unions with data
+- **[Mutants](RazorForge-Mutants.md)**—Untagged unions (danger zone)
 
 ### Related Topics
 
@@ -292,5 +326,5 @@ routine List<T>.second!() -> T {
 
 ---
 
-This five-part type system provides all the precision tools you need to build performant, safe systems-level code with
+This six-part type system provides all the precision tools you need to build performant, safe systems-level code with
 explicit control over memory, performance, and behavior.
