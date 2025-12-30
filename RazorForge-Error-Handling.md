@@ -549,8 +549,8 @@ routine get_user!(id: U64) -> User {
 }
 
 # Compiler automatically generates:
-# - find_get_user(id) -> Lookup<User>  (three-way: error/absent/value)
-# - try_get_user(id) -> User?          (both errors and absent become None)
+# - lookup_get_user(id) -> Lookup<User>  (three-way: error/absent/value)
+# - try_get_user(id) -> User?            (both errors and absent become None)
 
 # User wrote:
 # - get_user!(id) -> User              (crashes on error or absent)
@@ -564,7 +564,7 @@ see [Error Handling Code Generation](RazorForge-Compiler-Analysis#error-handling
 Three-way pattern matching distinguishes errors, absence, and values using `is None` for the absent case:
 
 ```razorforge
-let result = find_get_user(42)
+let result = lookup_get_user(42)
 
 # Three-way pattern match
 when result {
@@ -585,7 +585,7 @@ when result {
 
 ### Function Naming Convention
 
-**Compiler generates `find_` variants** when your `!` function has both `throw` and `absent`:
+**Compiler generates `lookup_` variants** when your `!` function has both `throw` and `absent`:
 
 ```razorforge
 # ✅ User writes ! function with both throw and absent
@@ -600,11 +600,11 @@ routine get_user!(id: U64) -> User {
 }
 
 # Compiler automatically generates:
-# - find_get_user(id: U64) -> Lookup<User>  (returns error, None, or value)
-# - try_get_user(id: U64) -> User?          (returns None on error/absent)
+# - lookup_get_user(id: U64) -> Lookup<User>  (returns error, None, or value)
+# - try_get_user(id: U64) -> User?            (returns None on error/absent)
 
-# ❌ NEVER manually write find_ functions
-# routine find_user(...) -> Lookup<User> { ... }  # COMPILE ERROR
+# ❌ NEVER manually write lookup_ functions
+# routine lookup_user(...) -> Lookup<User> { ... }  # COMPILE ERROR
 ```
 
 ### None Coalescing Operator (??)
@@ -612,16 +612,16 @@ routine get_user!(id: U64) -> User {
 The `??` operator works with Lookup to provide a default when there's an error OR absence:
 
 ```razorforge
-let result: Lookup<User> = find_user(42)
+let result: Lookup<User> = lookup_user(42)
 
 # Using ?? for default value on error OR None
 let user: User = result ?? User.guest()    # Returns value or guest if Error/None
 
 # Chainable with multiple lookups
-let config: Config = find_config("prod") ?? find_config("default") ?? Config.empty()
+let config: Config = lookup_config("prod") ?? lookup_config("default") ?? Config.empty()
 
 # Crash with message if not found
-let user: User = find_user(id) ?? stop!(f"User {id} must exist!")
+let user: User = lookup_user(id) ?? stop!(f"User {id} must exist!")
 ```
 
 ### Working with Lookup
@@ -643,17 +643,17 @@ let user: User = find_user(id) ?? stop!(f"User {id} must exist!")
 **Examples**:
 
 ```razorforge
-let result: Lookup<User> = find_user(42)
+let result: Lookup<User> = lookup_user(42)
 
 # ✅ Pattern 1: ?? operator for simple default (ignores both error and absent)
 let user: User = result ?? User.guest()  # Returns guest if error OR not found
 
 # ✅ Chainable with multiple lookups
-let config: Config = find_config("prod") ?? find_config("default") ?? Config.empty()
+let config: Config = lookup_config("prod") ?? lookup_config("default") ?? Config.empty()
 
 # ✅ Pattern 2: if is - early return pattern (cleanest for control flow)
 routine process_user(id: U64) {
-    let result = find_user(id)
+    let result = lookup_user(id)
 
     if result is Crashable e {
         show(f"Database error: {e.crash_message()}")
@@ -711,7 +711,7 @@ routine get_point!(id: U64) -> Point {
     return database.get_point(id)
 }
 # Compiler generates: try_get_point() -> Point?
-#                     find_get_point() -> Lookup<Point>
+#                     lookup_get_point() -> Lookup<Point>
 
 # Lookup with entities - User writes ! function
 routine get_session!(token: Text) -> Session {
@@ -724,7 +724,7 @@ routine get_session!(token: Text) -> Session {
     return fetch_session(token)
 }
 # Compiler generates: try_get_session() -> Session?
-#                     find_get_session() -> Lookup<Session>
+#                     lookup_get_session() -> Lookup<Session>
 
 # Lookup with residents - User writes ! function
 routine get_logger!(name: Text) -> SystemLogger {
@@ -737,7 +737,7 @@ routine get_logger!(name: Text) -> SystemLogger {
     return fetch_logger(name)
 }
 # Compiler generates: try_get_logger() -> SystemLogger?
-#                     find_get_logger() -> Lookup<SystemLogger>
+#                     lookup_get_logger() -> Lookup<SystemLogger>
 ```
 
 ### Complete Example: Cache with Lookup
@@ -772,13 +772,13 @@ record Cache {
 
 # Compiler automatically generates:
 # - try_get(key) -> Value?
-# - find_get(key) -> Lookup<Value>
+# - lookup_get(key) -> Lookup<Value>
 
 # Usage
 let cache = Cache(items: Dict<ValueText<256>, Value>(), connected: true)
 
-# Use find_ for three-way handling (compiler-generated)
-let result = cache.find_get("user_42")
+# Use lookup_ for three-way handling (compiler-generated)
+let result = cache.lookup_get("user_42")
 when result {
     is CacheError e => {
         show("Cache error, try database")
@@ -814,9 +814,9 @@ show(f"Value: {value}")
 |------------------------|--------------------------------------------------------------|-----------------------------------------|--------------------------------------------|---------------------------------|
 | **Purpose**            | Represent absence of value                                   | Represent success or error              | Represent error, absence, or value         | Crash program immediately       |
 | **Return values**      | Value or `None`                                              | Value or error type                     | Value, error type, or `None`               | Never returns (crashes)         |
-| **Naming**             | `try_` prefix                                                | `check_` prefix                         | `find_` prefix                             | `!` suffix                      |
+| **Naming**             | `try_` prefix                                                | `check_` prefix                         | `lookup_` prefix                           | `!` suffix                      |
 | **User writes**        | `T?` in fields/variables/`routine foo!()` with `absent` only | `routine foo!()` with <br/>`throw` only | `routine foo!()` with `throw` AND `absent` | `routine foo!()` (crashable)    |
-| **Compiler generates** | `try_` only (if only `absent`)                               | `try_foo()`, `check_foo()`              | `try_foo()`, `find_foo()`                  | Nothing (user provides `!`)     |
+| **Compiler generates** | `try_` only (if only `absent`)                               | `try_foo()`, `check_foo()`              | `try_foo()`, `lookup_foo()`                | Nothing (user provides `!`)     |
 | **Trigger**            | `absent` only in `!` function                                | `throw` only in `!` function            | `throw` AND `absent` in `!` function       | `throw` or `absent` in function |
 | **Error info**         | No error information                                         | Rich error via `Crashable` protocol     | Rich error via `Crashable` protocol        | Crash with error info           |
 | **Pattern match**      | `None` or value                                              | `is Crashable e` or `else value`        | `is Crashable e` / `is None` / `else v`    | N/A (program crashes)           |
