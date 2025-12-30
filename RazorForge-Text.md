@@ -177,15 +177,15 @@ let ch: Letter = 'A'       # 32-bit Unicode codepoint
 
 ### Common Escapes
 
-| Escape | Meaning          |
-|--------|------------------|
-| `\\`   | Backslash        |
-| `\'`   | Single quote     |
-| `\"`   | Double quote     |
-| `\n`   | Newline          |
-| `\r`   | Carriage return  |
-| `\t`   | Tab              |
-| `\0`   | Null             |
+| Escape | Meaning         |
+|--------|-----------------|
+| `\\`   | Backslash       |
+| `\'`   | Single quote    |
+| `\"`   | Double quote    |
+| `\n`   | Newline         |
+| `\r`   | Carriage return |
+| `\t`   | Tab             |
+| `\0`   | Null            |
 
 ### Unicode Escape
 
@@ -352,9 +352,9 @@ let width = display.width(text)  # Handles wide chars
 ## Performance Considerations
 
 | Type         | Memory per element | Indexing |
-|--------------|-------------------|----------|
-| `Text`       | 4 bytes (Letter)  | O(1)     |
-| `TextBuffer` | 4 bytes (Letter)  | O(1)     |
+|--------------|--------------------|----------|
+| `Text`       | 4 bytes (Letter)   | O(1)     |
+| `TextBuffer` | 4 bytes (Letter)   | O(1)     |
 
 **Recommendation:**
 
@@ -365,11 +365,11 @@ let width = display.width(text)  # Handles wide chars
 
 ## Type Summary
 
-| Category     | Immutable      | Mutable             |
-|--------------|----------------|---------------------|
-| **Entity**   | `Text`         | `TextBuffer`        |
-| **Resident** | `FixedText<N>` | `FixedTextBuffer<N>`|
-| **Record**   | `ValueText<N>` | —                   |
+| Category     | Immutable      | Mutable              |
+|--------------|----------------|----------------------|
+| **Entity**   | `Text`         | `TextBuffer`         |
+| **Resident** | `FixedText<N>` | `FixedTextBuffer<N>` |
+| **Record**   | `ValueText<N>` | —                    |
 
 **Character Type:**
 

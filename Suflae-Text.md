@@ -2,11 +2,11 @@
 
 ## Core Types
 
-| Type         | Description                   |
-|:-------------|:------------------------------|
-| `Letter`     | 32-bit Unicode codepoint      |
-| `Text`       | Immutable Unicode text        |
-| `TextBuffer` | Mutable Unicode text buffer   |
+| Type         | Description                 |
+|:-------------|:----------------------------|
+| `Letter`     | 32-bit Unicode codepoint    |
+| `Text`       | Immutable Unicode text      |
+| `TextBuffer` | Mutable Unicode text buffer |
 
 **For raw binary data**, see [Suflae-Bytes](Suflae-Bytes.md).
 
@@ -112,15 +112,15 @@ let ch: Letter = 'A'       # 32-bit Unicode codepoint
 
 ### Common Escapes
 
-| Escape | Meaning          |
-|--------|------------------|
-| `\\`   | Backslash        |
-| `\'`   | Single quote     |
-| `\"`   | Double quote     |
-| `\n`   | Newline          |
-| `\r`   | Carriage return  |
-| `\t`   | Tab              |
-| `\0`   | Null             |
+| Escape | Meaning         |
+|--------|-----------------|
+| `\\`   | Backslash       |
+| `\'`   | Single quote    |
+| `\"`   | Double quote    |
+| `\n`   | Newline         |
+| `\r`   | Carriage return |
+| `\t`   | Tab             |
+| `\0`   | Null            |
 
 ### Unicode Escape
 
@@ -267,9 +267,9 @@ let width = display.width(text)
 ## Performance Considerations
 
 | Type         | Memory per element | Indexing |
-|--------------|-------------------|----------|
-| `Text`       | 4 bytes (Letter)  | O(1)     |
-| `TextBuffer` | 4 bytes (Letter)  | O(1)     |
+|--------------|--------------------|----------|
+| `Text`       | 4 bytes (Letter)   | O(1)     |
+| `TextBuffer` | 4 bytes (Letter)   | O(1)     |
 
 **Recommendation:**
 
@@ -281,9 +281,9 @@ let width = display.width(text)
 ## Type Summary
 
 | Type         | Mutable | Use Case                    |
-|--------------|---------|------------------------------|
-| `Text`       | No      | Default text, O(1) indexing  |
-| `TextBuffer` | Yes     | Building/modifying text      |
+|--------------|---------|-----------------------------|
+| `Text`       | No      | Default text, O(1) indexing |
+| `TextBuffer` | Yes     | Building/modifying text     |
 
 **Character Type:**
 

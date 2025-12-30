@@ -65,11 +65,11 @@ routine calculate_total(items: List<Item>) -> Integer:
 
 These rules are **enforced by the compiler** and will result in compile errors if violated.
 
-| Rule                          | Description                                     | Error |
-|-------------------------------|-------------------------------------------------|-------|
-| Crashing routines require `!` | Routines with `throw` must have `!` suffix      | CE    |
+| Rule                          | Description                                       | Error |
+|-------------------------------|---------------------------------------------------|-------|
+| Crashing routines require `!` | Routines with `throw` must have `!` suffix        | CE    |
 | Reserved prefixes             | `try_`, `check_`, `lookup_` prefixes are reserved | CE    |
-| Reserved dunder               | `__xxx__` names are reserved                    | CE    |
+| Reserved dunder               | `__xxx__` names are reserved                      | CE    |
 
 ```suflae
 # ✅ Valid
@@ -479,6 +479,7 @@ let num = text.Integer!()       # Parse to Integer (can crash)
 ```
 
 **Exceptions (NOT chainable):**
+
 - Multi-argument constructors - use traditional call syntax
 - `common` routines - no receiver (`me`), must use `Type.method()` syntax
 

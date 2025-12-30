@@ -2,11 +2,11 @@
 
 ## Core Types
 
-| Type          | Description                |
-|:--------------|:---------------------------|
-| `Byte`        | 8-bit raw byte (no text)   |
-| `Bytes`       | Immutable raw binary data  |
-| `BytesBuffer` | Mutable raw binary buffer  |
+| Type          | Description               |
+|:--------------|:--------------------------|
+| `Byte`        | 8-bit raw byte (no text)  |
+| `Bytes`       | Immutable raw binary data |
+| `BytesBuffer` | Mutable raw binary buffer |
 
 **Important**: These types hold **raw binary data**, not text. There is no encoding assumption.
 
@@ -18,7 +18,8 @@
 
 `Byte` is an 8-bit raw value, the fundamental unit of binary data.
 
-**Important**: A `Byte` is a raw 8-bit value with **no encoding assumption**. It is not a UTF-8 code unit or a character.
+**Important**: A `Byte` is a raw 8-bit value with **no encoding assumption**. It is not a UTF-8 code unit or a
+character.
 
 ```suflae
 let zero: Byte = b'\x00'     # Null byte
@@ -155,15 +156,15 @@ let null: Byte = b'\x00'
 
 ### Common Escapes
 
-| Escape | Meaning          |
-|--------|------------------|
-| `\\`   | Backslash        |
-| `\'`   | Single quote     |
-| `\"`   | Double quote     |
-| `\n`   | Newline (0x0A)   |
+| Escape | Meaning                |
+|--------|------------------------|
+| `\\`   | Backslash              |
+| `\'`   | Single quote           |
+| `\"`   | Double quote           |
+| `\n`   | Newline (0x0A)         |
 | `\r`   | Carriage return (0x0D) |
-| `\t`   | Tab (0x09)       |
-| `\0`   | Null (0x00)      |
+| `\t`   | Tab (0x09)             |
+| `\0`   | Null (0x00)            |
 
 ### Hex Escape
 
@@ -326,9 +327,9 @@ let hex = bytes_to_hex(data)  # "89504E47"
 ## Performance Considerations
 
 | Type          | Memory per element | Indexing |
-|---------------|-------------------|----------|
-| `Bytes`       | 1 byte            | O(1)     |
-| `BytesBuffer` | 1 byte            | O(1)     |
+|---------------|--------------------|----------|
+| `Bytes`       | 1 byte             | O(1)     |
+| `BytesBuffer` | 1 byte             | O(1)     |
 
 **Recommendation:**
 
@@ -340,10 +341,10 @@ let hex = bytes_to_hex(data)  # "89504E47"
 
 ## Type Summary
 
-| Type          | Mutable | Use Case                   |
-|---------------|---------|----------------------------|
-| `Bytes`       | No      | Immutable binary data      |
-| `BytesBuffer` | Yes     | Building/modifying binary  |
+| Type          | Mutable | Use Case                  |
+|---------------|---------|---------------------------|
+| `Bytes`       | No      | Immutable binary data     |
+| `BytesBuffer` | Yes     | Building/modifying binary |
 
 **Element Type:**
 
@@ -355,4 +356,5 @@ let hex = bytes_to_hex(data)  # "89504E47"
 
 **For Unicode text**, see [Suflae-Text](Suflae-Text.md).
 
-**Note**: Suflae does not have fixed-size bytes types (`FixedBytes<N>`, `ValueBytes<N>`, etc.). For those, use RazorForge.
+**Note**: Suflae does not have fixed-size bytes types (`FixedBytes<N>`, `ValueBytes<N>`, etc.). For those, use
+RazorForge.

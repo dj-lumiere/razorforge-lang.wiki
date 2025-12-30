@@ -30,12 +30,12 @@ routine debug_only() { }
 
 Attribute arguments must be **compile-time constants**:
 
-| Value Type | Example | Description |
-|------------|---------|-------------|
-| String literal | `"windows"` | Text or bytes literal |
-| Number literal | `42`, `3.14` | Any numeric literal |
-| Boolean literal | `true`, `false` | Boolean constants |
-| Identifier | `SomeEnum.Value` | Preset or choice member |
+| Value Type      | Example          | Description             |
+|-----------------|------------------|-------------------------|
+| String literal  | `"windows"`      | Text or bytes literal   |
+| Number literal  | `42`, `3.14`     | Any numeric literal     |
+| Boolean literal | `true`, `false`  | Boolean constants       |
+| Identifier      | `SomeEnum.Value` | Preset or choice member |
 
 ```razorforge
 # Valid attribute values

@@ -125,15 +125,15 @@ routine is_sorted_segment(arr: List<Integer>, i: Integer) -> Bool:
 
 Only `__eq__` and `__cmp__` need manual implementation. The compiler auto-generates the rest:
 
-| Operator | Method | Generated From |
-|----------|--------|----------------|
-| `==` | `__eq__` | User-defined |
-| `<=>` | `__cmp__` | User-defined (returns `ComparisonSign`) |
-| `!=` | `__ne__` | `not __eq__(you)` |
-| `<` | `__lt__` | `__cmp__(you) is ME_SMALL` |
-| `<=` | `__le__` | `__cmp__(you) is not ME_LARGE` |
-| `>` | `__gt__` | `__cmp__(you) is ME_LARGE` |
-| `>=` | `__ge__` | `__cmp__(you) is not ME_SMALL` |
+| Operator | Method    | Generated From                          |
+|----------|-----------|-----------------------------------------|
+| `==`     | `__eq__`  | User-defined                            |
+| `<=>`    | `__cmp__` | User-defined (returns `ComparisonSign`) |
+| `!=`     | `__ne__`  | `not __eq__(you)`                       |
+| `<`      | `__lt__`  | `__cmp__(you) is ME_SMALL`              |
+| `<=`     | `__le__`  | `__cmp__(you) is not ME_LARGE`          |
+| `>`      | `__gt__`  | `__cmp__(you) is ME_LARGE`              |
+| `>=`     | `__ge__`  | `__cmp__(you) is not ME_SMALL`          |
 
 ### ComparisonSign Choice
 

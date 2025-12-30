@@ -29,11 +29,11 @@ when value {
 
 The following prefixes are **compiler-reserved**:
 
-| Prefix   | Returns     | Description                           |
-|----------|-------------|---------------------------------------|
-| `try_`   | `Maybe<T>`  | Operation that might not find value   |
-| `check_` | `Result<T>` | Operation that might fail with error  |
-| `lookup_`| `Lookup<T>` | Operation that might fail OR not find |
+| Prefix    | Returns     | Description                           |
+|-----------|-------------|---------------------------------------|
+| `try_`    | `Maybe<T>`  | Operation that might not find value   |
+| `check_`  | `Result<T>` | Operation that might fail with error  |
+| `lookup_` | `Lookup<T>` | Operation that might fail OR not find |
 
 ## The `!` Suffix for Crashable Routines
 

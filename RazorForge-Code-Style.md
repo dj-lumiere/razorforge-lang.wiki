@@ -383,6 +383,7 @@ let num2 = S32!("42")         # Traditional style (equivalent)
 ```
 
 **Exceptions (NOT chainable):**
+
 - Multi-argument constructors - use traditional call syntax
 - `common` routines - no receiver (`me`), must use `Type.method()` syntax
 

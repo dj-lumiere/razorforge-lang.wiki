@@ -56,12 +56,12 @@ let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 
 Suflae uses **green threads** (also called fibers or coroutines) managed by the runtime, not operating system threads:
 
-| Aspect | OS Thread | Green Thread |
-|--------|-----------|--------------|
-| Memory overhead | ~1MB stack | ~2-4KB |
-| Creation cost | Expensive (syscall) | Cheap (runtime) |
-| Context switch | Kernel-managed | User-space |
-| Practical limit | Hundreds | Millions |
+| Aspect          | OS Thread           | Green Thread    |
+|-----------------|---------------------|-----------------|
+| Memory overhead | ~1MB stack          | ~2-4KB          |
+| Creation cost   | Expensive (syscall) | Cheap (runtime) |
+| Context switch  | Kernel-managed      | User-space      |
+| Practical limit | Hundreds            | Millions        |
 
 This means you can create thousands of actors without worry:
 
@@ -306,14 +306,14 @@ handler.handle(Message("Hello"))
 
 ## Performance Characteristics
 
-| Operation            | Regular Entity | Shared Actor         |
-|----------------------|----------------|----------------------|
-| Method call          | Direct (fast)  | Message passing      |
-| Field access         | O(1)           | Not allowed          |
+| Operation            | Regular Entity | Shared Actor           |
+|----------------------|----------------|------------------------|
+| Method call          | Direct (fast)  | Message passing        |
+| Field access         | O(1)           | Not allowed            |
 | Memory overhead      | RC only        | Green thread + Channel |
-| Concurrency overhead | None           | Lightweight (~2-4KB) |
-| Creation cost        | Allocation     | Cheap (green thread) |
-| Scalability          | Single-task    | Thousands of actors  |
+| Concurrency overhead | None           | Lightweight (~2-4KB)   |
+| Creation cost        | Allocation     | Cheap (green thread)   |
+| Scalability          | Single-task    | Thousands of actors    |
 
 **Rule of thumb**: Use regular entities for single-task code. Use `shared` only when you need to access data from
 multiple tasks.
@@ -578,12 +578,12 @@ The actor model requires runtime support from the standard library:
 
 ### stdlib/Runtime/GreenThread
 
-| Component | Description |
-|-----------|-------------|
-| `GreenThread` | Lightweight coroutine/fiber implementation |
-| `Scheduler` | Work-stealing scheduler across CPU cores |
-| `Channel<T>` | Bounded MPSC channel for actor mailboxes |
-| `ActorRuntime` | Actor lifecycle management |
+| Component      | Description                                |
+|----------------|--------------------------------------------|
+| `GreenThread`  | Lightweight coroutine/fiber implementation |
+| `Scheduler`    | Work-stealing scheduler across CPU cores   |
+| `Channel<T>`   | Bounded MPSC channel for actor mailboxes   |
+| `ActorRuntime` | Actor lifecycle management                 |
 
 ### Implementation Notes
 

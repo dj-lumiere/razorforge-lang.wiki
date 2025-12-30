@@ -969,8 +969,6 @@ See [Reality Bender](RazorForge-Reality-Bender.md) for full documentation:
 - `realitybender/objecthacker` - Break encapsulation
 - `realitybender/metamorph` - Runtime code execution
 
-**Note:** `mutant` is now a standalone keyword (like `variant`), not part of RealityBender. See [Mutants](RazorForge-Mutants.md).
-
 ### simd
 
 **Availability:** RazorForge primarily  

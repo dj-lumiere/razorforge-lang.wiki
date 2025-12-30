@@ -294,7 +294,8 @@ New to our languages? Start here:
 
 - **Language Design Questions**: See [Philosophy](Philosophy) and [The Vision](#the-vision-a-smooth-gradient)
 - **Syntax Questions**: Check [Keyword Comparison](Keyword-Comparison)
-- **Memory Management**: Read [RazorForge Memory Model](RazorForge-Memory-Model) or [Suflae Memory Model](Suflae-Memory-Model)
+- **Memory Management**: Read [RazorForge Memory Model](RazorForge-Memory-Model)
+  or [Suflae Memory Model](Suflae-Memory-Model)
 - **Performance**: Explore [RazorForge Collections](RazorForge-Collections) performance characteristics
 - **Embedded Systems**: Start with [RazorForge Freestanding Mode](RazorForge-Freestanding-Mode)
 

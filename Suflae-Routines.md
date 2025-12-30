@@ -199,16 +199,17 @@ routine calculate(a: S32, b: S32) -> S32:
 
 ### Common Routine (Type-level Static)
 
-`common routine` defines a routine at the type level (like static methods). These have no `me` receiver and are called on the type itself.
+`common routine` defines a routine at the type level (like static methods). These have no `me` receiver and are called
+on the type itself.
 
 **Types that support `common` routines:**
 
 | Type      | Supports `common`? | Common Use Cases                          |
-|-----------|--------------------|--------------------------------------------|
-| `entity`  | ✅ YES              | Factory methods, singletons                |
-| `record`  | ✅ YES              | Factory methods, parsing, constants        |
-| `choice`  | ✅ YES              | Parsing, utilities                         |
-| `variant` | ❌ NO               | No routines allowed (unpacking tool only)  |
+|-----------|--------------------|-------------------------------------------|
+| `entity`  | ✅ YES              | Factory methods, singletons               |
+| `record`  | ✅ YES              | Factory methods, parsing, constants       |
+| `choice`  | ✅ YES              | Parsing, utilities                        |
+| `variant` | ❌ NO               | No routines allowed (unpacking tool only) |
 
 ```suflae
 entity Counter:
@@ -288,11 +289,11 @@ routine get_user!(id: U64) -> User:
 
 Based on what keywords a `!` routine uses, the compiler generates safe variants:
 
-| Contains             | Generated Variants                |
-|----------------------|-----------------------------------|
-| `absent` only        | `try_` (Maybe)                    |
-| `throw` only         | `try_` (Maybe), `check_` (Result) |
-| `throw` AND `absent` | `try_` (Maybe), `lookup_` (Lookup)|
+| Contains             | Generated Variants                 |
+|----------------------|------------------------------------|
+| `absent` only        | `try_` (Maybe)                     |
+| `throw` only         | `try_` (Maybe), `check_` (Result)  |
+| `throw` AND `absent` | `try_` (Maybe), `lookup_` (Lookup) |
 
 ```suflae
 # User writes:
@@ -645,9 +646,11 @@ routine Point.__neg__() -> Point:
 
 ## Method-Chain Style Constructors
 
-Constructors can be called using method-chain syntax when they have **exactly one argument**. This enables fluent, readable type conversions.
+Constructors can be called using method-chain syntax when they have **exactly one argument**. This enables fluent,
+readable type conversions.
 
 **Exceptions (NOT chainable):**
+
 - Multi-argument constructors - use traditional call syntax
 - `common` routines - no receiver (`me`), must use `Type.method()` syntax
 
@@ -817,7 +820,7 @@ routine process_file(path: Text) -> Text:
 ## See Also
 
 - [RazorForge Routines](RazorForge-Routines.md) - RazorForge syntax comparison
-- [Pattern Matching](Pattern-Matching.md) - `!` routines and error handling patterns
+- [Pattern Matching](Suflae-Pattern-Matching.md) - `!` routines and error handling patterns
 - [Suflae Error Handling](Suflae-Error-Handling.md) - Exception handling
-- [Generics](Generics.md) - Generic programming in depth
+- [Generics](Suflae-Generics.md) - Generic programming in depth
 - [Suflae Control Flow](Suflae-Control-Flow.md) - Control flow statements
