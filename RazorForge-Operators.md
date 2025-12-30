@@ -263,6 +263,85 @@ routine FixedPoint.__add_checked__(you: FixedPoint) -> Maybe<FixedPoint> {
 }
 ```
 
+### Division Details
+
+#### True Division (`/`)
+
+The `/` operator is a **compile error** for native integer types - use `//` instead:
+
+```razorforge
+let x: S32 = 7
+let y: S32 = 3
+
+# ❌ COMPILE ERROR - / not supported for native integers
+# let result = x / y  # ERROR: Use // for integer division
+
+# ✅ CORRECT - Use // for floor division
+let quotient = x // y  # 2
+```
+
+| Type Category                                | `/` Support | Returns           | Notes                  |
+|----------------------------------------------|-------------|-------------------|------------------------|
+| Native integers (`S8`-`S128`, `U8`-`U128`)   | No          | Compile Error     | Must use `//`          |
+| Floating point (`F16`, `F32`, `F64`, `F128`) | Yes         | Same float type   | IEEE 754 division      |
+| Decimal (`D32`, `D64`, `D128`)               | Yes         | Same decimal type | Exact decimal division |
+| System types (`UAddr`, `SAddr`)              | No          | Compile Error     | Must use `//`          |
+
+#### Floor Division (`//`) - Euclidean
+
+Returns the quotient using **Euclidean division** (not truncation like C):
+
+```razorforge
+let quot1 = 7 // 3    # 2
+let quot2 = -7 // 3   # -3 (not -2 like C!)
+let quot3 = 7 // -3   # -2
+let quot4 = -7 // -3  # 2
+```
+
+#### Remainder (`%`) - Always Non-Negative
+
+Returns the **Euclidean remainder** (always non-negative):
+
+```razorforge
+let rem1 = 7 % 3     # 1
+let rem2 = -7 % 3    # 2 (not -1 like C!)
+let rem3 = -8 % 3    # 1 (not -2 like C!)
+
+# Invariant: a == (a // b) * b + (a % b)
+# And: 0 <= (a % b) < |b|
+```
+
+### Type Coercion Rules
+
+#### Exact Type Matching Required
+
+Fixed-width numeric types require exact matching:
+
+```razorforge
+let a: S32 = 100
+let b: S32 = 200
+let result = a + b  # OK: same type
+
+let x: S8 = 100
+let y: S32 = 200
+# let error = x + y  # ❌ Compile error: S8 and S32 incompatible
+let correct = S32(x) + y  # ✅ Explicit conversion
+```
+
+#### System Type Dominance
+
+System types (`UAddr`, `SAddr`) dominate all other numeric types:
+
+```razorforge
+let x: U64 = 1000
+let y: UAddr = 2000
+let addr = x + y  # UAddr (system type dominates)
+
+let a: S32 = 42
+let b: SAddr = -100
+let offset = a + b  # SAddr (system type dominates)
+```
+
 ---
 
 ## Comparison Operators
@@ -842,7 +921,6 @@ routine Complex.__mul__(you: Complex) -> Complex {
 ## See Also
 
 - [RazorForge Numeric Types](RazorForge-Numeric-Types.md) - Numeric type details
-- [RazorForge Numeric Operators](RazorForge-Numeric-Operators.md) - Detailed numeric operations
 - [RazorForge Comparison Operators](RazorForge-Comparison-Operators.md) - Comparison chaining
 - [RazorForge Records](RazorForge-Records.md) - Record type details
 - [RazorForge Entities](RazorForge-Entities.md) - Entity type details

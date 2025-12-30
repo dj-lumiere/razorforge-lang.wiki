@@ -254,6 +254,74 @@ routine FixedPoint.__add_checked__(you: FixedPoint) -> Maybe<FixedPoint>:
         else v => return FixedPoint(value: v)
 ```
 
+### Division Details
+
+#### True Division (`/`)
+
+For `Integer` type, `/` returns `Fraction` (exact rational):
+
+```suflae
+let a: Integer = 5
+let b: Integer = 2
+let result = a / b  # Fraction(5/2) - exact rational result!
+
+let price: Decimal = 19.99
+let count: Decimal = 3.0
+let each = price / count  # Exact decimal result
+```
+
+| Type       | `/` Support | Returns    | Notes                   |
+|------------|-------------|------------|-------------------------|
+| `Integer`  | Yes         | `Fraction` | Exact rational result   |
+| `Decimal`  | Yes         | `Decimal`  | Exact decimal division  |
+| `Fraction` | Yes         | `Fraction` | Exact rational division |
+
+#### Floor Division (`//`) - Euclidean
+
+Returns the quotient using **Euclidean division**:
+
+```suflae
+let quot1 = 7 // 3    # 2
+let quot2 = -7 // 3   # -3 (not -2!)
+let quot3 = 7 // -3   # -2
+let quot4 = -7 // -3  # 2
+```
+
+#### Remainder (`%`) - Always Non-Negative
+
+Returns the **Euclidean remainder** (always non-negative):
+
+```suflae
+let rem1 = 7 % 3     # 1
+let rem2 = -7 % 3    # 2 (not -1!)
+let rem3 = -8 % 3    # 1 (not -2!)
+
+# Invariant: a == (a // b) * b + (a % b)
+# And: 0 <= (a % b) < |b|
+```
+
+### Type Promotions
+
+Suflae's arbitrary precision types support implicit promotions:
+
+```suflae
+# Integer promotes to Fraction
+let i: Integer = 5
+let f: Fraction = 1/3
+let result = i + f  # Fraction (Integer promoted)
+
+# Integer and Fraction promote to Decimal
+let i: Integer = 42
+let d: Decimal = 3.14
+let mixed = i + d  # Decimal (Integer promoted)
+
+let f: Fraction = 1/2
+let d: Decimal = 0.5
+let exact = f + d  # Decimal (Fraction promoted)
+```
+
+**Promotion order:** `Integer` → `Fraction` → `Decimal`
+
 ---
 
 ## Comparison Operators
@@ -772,7 +840,6 @@ routine Complex.__mul__(you: Complex) -> Complex:
 ## See Also
 
 - [Suflae Numeric Types](Suflae-Numeric-Types.md) - Numeric type details
-- [Suflae Numeric Operators](Suflae-Numeric-Operators.md) - Detailed numeric operations
 - [Suflae Comparison Operators](Suflae-Comparison-Operators.md) - Comparison chaining
 - [Suflae Records](Suflae-Records.md) - Record type details
 - [Suflae Entities](Suflae-Entities.md) - Entity type details

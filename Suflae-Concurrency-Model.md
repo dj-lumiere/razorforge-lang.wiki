@@ -13,6 +13,7 @@ the syntax simple.
 - **Serial processing**: Each actor processes one message at a time (no races!)
 - **True parallelism**: Multiple actors run in parallel
 - **Simple syntax**: No explicit locking ceremony
+- **Lightweight**: Green threads, not OS threads (thousands of actors = fine)
 
 ## The Actor Model
 
@@ -45,11 +46,44 @@ let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 
 **What happens under the hood:**
 
-1. A new thread is spawned for the actor
-2. The `Counter` entity runs in this thread
-3. A message channel is created for communication
+1. A lightweight **green thread** is spawned for the actor (not an OS thread)
+2. The `Counter` entity runs in this green thread
+3. A bounded message channel is created for communication
 4. Method calls become messages sent to the actor's mailbox
 5. The type changes from `Counter` to `Shared<Counter>`
+
+### Green Threads vs OS Threads
+
+Suflae uses **green threads** (also called fibers or coroutines) managed by the runtime, not operating system threads:
+
+| Aspect | OS Thread | Green Thread |
+|--------|-----------|--------------|
+| Memory overhead | ~1MB stack | ~2-4KB |
+| Creation cost | Expensive (syscall) | Cheap (runtime) |
+| Context switch | Kernel-managed | User-space |
+| Practical limit | Hundreds | Millions |
+
+This means you can create thousands of actors without worry:
+
+```suflae
+# This is fine - green threads are cheap
+for i in 0 to 10000:
+    let worker = Worker(id: i).share()  # 10,000 actors, no problem
+```
+
+The Suflae runtime includes a **work-stealing scheduler** that multiplexes green threads across available CPU cores.
+
+### Bounded Mailboxes
+
+Each actor has a **bounded mailbox** with backpressure:
+
+```suflae
+# If mailbox is full, sender blocks until space available
+for i in 0 to 1_000_000:
+    slow_actor.process(data[i])  # Automatically throttled
+```
+
+This prevents unbounded memory growth when producers are faster than consumers.
 
 ### Sending Messages (Method Calls)
 
@@ -272,12 +306,14 @@ handler.handle(Message("Hello"))
 
 ## Performance Characteristics
 
-| Operation            | Regular Entity | Shared Actor    |
-|----------------------|----------------|-----------------|
-| Method call          | Direct (fast)  | Message passing |
-| Field access         | O(1)           | Not allowed     |
-| Memory overhead      | RC only        | Arc + Channel   |
-| Concurrency overhead | None           | Thread + Queue  |
+| Operation            | Regular Entity | Shared Actor         |
+|----------------------|----------------|----------------------|
+| Method call          | Direct (fast)  | Message passing      |
+| Field access         | O(1)           | Not allowed          |
+| Memory overhead      | RC only        | Green thread + Channel |
+| Concurrency overhead | None           | Lightweight (~2-4KB) |
+| Creation cost        | Allocation     | Cheap (green thread) |
+| Scalability          | Single-task    | Thousands of actors  |
 
 **Rule of thumb**: Use regular entities for single-task code. Use `shared` only when you need to access data from
 multiple tasks.
@@ -534,5 +570,56 @@ service.do_thing()  # Safe, no locks needed!
 **No channels, no locks, no atomics—just actors.**
 
 For complex concurrency needs, use RazorForge's low-level primitives. For application development, Suflae's actors are
-all
-you need.
+all you need.
+
+## Runtime Requirements
+
+The actor model requires runtime support from the standard library:
+
+### stdlib/Runtime/GreenThread
+
+| Component | Description |
+|-----------|-------------|
+| `GreenThread` | Lightweight coroutine/fiber implementation |
+| `Scheduler` | Work-stealing scheduler across CPU cores |
+| `Channel<T>` | Bounded MPSC channel for actor mailboxes |
+| `ActorRuntime` | Actor lifecycle management |
+
+### Implementation Notes
+
+```
+.share() compiles to:
+1. Allocate bounded Channel<Message>
+2. Spawn GreenThread running actor loop
+3. Return Shared<T> handle with channel reference
+
+Method call compiles to:
+1. Serialize arguments into Message
+2. Send to actor's channel (blocks if full - backpressure)
+3. For void methods: return immediately (fire-and-forget)
+4. For returning methods: wait on reply channel
+
+Actor loop (runs in green thread):
+loop:
+    let msg = channel.receive()  # Blocks until message
+    let result = dispatch(msg)   # Call actual method
+    if msg.has_reply_channel:
+        msg.reply_channel.send(result)
+```
+
+### Future: Supervision Trees
+
+Planned feature for fault tolerance (like Erlang/Elixir):
+
+```suflae
+# Future syntax (not yet implemented)
+let supervisor = Supervisor(
+    strategy: ONE_FOR_ONE,  # Restart only crashed actor
+    children: [
+        worker1.share(),
+        worker2.share()
+    ]
+)
+```
+
+When an actor crashes, the supervisor automatically restarts it.

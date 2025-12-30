@@ -1,8 +1,7 @@
 # RazorForge and Suflae Programming Languages
 
 Welcome to the official wiki for the Suflae and RazorForge ecosystem—a new generation of programming languages designed
-to
-bridge the world of high-productivity applications and high-performance systems.
+to bridge the world of high-productivity applications and high-performance systems.
 
 ## The Vision: A Smooth Gradient
 
@@ -55,163 +54,201 @@ when you are ready for them.
 - Use the Reality Bender to interact directly with hardware
 - Build from bare metal: firmware, kernels, operating systems
 
-**Read more**: [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
+**Read more**: [Philosophy](Philosophy)
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 New to our languages? Start here:
 
-- **[Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)**—Our design principles and values
-- **[Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)**—Suflae vs
-  RazorForge: Which is right for you?
-- **[Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)**—Your first program in both languages
-- **[Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)**—Quick syntax reference
-- **[IDE Support](https://github.com/dj-lumiere/razorforge-lang/wiki/IDE-Support)**—Editor and tooling setup
-- **[Modules and Imports](https://github.com/dj-lumiere/razorforge-lang/wiki/Modules-and-Imports)**—Module system and
-  namespace organization ✨ NEW
+- **[Philosophy](Philosophy)**—Our design principles and values
+- **[Choosing Between Languages](Choosing-Language)**—Suflae vs RazorForge: Which is right for you?
+- **[Hello World](Hello-World)**—Your first program in both languages
+- **[Keyword Comparison](Keyword-Comparison)**—Quick syntax reference
+- **[IDE Support](IDE-Support)**—Editor and tooling setup
+- **[FAQ](FAQ)**—Frequently asked questions
 
 ---
 
-## 📚 Core Language Features
-
-Features shared by both Suflae and RazorForge:
-
-### Type System & Data Structures
-
-- **[Type System](https://github.com/dj-lumiere/razorforge-lang/wiki/Type-System)**—Overview of the type system
-- **[Numeric Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Types)**—Integer and floating-point types
-- **[Numeric Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Operators)**—Arithmetic operations
-- **[Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators)**—Equality and
-  ordering
-- **[Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)**—Lists, Sets, Dicts, and Fixed
-  Collections
-- **[DateTime & Duration](https://github.com/dj-lumiere/razorforge-lang/wiki/DateTime-Duration)**—Date and time types
-- **[Range Records](https://github.com/dj-lumiere/razorforge-lang/wiki/Range-Records)**—Range types and operations
-- **[Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)**—Size units (KiB,
-  MiB, etc.)
-
-### Control Flow & Patterns
-
-- **[Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)**—Powerful pattern matching
-  with `when`
-- **[RazorForge Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Error-Handling)**—Maybe,
-  Result, Lookup types and error propagation in RazorForge
-- **[Suflae Error Handling](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Error-Handling)**—Maybe, Result,
-  Lookup types and error propagation in Suflae
-- **[Generics](https://github.com/dj-lumiere/razorforge-lang/wiki/Generics)**—Generic programming and type parameters
-- **[Itertools](https://github.com/dj-lumiere/razorforge-lang/wiki/Itertools)**—Functional iteration utilities
-
-### Input/Output
-
-- **[Console I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/Console-IO)**—Reading from and writing to the
-  console
-- **[File I/O](https://github.com/dj-lumiere/razorforge-lang/wiki/File-IO)**—File system operations
-
----
-
-## ⚙️ RazorForge: Systems Programming Language
+## RazorForge: Systems Programming Language
 
 **"Make Programming Sharp Again"**—A precision systems language for absolute control and deterministic performance.
 
 ### Core Concepts
 
-- **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)**—record, resident, entity,
-  choice, variant
-- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)**—The theatrical memory
-  system (share, track, consume!)
-- **[Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)**—Fixed-size reference
-  types for embedded systems
-- **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Code-Style)**—RazorForge coding
-  conventions
-- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Text)**—Unicode text handling (Letter, Text, TextBuffer)
-- **[Bytes](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Bytes)**—Raw binary data (Byte, Bytes, BytesBuffer)
-- **[Core Prelude](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Core)**—Always-loaded types and
-  primitives
+- **[Data Types](RazorForge-Data-Types)**—record, resident, entity, choice, variant, mutant
+- **[Numeric Types](RazorForge-Numeric-Types)**—Integer and floating-point types
+- **[Records](RazorForge-Records)**—Value types with copy semantics
+- **[Entities](RazorForge-Entities)**—Reference types with heap allocation
+- **[Residents](RazorForge-Residents)**—Fixed-size reference types for embedded systems
+- **[Choices](RazorForge-Choices)**—Enumerations with associated values
+- **[Variants](RazorForge-Variants)**—Tagged unions (discriminated unions)
+- **[Mutants](RazorForge-Mutants)**—Untagged unions for low-level memory
+
+### Type System
+
+- **[Generics](RazorForge-Generics)**—Generic programming and type parameters
+- **[Protocols](RazorForge-Protocols)**—Interface definitions and conformance
+- **[Operators](RazorForge-Operators)**—Arithmetic, comparison, bitwise operators
+- **[Comparison Operators](RazorForge-Comparison-Operators)**—Equality and ordering
+
+### Control Flow & Routines
+
+- **[Routines](RazorForge-Routines)**—Functions and methods
+- **[Control Flow](RazorForge-Control-Flow)**—if, for, while, loop
+- **[Pattern Matching](RazorForge-Pattern-Matching)**—Powerful pattern matching with `when`
+- **[Error Handling](RazorForge-Error-Handling)**—Maybe, Result, Lookup types
+- **[Itertools](RazorForge-Itertools)**—Functional iteration utilities
+
+### Data Structures
+
+- **[Collections](RazorForge-Collections)**—Lists, Sets, Dicts, and Fixed Collections
+- **[Text](RazorForge-Text)**—Unicode text handling (Letter, Text, TextBuffer)
+- **[Bytes](RazorForge-Bytes)**—Raw binary data (Byte, Bytes, BytesBuffer)
+- **[Range Records](RazorForge-Range-Records)**—Range types and operations
+- **[DateTime & Duration](RazorForge-DateTime-Duration)**—Date and time types
+- **[Memory Size Literals](RazorForge-Memory-Size-Literals)**—Size units (KiB, MiB, etc.)
+
+### Memory & Concurrency
+
+- **[Memory Model](RazorForge-Memory-Model)**—The theatrical memory system (share, track, consume!)
+- **[Memory Access Rules](RazorForge-Memory-Access-Rules)**—Borrowing and ownership
+- **[Concurrency Model](RazorForge-Concurrency-Model)**—Shared primitives
+- **[Concurrency Primitives](RazorForge-Concurrency-Primitives)**—Atomics, Mutex, Channels
+- **[Concurrency Patterns](RazorForge-Concurrency-Patterns)**—Common concurrency patterns
+- **[Lock Policies](RazorForge-Lock-Policies)**—Shared<T, Policy> policies
+- **[Advanced Locking](RazorForge-Advanced-Locking)**—Advanced synchronization
 
 ### Advanced Systems Features
 
-- **[Danger Blocks](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Danger-Blocks)**—Unsafe operations and
-  raw memory access
-- **[Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)**—Bare metal and embedded
-  programming
-- **[C Subsystem](https://github.com/dj-lumiere/razorforge-lang/wiki/C-Subsystem)**—C FFI and interoperability
-- **[Reality Bender](https://github.com/dj-lumiere/razorforge-lang/wiki/Reality-Bender)**—Low-level memory manipulation
-- **[Memory Slice Implementation](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Slice-Implementation)**
-  —Slice internals
+- **[Danger Blocks](RazorForge-Danger-Blocks)**—Unsafe operations and raw memory access
+- **[Freestanding Mode](RazorForge-Freestanding-Mode)**—Bare metal and embedded programming
+- **[C Subsystem](RazorForge-C-Subsystem)**—C FFI and interoperability
+- **[Reality Bender](RazorForge-Reality-Bender)**—Low-level memory manipulation
+
+### Organization
+
+- **[Modules and Imports](RazorForge-Modules-and-Imports)**—Module system and namespaces
+- **[Access Modifiers](RazorForge-Access-Modifiers)**—Visibility control
+- **[Attributes](RazorForge-Attributes)**—Metadata annotations
+- **[Code Style](RazorForge-Code-Style)**—RazorForge coding conventions
+- **[Core Prelude](RazorForge-Core)**—Always-loaded types and primitives
+
+### I/O
+
+- **[Console I/O](RazorForge-Console-IO)**—Reading from and writing to the console
+- **[File I/O](RazorForge-File-IO)**—File system operations
 
 ---
 
-## 🍰 Suflae: Application Development Language
+## Suflae: Application Development Language
 
 **"Make Programming Sweet Again"**—A productivity-first language for building modern applications quickly and safely.
 
 ### Core Concepts
 
-- **[Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Overview)**—Introduction to Suflae
-- **[Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Data-Types)**—Suflae's simplified type system
-- **[Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Memory-Model)**—Automatic memory management
-- **[Entities](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Entities)**—Reference types and object
-  lifecycle
-- **[Code Style](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Code-Style)**—Suflae coding conventions
-- **[Text](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Text)**—Unicode text handling (Letter, Text, TextBuffer)
-- **[Bytes](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Bytes)**—Raw binary data (Byte, Bytes, BytesBuffer)
-- **[Core Prelude](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Core)**—Always-loaded types and
-  abstractions
+- **[Data Types](Suflae-Data-Types)**—Suflae's simplified type system
+- **[Numeric Types](Suflae-Numeric-Types)**—Arbitrary precision by default
+- **[Records](Suflae-Records)**—Value types
+- **[Entities](Suflae-Entities)**—Reference types with automatic memory
+- **[Choices](Suflae-Choices)**—Enumerations
+- **[Variants](Suflae-Variants)**—Tagged unions
+
+### Type System
+
+- **[Generics](Suflae-Generics)**—Generic programming
+- **[Protocols](Suflae-Protocols)**—Interfaces
+- **[Operators](Suflae-Operators)**—All operators reference
+- **[Comparison Operators](Suflae-Comparison-Operators)**—Equality and ordering
+
+### Control Flow & Routines
+
+- **[Routines](Suflae-Routines)**—Functions and methods
+- **[Control Flow](Suflae-Control-Flow)**—if, for, while, loop
+- **[Pattern Matching](Suflae-Pattern-Matching)**—Pattern matching with `when`
+- **[Error Handling](Suflae-Error-Handling)**—Maybe, Result, Lookup types
+- **[Itertools](Suflae-Itertools)**—Functional iteration
+
+### Data Structures
+
+- **[Collections](Suflae-Collections)**—Lists, Sets, Dicts
+- **[Text](Suflae-Text)**—Unicode text handling
+- **[Bytes](Suflae-Bytes)**—Raw binary data
+- **[Range Records](Suflae-Range-Records)**—Range types
+- **[DateTime & Duration](Suflae-DateTime-Duration)**—Date and time types
+- **[Memory Size Literals](Suflae-Memory-Size-Literals)**—Size units
 
 ### Concurrency
 
-- **[Concurrency Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Concurrency-Model)**—Easy parallelism
-  with `shared` keyword
+- **[Concurrency Model](Suflae-Concurrency-Model)**—Actor model with green threads
+
+### Organization
+
+- **[Modules and Imports](Suflae-Modules-and-Imports)**—Module system
+- **[Access Modifiers](Suflae-Access-Modifiers)**—Visibility control
+- **[Attributes](Suflae-Attributes)**—Metadata
+- **[Code Style](Suflae-Code-Style)**—Suflae coding conventions
+- **[Core Prelude](Suflae-Core)**—Always-loaded types
+
+### I/O
+
+- **[Console I/O](Suflae-Console-IO)**—Console operations
+- **[File I/O](Suflae-File-IO)**—File system operations
+
+### Runtime
+
+- **[Runtime System](Suflae-Runtime)**—Runtime information
+- **[Memory Model](Suflae-Memory-Model)**—Automatic memory management
 
 ---
 
-## 🔧 Development Tools & System
+## Development Tools & System
 
 ### Build & Runtime
 
-- **[Build System](https://github.com/dj-lumiere/razorforge-lang/wiki/Build-System)**—Project structure and compilation
-- **[Runtime System](https://github.com/dj-lumiere/razorforge-lang/wiki/Runtime)**—Runtime information and compiler
-  service
-- **[Standard Libraries](https://github.com/dj-lumiere/razorforge-lang/wiki/Standard-Libraries)**—Built-in library
-  overview
+- **[Build System](Build-System)**—Project structure and compilation
+- **[RazorForge Runtime](RazorForge-Runtime)**—RazorForge runtime
+- **[Suflae Runtime](Suflae-Runtime)**—Suflae runtime
+- **[Standard Libraries](Standard-Libraries)**—Built-in library overview
 
 ### Development Environment
 
-- **[IDE Support](https://github.com/dj-lumiere/razorforge-lang/wiki/IDE-Support)**—Editor plugins and language servers
+- **[IDE Support](IDE-Support)**—Editor plugins and language servers
+
+### Compiler Internals
+
+- **[Compiler Analysis](RazorForge-Compiler-Analysis)**—Semantic analysis details
+- **[Memory Slice Implementation](Memory-Slice-Implementation)**—Slice internals
+- **[Containers and Iterators](RazorForge-Containers-And-Iterators)**—Container internals
+- **[Handles vs Tokens](RazorForge-Handles-vs-Tokens)**—Resource management patterns
 
 ---
 
-## 📖 Quick Reference
+## Quick Reference
 
-- **[Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)**—Side-by-side syntax
-  comparison
-- **[Comparison Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Comparison-Operators)**—Operator reference
-- **[Numeric Operators](https://github.com/dj-lumiere/razorforge-lang/wiki/Numeric-Operators)**—Math operators reference
-- **[Memory Size Literals](https://github.com/dj-lumiere/razorforge-lang/wiki/Memory-Size-Literals)**—Size unit
-  reference
+- **[Keyword Comparison](Keyword-Comparison)**—Side-by-side syntax comparison
+- **[RazorForge Operators](RazorForge-Operators)**—RazorForge operators reference
+- **[Suflae Operators](Suflae-Operators)**—Suflae operators reference
+- **[Memory Size Literals](RazorForge-Memory-Size-Literals)**—Size unit reference
 
 ---
 
-## 🎯 By Use Case
+## By Use Case
 
 ### I'm Building...
 
-**Web Applications / Services** → Start with *
-*[Suflae](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Overview)**
+**Web Applications / Services** → Start with **[Suflae](Suflae-Data-Types)**
 
 - High productivity, automatic memory management
-- Easy concurrency with `shared` keyword
+- Easy concurrency with actor model
 
-**Game Engines / Systems Software** → Start with *
-*[RazorForge](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)**
+**Game Engines / Systems Software** → Start with **[RazorForge](RazorForge-Data-Types)**
 
 - Precise memory control with theatrical memory model
 - Zero-cost abstractions
 
-**Embedded Systems / Firmware** → Use *
-*[RazorForge Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)**
+**Embedded Systems / Firmware** → Use **[RazorForge Freestanding Mode](RazorForge-Freestanding-Mode)**
 
 - Bare metal programming
 - Custom runtime and memory layout
@@ -223,60 +260,51 @@ Features shared by both Suflae and RazorForge:
 
 ---
 
-## 📚 Learning Paths
+## Learning Paths
 
 ### Path 1: Application Developer (Suflae)
 
-1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)—First program
-2. [Suflae Overview](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Overview)—Language introduction
-3. [Suflae Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Data-Types)—Understanding types
-4. [Pattern Matching](https://github.com/dj-lumiere/razorforge-lang/wiki/Pattern-Matching)—Control flow
-5. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Data structures
-6. [Suflae Concurrency](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Concurrency-Model)—Parallel
-   programming
+1. [Hello World](Hello-World)—First program
+2. [Suflae Data Types](Suflae-Data-Types)—Understanding types
+3. [Suflae Pattern Matching](Suflae-Pattern-Matching)—Control flow
+4. [Suflae Collections](Suflae-Collections)—Data structures
+5. [Suflae Concurrency](Suflae-Concurrency-Model)—Parallel programming
 
 ### Path 2: Systems Programmer (RazorForge)
 
-1. [Hello World](https://github.com/dj-lumiere/razorforge-lang/wiki/Hello-World)—First program
-2. [RazorForge Data Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Data-Types)—Type system
-3. [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)—Memory
-   management
-4. [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections)—Including fixed collections
-5. [Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)—Embedded programming
-6. [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)—Bare metal
+1. [Hello World](Hello-World)—First program
+2. [RazorForge Data Types](RazorForge-Data-Types)—Type system
+3. [RazorForge Memory Model](RazorForge-Memory-Model)—Memory management
+4. [RazorForge Collections](RazorForge-Collections)—Including fixed collections
+5. [RazorForge Residents](RazorForge-Residents)—Embedded programming
+6. [RazorForge Freestanding Mode](RazorForge-Freestanding-Mode)—Bare metal
 
 ### Path 3: From Suflae to RazorForge (The Smooth Gradient)
 
 1. Master Suflae basics
-2. Read [Choosing Between Languages](https://github.com/dj-lumiere/razorforge-lang/wiki/Choosing-Language)
-3. Learn [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)
-4. Understand [Resident Types](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Resident)
-5. Explore [Danger Blocks](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Danger-Blocks)
-6. Deep dive into [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)
+2. Read [Choosing Between Languages](Choosing-Language)
+3. Learn [RazorForge Memory Model](RazorForge-Memory-Model)
+4. Understand [RazorForge Residents](RazorForge-Residents)
+5. Explore [RazorForge Danger Blocks](RazorForge-Danger-Blocks)
+6. Deep dive into [RazorForge Freestanding Mode](RazorForge-Freestanding-Mode)
 
 ---
 
-## 🆘 Need Help?
+## Need Help?
 
-- **Language Design Questions**: See [Philosophy](https://github.com/dj-lumiere/razorforge-lang/wiki/Philosophy)
-  and [The Vision](#the-vision-a-smooth-gradient)
-- **Syntax Questions**:
-  Check [Keyword Comparison](https://github.com/dj-lumiere/razorforge-lang/wiki/Keyword-Comparison)
-- **Memory Management**:
-  Read [RazorForge Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/RazorForge-Memory-Model)
-  or [Suflae Memory Model](https://github.com/dj-lumiere/razorforge-lang/wiki/Suflae-Memory-Model)
-- **Performance**: Explore [Collections](https://github.com/dj-lumiere/razorforge-lang/wiki/Collections) performance
-  characteristics
-- **Embedded Systems**: Start
-  with [Freestanding Mode](https://github.com/dj-lumiere/razorforge-lang/wiki/Freestanding-Mode)
+- **Language Design Questions**: See [Philosophy](Philosophy) and [The Vision](#the-vision-a-smooth-gradient)
+- **Syntax Questions**: Check [Keyword Comparison](Keyword-Comparison)
+- **Memory Management**: Read [RazorForge Memory Model](RazorForge-Memory-Model) or [Suflae Memory Model](Suflae-Memory-Model)
+- **Performance**: Explore [RazorForge Collections](RazorForge-Collections) performance characteristics
+- **Embedded Systems**: Start with [RazorForge Freestanding Mode](RazorForge-Freestanding-Mode)
 
 ---
 
-## 🔗 External Resources
+## External Resources
 
 - **GitHub Repository**: [github.com/dj-lumiere/razorforge-lang](https://github.com/dj-lumiere/razorforge-lang)
 - **Report Issues**: [GitHub Issues](https://github.com/dj-lumiere/razorforge-lang/issues)
 
 ---
 
-*Last updated: 2025-12-22*
+*Last updated: 2025-12-30*

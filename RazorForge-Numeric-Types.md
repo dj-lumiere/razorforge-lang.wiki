@@ -154,6 +154,6 @@ let checked = max +? 1      # Returns None
 
 ## See Also
 
-- [RazorForge Numeric Operators](RazorForge-Numeric-Operators.md) - Arithmetic operations
+- [RazorForge Operators](RazorForge-Operators.md) - Arithmetic operations
 - [RazorForge Core](RazorForge-Core.md) - Core type system
 - [Suflae Numeric Types](Suflae-Numeric-Types.md) - Suflae version

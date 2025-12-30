@@ -153,6 +153,6 @@ let final_value = calculate_compound_interest(investment, annual_rate, 30)
 
 ## See Also
 
-- [Suflae Numeric Operators](Suflae-Numeric-Operators.md) - Arithmetic operations
+- [Suflae Operators](Suflae-Operators.md) - Arithmetic operations
 - [Suflae Core](Suflae-Core.md) - Core type system
 - [RazorForge Numeric Types](RazorForge-Numeric-Types.md) - RazorForge version
