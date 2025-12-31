@@ -202,12 +202,13 @@ RazorForge has **no universal root type**. This is intentional:
 
 ```razorforge
 # No "Any" type - use protocols instead
-protocol Showable {
-    routine Me.show() -> Text
+protocol Representable {
+    routine Me.to_text() -> Text
 }
 
-routine display<T>(item: T) requires T follows Showable {
-    console.print(item.show())
+routine display<T>(item: T)
+requires T follows Representable {
+    show(item.to_text())
 }
 ```
 
