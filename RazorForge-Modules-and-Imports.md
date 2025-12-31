@@ -33,7 +33,6 @@ Import an entire namespace or specific types:
 import Collections              # Import entire namespace
 import Collections.List         # Import specific type
 import Text.Text
-import memory.DynamicSlice
 ```
 
 ### Import with Alias
@@ -70,15 +69,15 @@ import Outer/Inner.TypeName         # Nested namespace + type
 
 Examples:
 
-| Import Statement                     | Description                         |
-|--------------------------------------|-------------------------------------|
-| `import Collections`                 | Entire Collections namespace        |
-| `import Collections.List`            | List collection                     |
-| `import Collections.[List, Dict]`    | Multiple types                      |
-| `import Text.Text`                   | Text type                           |
-| `import memory.DynamicSlice`         | Dynamic slice from memory namespace |
-| `import ErrorHandling.Maybe`         | Maybe type from error handling      |
-| `import core.Integral`               | Integral protocol                   |
+| Import Statement                  | Description                            |
+|-----------------------------------|----------------------------------------|
+| `import Collections`              | Entire Collections namespace           |
+| `import Collections.List`         | List collection                        |
+| `import Collections.[List, Dict]` | Multiple types                         |
+| `import Text.Text`                | Text type                              |
+| `import memory.MemorySize`        | Memory size type from memory namespace |
+| `import ErrorHandling.Maybe`      | Maybe type from error handling         |
+| `import core.Integral`            | Integral protocol                      |
 
 ### Import Restrictions
 
@@ -233,7 +232,7 @@ fundamental low-level primitives for systems programming:
 - Pointer-sized integers: `SAddr`, `UAddr`
 - Floating-point: `F32`, `F64`, `F128`
 - Decimal: `D64`, `D128`
-- Memory types: `DynamicSlice`, `Snatched<T>`
+- Memory types: `MemorySize`, `Snatched<T>`
 - C interop: `CStr`
 - Core protocols: `Integral`, `Numeric`, `Comparable`
 - Control types: `Maybe<T>`, `Result<T>`, `Lookup<T>`
@@ -424,18 +423,18 @@ routine DivisionByZeroError.crash_message() -> Text {
 
 ## Summary
 
-| Feature           | Syntax                          | Purpose                                   |
-|-------------------|---------------------------------|-------------------------------------------|
-| Import namespace  | `import Namespace`              | Import entire namespace                   |
-| Import type       | `import Namespace.Type`         | Import a specific type                    |
-| Selective imports | `import Namespace.[A, B, C]`    | Import multiple types                     |
-| Import with alias | `import Namespace.Type as Alias`| Import under different name               |
-| Namespace         | `namespace Name`                | Declare file's namespace                  |
-| Qualified name    | `Namespace.routine()`           | Define/call namespaced routine            |
-| Prelude attribute | `@prelude`                      | Make item available without qualification |
-| Type alias        | `define A as B`                 | Create type alias                         |
-| Public export     | `public`                        | Make item accessible to importers         |
-| Private           | `private`                       | Restrict to current file                  |
+| Feature           | Syntax                           | Purpose                                   |
+|-------------------|----------------------------------|-------------------------------------------|
+| Import namespace  | `import Namespace`               | Import entire namespace                   |
+| Import type       | `import Namespace.Type`          | Import a specific type                    |
+| Selective imports | `import Namespace.[A, B, C]`     | Import multiple types                     |
+| Import with alias | `import Namespace.Type as Alias` | Import under different name               |
+| Namespace         | `namespace Name`                 | Declare file's namespace                  |
+| Qualified name    | `Namespace.routine()`            | Define/call namespaced routine            |
+| Prelude attribute | `@prelude`                       | Make item available without qualification |
+| Type alias        | `define A as B`                  | Create type alias                         |
+| Public export     | `public`                         | Make item accessible to importers         |
+| Private           | `private`                        | Restrict to current file                  |
 
 ## See Also
 

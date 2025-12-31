@@ -331,8 +331,7 @@ danger! {
 ```razorforge
 danger! {
     # Manual memory management
-    let raw_mem = DynamicSlice(1024b)
-    let ptr = raw_mem.snatch()
+    let ptr: Snatched<CVoid> = heap_alloc(1024b)
     let header = ptr.obtain_as<AllocHeader>()
 
     header.write(AllocHeader(
@@ -343,7 +342,7 @@ danger! {
     # Use memory...
 
     # Manual free
-    ptr.invalidate!()
+    heap_free(ptr)
 }
 ```
 
@@ -352,8 +351,7 @@ danger! {
 ```razorforge
 danger! {
     # Call C function with raw pointers
-    let buffer = DynamicSlice(256b)
-    let ptr = buffer.snatch()
+    let ptr: Snatched<CVoid> = heap_alloc(256b)
     let c_bytes = ptr.obtain_as<Byte>()
 
     # Call external C function
@@ -362,6 +360,9 @@ danger! {
 
     # Interpret result
     let data = result.reveal_as<MyStruct>()
+
+    # Clean up
+    heap_free(ptr)
 }
 ```
 

@@ -34,7 +34,7 @@ Both systems work automatically at compile time, requiring **no manual annotatio
 - [Migratable Modification Inference](#migratable-modification-inference)
     - [The Rule](#the-rule)
     - [Automatic Migratable Inference](#automatic-migratable-inference)
-    - [The Base Case: DynamicSlice](#the-base-case-dynamicslice)
+    - [The Base Case: Heap Buffer Relocation](#the-base-case-heap-buffer-relocation)
     - [Inference Process](#inference-process)
     - [Enforcement](#enforcement)
     - [Why This Design](#why-this-design)
@@ -258,16 +258,16 @@ Hijacked/Seized) can perform migratable operations.
 ### Automatic Migratable Inference
 
 The compiler automatically infers which methods can trigger buffer relocation by analyzing whether they modify
-`DynamicSlice` control structures in ways that can cause reallocation. **No manual annotations needed.**
+internal heap buffers in ways that can cause reallocation. **No manual annotations needed.**
 
-### The Base Case: DynamicSlice
+### The Base Case: Heap Buffer Relocation
 
-**Base case:** A method is migratable if it can relocate the `DynamicSlice` buffer (by changing pointer, size, or
+**Base case:** A method is migratable if it can relocate the internal heap buffer (by changing pointer, size, or
 capacity in ways that trigger reallocation), rather than just writing data within the existing allocation.
 
 ```razorforge
 entity List<T> {
-    private var buffer: DynamicSlice  # The key: heap allocation control structure
+    # Internal heap buffer managed by compiler (not user-visible)
     private var count: UAddr
 }
 
@@ -312,7 +312,7 @@ routine List<T>.__setitem__(index: UAddr, value: T) {
 
 The compiler performs migratable analysis similar to mutation inference:
 
-1. **Direct analysis** - Does the method modify `DynamicSlice` in ways that can trigger buffer relocation?
+1. **Direct analysis** - Does the method modify internal heap buffers in ways that can trigger relocation?
 2. **Call graph analysis** - Does the method call migratable methods on `me`?
 3. **Transitive propagation** - Migratable property flows through the call chain
 
@@ -398,7 +398,7 @@ for item in list.consume() {
 | Aspect               | Mutation Inference                      | Migratable Inference                                    |
 |----------------------|-----------------------------------------|---------------------------------------------------------|
 | **What it detects**  | Methods that write to fields            | Methods that can relocate buffers                       |
-| **Base case**        | Field writes (`me.field = value`)       | DynamicSlice relocations                                |
+| **Base case**        | Field writes (`me.field = value`)       | Heap buffer relocations                                 |
 | **Allowed on**       | Hijacked/Seized tokens (mutable)        | Owned containers, or exclusive tokens outside iteration |
 | **Forbidden on**     | Viewed/Inspected tokens (read-only)     | All tokens during iteration, read-only tokens always    |
 | **Purpose**          | Prevent mutation through read-only refs | Prevent iterator invalidation via buffer relocation     |
@@ -671,7 +671,7 @@ routine search!(items: List<Item>, predicate: Predicate) -> Item {
 
 | Aspect                | Mutation Inference     | Migratable Inference      | Error Handling Generation     |
 |-----------------------|------------------------|---------------------------|-------------------------------|
-| **Input**             | Field writes           | DynamicSlice relocations  | `throw`/`absent` keywords     |
+| **Input**             | Field writes           | Heap buffer relocations   | `throw`/`absent` keywords     |
 | **Output**            | Mutating/non-mutating  | Migratable/non-migratable | try_/check_/lookup_ variants  |
 | **Analysis type**     | Call graph propagation | Call graph propagation    | Keyword detection + transform |
 | **Code generation**   | None                   | None                      | Multiple function variants    |

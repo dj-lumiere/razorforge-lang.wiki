@@ -69,13 +69,13 @@ import Outer/Inner.TypeName         # Nested namespace + type
 
 Examples:
 
-| Import Statement                     | Description                    |
-|--------------------------------------|--------------------------------|
-| `import Collections`                 | Entire Collections namespace   |
-| `import Collections.List`            | List collection                |
-| `import Collections.[List, Dict]`    | Multiple types                 |
-| `import Text.Text`                   | Text type                      |
-| `import ErrorHandling.Maybe`         | Maybe type from error handling |
+| Import Statement                  | Description                    |
+|-----------------------------------|--------------------------------|
+| `import Collections`              | Entire Collections namespace   |
+| `import Collections.List`         | List collection                |
+| `import Collections.[List, Dict]` | Multiple types                 |
+| `import Text.Text`                | Text type                      |
+| `import ErrorHandling.Maybe`      | Maybe type from error handling |
 
 ### Import Restrictions
 
@@ -403,18 +403,18 @@ routine DivisionByZeroError.crash_message() -> Text:
 
 ## Summary
 
-| Feature           | Syntax                          | Purpose                                   |
-|-------------------|---------------------------------|-------------------------------------------|
-| Import namespace  | `import Namespace`              | Import entire namespace                   |
-| Import type       | `import Namespace.Type`         | Import a specific type                    |
-| Selective imports | `import Namespace.[A, B, C]`    | Import multiple types                     |
-| Import with alias | `import Namespace.Type as Alias`| Import under different name               |
-| Namespace         | `namespace Name`                | Declare file's namespace                  |
-| Qualified name    | `Namespace.routine()`           | Define/call namespaced routine            |
-| Prelude attribute | `@prelude`                      | Make item available without qualification |
-| Type alias        | `define A as B`                 | Create type alias                         |
-| Public export     | `public`                        | Make item accessible to importers         |
-| Private           | `private`                       | Restrict to current file                  |
+| Feature           | Syntax                           | Purpose                                   |
+|-------------------|----------------------------------|-------------------------------------------|
+| Import namespace  | `import Namespace`               | Import entire namespace                   |
+| Import type       | `import Namespace.Type`          | Import a specific type                    |
+| Selective imports | `import Namespace.[A, B, C]`     | Import multiple types                     |
+| Import with alias | `import Namespace.Type as Alias` | Import under different name               |
+| Namespace         | `namespace Name`                 | Declare file's namespace                  |
+| Qualified name    | `Namespace.routine()`            | Define/call namespaced routine            |
+| Prelude attribute | `@prelude`                       | Make item available without qualification |
+| Type alias        | `define A as B`                  | Create type alias                         |
+| Public export     | `public`                         | Make item accessible to importers         |
+| Private           | `private`                        | Restrict to current file                  |
 
 ## See Also
 

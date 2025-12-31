@@ -148,16 +148,14 @@ throw FileNotFoundError(path: some_path)
 
 ### Memory Management
 
-- `DynamicSlice` - Heap-allocated dynamic array/slice
 - `MemorySize` - Memory size utilities (for `1kb`, `1mb` literals)
+- `Snatched<T>` - Raw pointer type for unsafe memory access
 
 **Why in core:**
 
-- Manual memory management primitives
-- Building blocks for collections
 - Systems programming requires explicit memory control
-
-**Note:** `TemporarySlice` (stack-allocated) is NOT in core as it doesn't work reliably.
+- Building blocks for collections and FFI
+- `Snatched<CVoid>` + `MemorySize` for raw heap operations in `danger!` blocks
 
 ### Foreign Function Interface (FFI)
 
@@ -212,7 +210,7 @@ routine calculate!(input: S64) -> U64 {
     let x: S64 = 42
     let y: UAddr = 1024
     let result: U64? = 100
-    let slice: DynamicSlice = ...
+    let size: MemorySize = 1kb
 
     if input < 0 {
         absent
@@ -299,8 +297,9 @@ stdlib/
 │   │   ├── CStr.rf             (namespace Core)
 │   │   └── CInt.rf             (namespace Core)
 │   ├── memory/
-│   │   ├── DynamicSlice.rf     (namespace Core)
-│   │   └── MemorySize.rf       (namespace Core)
+│   │   ├── MemorySize.rf       (namespace Core)
+│   │   └── wrapper/
+│   │       └── Snatched.rf     (namespace Core)
 │   ├── types/
 │   │   ├── Blank.rf            (namespace Core)
 │   │   └── Duration.rf         (namespace Core)
@@ -319,7 +318,7 @@ stdlib/
 RazorForge is designed for **systems programming** where:
 
 1. **Performance matters** - Fixed-width integers map directly to hardware
-2. **Memory control is essential** - DynamicSlice provides manual memory management
+2. **Memory control is essential** - `Snatched<T>` provides raw pointer access
 3. **Platform interop is common** - FFI types enable C library integration
 4. **Explicit types prevent bugs** - `S64` vs `U64` makes signedness clear
 5. **Overflow control is critical** - Wrapping (`+%`) vs checked (`+?`) operations
@@ -329,22 +328,22 @@ RazorForge is designed for **systems programming** where:
 Unlike languages with auto-growing integers or garbage collection, RazorForge:
 
 - **Exposes hardware types** - `S64` not "just a number"
-- **Makes memory explicit** - Manual allocation with `DynamicSlice`
+- **Makes memory explicit** - Raw access with `Snatched<T>` in `danger!` blocks
 - **Requires explicit overflow handling** - No silent wraparound
 - **Provides C interop types** - Essential for OS/driver development
 
 ### Comparison: What's NOT in Core
 
-| Type           | In RazorForge Core? | Why?                                      |
-|----------------|---------------------|-------------------------------------------|
-| `S64`          | ✅ Yes               | Hardware primitive, always needed         |
-| `Integer`      | ❌ No                | Arbitrary precision, high-level           |
-| `DynamicSlice` | ✅ Yes               | Manual memory control, systems primitive  |
-| `Text<T>`      | ❌ No                | High-level string type, not always needed |
-| `Maybe<T>`     | ✅ Yes               | Error handling, used everywhere           |
-| `Console`      | ❌ No                | I/O operations, application-level         |
-| `CStr`         | ✅ Yes               | C interop, essential for FFI              |
-| `List<T>`      | ❌ No                | Collection, built on DynamicSlice         |
+| Type          | In RazorForge Core? | Why?                                      |
+|---------------|---------------------|-------------------------------------------|
+| `S64`         | ✅ Yes               | Hardware primitive, always needed         |
+| `Integer`     | ❌ No                | Arbitrary precision, high-level           |
+| `Snatched<T>` | ✅ Yes               | Raw pointer access, systems primitive     |
+| `Text<T>`     | ❌ No                | High-level string type, not always needed |
+| `Maybe<T>`    | ✅ Yes               | Error handling, used everywhere           |
+| `Console`     | ❌ No                | I/O operations, application-level         |
+| `CStr`        | ✅ Yes               | C interop, essential for FFI              |
+| `List<T>`     | ❌ No                | Collection, application-level             |
 
 ---
 

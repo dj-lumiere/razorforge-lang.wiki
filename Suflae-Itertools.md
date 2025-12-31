@@ -32,22 +32,66 @@ let numbers = [50, 120, 80, 200]
 let large_numbers = numbers.where(n => n > threshold)
 ```
 
+## Views vs Slicing
+
+Iterator operations return **views** (lazy, no allocation), not new collections.
+
+### View Types
+
+```suflae
+# Iterator operations return views - no allocation
+let taken = list.take(10)           # TakenView<List<Integer>>
+let filtered = list.where(x => x>0) # WhereView<List<Integer>>
+
+# Views are lazy - nothing computed yet
+# Chain views, then materialize once
+let result = list
+    .skip(5)           # SkippedView - no allocation
+    .take(10)          # TakenView - no allocation
+    .where(x => x > 0) # WhereView - no allocation
+    .to_list()         # NOW allocates: List<T>
+```
+
+### Slicing vs Views
+
+| Syntax          | Returns        | Allocates | Use Case                       |
+|-----------------|----------------|-----------|--------------------------------|
+| `list[0 to 10]` | `List<T>`      | Yes       | Need an independent copy       |
+| `list.take(10)` | `TakenView<T>` | No        | Chaining, iteration, lazy eval |
+
+```suflae
+# Slicing creates a new list
+let copy = list[0 to 10]           # New List<Integer> allocated
+copy.push(42)                       # Doesn't affect original
+
+# View is just a window into original
+let view = list.take(10)           # TakenView - no copy
+for item in view:
+    show(item)                     # Reads from original list
+```
+
+---
+
 ## Core Iteration Operations
 
 ### Filtering and Projection
 
 ```suflae
 # Filter elements
-list.where(x => x > 0)              # Keep elements matching predicate
-list.where_not(x => x.invalid)      # Keep elements NOT matching predicate
+list.where(x => x > 0)              # WhereView - keep matching
+list.where_not(x => x.invalid)      # WhereView - keep non-matching
 
 # Transform elements
-list.select(x => x * 2)             # Project/transform each element
-list.select_many(x => x.children)   # Flatten nested collections
+list.select(x => x * 2)             # SelectView - transform each
+list.select_many(x => x.children)   # SelectManyView - flatten
 
 # Take/Skip
-list.take(5)                        # Take first n elements
-list.take_while(x => x < 100)       # Take while predicate is true
+list.take(5)                        # TakenView - first n elements
+list.take_while(x => x < 100)       # TakeWhileView - while predicate true
+
+# Enumerate - pairs each element with its index
+list.enumerate()                    # EnumerateView - (index, element) pairs
+list.enumerate(start: 1)            # Start from custom index
 list.skip(10)                       # Skip first n elements
 list.skip_while(x => x < 0)         # Skip while predicate is true
 ```

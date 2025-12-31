@@ -148,5 +148,3 @@ _Concurrency_
 - [IDE Support](IDE-Support)
 
 ## Implementation Details
-
-- [Memory Slice Implementation](Memory-Slice-Implementation)

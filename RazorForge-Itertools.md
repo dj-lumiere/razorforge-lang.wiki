@@ -31,24 +31,69 @@ let results = my_list.select(item => item.process_with(data))
 This approach provides the convenience of closures while upholding the explicitness and safety of RazorForge's memory
 model.
 
+## Views vs Slicing
+
+Iterator operations return **views** (lazy, no allocation), not new collections.
+
+### View Types
+
+```razorforge
+# Iterator operations return views - no allocation
+let taken = list.take(10)           # TakenView<List<S32>>
+let skipped = list.skip(5)          # SkippedView<List<S32>>
+let filtered = list.where(x => x>0) # WhereView<List<S32>>
+let mapped = list.select(x => x*2)  # SelectView<List<S32>>
+
+# Views are lazy - nothing computed yet
+# Chain views, then materialize once
+let result = list
+    .skip(5)           # SkippedView - no allocation
+    .take(10)          # TakenView - no allocation
+    .where(x => x > 0) # WhereView - no allocation
+    .to_list()         # NOW allocates: List<T>
+```
+
+### Slicing vs Views
+
+| Syntax          | Returns        | Allocates | Use Case                       |
+|-----------------|----------------|-----------|--------------------------------|
+| `list[0 to 10]` | `List<T>`      | Yes       | Need an independent copy       |
+| `list.take(10)` | `TakenView<T>` | No        | Chaining, iteration, lazy eval |
+
+```razorforge
+# Slicing creates a new list
+let copy = list[0 to 10]           # New List<S32> allocated
+copy.push(42)                       # Doesn't affect original
+
+# View is just a window into original
+let view = list.take(10)           # TakenView - no copy
+for item in view { show(item) }    # Reads from original list
+```
+
+---
+
 ## Core Iteration Operations
 
 ### Filtering and Projection
 
 ```razorforge
 # Filter elements
-list.where(x => x > 0)              # Keep elements matching predicate
-list.where_not(x => x.invalid)      # Keep elements NOT matching predicate
+list.where(x => x > 0)              # WhereView - keep matching
+list.where_not(x => x.invalid)      # WhereView - keep non-matching
 
 # Transform elements
-list.select(x => x * 2)             # Project/transform each element
-list.select_many(x => x.children)   # Flatten nested collections
+list.select(x => x * 2)             # SelectView - transform each
+list.select_many(x => x.children)   # SelectManyView - flatten
 
 # Take/Skip
-list.take(5)                        # Take first n elements
-list.take_while(x => x < 100)       # Take while predicate is true
-list.skip(10)                       # Skip first n elements
-list.skip_while(x => x < 0)         # Skip while predicate is true
+list.take(5)                        # TakenView - first n elements
+list.take_while(x => x < 100)       # TakeWhileView - while predicate true
+list.skip(10)                       # SkippedView - skip first n
+list.skip_while(x => x < 0)         # SkipWhileView - skip while true
+
+# Enumerate - pairs each element with its index
+list.enumerate()                    # EnumerateView - (index, element) pairs
+list.enumerate(start: 1)            # Start from custom index
 ```
 
 ### Ordering
@@ -239,29 +284,57 @@ routine bad(users: Shared<List<User>>) -> Iterator<User> {
 
 ## Memory Model Integration
 
-Itertools respect RazorForge's memory model:
+Itertools respect RazorForge's memory model. Read operations can be applied directly to certain types.
+
+### Direct Itertools Access
+
+| Type            | Direct Itertools? | Reason                                |
+|-----------------|-------------------|---------------------------------------|
+| `Snatched<T>`   | ✅ Yes             | Raw pointer, read is safe             |
+| `Shared<T>`     | ✅ Yes             | Single-threaded, direct access        |
+| `Viewed<T>`     | ✅ Yes             | Read-only token                       |
+| `Hijacked<T>`   | ✅ Yes             | Exclusive mutable token               |
+| `Seized<T>`     | ✅ Yes             | MT exclusive (already locked)         |
+| `Inspected<T>`  | ✅ Yes             | MT read (already locked)              |
+| `Tracked<T>`    | ❌ No              | Weak ref - might be invalid           |
+| `Shared<T, P>`  | ❌ No              | MT handle - needs explicit locking    |
+| `Tracked<T, P>` | ❌ No              | MT weak - needs lock + validity check |
+
+### Examples
 
 ```razorforge
-# Operations on different wrapper types
-routine process_shared(items: Shared<List<S32>, Mutex>) {
-    # Shared allows mutation through seizing
-    seizing items as i {
-        i.where(x => x > 0)
-         .select(x => x * 2)
-         .to_list()
-    }
+# ✅ Direct access - single-threaded handles and tokens
+let shared_list: Shared<List<S32>> = list.share()
+let result = shared_list.where(x => x > 0).to_list()
+
+viewing list as v {
+    v.take(10).enumerate().to_list()
 }
 
-routine process_referred(items: Referred<List<S32>>) {
-    # Referred allows read-only operations
-    let sum = items.sum(x => x)
-    let max = items.max(x => x)
+hijacking list as h {
+    h.where(x => x < 0).for_each(x => x.negate!())
 }
 
-routine process_hijacked(items: Hijacked<List<S32>>) {
-    # Hijacked allows full mutation
-    items.where(x => x < 0)
-         .for_each(x => x.negate!())  # Mutate in place
+# ❌ Multi-threaded requires explicit locking
+let mt_shared: Shared<List<S32>, Mutex> = list.share<Mutex>()
+# mt_shared.where(x => x > 0)  # CE: Use inspecting/seizing first
+
+# ✅ Correct for multi-threaded
+inspecting mt_shared as i {
+    i.where(x => x > 0).to_list()
+}
+
+seizing mt_shared as s {
+    s.where(x => x < 0).for_each(x => x.negate!())
+}
+
+# ❌ Weak references need validity check
+let tracked: Tracked<List<S32>> = ...
+# tracked.where(x => x > 0)  # CE: Weak ref might be invalid
+
+# ✅ Upgrade weak to strong first
+if let strong = tracked.upgrade() {
+    strong.where(x => x > 0).to_list()
 }
 ```
 

@@ -226,7 +226,7 @@ for item in shared {
 exclusive tokens (Hijacked) have RWM permission and can perform migratable operations.
 
 **Migratable methods** are those that can relocate container buffers (push, pop, remove, resize, etc.). The compiler
-automatically infers which methods are migratable by analyzing whether they can trigger `DynamicSlice` buffer
+automatically infers which methods are migratable by analyzing whether they can trigger heap buffer
 relocation.
 
 For details on how migratable inference works,

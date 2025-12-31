@@ -219,7 +219,6 @@ New to our languages? Start here:
 ### Compiler Internals
 
 - **[Compiler Analysis](RazorForge-Compiler-Analysis)**—Semantic analysis details
-- **[Memory Slice Implementation](Memory-Slice-Implementation)**—Slice internals
 - **[Containers and Iterators](RazorForge-Containers-And-Iterators)**—Container internals
 - **[Handles vs Tokens](RazorForge-Handles-vs-Tokens)**—Resource management patterns
 

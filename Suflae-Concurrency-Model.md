@@ -32,7 +32,7 @@ Use the `.share()` method to create an actor:
 
 ```suflae
 entity Counter:
-    var value: S32
+    public var value: S32
 
 routine Counter.increment():
     me.value += 1

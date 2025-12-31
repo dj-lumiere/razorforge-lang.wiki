@@ -450,7 +450,8 @@ inspecting shared as i {
 ### Migratable Modification Inference (Reference)
 
 The compiler automatically infers which methods can trigger buffer relocation (push, pop, remove, etc.) by analyzing
-whether they can modify `DynamicSlice` in ways that cause reallocation. For details on how migratable inference works,
+whether they can modify internal heap buffers in ways that cause reallocation. For details on how migratable inference
+works,
 see [RazorForge Compiler Analysis - Migratable Modification Inference](RazorForge-Compiler-Analysis.md#migratable-modification-inference).
 
 **Key point:** Migratable operations are **banned during iteration** for all tokens (`Inspected<T>`, `Seized<T>`) to

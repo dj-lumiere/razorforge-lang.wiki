@@ -306,7 +306,7 @@ routine Sequence<T>.last!() -> T {
 
 ```razorforge
 entity List<T> follows Container<T> {
-    private var buffer: DynamicSlice
+    # Internal heap buffer managed by compiler
     # Inherits: private var count: UAddr
 }
 
@@ -923,7 +923,7 @@ routine BlogPost.tags() -> List<ValueText<64>> {
 **See Also:**
 
 - [RazorForge Memory Model](RazorForge-Memory-Model.md) - Token system and mutation categories
-- [RazorForge Generics](Generics.md) - Generic types and constraints
+- [RazorForge Generics](RazorForge-Generics.md) - Generic types and constraints
 - [RazorForge Error Handling](RazorForge-Error-Handling.md) - `Crashable` protocol and `Outcome<T>`
 - [RazorForge Data Types](RazorForge-Data-Types.md) - Overview of the type system
 - [RazorForge Records](RazorForge-Records.md) - Value types

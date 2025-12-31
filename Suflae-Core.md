@@ -293,22 +293,16 @@ routine use_fixed_width()
 - Application code rarely needs specific widths
 - Can cause overflow bugs if misused
 
-### Memory Wrappers ❌
+### Manual Memory Management ❌
 
-```suflae
-# Would require import
-import memory/DynamicSlice
+Suflae does **not** expose low-level memory primitives like `Snatched<T>` or raw pointers.
 
-routine manual_memory()
-    let slice: DynamicSlice = ...  # Manual memory management
-```
+**Why not available:**
 
-**Why not in core:**
-
-- Suflae has automatic memory management
+- Suflae has automatic memory management (GC)
 - Collections handle memory automatically
-- Low-level memory control not needed for applications
-- DynamicSlice is implementation detail
+- Low-level memory control is for RazorForge, not Suflae
+- For C interop, use RazorForge wrapper modules
 
 ### FFI Types ❌
 
@@ -447,16 +441,16 @@ Unlike systems languages with manual memory control, Suflae:
 
 ### Comparison: RazorForge vs Suflae Core
 
-| Type           | RazorForge Core | Suflae Core | Why Different?                                     |
-|----------------|-----------------|-------------|----------------------------------------------------|
-| `S64`          | ✅ Yes           | ❌ No        | RazorForge: systems, Suflae: applications          |
-| `Integer`      | ❌ No            | ✅ Yes       | Suflae default, RazorForge opt-in                  |
-| `DynamicSlice` | ✅ Yes           | ❌ No        | RazorForge: manual memory, Suflae: automatic       |
-| `Text`         | ❌ No            | ✅ Yes       | Suflae: always needed, RazorForge: specialized     |
-| `Maybe<T>`     | ✅ Yes           | ✅ Yes       | Both: essential for safety                         |
-| `Console`      | ❌ No            | ✅ Yes       | Suflae: I/O common, RazorForge: systems don't use  |
-| `CStr`         | ✅ Yes           | ❌ No        | RazorForge: C interop, Suflae: high-level wrappers |
-| `List<T>`      | ❌ No            | ✅ Yes       | Suflae: always needed, RazorForge: build your own  |
+| Type          | RazorForge Core | Suflae Core | Why Different?                                     |
+|---------------|-----------------|-------------|----------------------------------------------------|
+| `S64`         | ✅ Yes           | ❌ No        | RazorForge: systems, Suflae: applications          |
+| `Integer`     | ❌ No            | ✅ Yes       | Suflae default, RazorForge opt-in                  |
+| `Snatched<T>` | ✅ Yes           | ❌ No        | RazorForge: raw pointers, Suflae: not available    |
+| `Text`        | ❌ No            | ✅ Yes       | Suflae: always needed, RazorForge: specialized     |
+| `Maybe<T>`    | ✅ Yes           | ✅ Yes       | Both: essential for safety                         |
+| `Console`     | ❌ No            | ✅ Yes       | Suflae: I/O common, RazorForge: systems don't use  |
+| `CStr`        | ✅ Yes           | ❌ No        | RazorForge: C interop, Suflae: high-level wrappers |
+| `List<T>`     | ❌ No            | ✅ Yes       | Suflae: always needed, RazorForge: build your own  |
 
 ### The "Zero Import Hello World" Test
 

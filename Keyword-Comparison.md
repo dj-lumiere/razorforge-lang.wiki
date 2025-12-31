@@ -32,11 +32,11 @@
 
 ## Memory Allocation Terminology (RazorForge Only)
 
-| Traditional Memory Area | RazorForge Concept | Purpose                                |
-|-------------------------|--------------------|----------------------------------------|
-| Stack memory            | `temporary`        | Auto-cleanup memory (TemporarySlice)   |
-| Heap memory             | `dynamic`          | Manual lifetime control (DynamicSlice) |
-| Static/BSS/Data         | `persistent`       | Program-lifetime persistent memory     |
+| Traditional Memory Area | RazorForge Concept | Purpose                                        |
+|-------------------------|--------------------|------------------------------------------------|
+| Stack memory            | `temporary`        | Auto-cleanup memory (TemporarySlice)           |
+| Heap memory             | `dynamic`          | Runtime-managed memory (entities, collections) |
+| Static/BSS/Data         | `persistent`       | Program-lifetime persistent memory             |
 
 ## Memory Tokens/Handles (RazorForge Only)
 
