@@ -50,8 +50,8 @@ Returns a list of field names for records and entities.
 
 ```razorforge
 entity Person {
-    name: Text
-    age: S32
+    public var name: Text
+    public var age: S32
 }
 
 let fields = field_names<Person>()
@@ -128,7 +128,7 @@ Returns compile-time attributes attached to a type.
 @Serializable
 @Debug
 entity User {
-    name: Text
+    public var name: Text
 }
 
 let attrs = get_attributes<User>()
@@ -157,9 +157,9 @@ import Runtime/Reflection
 
 @reflectable
 entity User {
-    name: Text
-    age: S32
-    email: Text
+    public var name: Text
+    public var age: S32
+    public var email: Text
 }
 
 routine inspect_object(obj: User) {
@@ -178,7 +178,7 @@ Without `@reflectable`, reflection operations throw `ReflectionNotSupportedError
 
 ```razorforge
 entity Person {  # Missing @reflectable
-    name: Text
+    public var name: Text
 }
 
 let p = Person("Alice")
@@ -191,32 +191,32 @@ let p = Person("Alice")
 
 ```razorforge
 entity TypeInfo {
-    name: Text                      # Type name as declared
-    module: Text                    # Module where type is defined
-    kind: TypeKind                  # entity, record, resident, choice, etc.
-    fields: List<FieldInfo>         # Public fields only
-    protocols: List<ProtocolInfo>   # Implemented protocols
-    attributes: List<Attribute>     # Type attributes (@reflectable, etc.)
-    size: MemorySize                # Memory size
-    alignment: MemorySize           # Memory alignment
+    public var name: Text                      # Type name as declared
+    public var module: Text                    # Module where type is defined
+    public var kind: TypeKind                  # entity, record, resident, choice, etc.
+    public var fields: List<FieldInfo>         # Public fields only
+    public var protocols: List<ProtocolInfo>   # Implemented protocols
+    public var attributes: List<Attribute>     # Type attributes (@reflectable, etc.)
+    public var size: MemorySize                # Memory size
+    public var alignment: MemorySize           # Memory alignment
 }
 
 entity FieldInfo {
-    name: Text
-    type_info: TypeInfo
-    offset: MemorySize
-    is_mutable: Bool
+    public var name: Text
+    public var type_info: TypeInfo
+    public var offset: MemorySize
+    public var is_mutable: Bool
 }
 
 entity ProtocolInfo {
-    name: Text
-    methods: List<MethodInfo>
+    public var name: Text
+    public var methods: List<MethodInfo>
 }
 
 entity MethodInfo {
-    name: Text
-    parameters: List<ParameterInfo>
-    return_type: TypeInfo
+    public var name: Text
+    public var parameters: List<ParameterInfo>
+    public var return_type: TypeInfo
 }
 ```
 
@@ -226,7 +226,10 @@ Returns the `TypeInfo` for an object's type.
 
 ```razorforge
 @reflectable
-entity Person { name: Text, age: S32 }
+entity Person {
+    public var name: Text
+    public var age: S32
+}
 
 let p = Person("Alice", 30)
 let info = reflection.get_type_info(p)
@@ -250,13 +253,28 @@ Returns all protocols implemented by the object's type.
 
 ## Field Access
 
-### get_field_value(obj, field_name) -> Any
+### get_field_value<T>(obj, field_name) -> T
 
-Reads the value of a public field by name.
+Reads the value of a public field by name. Caller must specify expected type.
 
-### set_field_value!(obj, field_name, value)
+```razorforge
+@reflectable
+entity Person {
+    public var name: Text
+    public var age: S32
+}
 
-Sets the value of a public field by name.
+let p = Person("Alice", 30)
+let name = reflection.get_field_value<Text>(p, "name")    # "Alice"
+let age = reflection.get_field_value<S32>(p, "age")       # 30
+
+# Type mismatch throws error
+# reflection.get_field_value<S32>(p, "name")  # TypeMismatchError!
+```
+
+### set_field_value!<T>(obj, field_name, value: T)
+
+Sets the value of a public field by name. Type must match field type.
 
 ## Method Access
 
@@ -281,9 +299,9 @@ Deserializes an object from JSON.
 ```razorforge
 @Serializable
 entity User {
-    name: Text
-    email: Text
-    private password_hash: Text  # Not serializable
+    public var name: Text
+    public var email: Text
+    private var password_hash: Text  # Not serializable
 }
 
 let json = reflection.to_json(user)

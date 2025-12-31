@@ -124,16 +124,45 @@ parameters, copy, or reassign.
 
 ## Type System Principles
 
-### Universal Root: `SuflaeObject`
+### No Top Type
 
-All types inherit from `SuflaeObject`:
+Suflae has **no universal `Any` type**. Instead, use **protocols** when you need to work with different types:
 
+```suflae
+# Use protocols for polymorphism
+protocol Representable:
+    routine to_text() -> Text
+
+routine display<T>(item: T)
+requires T follows Representable:
+    Console.show(item.to_text())
+
+# Works with any type that follows Representable
+display(42)
+display("hello")
+display(my_user)
 ```
-SuflaeObject
-├── Integer, Decimal, Fraction
-├── Bool, Text
-├── List<T>, Dict<K,V>, Set<T>
-└── User-defined entities
+
+For collections with mixed types, use a common protocol:
+
+```suflae
+let items: List<Representable> = [user1, document, message]
+for item in items:
+    Console.show(item.to_text())
+```
+
+### Bottom Type: `Blank`
+
+`Blank` represents computations that never return:
+
+```suflae
+routine exit(code: Integer) -> Blank:
+    # Never returns
+    pass
+
+routine infinite_loop() -> Blank:
+    loop:
+        pass
 ```
 
 ### Automatic Numeric Conversions

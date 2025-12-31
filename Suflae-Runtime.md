@@ -49,8 +49,8 @@ Returns a list of field names for records and entities.
 
 ```suflae
 entity Person:
-    name: Text
-    age: Integer
+    public var name: Text
+    public var age: Integer
 
 let fields = field_names<Person>()
 # Returns: ["name", "age"]
@@ -116,8 +116,8 @@ Returns compile-time attributes attached to a type.
 ```suflae
 @Serializable
 @Debug
-record User:
-    name: Text
+entity User:
+    public var name: Text
 
 let attrs = get_attributes<User>()
 # Returns: [Attribute("Serializable"), Attribute("Debug")]
@@ -156,29 +156,29 @@ routine inspect_anything(obj: SuflaeObject):
 
 ```suflae
 entity TypeInfo:
-    name: Text                      # Type name as declared
-    module: Text                    # Module where type is defined
-    kind: TypeKind                  # entity, record, resident, choice, etc.
-    fields: List<FieldInfo>         # Public fields only
-    protocols: List<ProtocolInfo>   # Implemented protocols
-    attributes: List<Attribute>     # Type attributes
-    size: MemorySize                # Memory size
-    alignment: MemorySize           # Memory alignment
+    public var name: Text                      # Type name as declared
+    public var module: Text                    # Module where type is defined
+    public var kind: TypeKind                  # entity, record, resident, choice, etc.
+    public var fields: List<FieldInfo>         # Public fields only
+    public var protocols: List<ProtocolInfo>   # Implemented protocols
+    public var attributes: List<Attribute>     # Type attributes
+    public var size: MemorySize                # Memory size
+    public var alignment: MemorySize           # Memory alignment
 
 entity FieldInfo:
-    name: Text
-    type_info: TypeInfo
-    offset: MemorySize
-    is_mutable: Bool
+    public var name: Text
+    public var type_info: TypeInfo
+    public var offset: MemorySize
+    public var is_mutable: Bool
 
 entity ProtocolInfo:
-    name: Text
-    methods: List<MethodInfo>
+    public var name: Text
+    public var methods: List<MethodInfo>
 
 entity MethodInfo:
-    name: Text
-    parameters: List<ParameterInfo>
-    return_type: TypeInfo
+    public var name: Text
+    public var parameters: List<ParameterInfo>
+    public var return_type: TypeInfo
 ```
 
 ### get_type_info(obj) -> TypeInfo
@@ -187,8 +187,8 @@ Returns the `TypeInfo` for an object's type.
 
 ```suflae
 entity Person:
-    name: Text
-    age: Integer
+    public var name: Text
+    public var age: Integer
 
 let p = Person("Alice", 30)
 let info = reflection.get_type_info(p)
@@ -204,8 +204,8 @@ Returns the runtime type name of an object (shortcut for `get_type_info(obj).nam
 
 ```suflae
 entity Person:
-    name: Text
-    age: Integer
+    public var name: Text
+    public var age: Integer
 
 let p = Person("Alice", 30)
 let name = reflection.get_type_name(p)
@@ -225,7 +225,7 @@ protocol Drawable:
     routine draw()
 
 entity Circle follows Drawable:
-    radius: Decimal
+    public var radius: Decimal
 
 let circle = Circle(5.0)
 let protocols = reflection.get_protocols(circle)
@@ -234,21 +234,29 @@ let protocols = reflection.get_protocols(circle)
 
 ## Field Access
 
-### get_field_value(obj, field_name) -> Any
+### get_field_value<T>(obj, field_name) -> T
 
-Reads the value of a public field by name.
+Reads the value of a public field by name. Caller must specify expected type.
 
 ```suflae
-let value = reflection.get_field_value(person, "name")
-# Returns: Any containing "Alice"
+entity Person:
+    public var name: Text
+    public var age: Integer
+
+let p = Person("Alice", 30)
+let name = reflection.get_field_value<Text>(p, "name")       # "Alice"
+let age = reflection.get_field_value<Integer>(p, "age")      # 30
+
+# Type mismatch throws error
+# reflection.get_field_value<Integer>(p, "name")  # TypeMismatchError!
 ```
 
-### set_field_value!(obj, field_name, value)
+### set_field_value!<T>(obj, field_name, value: T)
 
-Sets the value of a public field by name.
+Sets the value of a public field by name. Type must match field type.
 
 ```suflae
-reflection.set_field_value!(person, "age", 31)
+reflection.set_field_value!<Integer>(person, "age", 31)
 # person.age is now 31
 ```
 
@@ -288,9 +296,9 @@ Deserializes an object from JSON.
 ```suflae
 @Serializable
 entity User:
-    name: Text
-    email: Text
-    private password_hash: Text  # Not serializable
+    public var name: Text
+    public var email: Text
+    private var password_hash: Text  # Not serializable
 
 let user = User("alice", "alice@example.com", "secret")
 let json = reflection.to_json(user)

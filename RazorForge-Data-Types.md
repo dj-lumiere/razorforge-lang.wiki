@@ -187,10 +187,46 @@ routine inspect_float(f: F32) {
 
 RazorForge has a **strong, static type system** with the following characteristics:
 
-- **Explicit Types**: No universal root type
+- **No Top Type**: No universal root type (`Any` or `Object`)
 - **No Implicit Conversions**: All conversions must be explicit
 - **Precision First**: Exact control over memory and performance
 - **Safety Through Explicitness**: Clear, predictable behavior
+
+### No Top Type
+
+RazorForge has **no universal root type**. This is intentional:
+
+- Records (value types) and entities (reference types) are fundamentally different
+- A top type would require boxing records, defeating their purpose
+- Use **protocols** for polymorphism instead
+
+```razorforge
+# No "Any" type - use protocols instead
+protocol Showable {
+    routine Me.show() -> Text
+}
+
+routine display<T>(item: T) requires T follows Showable {
+    console.print(item.show())
+}
+```
+
+### Bottom Type: `Blank`
+
+`Blank` represents computations that never return:
+
+```razorforge
+routine exit(code: S32) -> Blank {
+    # Never returns
+    pass
+}
+
+routine infinite_loop() -> Blank {
+    loop {
+        pass
+    }
+}
+```
 
 ### Type Categories
 
