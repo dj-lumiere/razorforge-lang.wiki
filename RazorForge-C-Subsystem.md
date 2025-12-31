@@ -5,15 +5,41 @@
 RazorForge provides minimal C interoperability for system programming. The design philosophy is to use RazorForge's own
 types for numerics, with only essential C-specific types provided.
 
-### CSubsystem Types (5 Types Only)
+### CSubsystem Types
 
-| Type     | Meaning                    | Implementation                           |
-|----------|----------------------------|------------------------------------------|
-| `CChar`  | Single `char`              | `@intrinsic.c_char` (i8)                 |
-| `CStr`   | Null-terminated `char*`    | Has null-termination contract            |
-| `CWChar` | Single `wchar_t`           | `@intrinsic.c_wchar` (i16 Win, i32 Unix) |
-| `CWStr`  | Null-terminated `wchar_t*` | Has null-termination contract            |
-| `CVoid`  | Void marker                | Use `Snatched<CVoid>` for `void*`        |
+**Character and String Types** (wrapper records for type safety):
+
+| Type     | Meaning                    | Implementation                                    |
+|----------|----------------------------|---------------------------------------------------|
+| `CChar`  | Single `char`              | `record CChar { value: U8 }`                      |
+| `CStr`   | Null-terminated `char*`    | `record CStr { ptr: UAddr }` (null-termination)   |
+| `CWChar` | Single `wchar_t`           | `record CWChar { value: U16/U32 }` (platform-dep) |
+| `CWStr`  | Null-terminated `wchar_t*` | `record CWStr { ptr: UAddr }` (null-termination)  |
+| `CVoid`  | Void marker                | `record CVoid { }` (use `Snatched<CVoid>` for `void*`) |
+
+**C Integer Types** (type aliases for common C FFI patterns):
+
+| Type         | Windows x64 | Linux/Unix x64 | Notes                             |
+|--------------|-------------|----------------|-----------------------------------|
+| `CSChar`     | S8          | S8             | C `signed char`                   |
+| `CUChar`     | U8          | U8             | C `unsigned char`                 |
+| `CInt`       | S32         | S32            | C `int` (32-bit everywhere)       |
+| `CUInt`      | U32         | U32            | C `unsigned int`                  |
+| `CLong`      | S32         | S64            | C `long` (platform-dependent!)    |
+| `CULong`     | U32         | U64            | C `unsigned long`                 |
+| `CLongLong`  | S64         | S64            | C `long long` (64-bit everywhere) |
+| `CULongLong` | U64         | U64            | C `unsigned long long`            |
+
+**Why wrapper records for char/string types?**
+
+- Type safety: can't accidentally pass `U8` where `CChar` is expected
+- Consistent design: all C interop types are distinct from RazorForge types
+- Clear FFI boundaries: wrapper types mark data crossing the C/RazorForge boundary
+
+**Why C integer aliases?**
+
+- Match C function signatures more naturally in FFI declarations
+- `CLong` handles platform differences automatically via `@config`
 
 ### Pointer Relationships
 
@@ -43,21 +69,22 @@ types for numerics, with only essential C-specific types provided.
 | `double`    | F64        | Exact match            |
 | `_Bool`     | Bool       | Standard boolean       |
 
-**Why no CInt, CLong, etc.?**
+**Prefer fixed-width types when possible:**
 
-C's type sizes are NOT guaranteed:
+For new code, prefer `<stdint.h>` fixed-width types which map directly to RazorForge types:
 
-- `int` could be 16, 32, or 64 bits depending on platform
-- `long` is 32-bit on Windows x64, 64-bit on Linux x64
-
-Modern C code uses `<stdint.h>` fixed-width types (`int32_t`, `int64_t`), which map directly to RazorForge's S32, S64,
-etc. If you need platform-specific C types, use `@config` conditional compilation.
+| C Type    | RazorForge | When to use                          |
+|-----------|------------|--------------------------------------|
+| `int32_t` | S32        | When you need exactly 32 bits        |
+| `int64_t` | S64        | When you need exactly 64 bits        |
+| `int`     | CInt       | When matching existing C API         |
+| `long`    | CLong      | When matching existing C API (careful: platform-dependent!) |
 
 ### Special Constants
 
 | C Constant | RazorForge   | Notes                 |
 |------------|--------------|-----------------------|
-| `NULL`     | `C_NULL_PTR` | Null pointer constant |
+| `NULL`     | `C_NULLPTR`  | Null pointer constant |
 
 ---
 
@@ -166,7 +193,7 @@ public routine read_file!(path: Text) -> Bytes {
     let c_path = CStr(path)
     let file = fopen(c_path, CStr("rb"))
 
-    if file == C_NULL_PTR {
+    if file == C_NULLPTR {
         throw FileNotFoundError(path: path)
     }
 
