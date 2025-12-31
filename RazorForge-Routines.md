@@ -31,6 +31,35 @@ routine log_message(msg: Text) {
 }
 ```
 
+### No Nested Routines
+
+**Nested routine definitions are banned.** Routines can only be declared at module level or as methods on types.
+
+```razorforge
+# ❌ BANNED: Nested routine inside another routine
+routine outer() {
+    routine inner() {  # CE: Nested routines not allowed
+        # ...
+    }
+}
+
+# ✅ OK: Use module-level private routines instead
+private routine helper(x: S32) -> S32 {
+    return x * 2
+}
+
+public routine process(data: List<S32>) -> List<S32> {
+    return data.select(x => helper(x)).to_list()
+}
+```
+
+**Rationale:**
+
+- Simpler scoping rules - no nested scope chains
+- Lambda captures are clear (only from immediate routine scope)
+- Encourages explicit data flow through parameters
+- Use lambdas for simple inline functions, private routines for complex helpers
+
 ---
 
 ## Methods
@@ -181,7 +210,7 @@ routine process() {
 ```
 
 **Privacy Rules**: Extension methods follow the standard access modifier rules (
-see [Access Modifiers](Access-Modifiers.md)):
+see [Access Modifiers](RazorForge-Access-Modifiers.md)):
 
 - ✅ **Same file** - Can access `private`, `internal`, and `public` members
 - ✅ **Same module, different file** - Can access `internal` and `public` members
@@ -548,12 +577,14 @@ requires T is record {
 
 ## Lambda Expressions
 
+Lambdas are anonymous, single-expression functions using the `=>` arrow syntax.
+
 ### Arrow Syntax
 
 ```razorforge
 # Single parameter (parentheses optional)
 let double = x => x * 2
-let square = (x) => x * x  # Can use parentheses if preferred
+let square = (x) => x * x
 
 # Multiple parameters (parentheses required)
 let add = (a, b) => a + b
@@ -562,11 +593,113 @@ let add = (a, b) => a + b
 let get_value = () => 42
 ```
 
-### Lambda with Type Annotations
+### Type Inference and Annotations
+
+Lambda parameter types are inferred from context. You can also specify them explicitly:
 
 ```razorforge
-let typed_add: Routine<S32, S32, S32> = (a, b) => a + b
+# Fully inferred (from context like Seqtools)
+list.select(x => x * 2)
+
+# Explicit parameter types
+let multiply = (x: S32, y: S32) => x * y
+
+# Full type annotation on variable (last type is return type)
+let multiply: Routine<S32, S32, S64> = (x, y) => S64(x) * S64(y)
+
+# Return type is ALWAYS inferred from the expression
+# There is no syntax for explicit return type on the lambda itself
 ```
+
+### Capture Semantics
+
+Lambdas can capture variables from their enclosing scope using the `given` keyword. Captures are **explicit and required
+**.
+
+#### Capture Syntax
+
+```razorforge
+# (params) given (captures) => expr
+(x, y) given (data, threshold) => x.value > threshold and y.check(data)
+
+# Single param, single capture - parentheses optional
+x given threshold => x > threshold
+
+# No captures - 'given' omitted
+x => x * 2
+(x, y) => x + y
+```
+
+#### Syntax Variations
+
+| Scenario                     | Syntax                        |
+|------------------------------|-------------------------------|
+| No captures                  | `x => expr`                   |
+| Single param, single capture | `x given y => expr`           |
+| Multi params, single capture | `(x, y) given z => expr`      |
+| Single param, multi captures | `x given (y, z) => expr`      |
+| Multi params, multi captures | `(x, y) given (a, b) => expr` |
+
+#### Capture Rules
+
+| Rule         | Description                                                 |
+|--------------|-------------------------------------------------------------|
+| **Required** | Must declare captures with `given`, otherwise compile error |
+| **By name**  | Captures use the same name from enclosing scope             |
+| **Storage**  | Compiler decides: records copied, handles by reference      |
+
+```razorforge
+let threshold = 100              # S32 (record)
+let data = MyData().share()      # Shared<MyData>
+
+# ✅ Correct
+let f = x given (threshold, data) => x.value > threshold and x.check(data)
+# threshold: copied into lambda (value type)
+# data: reference captured, refcount++ (handle type)
+
+# ❌ CE: 'data' used but not declared as capture
+let bad = x => x.check(data)
+
+# ✅ Comparison chaining
+let in_range = x given (min, max) => min <= x < max
+```
+
+#### What Can Be Captured
+
+**Can capture:**
+
+- `Shared<T>` - Reference-counted handle (by reference)
+- `Shared<T, Policy>` - Thread-safe handle (by reference)
+- `Tracked<T>` - Weak reference (by reference)
+- `Tracked<T, Policy>` - Thread-safe weak reference (by reference)
+- `Snatched<T>` - Raw pointer (by reference)
+- Value types (`record`, `variant`, `choice`) - Copied by value
+
+**Cannot capture:**
+
+- Raw `entity` or `resident` - Would violate ownership
+- `Viewed<T>`, `Hijacked<T>` - Scope-bound tokens
+- `Seized<T>`, `Inspected<T>` - Scope-bound MT tokens
+
+```razorforge
+# ❌ CE: Cannot capture raw entity
+let entity = MyEntity()
+let bad = x given entity => x.process(entity)  # Compile error
+
+# ✅ OK: Share it first
+let shared = entity.share()
+let good = x given shared => x.process(shared)
+```
+
+### What Lambdas Don't Support
+
+| Feature                | Supported | Alternative                  |
+|------------------------|-----------|------------------------------|
+| Multi-statement body   | ❌ No      | Use named routine            |
+| Trailing lambda syntax | ❌ No      | Use `fn(x => ...)`           |
+| Method references      | ❌ No      | Use `x => x.method()`        |
+| Recursive lambdas      | ❌ No      | Use named routine            |
+| Explicit return type   | ❌ No      | Use variable type annotation |
 
 ### Restriction: Single Expression Only
 
@@ -597,7 +730,7 @@ routine process(data: Data) -> Data {
 ### Lambdas as Parameters
 
 ```razorforge
-routine Iterator<T>.select<T, U>(transform: Routine<T, U>) -> Iterator<U> {
+routine Sequence<T>.select<T, U>(transform: Routine<T, U>) -> Sequence<U> {
     # implementation
 }
 
@@ -912,8 +1045,8 @@ routine get_item!(index: S32) -> Item {
 
 ## See Also
 
-- [Pattern Matching](Pattern-Matching.md) - `!` routines and error handling patterns
+- [Pattern Matching](RazorForge-Pattern-Matching.md) - `!` routines and error handling patterns
 - [RazorForge Error Handling](RazorForge-Error-Handling.md) - Maybe, Result, Lookup types
-- [Generics](Generics.md) - Generic programming in depth
+- [Generics](RazorForge-Generics.md) - Generic programming in depth
 - [RazorForge Protocols](RazorForge-Protocols.md) - Protocol definitions
 - [Suflae Routines](Suflae-Routines.md) - Suflae syntax comparison

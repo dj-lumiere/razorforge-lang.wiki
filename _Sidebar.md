@@ -42,7 +42,7 @@
 - [Bytes](Suflae-Bytes)
 - [Range Records](Suflae-Range-Records)
 - [DateTime & Duration](Suflae-DateTime-Duration)
-- [Itertools](Suflae-Itertools)
+- [Seqtools](Suflae-Seqtools)
 
 **Modules & I/O**
 
@@ -95,7 +95,7 @@
 - [Bytes](RazorForge-Bytes)
 - [Range Records](RazorForge-Range-Records)
 - [DateTime & Duration](RazorForge-DateTime-Duration)
-- [Itertools](RazorForge-Itertools)
+- [Seqtools](RazorForge-Seqtools)
 
 **Modules & I/O**
 

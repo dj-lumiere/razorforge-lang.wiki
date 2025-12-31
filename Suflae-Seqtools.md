@@ -1,72 +1,99 @@
-# Itertools in Suflae
+# Seqtools in Suflae
 
 ## Overview
 
-Suflae provides LINQ-style iteration operations for collections. All operations work with lambdas that can capture
+Suflae provides LINQ-style sequence operations for collections. All operations work with lambdas that can capture
 copyable or sharable objects from their environment, and chain fluently.
 
 ### Lambda Capture Rules
 
-A key feature of `Itertools` is the ability for lambdas (anonymous routines) to "capture" variables from their
-surrounding scope. This allows for concise and readable code. The safety of these captures is guaranteed by Suflae's
-memory model.
+A key feature of `Seqtools` is the ability for lambdas (anonymous routines) to "capture" variables from their
+surrounding scope. Captures are **explicit** using the `given` keyword.
 
-#### Capture Semantics in Suflae
-
-In Suflae, the capture behavior is automatic and safe:
-
-- Capturing a `record`: The `record` is copied by value into the lambda. The lambda works with an independent copy,
-  ensuring no side effects.
-
-- Capturing an `entity`: The reference to the `entity` is shared (via reference counting). The lambda holds a reference
-  to the original object.
-
-- Capturing a `shared entity`: The thread-safe reference is shared (via atomic reference counting), allowing the lambda
-  to be used safely across concurrent tasks.
+#### Capture Syntax
 
 ```suflae
 let threshold = 100
-let numbers = [50, 120, 80, 200]
+let processor = DataProcessor()
 
-# This lambda captures the 'threshold' variable (copied by value)
-let large_numbers = numbers.where(n => n > threshold)
+# (params) given (captures) => expr
+let large_numbers = numbers.where(n given threshold => n > threshold)
+let processed = items.select(item given processor => processor.transform(item))
+
+# Multiple captures
+let filtered = items.where(item given (processor, threshold) =>
+    item.value > threshold and processor.validate(item))
+
+# Comparison chaining
+let in_range = numbers.where(x given (min, max) => min <= x < max)
 ```
 
-## Views vs Slicing
+#### Capture Behavior
 
-Iterator operations return **views** (lazy, no allocation), not new collections.
+The compiler decides storage based on type:
 
-### View Types
+- `record`, `variant`, `choice` - Copied by value (independent copy)
+- `entity` - Reference shared (refcount incremented)
+- `shared entity` - Thread-safe reference (atomic refcount)
+
+See [Lambda Expressions in Routines](Suflae-Routines.md#capture-semantics) for full details.
+
+## Sequences vs Slicing
+
+Sequence operations return `Sequence<T>` (lazy, no allocation), not new collections.
+
+### Sequence Type
 
 ```suflae
-# Iterator operations return views - no allocation
-let taken = list.take(10)           # TakenView<List<Integer>>
-let filtered = list.where(x => x>0) # WhereView<List<Integer>>
+# Sequence operations return Sequence<T> - no allocation
+let taken: Sequence<Integer> = list.take(10)
+let filtered: Sequence<Integer> = list.where(x => x > 0)
 
-# Views are lazy - nothing computed yet
-# Chain views, then materialize once
+# Sequences are lazy - nothing computed yet
+# Chain sequences, then materialize once
 let result = list
-    .skip(5)           # SkippedView - no allocation
-    .take(10)          # TakenView - no allocation
-    .where(x => x > 0) # WhereView - no allocation
-    .to_list()         # NOW allocates: List<T>
+    .skip(5)           # Sequence<Integer> - no allocation
+    .take(10)          # Sequence<Integer> - no allocation
+    .where(x => x > 0) # Sequence<Integer> - no allocation
+    .to_list()         # NOW allocates: List<Integer>
 ```
 
-### Slicing vs Views
+### The Indexed<T> Record
 
-| Syntax          | Returns        | Allocates | Use Case                       |
-|-----------------|----------------|-----------|--------------------------------|
-| `list[0 to 10]` | `List<T>`      | Yes       | Need an independent copy       |
-| `list.take(10)` | `TakenView<T>` | No        | Chaining, iteration, lazy eval |
+The `enumerate()` operation returns `Sequence<Indexed<T>>`, where `Indexed<T>` is:
+
+```suflae
+record Indexed<T>:
+    index: Integer
+    value: T
+```
+
+Usage:
+
+```suflae
+for item in list.enumerate():
+    show(f"{item.index}: {item.value}")
+
+# Or with destructuring
+for (i, value) in list.enumerate():
+    show(f"{i}: {value}")
+```
+
+### Slicing vs Sequences
+
+| Syntax          | Returns       | Allocates | Use Case                       |
+|-----------------|---------------|-----------|--------------------------------|
+| `list[0 to 10]` | `List<T>`     | Yes       | Need an independent copy       |
+| `list.take(10)` | `Sequence<T>` | No        | Chaining, iteration, lazy eval |
 
 ```suflae
 # Slicing creates a new list
 let copy = list[0 to 10]           # New List<Integer> allocated
 copy.push(42)                       # Doesn't affect original
 
-# View is just a window into original
-let view = list.take(10)           # TakenView - no copy
-for item in view:
+# Sequence is just a lazy view into original
+let seq = list.take(10)            # Sequence<Integer> - no copy
+for item in seq:
     show(item)                     # Reads from original list
 ```
 
@@ -77,23 +104,24 @@ for item in view:
 ### Filtering and Projection
 
 ```suflae
-# Filter elements
-list.where(x => x > 0)              # WhereView - keep matching
-list.where_not(x => x.invalid)      # WhereView - keep non-matching
+# Filter elements - returns Sequence<T>
+list.where(x => x > 0)              # Sequence<Integer> - keep matching
+list.where_not(x => x.invalid)      # Sequence<T> - keep non-matching
 
 # Transform elements
-list.select(x => x * 2)             # SelectView - transform each
-list.select_many(x => x.children)   # SelectManyView - flatten
+list.select(x => x * 2)             # Sequence<Integer> - transform each
+list.select(x => x.name)            # Sequence<Text> - transform to different type
+list.select_many(x => x.children)   # Sequence<Child> - flatten nested sequences
 
 # Take/Skip
-list.take(5)                        # TakenView - first n elements
-list.take_while(x => x < 100)       # TakeWhileView - while predicate true
+list.take(5)                        # Sequence<T> - first n elements
+list.take_while(x => x < 100)       # Sequence<T> - while predicate true
+list.skip(10)                       # Sequence<T> - skip first n elements
+list.skip_while(x => x < 0)         # Sequence<T> - skip while predicate is true
 
 # Enumerate - pairs each element with its index
-list.enumerate()                    # EnumerateView - (index, element) pairs
+list.enumerate()                    # Sequence<Indexed<T>> - index/value pairs
 list.enumerate(start: 1)            # Start from custom index
-list.skip(10)                       # Skip first n elements
-list.skip_while(x => x < 0)         # Skip while predicate is true
 ```
 
 ### Ordering
@@ -149,31 +177,31 @@ list.distinct()                     # Remove duplicates
 list.distinct_by(key: x => x.id)    # Remove duplicates by key
 ```
 
-## Iterator Manipulation
+## Sequence Manipulation
 
 ### Navigation
 
 ```suflae
-iter.next()                         # Move to next element
-iter.prev()                         # Move to previous element
-iter.rewind()                       # Reset to beginning
-iter.seek(10)                       # Jump to position
-iter.peek()                         # Look at next without moving
-iter.has_next()                     # Check if more elements
-iter.position()                     # Current position
+seq.next()                          # Move to next element
+seq.prev()                          # Move to previous element
+seq.rewind()                        # Reset to beginning
+seq.seek(10)                        # Jump to position
+seq.peek()                          # Look at next without moving
+seq.has_next()                      # Check if more elements
+seq.position()                      # Current position
 ```
 
 ### Zipping and Combining
 
 ```suflae
 # Zip operations
-iter1.zip(with: iter2)              # Combine parallel elements into records
-iter1.zip_longest(with: iter2, fill: default)   # Zip with default for shorter sequence
-iter1.zip_with(with: iter2, by: (a, b) => a + b)  # Zip with combiner routine
+seq1.zip(with: seq2)                # Combine parallel elements into records
+seq1.zip_longest(with: seq2, fill: default)   # Zip with default for shorter sequence
+seq1.zip_with(with: seq2, by: (a, b) => a + b)  # Zip with combiner routine
 
 # Cartesian product
-iter1.product(with: iter2)          # All combinations (a1,b1), (a1,b2), ...
-iter1.product(with: iter2, with: iter3)  # Three-way product
+seq1.product(with: seq2)            # All combinations (a1,b1), (a1,b2), ...
+seq1.product(with: seq2, with: seq3)  # Three-way product
 
 # Window operations
 list.windowed(count: 3)             # Sliding window of size 3
@@ -317,4 +345,4 @@ routine get_adult_names(users: List<User>) -> List<Text>:
 
 - [Suflae Core](Suflae-Core.md) - Core collection types
 - [Suflae Control Flow](Suflae-Control-Flow.md) - Loops and iteration
-- [RazorForge Itertools](RazorForge-Itertools.md) - RazorForge version
+- [RazorForge Seqtools](RazorForge-Seqtools.md) - RazorForge version

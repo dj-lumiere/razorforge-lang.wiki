@@ -99,7 +99,7 @@ New to our languages? Start here:
 - **[Control Flow](RazorForge-Control-Flow)**—if, for, while, loop
 - **[Pattern Matching](RazorForge-Pattern-Matching)**—Powerful pattern matching with `when`
 - **[Error Handling](RazorForge-Error-Handling)**—Maybe, Result, Lookup types
-- **[Itertools](RazorForge-Itertools)**—Functional iteration utilities
+- **[Seqtools](RazorForge-Seqtools)**—Functional sequence utilities
 
 ### Data Structures
 
@@ -168,7 +168,7 @@ New to our languages? Start here:
 - **[Control Flow](Suflae-Control-Flow)**—if, for, while, loop
 - **[Pattern Matching](Suflae-Pattern-Matching)**—Pattern matching with `when`
 - **[Error Handling](Suflae-Error-Handling)**—Maybe, Result, Lookup types
-- **[Itertools](Suflae-Itertools)**—Functional iteration
+- **[Seqtools](Suflae-Seqtools)**—Functional sequences
 
 ### Data Structures
 

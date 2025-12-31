@@ -1,73 +1,113 @@
-# Itertools in RazorForge
+# Seqtools in RazorForge
 
 ## Overview
 
-RazorForge provides LINQ-style iteration operations for collections. All operations work with lambdas that can capture
+RazorForge provides LINQ-style sequence operations for collections. All operations work with lambdas that can capture
 sharable objects from their environment, and chain fluently.
 
 ### Lambda Capture Rules
 
-A key feature of `Itertools` is the ability for lambdas (anonymous routines) to "capture" variables from their
-surrounding scope. The safety of these captures is guaranteed by RazorForge's memory token system.
+A key feature of `Seqtools` is the ability for lambdas (anonymous routines) to "capture" variables from their
+surrounding scope. Captures are **explicit** using the `given` keyword.
 
-#### Capture Semantics in RazorForge
-
-In RazorForge, captures must be explicit and align with the memory token system:
-
-- A lambda cannot capture raw, owned `entity`. This would violate the ownership model.
-
-- A lambda can only capture `Shared<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Tracked<T, Policy>`, `Snatched<T>`. The
-  token itself dictates how the captured variable can be accessed, preserving RazorForge's memory safety guarantees.
-
-- **Cannot capture**: `Hijacked<T>`, `Viewed<T>`, `Seized<T>`, `Inspected<T>` - these are scope-bound access tokens.
+#### Capture Syntax
 
 ```razorforge
 let data = MyData().share()  # Create a shared token
+let threshold = 100
 
-# The lambda captures the 'Shared<MyData>' token, not the raw object.
-let results = my_list.select(item => item.process_with(data))
+# (params) given (captures) => expr
+let results = my_list.where(item given threshold => item.value > threshold)
+let processed = my_list.select(item given data => item.process_with(data))
+
+# Multiple captures
+let filtered = my_list.where(item given (data, threshold) =>
+    item.value > threshold and item.check(data))
+
+# Comparison chaining
+let in_range = my_list.where(x given (min, max) => min <= x < max)
 ```
 
-This approach provides the convenience of closures while upholding the explicitness and safety of RazorForge's memory
-model.
+#### What Can Be Captured
 
-## Views vs Slicing
+- `Shared<T>`, `Tracked<T>`, `Snatched<T>` - Memory handles (by reference)
+- Value types (`record`, `variant`, `choice`) - Copied by value
 
-Iterator operations return **views** (lazy, no allocation), not new collections.
+**Cannot capture**: Raw `entity`/`resident`, scope-bound tokens (`Viewed`, `Hijacked`, `Seized`, `Inspected`).
 
-### View Types
+See [Lambda Expressions in Routines](RazorForge-Routines.md#capture-semantics) for full details.
+
+## Sequences vs Slicing
+
+Sequence operations return `Sequence<T>` (lazy, no allocation), not new collections.
+
+### Sequence Type
 
 ```razorforge
-# Iterator operations return views - no allocation
-let taken = list.take(10)           # TakenView<List<S32>>
-let skipped = list.skip(5)          # SkippedView<List<S32>>
-let filtered = list.where(x => x>0) # WhereView<List<S32>>
-let mapped = list.select(x => x*2)  # SelectView<List<S32>>
+# Sequence operations return Sequence<T> - no allocation
+let taken: Sequence<S32> = list.take(10)
+let skipped: Sequence<S32> = list.skip(5)
+let filtered: Sequence<S32> = list.where(x => x > 0)
+let mapped: Sequence<S32> = list.select(x => x * 2)
 
-# Views are lazy - nothing computed yet
-# Chain views, then materialize once
+# Sequences are lazy - nothing computed yet
+# Chain sequences, then materialize once
 let result = list
-    .skip(5)           # SkippedView - no allocation
-    .take(10)          # TakenView - no allocation
-    .where(x => x > 0) # WhereView - no allocation
-    .to_list()         # NOW allocates: List<T>
+    .skip(5)           # Sequence<S32> - no allocation
+    .take(10)          # Sequence<S32> - no allocation
+    .where(x => x > 0) # Sequence<S32> - no allocation
+    .to_list()         # NOW allocates: List<S32>
 ```
 
-### Slicing vs Views
+### The Indexed<T> Record
 
-| Syntax          | Returns        | Allocates | Use Case                       |
-|-----------------|----------------|-----------|--------------------------------|
-| `list[0 to 10]` | `List<T>`      | Yes       | Need an independent copy       |
-| `list.take(10)` | `TakenView<T>` | No        | Chaining, iteration, lazy eval |
+The `enumerate()` operation returns `Sequence<Indexed<T>>`, where `Indexed<T>` is:
+
+```razorforge
+record Indexed<T> {
+    index: UAddr
+    value: T
+}
+```
+
+Usage:
+
+```razorforge
+for item in list.enumerate() {
+    show(f"{item.index}: {item.value}")
+}
+
+# Or with destructuring
+for (i, value) in list.enumerate() {
+    show(f"{i}: {value}")
+}
+```
+
+### Entity and Resident Types in Sequences
+
+When `T` is an `entity` or `resident`, the compiler implicitly uses `Snatched<T>` (raw pointer) internally.
+This is an implementation detail - you write `Sequence<User>`, not `Sequence<Snatched<User>>`.
+
+| Type Category   | Examples                      | Internal Storage       |
+|-----------------|-------------------------------|------------------------|
+| Value types     | `record`, `variant`, `choice` | Stored directly        |
+| Reference types | `entity`, `resident`          | Held via `Snatched<T>` |
+
+### Slicing vs Sequences
+
+| Syntax          | Returns       | Allocates | Use Case                       |
+|-----------------|---------------|-----------|--------------------------------|
+| `list[0 to 10]` | `List<T>`     | Yes       | Need an independent copy       |
+| `list.take(10)` | `Sequence<T>` | No        | Chaining, iteration, lazy eval |
 
 ```razorforge
 # Slicing creates a new list
 let copy = list[0 to 10]           # New List<S32> allocated
 copy.push(42)                       # Doesn't affect original
 
-# View is just a window into original
-let view = list.take(10)           # TakenView - no copy
-for item in view { show(item) }    # Reads from original list
+# Sequence is just a lazy view into original
+let seq = list.take(10)            # Sequence<S32> - no copy
+for item in seq { show(item) }     # Reads from original list
 ```
 
 ---
@@ -77,22 +117,23 @@ for item in view { show(item) }    # Reads from original list
 ### Filtering and Projection
 
 ```razorforge
-# Filter elements
-list.where(x => x > 0)              # WhereView - keep matching
-list.where_not(x => x.invalid)      # WhereView - keep non-matching
+# Filter elements - returns Sequence<T>
+list.where(x => x > 0)              # Sequence<S32> - keep matching
+list.where_not(x => x.invalid)      # Sequence<T> - keep non-matching
 
 # Transform elements
-list.select(x => x * 2)             # SelectView - transform each
-list.select_many(x => x.children)   # SelectManyView - flatten
+list.select(x => x * 2)             # Sequence<S32> - transform each
+list.select(x => x.name)            # Sequence<Text> - transform to different type
+list.select_many(x => x.children)   # Sequence<Child> - flatten nested sequences
 
 # Take/Skip
-list.take(5)                        # TakenView - first n elements
-list.take_while(x => x < 100)       # TakeWhileView - while predicate true
-list.skip(10)                       # SkippedView - skip first n
-list.skip_while(x => x < 0)         # SkipWhileView - skip while true
+list.take(5)                        # Sequence<T> - first n elements
+list.take_while(x => x < 100)       # Sequence<T> - while predicate true
+list.skip(10)                       # Sequence<T> - skip first n
+list.skip_while(x => x < 0)         # Sequence<T> - skip while true
 
 # Enumerate - pairs each element with its index
-list.enumerate()                    # EnumerateView - (index, element) pairs
+list.enumerate()                    # Sequence<Indexed<T>> - index/value pairs
 list.enumerate(start: 1)            # Start from custom index
 ```
 
@@ -149,31 +190,31 @@ list.distinct()                     # Remove duplicates
 list.distinct_by(key: x => x.id)    # Remove duplicates by key
 ```
 
-## Iterator Manipulation
+## Sequence Manipulation
 
 ### Navigation
 
 ```razorforge
-iter.next()                         # Move to next element
-iter.prev()                         # Move to previous element
-iter.rewind()                       # Reset to beginning
-iter.seek(10)                       # Jump to position
-iter.peek()                         # Look at next without moving
-iter.has_next()                     # Check if more elements
-iter.position()                     # Current position
+seq.next()                          # Move to next element
+seq.prev()                          # Move to previous element
+seq.rewind()                        # Reset to beginning
+seq.seek(10)                        # Jump to position
+seq.peek()                          # Look at next without moving
+seq.has_next()                      # Check if more elements
+seq.position()                      # Current position
 ```
 
 ### Zipping and Combining
 
 ```razorforge
 # Zip operations
-iter1.zip(with: iter2)              # Combine parallel elements into records
-iter1.zip_longest(with: iter2, fill: default)   # Zip with default for shorter sequence
-iter1.zip_with(with: iter2, by: (a, b) => a + b)  # Zip with combiner routine
+seq1.zip(with: seq2)                # Combine parallel elements into records
+seq1.zip_longest(with: seq2, fill: default)   # Zip with default for shorter sequence
+seq1.zip_with(with: seq2, by: (a, b) => a + b)  # Zip with combiner routine
 
 # Cartesian product
-iter1.product(with: iter2)          # All combinations (a1,b1), (a1,b2), ...
-iter1.product(with: iter2, with: iter3)  # Three-way product
+seq1.product(with: seq2)            # All combinations (a1,b1), (a1,b2), ...
+seq1.product(with: seq2, with: seq3)  # Three-way product
 
 # Window operations
 list.windowed(count: 3)             # Sliding window of size 3
@@ -228,9 +269,9 @@ query.force()                       # Execute all operations
 query.cache()                       # Execute and cache results
 ```
 
-### Lazy Iterator Scope Rules
+### Lazy Sequence Scope Rules
 
-**Lazy iterators cannot escape their scope** - they must be materialized within the scope where the underlying
+**Lazy sequences cannot escape their scope** - they must be materialized within the scope where the underlying
 collection is accessible.
 
 ```razorforge
@@ -241,8 +282,8 @@ viewing users as u {
 }
 # 'active' list can be used outside the scope
 
-# ❌ Cannot store lazy iterator
-var saved: Iterator<User>
+# ❌ Cannot store lazy sequence
+var saved: Sequence<User>
 viewing users as u {
     saved = u.where(is_active)  # ❌ CE: Cannot escape scope
 }
@@ -250,9 +291,9 @@ viewing users as u {
 
 **Why this restriction?**
 
-- Lazy iterators hold references to the underlying collection
+- Lazy sequences hold references to the underlying collection
 - The collection's access token (Viewed, Hijacked, etc.) expires at scope end
-- Iterators must complete before the access token becomes invalid
+- Sequences must complete before the access token becomes invalid
 
 **Materialization Methods:**
 
@@ -276,29 +317,29 @@ routine get_active_users(users: Shared<List<User>>) -> List<User> {
     return users.where(is_active).to_list()  # ✅ Materialize before return
 }
 
-# ❌ Incorrect - would try to return lazy iterator
-routine bad(users: Shared<List<User>>) -> Iterator<User> {
-    return users.where(is_active)  # ❌ CE: Iterator cannot escape
+# ❌ Incorrect - would try to return lazy sequence
+routine bad(users: Shared<List<User>>) -> Sequence<User> {
+    return users.where(is_active)  # ❌ CE: Sequence cannot escape
 }
 ```
 
 ## Memory Model Integration
 
-Itertools respect RazorForge's memory model. Read operations can be applied directly to certain types.
+Seqtools respect RazorForge's memory model. Read operations can be applied directly to certain types.
 
-### Direct Itertools Access
+### Direct Seqtools Access
 
-| Type            | Direct Itertools? | Reason                                |
-|-----------------|-------------------|---------------------------------------|
-| `Snatched<T>`   | ✅ Yes             | Raw pointer, read is safe             |
-| `Shared<T>`     | ✅ Yes             | Single-threaded, direct access        |
-| `Viewed<T>`     | ✅ Yes             | Read-only token                       |
-| `Hijacked<T>`   | ✅ Yes             | Exclusive mutable token               |
-| `Seized<T>`     | ✅ Yes             | MT exclusive (already locked)         |
-| `Inspected<T>`  | ✅ Yes             | MT read (already locked)              |
-| `Tracked<T>`    | ❌ No              | Weak ref - might be invalid           |
-| `Shared<T, P>`  | ❌ No              | MT handle - needs explicit locking    |
-| `Tracked<T, P>` | ❌ No              | MT weak - needs lock + validity check |
+| Type            | Direct Seqtools? | Reason                                |
+|-----------------|------------------|---------------------------------------|
+| `Snatched<T>`   | ✅ Yes            | Raw pointer, read is safe             |
+| `Shared<T>`     | ✅ Yes            | Single-threaded, direct access        |
+| `Viewed<T>`     | ✅ Yes            | Read-only token                       |
+| `Hijacked<T>`   | ✅ Yes            | Exclusive mutable token               |
+| `Seized<T>`     | ✅ Yes            | MT exclusive (already locked)         |
+| `Inspected<T>`  | ✅ Yes            | MT read (already locked)              |
+| `Tracked<T>`    | ❌ No             | Weak ref - might be invalid           |
+| `Shared<T, P>`  | ❌ No             | MT handle - needs explicit locking    |
+| `Tracked<T, P>` | ❌ No             | MT weak - needs lock + validity check |
 
 ### Examples
 
@@ -397,4 +438,4 @@ routine analyze_data(data: Referred<List<DataPoint>>) -> Stats {
 
 - [RazorForge Memory Model](RazorForge-Memory-Model.md) - Memory tokens and access patterns
 - [RazorForge Core](RazorForge-Core.md) - Core collection types
-- [Suflae Itertools](Suflae-Itertools.md) - Suflae version
+- [Suflae Seqtools](Suflae-Seqtools.md) - Suflae version

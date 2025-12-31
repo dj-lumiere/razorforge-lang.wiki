@@ -30,6 +30,31 @@ routine log_message(msg: Text):
     show(msg)
 ```
 
+### No Nested Routines
+
+**Nested routine definitions are banned.** Routines can only be declared at module level or as methods on types.
+
+```suflae
+# ❌ BANNED: Nested routine inside another routine
+routine outer():
+    routine inner():  # CE: Nested routines not allowed
+        pass
+
+# ✅ OK: Use module-level private routines instead
+private routine helper(x: Integer) -> Integer:
+    return x * 2
+
+public routine process(data: List<Integer>) -> List<Integer>:
+    return data.select(x => helper(x)).to_list()
+```
+
+**Rationale:**
+
+- Simpler scoping rules - no nested scope chains
+- Lambda captures are clear (only from immediate routine scope)
+- Encourages explicit data flow through parameters
+- Use lambdas for simple inline functions, private routines for complex helpers
+
 ---
 
 ## Methods
@@ -178,7 +203,7 @@ routine process():
 ```
 
 **Privacy Rules**: Extension methods follow the standard access modifier rules (
-see [Access Modifiers](Access-Modifiers.md)):
+see [Access Modifiers](Suflae-Access-Modifiers.md)):
 
 - ✅ **Same file** - Can access `private`, `internal`, and `public` members
 - ✅ **Same module, different file** - Can access `internal` and `public` members
@@ -488,12 +513,14 @@ routine process<T>(data: T) requires T is record:
 
 ## Lambda Expressions
 
+Lambdas are anonymous, single-expression functions using the `=>` arrow syntax.
+
 ### Arrow Syntax
 
 ```suflae
 # Single parameter (parentheses optional)
 let double = x => x * 2
-let square = (x) => x * x  # Can use parentheses if preferred
+let square = (x) => x * x
 
 # Multiple parameters (parentheses required)
 let add = (a, b) => a + b
@@ -502,11 +529,107 @@ let add = (a, b) => a + b
 let get_value = () => 42
 ```
 
-### Lambda with Type Annotations
+### Type Inference and Annotations
+
+Lambda parameter types are inferred from context. You can also specify them explicitly:
 
 ```suflae
-let typed_add = (a: S32, b: S32) -> S32 => a + b
+# Fully inferred (from context like Seqtools)
+list.select(x => x * 2)
+
+# Explicit parameter types
+let multiply = (x: Integer, y: Integer) => x * y
+
+# Full type annotation on variable (last type is return type)
+let multiply: Routine<Integer, Integer, Integer> = (x, y) => x * y
+
+# Return type is ALWAYS inferred from the expression
+# There is no syntax for explicit return type on the lambda itself
 ```
+
+### Capture Semantics
+
+Lambdas can capture variables from their enclosing scope using the `given` keyword. Captures are **explicit and required
+**.
+
+#### Capture Syntax
+
+```suflae
+# (params) given (captures) => expr
+(x, y) given (data, threshold) => x.value > threshold and y.check(data)
+
+# Single param, single capture - parentheses optional
+x given threshold => x > threshold
+
+# No captures - 'given' omitted
+x => x * 2
+(x, y) => x + y
+```
+
+#### Syntax Variations
+
+| Scenario                     | Syntax                        |
+|------------------------------|-------------------------------|
+| No captures                  | `x => expr`                   |
+| Single param, single capture | `x given y => expr`           |
+| Multi params, single capture | `(x, y) given z => expr`      |
+| Single param, multi captures | `x given (y, z) => expr`      |
+| Multi params, multi captures | `(x, y) given (a, b) => expr` |
+
+#### Capture Rules
+
+| Rule         | Description                                                 |
+|--------------|-------------------------------------------------------------|
+| **Required** | Must declare captures with `given`, otherwise compile error |
+| **By name**  | Captures use the same name from enclosing scope             |
+| **Storage**  | Compiler decides: records copied, entities by reference     |
+
+```suflae
+let threshold = 100              # Integer (record)
+let processor = DataProcessor()  # entity
+
+# ✅ Correct
+let f = x given (threshold, processor) => x.value > threshold and processor.validate(x)
+# threshold: copied into lambda (value type)
+# processor: reference captured, refcount++ (entity)
+
+# ❌ CE: 'processor' used but not declared as capture
+let bad = x => processor.validate(x)
+
+# ✅ Comparison chaining
+let in_range = x given (min, max) => min <= x < max
+```
+
+#### What Can Be Captured
+
+**Capture behavior (compiler decides):**
+
+- `record`, `variant`, `choice` - Copied by value (independent copy)
+- `entity` - Reference shared (refcount incremented)
+- `shared entity` - Thread-safe reference shared (atomic refcount)
+
+```suflae
+let threshold = 100              # Integer (record, copied)
+let processor = DataProcessor()  # entity (reference shared)
+
+let filtered = list.where(x given (threshold, processor) =>
+    x.value > threshold and processor.validate(x))
+
+# Safe to use - processor reference keeps entity alive
+```
+
+Unlike RazorForge, Suflae has no ownership restrictions on captures - the garbage collector handles lifetimes
+automatically. Any variable can be captured.
+
+### What Lambdas Don't Support
+
+| Feature                | Supported | Alternative                  |
+|------------------------|-----------|------------------------------|
+| Multi-statement body   | ❌ No      | Use named routine            |
+| Trailing lambda syntax | ❌ No      | Use `fn(x => ...)`           |
+| Method references      | ❌ No      | Use `x => x.method()`        |
+| Recursive lambdas      | ❌ No      | Use named routine            |
+| Explicit return type   | ❌ No      | Use variable type annotation |
 
 ### Restriction: Single Expression Only
 
@@ -535,7 +658,7 @@ routine process(data: Data) -> Result:
 ### Lambdas as Parameters
 
 ```suflae
-routine Iterator<T>.select<T, U>(transform: Routine<T, U>) -> Iterator<U>:
+routine Sequence<T>.select<T, U>(transform: Routine<T, U>) -> Sequence<U>:
     # implementation
 
 # Usage
