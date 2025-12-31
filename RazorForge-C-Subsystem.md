@@ -9,12 +9,12 @@ types for numerics, with only essential C-specific types provided.
 
 **Character and String Types** (wrapper records for type safety):
 
-| Type     | Meaning                    | Implementation                                    |
-|----------|----------------------------|---------------------------------------------------|
-| `CChar`  | Single `char`              | `record CChar { value: U8 }`                      |
-| `CStr`   | Null-terminated `char*`    | `record CStr { ptr: UAddr }` (null-termination)   |
-| `CWChar` | Single `wchar_t`           | `record CWChar { value: U16/U32 }` (platform-dep) |
-| `CWStr`  | Null-terminated `wchar_t*` | `record CWStr { ptr: UAddr }` (null-termination)  |
+| Type     | Meaning                    | Implementation                                         |
+|----------|----------------------------|--------------------------------------------------------|
+| `CChar`  | Single `char`              | Alias for `Byte` (both are U8 wrappers)                |
+| `CStr`   | Null-terminated `char*`    | `record CStr { ptr: UAddr }` (null-termination)        |
+| `CWChar` | Single `wchar_t`           | `record CWChar { value: U16/U32 }` (platform-dep)      |
+| `CWStr`  | Null-terminated `wchar_t*` | `record CWStr { ptr: UAddr }` (null-termination)       |
 | `CVoid`  | Void marker                | `record CVoid { }` (use `Snatched<CVoid>` for `void*`) |
 
 **C Integer Types** (type aliases for common C FFI patterns):
@@ -73,18 +73,18 @@ types for numerics, with only essential C-specific types provided.
 
 For new code, prefer `<stdint.h>` fixed-width types which map directly to RazorForge types:
 
-| C Type    | RazorForge | When to use                          |
-|-----------|------------|--------------------------------------|
-| `int32_t` | S32        | When you need exactly 32 bits        |
-| `int64_t` | S64        | When you need exactly 64 bits        |
-| `int`     | CInt       | When matching existing C API         |
+| C Type    | RazorForge | When to use                                                 |
+|-----------|------------|-------------------------------------------------------------|
+| `int32_t` | S32        | When you need exactly 32 bits                               |
+| `int64_t` | S64        | When you need exactly 64 bits                               |
+| `int`     | CInt       | When matching existing C API                                |
 | `long`    | CLong      | When matching existing C API (careful: platform-dependent!) |
 
 ### Special Constants
 
-| C Constant | RazorForge   | Notes                 |
-|------------|--------------|-----------------------|
-| `NULL`     | `C_NULLPTR`  | Null pointer constant |
+| C Constant | RazorForge  | Notes                 |
+|------------|-------------|-----------------------|
+| `NULL`     | `C_NULLPTR` | Null pointer constant |
 
 ---
 
