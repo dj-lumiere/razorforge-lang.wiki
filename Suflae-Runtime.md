@@ -16,9 +16,9 @@ Suflae provides rich runtime capabilities by default:
 
 ---
 
-# CompilerService
+# Compiler Service
 
-CompilerService provides compile-time information at runtime with **zero overhead**—all data is embedded during
+Compiler Service provides compile-time information at runtime with **zero overhead**—all data is embedded during
 compilation.
 
 ## Usage
@@ -48,7 +48,7 @@ let name = type_name<List<Integer>>()
 Returns a list of field names for records and entities.
 
 ```suflae
-record Person:
+entity Person:
     name: Text
     age: Integer
 
@@ -150,11 +150,57 @@ routine inspect_anything(obj: SuflaeObject):
         show(f"  {method.name}({method.parameters})")
 ```
 
-## Type Information
+## TypeInfo
+
+`TypeInfo` is the unified type for runtime type introspection. It provides metadata about types.
+
+```suflae
+entity TypeInfo:
+    name: Text                      # Type name as declared
+    module: Text                    # Module where type is defined
+    kind: TypeKind                  # entity, record, resident, choice, etc.
+    fields: List<FieldInfo>         # Public fields only
+    protocols: List<ProtocolInfo>   # Implemented protocols
+    attributes: List<Attribute>     # Type attributes
+    size: MemorySize                # Memory size
+    alignment: MemorySize           # Memory alignment
+
+entity FieldInfo:
+    name: Text
+    type_info: TypeInfo
+    offset: MemorySize
+    is_mutable: Bool
+
+entity ProtocolInfo:
+    name: Text
+    methods: List<MethodInfo>
+
+entity MethodInfo:
+    name: Text
+    parameters: List<ParameterInfo>
+    return_type: TypeInfo
+```
+
+### get_type_info(obj) -> TypeInfo
+
+Returns the `TypeInfo` for an object's type.
+
+```suflae
+entity Person:
+    name: Text
+    age: Integer
+
+let p = Person("Alice", 30)
+let info = reflection.get_type_info(p)
+
+show(info.name)                    # "Person"
+show(info.kind)                    # TypeKind.entity
+show(info.fields.length())         # 2
+```
 
 ### get_type_name(obj) -> Text
 
-Returns the runtime type name of an object.
+Returns the runtime type name of an object (shortcut for `get_type_info(obj).name`).
 
 ```suflae
 entity Person:
@@ -170,7 +216,7 @@ let name = reflection.get_type_name(p)
 
 Returns a unique identifier for the object's type.
 
-### get_protocols(obj) -> List<Protocol>
+### get_protocols(obj) -> List<ProtocolInfo>
 
 Returns all protocols implemented by the object's type.
 

@@ -1,36 +1,80 @@
-﻿# C Subsystem (FFI)
+# C Subsystem
 
 ## RazorForge C Interop
 
-RazorForge has comprehensive C interoperability for system programming.
+RazorForge provides minimal C interoperability for system programming. The design philosophy is to use RazorForge's own
+types for numerics, with only essential C-specific types provided.
 
-### C Type Mappings
+### CSubsystem Types (5 Types Only)
 
-| C Type                   | RazorForge            | Meaning / Size                                     |
-|:-------------------------|:----------------------|:---------------------------------------------------|
-| **`void`**               | **`CVoid`**           | Empty / Generic type (0 bytes)                     |
-| **`void*`**              | **`Snatched<CVoid>`** | Generic Raw Pointer                                |
-| **`NULL`**               | **`C_NULL_PTR`**      | Null Pointer Constant                              |
-| **`_Bool`**              | **`Bool`**            | Standard Boolean (1 Byte)                          |
-| **`char`**               | **`CChar`**           | 8-bit Character (Text unit)                        |
-| **`wchar_t`**            | **`CWChar`**          | Wide Character (Text unit)                         |
-| **`signed char`**        | **`cschar`**          | 8-bit Signed Integer                               |
-| **`unsigned char`**      | **`CUChar`**          | 8-bit Unsigned Integer (Byte)                      |
-| **`short`**              | **`CShort`**          | 16-bit Signed Integer                              |
-| **`unsigned short`**     | **`CUShort`**         | 16-bit Unsigned Integer                            |
-| **`int`**                | **`CInt`**            | 32-bit Signed Integer                              |
-| **`unsigned int`**       | **`CUInt`**           | 32-bit Unsigned Integer                            |
-| **`long`**               | **`CLong`**           | **Platform Varies:** 32-bit (Win) / 64-bit (Linux) |
-| **`unsigned long`**      | **`CULong`**          | **Platform Varies:** 32-bit (Win) / 64-bit (Linux) |
-| **`long long`**          | **`CLongLong`**       | 64-bit Signed Integer                              |
-| **`unsigned long long`** | **`CULongLong`**      | 64-bit Unsigned Integer                            |
-| **`float`**              | **`CFloat`**          | 32-bit IEEE Float                                  |
-| **`double`**             | **`CDouble`**         | 64-bit IEEE Float                                  |
-| **`T*`**                 | **`Snatched<T>`**     | **Raw Pointer** (Unsafe/Unmanaged)                 |
-| **`intptr_t`**           | **`SAddr`**           | Signed Pointer-Sized Integer                       |
-| **`uintptr_t`**          | **`UAddr`**           | Unsigned Pointer-Sized Integer                     |
+| Type     | Meaning                    | Implementation                           |
+|----------|----------------------------|------------------------------------------|
+| `CChar`  | Single `char`              | `@intrinsic.c_char` (i8)                 |
+| `CStr`   | Null-terminated `char*`    | Has null-termination contract            |
+| `CWChar` | Single `wchar_t`           | `@intrinsic.c_wchar` (i16 Win, i32 Unix) |
+| `CWStr`  | Null-terminated `wchar_t*` | Has null-termination contract            |
+| `CVoid`  | Void marker                | Use `Snatched<CVoid>` for `void*`        |
 
-#### Memory Allocation and Management
+### Pointer Relationships
+
+| RazorForge Type    | C Equivalent | Notes                                |
+|--------------------|--------------|--------------------------------------|
+| `Snatched<CChar>`  | `char*`      | Raw pointer, no null guarantee       |
+| `CStr`             | `char*`      | Null-terminated string contract      |
+| `Snatched<CWChar>` | `wchar_t*`   | Raw pointer, no null guarantee       |
+| `CWStr`            | `wchar_t*`   | Null-terminated wide string contract |
+| `Snatched<CVoid>`  | `void*`      | Opaque pointer                       |
+| `Snatched<T>`      | `T*`         | Raw pointer to any type              |
+
+### Numeric Type Mapping
+
+**Use RazorForge types directly for numeric FFI:**
+
+| C Type      | RazorForge | Notes                  |
+|-------------|------------|------------------------|
+| `int32_t`   | S32        | Exact match            |
+| `uint32_t`  | U32        | Exact match            |
+| `int64_t`   | S64        | Exact match            |
+| `uint64_t`  | U64        | Exact match            |
+| `size_t`    | UAddr      | Platform address-width |
+| `intptr_t`  | SAddr      | Platform address-width |
+| `uintptr_t` | UAddr      | Platform address-width |
+| `float`     | F32        | Exact match            |
+| `double`    | F64        | Exact match            |
+| `_Bool`     | Bool       | Standard boolean       |
+
+**Why no CInt, CLong, etc.?**
+
+C's type sizes are NOT guaranteed:
+
+- `int` could be 16, 32, or 64 bits depending on platform
+- `long` is 32-bit on Windows x64, 64-bit on Linux x64
+
+Modern C code uses `<stdint.h>` fixed-width types (`int32_t`, `int64_t`), which map directly to RazorForge's S32, S64,
+etc. If you need platform-specific C types, use `@config` conditional compilation.
+
+### Special Constants
+
+| C Constant | RazorForge   | Notes                 |
+|------------|--------------|-----------------------|
+| `NULL`     | `C_NULL_PTR` | Null pointer constant |
+
+---
+
+## Declaring External Functions
+
+```razorforge
+imported("C") {
+    routine malloc(size: UAddr) -> Snatched<CVoid>
+    routine free(ptr: Snatched<CVoid>)
+    routine strlen(s: CStr) -> UAddr
+    routine printf(fmt: CStr, ...) -> S32
+}
+```
+
+---
+
+## Memory Allocation and Management
 
 The `using` statement provides automatic memory management for C-allocated resources:
 
@@ -60,25 +104,18 @@ using fopen("file.txt", "r") as file {
 The `use_logout` function specifies the cleanup function to call when leaving the `using` block scope. This ensures
 C-allocated memory is properly freed even if errors occur.
 
-### Declaring External Functions
+---
 
-```razorforge
-imported("C") {
-    routine malloc(size: UAddr) -> Snatched<CVoid>
-    routine free(ptr: Snatched<CVoid>)
-    routine strlen(s: CStr) -> UAddr
-    routine printf(fmt: CStr, ...) -> CInt
-}
-```
-
-### Creating C-Compatible Functions
+## Creating C-Compatible Functions
 
 ```razorforge
 @[no_mangle]
-imported("C") routine razorforge_add(a: CInt, b: CInt) -> CInt {
+imported("C") routine razorforge_add(a: S32, b: S32) -> S32 {
     return a + b
 }
 ```
+
+---
 
 ## Suflae C Interop
 
@@ -105,8 +142,44 @@ public routine sqrt_wrapper(x: F64) -> F64 {
 ```suflae
 # Using from Suflae
 import razorforge_subsystem
-import math_wrapper/{sqrt_wrapper}
+import math_wrapper.sqrt_wrapper
 
 routine calculate():
     let result = sqrt_wrapper(16.0)
 ```
+
+---
+
+## Example: Complete C Interop
+
+```razorforge
+namespace CInteropExample
+
+imported("C") {
+    routine fopen(path: CStr, mode: CStr) -> Snatched<CVoid>
+    routine fclose(file: Snatched<CVoid>) -> S32
+    routine fread(buffer: Snatched<CVoid>, size: UAddr, count: UAddr, file: Snatched<CVoid>) -> UAddr
+    routine fwrite(buffer: Snatched<CVoid>, size: UAddr, count: UAddr, file: Snatched<CVoid>) -> UAddr
+}
+
+public routine read_file!(path: Text) -> Bytes {
+    let c_path = CStr(path)
+    let file = fopen(c_path, CStr("rb"))
+
+    if file == C_NULL_PTR {
+        throw FileNotFoundError(path: path)
+    }
+
+    # Read file contents...
+
+    fclose(file)
+    return buffer
+}
+```
+
+---
+
+## See Also
+
+- [RazorForge Memory Model](RazorForge-Memory-Model.md)
+- [RazorForge Danger Blocks](RazorForge-Danger-Blocks.md)

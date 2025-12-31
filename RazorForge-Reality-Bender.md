@@ -149,6 +149,30 @@ danger! {
 }
 ```
 
+## Relationship to Reflection
+
+ObjectHacker extends beyond the safe Reflection module:
+
+| Module           | Access Level                           | Requires                 |
+|------------------|----------------------------------------|--------------------------|
+| **Reflection**   | Public fields/methods only             | `@reflectable` attribute |
+| **ObjectHacker** | ALL fields/methods (including private) | `danger!` block          |
+
+Reflection returns `TypeInfo` with public-only data. ObjectHacker returns the same `FieldInfo`/`MethodInfo` types but
+includes private members.
+
+```razorforge
+# Safe reflection - public only
+let info = reflection.get_type_info(obj)
+let public_fields = info.fields  # Only public fields
+
+# ObjectHacker - everything exposed
+danger! {
+    let all_fields = ObjectHacker.get_all_fields(obj)     # Public AND private
+    let private_only = ObjectHacker.get_private_fields(obj)
+}
+```
+
 ## Field Access
 
 ### get_private_fields(obj) -> List<FieldInfo>

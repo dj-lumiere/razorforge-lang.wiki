@@ -49,7 +49,11 @@ let name = type_name<List<S32>>()
 Returns a list of field names for records and entities.
 
 ```razorforge
-record Person { name: Text, age: S32 }
+entity Person {
+    name: Text
+    age: S32
+}
+
 let fields = field_names<Person>()
 # Returns: ["name", "age"]
 ```
@@ -123,7 +127,9 @@ Returns compile-time attributes attached to a type.
 ```razorforge
 @Serializable
 @Debug
-record User { name: Text }
+entity User {
+    name: Text
+}
 
 let attrs = get_attributes<User>()
 # Returns: [Attribute("Serializable"), Attribute("Debug")]
@@ -179,17 +185,66 @@ let p = Person("Alice")
 # reflection.get_type_name(p)  # Error: ReflectionNotSupportedError
 ```
 
-## Type Information
+## TypeInfo
+
+`TypeInfo` is the unified type for runtime type introspection. It provides metadata about types.
+
+```razorforge
+entity TypeInfo {
+    name: Text                      # Type name as declared
+    module: Text                    # Module where type is defined
+    kind: TypeKind                  # entity, record, resident, choice, etc.
+    fields: List<FieldInfo>         # Public fields only
+    protocols: List<ProtocolInfo>   # Implemented protocols
+    attributes: List<Attribute>     # Type attributes (@reflectable, etc.)
+    size: MemorySize                # Memory size
+    alignment: MemorySize           # Memory alignment
+}
+
+entity FieldInfo {
+    name: Text
+    type_info: TypeInfo
+    offset: MemorySize
+    is_mutable: Bool
+}
+
+entity ProtocolInfo {
+    name: Text
+    methods: List<MethodInfo>
+}
+
+entity MethodInfo {
+    name: Text
+    parameters: List<ParameterInfo>
+    return_type: TypeInfo
+}
+```
+
+### get_type_info(obj) -> TypeInfo
+
+Returns the `TypeInfo` for an object's type.
+
+```razorforge
+@reflectable
+entity Person { name: Text, age: S32 }
+
+let p = Person("Alice", 30)
+let info = reflection.get_type_info(p)
+
+show(info.name)                    # "Person"
+show(info.kind)                    # TypeKind.entity
+show(info.fields.length())         # 2
+```
 
 ### get_type_name(obj) -> Text
 
-Returns the runtime type name of an object.
+Returns the runtime type name of an object (shortcut for `get_type_info(obj).name`).
 
 ### get_type_id(obj) -> TypeId
 
 Returns a unique identifier for the object's type.
 
-### get_protocols(obj) -> List<Protocol>
+### get_protocols(obj) -> List<ProtocolInfo>
 
 Returns all protocols implemented by the object's type.
 
