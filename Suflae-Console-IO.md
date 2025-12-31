@@ -41,19 +41,16 @@ let age = loop:
 ### Output Signature
 
 ```suflae
-# Single value - static dispatch (optimized)
+# Single value
 routine show(value: Representable, sep: Text = " ", end: Text = "\n")
 
-# Multiple values - dynamic dispatch via @erased
-routine show(values...: @erased Representable, sep: Text = " ", end: Text = "\n")
+# Multiple values
+routine show(values...: Representable, sep: Text = " ", end: Text = "\n")
 ```
 
 - `value` / `values...` — argument(s) that implement `Representable`
 - `sep` — separator between values (default: space)
 - `end` — string appended after all values (default: newline)
-
-**Note:** Single-argument calls use static dispatch (no `@erased`), enabling inlining and optimization.
-Multiple-argument calls use dynamic dispatch.
 
 ### Basic Output
 
@@ -199,12 +196,12 @@ Console I/O respects standard Unix stream redirection:
 
 ### Output Functions
 
-| Function                     | Stream | Dispatch | Description             |
-|------------------------------|--------|----------|-------------------------|
-| `show(value, sep, end)`      | stdout | Static   | Display single value    |
-| `show(values..., sep, end)`  | stdout | Dynamic  | Display multiple values |
-| `alert(value, sep, end)`     | stderr | Static   | Alert single value      |
-| `alert(values..., sep, end)` | stderr | Dynamic  | Alert multiple values   |
+| Function                     | Stream | Description             |
+|------------------------------|--------|-------------------------|
+| `show(value, sep, end)`      | stdout | Display single value    |
+| `show(values..., sep, end)`  | stdout | Display multiple values |
+| `alert(value, sep, end)`     | stderr | Alert single value      |
+| `alert(values..., sep, end)` | stderr | Alert multiple values   |
 
 ## Best Practices
 
