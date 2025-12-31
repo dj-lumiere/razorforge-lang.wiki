@@ -212,19 +212,25 @@ list.pairwise()                     # Adjacent pairs (windowed(2))
 ## Combinatorics
 
 ```suflae
-# Combinations - order doesn't matter
-list.combinations(pick: 2)                # All 2-element combinations
-list.combinations_with_replacement(pick: 2)  # Combinations allowing duplicates
+# Combinations (choose) - order doesn't matter
+list.choose(2)                      # All 2-element combinations
+list.multichoose(2)                 # Combinations with replacement
 
-# Permutations - order matters
-list.permutations()                 # All permutations of full list
-list.permutations(pick: 3)          # All 3-element permutations
+# Permutations (arrange) - order matters
+list.arrange()                      # All permutations of full list
+list.arrange(3)                     # All 3-element permutations
+list.multiarrange(2)                # Permutations with replacement
 
 # Examples
-[1, 2, 3].combinations(pick: 2)             # [(1, 2), (1, 3), (2, 3)]
-[1, 2, 3].permutations(pick: 2)             # [(1, 2), (1, 3), (2, 1), (2, 3), (3, 1), (3, 2)]
-[1, 2].combinations_with_replacement(pick: 2)  # [(1, 1), (1, 2), (2, 2)]
+[1, 2, 3].choose(2)                 # [[1, 2], [1, 3], [2, 3]]
+[1, 2, 3].arrange(2)                # [[1, 2], [1, 3], [2, 1], [2, 3], [3, 1], [3, 2]]
+[1, 2, 3].multichoose(2)            # [[1, 1], [1, 2], [1, 3], [2, 2], [2, 3], [3, 3]]
+[1, 2, 3].multiarrange(2)           # [[1, 1], [1, 2], [1, 3], [2, 1], [2, 2], [2, 3], [3, 1], [3, 2], [3, 3]]
 ```
+
+**Return types:**
+- `choose`/`multichoose`/`arrange`/`multiarrange` → `Sequence<List<T>>` (homogeneous picks)
+- `zip`/`product` → `Sequence<Zipped<A, B, ...>>` (heterogeneous combinations)
 
 ## Partitioning and Chunking
 
