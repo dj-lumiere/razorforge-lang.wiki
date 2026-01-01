@@ -59,28 +59,53 @@ let result = list
     .to_list()         # NOW allocates: List<S32>
 ```
 
-### The Indexed<T> Record
+### Iterator Adapter Types
 
-The `enumerate()` operation returns `Sequence<Indexed<T>>`, where `Indexed<T>` is:
+These types are used by iterator operations. They support destructuring for convenient access.
 
-```razorforge
-record Indexed<T> {
-    index: UAddr
-    value: T
-}
-```
-
-Usage:
+#### `Indexed<T>` — Index/Value Pairs
 
 ```razorforge
 for item in list.enumerate() {
     show(f"{item.index}: {item.value}")
 }
 
-# Or with destructuring
-for (i, value) in list.enumerate() {
-    show(f"{i}: {value}")
+# Destructuring (recommended)
+for (index, value) in list.enumerate() {
+    show(f"{index}: {value}")
 }
+```
+
+#### `DictEntry<K, V>` — Key/Value Pairs
+
+```razorforge
+for entry in dict {
+    show(f"{entry.key}: {entry.value}")
+}
+
+# Destructuring (recommended)
+for (key, value) in dict {
+    show(f"{key}: {value}")
+}
+```
+
+#### `Zipped<A, B, ...>` — Parallel Element Pairs
+
+```razorforge
+for pair in list1.zip(with: list2) {
+    show(f"{pair.first}, {pair.second}")
+}
+
+# Destructuring (recommended)
+for (a, b) in list1.zip(with: list2) {
+    show(f"{a}, {b}")
+}
+
+# Chained zip - automatically flattens (NOT nested)
+for (a, b, c) in list1.zip(with: list2).zip(with: list3) {
+    show(f"{a}, {b}, {c}")
+}
+# Results in Zipped<A, B, C>, not Zipped<Zipped<A, B>, C>
 ```
 
 ### Entity and Resident Types in Sequences
@@ -212,9 +237,9 @@ seq1.zip(with: seq2)                # Combine parallel elements into records
 seq1.zip_longest(with: seq2, fill: default)   # Zip with default for shorter sequence
 seq1.zip_with(with: seq2, by: (a, b) => a + b)  # Zip with combiner routine
 
-# Cartesian product
-seq1.product(with: seq2)            # All combinations (a1,b1), (a1,b2), ...
-seq1.product(with: seq2, with: seq3)  # Three-way product
+# Cartesian product - also returns Zipped, flattens when chained
+seq1.product(with: seq2)                      # Zipped<A, B> - all combinations
+seq1.product(with: seq2).product(with: seq3)  # Zipped<A, B, C> - flattened
 
 # Window operations
 list.windowed(count: 3)             # Sliding window of size 3
