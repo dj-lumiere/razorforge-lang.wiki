@@ -12,6 +12,7 @@
 
 **Core Language**
 
+- [Design Philosophy](Suflae-Design-Philosophy)
 - [Core](Suflae-Core)
 - [Code Style](Suflae-Code-Style)
 - [Control Flow](Suflae-Control-Flow)
@@ -63,6 +64,7 @@
 
 **Core Language**
 
+- [Design Philosophy](RazorForge-Design-Philosophy)
 - [Core](RazorForge-Core)
 - [Code Style](RazorForge-Code-Style)
 - [Control Flow](RazorForge-Control-Flow)
@@ -114,7 +116,6 @@ _Core Concepts (read in order)_
 - [Memory Model](RazorForge-Memory-Model)
 - [Handles vs Tokens](RazorForge-Handles-vs-Tokens)
 - [Compiler Analysis](RazorForge-Compiler-Analysis)
-- [Design Philosophy](RazorForge-Design-Philosophy)
 
 _Containers_
 

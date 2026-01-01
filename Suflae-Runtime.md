@@ -2,88 +2,136 @@
 
 ## Overview
 
-The runtime provides essential services:
+The runtime provides essential services with a clear separation:
 
-- **CompilerService**—Compile-time information available at runtime (always safe)
-- **Reflection**—Runtime type introspection (always available in Suflae)
+- **CompilerService**—Compile-time metadata available at runtime (zero overhead)
+- **Reflection**—Runtime state introspection (always available)
 
-## Safety Philosophy
+## Philosophy
 
-Suflae provides rich runtime capabilities by default:
+| Module          | Purpose                                          | Overhead                        |
+|-----------------|--------------------------------------------------|---------------------------------|
+| CompilerService | Structure metadata (field names, types, sizes)   | Zero (embedded at compile time) |
+| Reflection      | Runtime state (memory, GC, actors, variant case) | Built-in (always available)     |
 
-- **CompilerService**: Rich compile-time info without runtime overhead
-- **Reflection**: Always available—all types have reflection support built-in
+**Key distinction:**
+
+- CompilerService answers: "What fields does this type have?"
+- Reflection answers: "What is the actual value/state right now?"
+
+**Suflae difference:** Reflection is always available—no opt-in required. This matches Suflae's "just write code"
+philosophy.
 
 ---
 
-# Compiler Service
+# CompilerService
 
-Compiler Service provides compile-time information at runtime with **zero overhead**—all data is embedded during
-compilation.
+CompilerService provides compile-time metadata at runtime with **zero overhead**—all data is embedded during
+compilation. APIs work as extension methods on instances.
 
 ## Usage
 
 ```suflae
 import Runtime/CompilerService
 
-routine debug_type<T>(value: T):
-    let type_name = type_name<T>()
-    let size = data_size<T>()
-    show(f"Type: {type_name}, Size: {size}")
+routine debug_info(value: Person):
+    show(f"Type: {value.type_name()}")
+    show(f"Variable: {value.var_name()}")
+    show(f"Fields: {value.field_names()}")
+    show(f"Size: {value.data_size()}")
 ```
 
-## Type Information
+## Type Metadata (Extension Methods)
 
-### type_name<T>() -> Text
+### obj.type_name() -> Text
 
-Returns the compile-time type name as it appears in source code.
+Returns the compile-time type name as declared in source.
 
 ```suflae
-let name = type_name<List<Integer>>()
-# Returns: "List<Integer>"
+let user = Person("Alice", 30)
+show(user.type_name())  # "Person"
+
+let numbers = List<Integer>()
+show(numbers.type_name())  # "List<Integer>"
 ```
 
-### field_names<T>() -> List<Text>
+### obj.field_names() -> List<Text>
 
-Returns a list of field names for records and entities.
+Returns field names for records and entities.
 
 ```suflae
 entity Person:
     public var name: Text
     public var age: Integer
 
-let fields = field_names<Person>()
-# Returns: ["name", "age"]
+let p = Person("Alice", 30)
+show(p.field_names())  # ["name", "age"]
 ```
 
-### field_count<T>() -> Integer
+### obj.field_count() -> Integer
 
-Returns the number of fields in the type.
+Returns the number of fields.
 
-### data_size<T>() -> MemorySize
+### obj.data_size() -> MemorySize
 
-Returns the memory size of the type.
-
-## Method Inspection
-
-### has_method<T>(name: Text) -> Bool
-
-Checks if a type has a method with the given name at compile time.
+Returns the compile-time memory size.
 
 ```suflae
-let has_push = has_method<List<Integer>>("push")
-# Returns: true
+let size = user.data_size()  # Size of Person type
 ```
 
-## Source Location
+### obj.align_size() -> MemorySize
+
+Returns the memory alignment requirement.
+
+### obj.has_method(name: Text) -> Bool
+
+Checks if type has a method with the given name.
+
+```suflae
+let list = List<Integer>()
+show(list.has_method("push"))  # true
+show(list.has_method("foo"))   # false
+```
+
+### obj.attributes() -> List<Attribute>
+
+Returns compile-time attributes attached to the type.
+
+```suflae
+@Serializable
+@Debug
+entity User:
+    public var name: Text
+
+let u = User("Alice")
+show(u.attributes())  # [Attribute("Serializable"), Attribute("Debug")]
+```
+
+### obj.module_name() -> Text
+
+Returns the module where the type is defined.
+
+### obj.var_name() -> Text
+
+Returns the variable name as it appears in source.
+
+```suflae
+let user_data = Person("John", 25)
+show(user_data.var_name())  # "user_data"
+```
+
+## Source Location (Standalone Functions)
+
+These are standalone functions for call-site context:
 
 ### get_line_number() -> Integer
 
-Returns the current line number in source code.
+Returns the current line number in source.
 
 ### get_column_number() -> Integer
 
-Returns the current column position in source code.
+Returns the current column position.
 
 ### get_file_name() -> Text
 
@@ -93,46 +141,21 @@ Returns the current source file name.
 
 Returns the name of the calling function.
 
-### var_name<T>(value: T) -> Text
-
-Returns the variable name as it appears in source code.
-
-```suflae
-let user_data = Person("John", 25)
-let var_name = var_name(user_data)
-# Returns: "user_data"
-```
-
-## Module and Attributes
-
 ### get_current_module() -> Text
 
 Returns the current module name.
-
-### get_attributes<T>() -> List<Attribute>
-
-Returns compile-time attributes attached to a type.
-
-```suflae
-@Serializable
-@Debug
-entity User:
-    public var name: Text
-
-let attrs = get_attributes<User>()
-# Returns: [Attribute("Serializable"), Attribute("Debug")]
-```
 
 ---
 
 # Reflection
 
-Reflection provides **runtime type introspection** and is always available in Suflae.
+Reflection provides **runtime state introspection**. In Suflae, reflection is **always available**—no annotations
+required.
 
 ## Safety Model
 
 - All types have reflection support built-in
-- Reflection respects access modifiers—no private field/method access
+- Reflection respects access modifiers—no private field access
 - All operations return proper types or throw exceptions
 
 ## Usage
@@ -140,34 +163,231 @@ Reflection provides **runtime type introspection** and is always available in Su
 ```suflae
 import Runtime/Reflection
 
-routine inspect_anything(obj: SuflaeObject):
-    let type_name = reflection.get_type_name(obj)
-    let methods = reflection.get_public_methods(obj)
+entity User:
+    public var name: Text
+    public var age: Integer
 
-    show(f"Object type: {type_name}")
-    show("Available methods:")
-    for method in methods:
-        show(f"  {method.name}({method.parameters})")
+routine inspect(user: User):
+    show(f"Declared: {user.declared_type()}")
+    show(f"Actual: {user.actual_type()}")
+    show(f"Name field: {user.field_value<Text>('name')}")
 ```
 
-## TypeInfo
+---
 
-`TypeInfo` is the unified type for runtime type introspection. It provides metadata about types.
+## Type Identity
+
+In Suflae, type erasure is **automatic**—no `@erased` annotation required. The compiler infers erasure when:
+
+- Varargs contain mixed types (e.g., `show("text", 123, true)`)
+- Calling RazorForge libraries that use `@erased`
+- Protocol-typed variables
+
+### obj.declared_type() -> Text
+
+Returns the compile-time declared type (what the variable is declared as).
+
+### obj.actual_type() -> Text
+
+Returns the runtime actual type (what the value really is).
+
+### obj.is_erased() -> Bool
+
+Returns true if the value is currently accessed through an erased interface.
 
 ```suflae
+protocol Drawable:
+    routine draw()
+
+entity Circle follows Drawable:
+    public var radius: Decimal
+    routine draw():
+        ...
+
+# Concrete type - not erased
+let circle = Circle(radius: 5.0)
+circle.declared_type()  # "Circle"
+circle.actual_type()    # "Circle"
+circle.is_erased()      # false
+
+# Protocol type - automatically erased
+let drawable: Drawable = Circle(radius: 5.0)
+drawable.declared_type()  # "Drawable"
+drawable.actual_type()    # "Circle"
+drawable.is_erased()      # true
+
+# Varargs - automatically erased
+show("text", 123, true, sep=" ")
+# Each argument is erased to support mixed types
+```
+
+---
+
+## Object Identity
+
+For entity types (reference types with identity):
+
+### obj.id() -> ObjectId
+
+Returns a hashed object identity. This is **not** the memory address—it's a secure hash that allows identity
+comparison without exposing memory layout.
+
+```suflae
+let user1 = User("Alice", 30)
+let user2 = user1  # Same object
+let user3 = User("Alice", 30)  # Different object, same values
+
+show(user1.id() == user2.id())  # true (same object)
+show(user1.id() == user3.id())  # false (different objects)
+```
+
+**Note:** `id()` is only available for entity types. Records and choices are value types without identity.
+
+---
+
+## Runtime Memory
+
+### obj.runtime_size() -> MemorySize
+
+Returns the actual memory footprint at runtime (may differ from compile-time size for variants).
+
+```suflae
+let user = User("Alice", 30)
+show(f"Runtime size: {user.runtime_size()}")
+```
+
+---
+
+## Value Access
+
+### obj.field_value<T>(name: Text) -> T
+
+Reads the value of a public field by name.
+
+```suflae
+entity Person:
+    public var name: Text
+    public var age: Integer
+
+let p = Person("Alice", 30)
+let name = p.field_value<Text>("name")       # "Alice"
+let age = p.field_value<Integer>("age")      # 30
+
+# Type mismatch throws TypeMismatchError
+# p.field_value<Integer>("name")  # Error!
+```
+
+### obj.set_field!(name: Text, value: T)
+
+Sets the value of a public mutable field by name.
+
+```suflae
+p.set_field!("age", 31)
+show(p.age)  # 31
+```
+
+---
+
+## Variant State
+
+For variant types:
+
+### obj.active_case() -> Text
+
+Returns the name of the currently active variant case.
+
+### obj.case_value<C>() -> C
+
+Returns the value as the specified case type.
+
+```suflae
+variant Shape:
+    case Circle(radius: Decimal)
+    case Rectangle(width: Decimal, height: Decimal)
+
+let shape: Shape = Shape.Circle(radius: 5.0)
+show(shape.active_case())  # "Circle"
+
+let radius = shape.case_value<Shape.Circle>().radius  # 5.0
+```
+
+---
+
+## GC State
+
+For garbage collection information:
+
+```suflae
+choice GCGeneration:
+    YOUNG
+    OLD
+    PERMANENT
+```
+
+### obj.gc_generation() -> GCGeneration
+
+Returns which GC generation the object is in.
+
+```suflae
+let user = User("Alice", 30)
+show(user.gc_generation())  # GCGeneration.YOUNG
+
+# After surviving several GC cycles...
+show(user.gc_generation())  # GCGeneration.OLD
+```
+
+---
+
+## Actor State
+
+For shared actors (`.share()` creates an actor in Suflae):
+
+### obj.is_shared() -> Bool
+
+Returns true if the object is a shared actor.
+
+### obj.queue_length() -> Integer
+
+Returns the number of pending messages in the actor's queue.
+
+```suflae
+let counter = Counter(value: 0).share()
+
+counter.increment()  # Fire-and-forget message
+counter.increment()
+
+show(counter.is_shared())     # true
+show(counter.queue_length())  # May show pending messages
+```
+
+---
+
+## TypeInfo Entity
+
+For detailed type introspection:
+
+```suflae
+choice TypeKind:
+    ENTITY
+    RECORD
+    CHOICE
+    VARIANT
+    ROUTINE
+    PROTOCOL
+
 entity TypeInfo:
-    public var name: Text                      # Type name as declared
-    public var module: Text                    # Module where type is defined
-    public var kind: TypeKind                  # entity, record, resident, choice, etc.
-    public var fields: List<FieldInfo>         # Public fields only
-    public var protocols: List<ProtocolInfo>   # Implemented protocols
-    public var attributes: List<Attribute>     # Type attributes
-    public var size: MemorySize                # Memory size
-    public var alignment: MemorySize           # Memory alignment
+    public var name: Text
+    public var module: Text
+    public var kind: TypeKind
+    public var fields: List<FieldInfo>
+    public var protocols: List<ProtocolInfo>
+    public var attributes: List<Attribute>
+    public var size: MemorySize
+    public var alignment: MemorySize
 
 entity FieldInfo:
     public var name: Text
-    public var type_info: TypeInfo
+    public var type_name: Text
     public var offset: MemorySize
     public var is_mutable: Bool
 
@@ -178,134 +398,39 @@ entity ProtocolInfo:
 entity MethodInfo:
     public var name: Text
     public var parameters: List<ParameterInfo>
-    public var return_type: TypeInfo
+    public var return_type: Text
 ```
 
-### get_type_info(obj) -> TypeInfo
+### obj.type_info() -> TypeInfo
 
-Returns the `TypeInfo` for an object's type.
+Returns full type information.
 
 ```suflae
-entity Person:
-    public var name: Text
-    public var age: Integer
-
-let p = Person("Alice", 30)
-let info = reflection.get_type_info(p)
-
-show(info.name)                    # "Person"
-show(info.kind)                    # TypeKind.entity
-show(info.fields.length())         # 2
+let info = user.type_info()
+show(info.name)    # "User"
+show(info.kind)    # TypeKind.ENTITY
+show(info.fields)  # [FieldInfo(...), ...]
 ```
 
-### get_type_name(obj) -> Text
+---
 
-Returns the runtime type name of an object (shortcut for `get_type_info(obj).name`).
+## What's NOT in Runtime
 
-```suflae
-entity Person:
-    public var name: Text
-    public var age: Integer
+These belong elsewhere:
 
-let p = Person("Alice", 30)
-let name = reflection.get_type_name(p)
-# Returns: "Person"
-```
+| Feature                       | Where It Belongs                                    |
+|-------------------------------|-----------------------------------------------------|
+| `to_json()` / `from_json()`   | `Serialization` module, `JsonConvertible` protocol  |
+| `to_bytes()` / `from_bytes()` | `Serialization` module, `ByteSerializable` protocol |
+| `copy()`                      | Built-in for record/entity/choice                   |
+| `hash()`                      | Built-in default for record/choice                  |
+| `==` (`__eq__`)               | Built-in operator for record/entity/choice          |
 
-### get_type_id(obj) -> TypeId
-
-Returns a unique identifier for the object's type.
-
-### get_protocols(obj) -> List<ProtocolInfo>
-
-Returns all protocols implemented by the object's type.
-
-```suflae
-protocol Drawable:
-    routine draw()
-
-entity Circle follows Drawable:
-    public var radius: Decimal
-
-let circle = Circle(5.0)
-let protocols = reflection.get_protocols(circle)
-# Returns: [Protocol("Drawable")]
-```
-
-## Field Access
-
-### get_field_value<T>(obj, field_name) -> T
-
-Reads the value of a public field by name. Caller must specify expected type.
-
-```suflae
-entity Person:
-    public var name: Text
-    public var age: Integer
-
-let p = Person("Alice", 30)
-let name = reflection.get_field_value<Text>(p, "name")       # "Alice"
-let age = reflection.get_field_value<Integer>(p, "age")      # 30
-
-# Type mismatch throws error
-# reflection.get_field_value<Integer>(p, "name")  # TypeMismatchError!
-```
-
-### set_field_value!<T>(obj, field_name, value: T)
-
-Sets the value of a public field by name. Type must match field type.
-
-```suflae
-reflection.set_field_value!<Integer>(person, "age", 31)
-# person.age is now 31
-```
-
-## Method Access
-
-### get_public_methods(obj) -> List<MethodInfo>
-
-Returns information about all public methods.
-
-```suflae
-let methods = reflection.get_public_methods(person)
-for method in methods:
-    show(f"Method: {method.name}")
-    show(f"Returns: {method.return_type}")
-```
-
-## Object Information
-
-### get_object_size(obj) -> Size
-
-Returns the actual runtime size of an object in memory.
-
-## Serialization Support
-
-### get_serializable_fields(obj) -> List<Field>
-
-Returns only fields marked as serializable.
-
-### to_json(obj) -> Text
-
-Serializes an object to JSON format.
-
-### from_json!(Type, json: Text) -> obj
-
-Deserializes an object from JSON.
-
-```suflae
-@Serializable
-entity User:
-    public var name: Text
-    public var email: Text
-    private var password_hash: Text  # Not serializable
-
-let user = User("alice", "alice@example.com", "secret")
-let json = reflection.to_json(user)
-# Returns: {"name": "alice", "email": "alice@example.com"}
-```
+---
 
 ## See Also
 
-- [Suflae Attributes](Suflae-Attributes.md) - Attributes in Suflae
-- [RazorForge Runtime](RazorForge-Runtime.md) - RazorForge version
+- [Suflae Attributes](Suflae-Attributes) - Attributes in Suflae
+- [RazorForge Runtime](RazorForge-Runtime) - RazorForge version (reflection opt-in)
+- [Suflae Memory Model](Suflae-Memory-Model) - GC details
+- [Suflae Concurrency Model](Suflae-Concurrency-Model) - Actor model details

@@ -2,51 +2,60 @@
 
 ## Overview
 
-The runtime provides essential services with a clear safety hierarchy:
+The runtime provides essential services with a clear separation:
 
-- **CompilerService**—Compile-time information available at runtime (always safe)
-- **Reflection**—Runtime type introspection (opt-in with `@reflectable`)
+- **CompilerService**—Compile-time metadata available at runtime (zero overhead)
+- **Reflection**—Runtime state introspection (opt-in with `@reflectable`)
 
-## Safety Philosophy
+## Philosophy
 
-The runtime follows RazorForge's "explicit over implicit" design:
+| Module          | Purpose                                         | Overhead                         |
+|-----------------|-------------------------------------------------|----------------------------------|
+| CompilerService | Structure metadata (field names, types, sizes)  | Zero (embedded at compile time)  |
+| Reflection      | Runtime state (memory, RC, locks, variant case) | Opt-in (`@reflectable` required) |
 
-- **Safe by default**: CompilerService provides rich compile-time info without runtime overhead
-- **Opt-in complexity**: Reflection requires explicit import and `@reflectable` attribute
+**Key distinction:**
+
+- CompilerService answers: "What fields does this type have?"
+- Reflection answers: "What is the actual value/state right now?"
 
 ---
 
 # CompilerService
 
-CompilerService provides compile-time information at runtime with **zero overhead**—all data is embedded during
-compilation.
+CompilerService provides compile-time metadata at runtime with **zero overhead**—all data is embedded during
+compilation. APIs work as extension methods on instances.
 
 ## Usage
 
 ```razorforge
 import Runtime/CompilerService
 
-routine debug_type<T>(value: T) {
-    let type_name = type_name<T>()
-    let size = data_size<T>()
-    show("Type: {type_name}, Size: {size}")
+routine debug_info(value: Person) {
+    show("Type: {value.type_name()}")
+    show("Variable: {value.var_name()}")
+    show("Fields: {value.field_names()}")
+    show("Size: {value.data_size()}")
 }
 ```
 
-## Type Information
+## Type Metadata (Extension Methods)
 
-### type_name<T>() -> Text
+### `obj.type_name() -> Text`
 
-Returns the compile-time type name as it appears in source code.
+Returns the compile-time type name as declared in source.
 
 ```razorforge
-let name = type_name<List<S32>>()
-# Returns: "List<S32>"
+let user = Person("Alice", 30)
+show(user.type_name())  # "Person"
+
+let numbers = List<S32>()
+show(numbers.type_name())  # "List<S32>"
 ```
 
-### field_names<T>() -> List<Text>
+### `obj.field_names() -> List<Text>`
 
-Returns a list of field names for records and entities.
+Returns field names for records and entities.
 
 ```razorforge
 entity Person {
@@ -54,75 +63,39 @@ entity Person {
     public var age: S32
 }
 
-let fields = field_names<Person>()
-# Returns: ["name", "age"]
+let p = Person("Alice", 30)
+show(p.field_names())  # ["name", "age"]
 ```
 
-### field_count<T>() -> S64
+### `obj.field_count() -> S64`
 
-Returns the number of fields in the type.
+Returns the number of fields.
 
-### data_size<T>() -> MemorySize
+### `obj.data_size() -> MemorySize`
 
-Returns the memory size of the type in bytes.
+Returns the compile-time memory size.
 
 ```razorforge
-let size = data_size<S32>()
-# Returns: 4B
+let size = user.data_size()  # Size of Person type
 ```
 
-### align_size<T>() -> MemorySize
+### `obj.align_size() -> MemorySize`
 
-Returns the memory alignment requirement of the type.
+Returns the memory alignment requirement.
 
-## Method Inspection
+### `obj.has_method(name: Text) -> Bool`
 
-### has_method<T>(name: Text) -> Bool
-
-Checks if a type has a method with the given name at compile time.
+Checks if type has a method with the given name.
 
 ```razorforge
-let has_push = has_method<List<S32>>("push")
-# Returns: true
+let list = List<S32>()
+show(list.has_method("push"))  # true
+show(list.has_method("foo"))   # false
 ```
 
-## Source Location
+### `obj.attributes() -> List<Attribute>`
 
-### get_line_number() -> S64
-
-Returns the current line number in source code.
-
-### get_column_number() -> S64
-
-Returns the current column position in source code.
-
-### get_file_name() -> Text
-
-Returns the current source file name.
-
-### get_caller_name() -> Text
-
-Returns the name of the calling function.
-
-### var_name<T>(value: T) -> Text
-
-Returns the variable name as it appears in source code.
-
-```razorforge
-let user_data = Person("John", 25)
-let var_name = var_name(user_data)
-# Returns: "user_data"
-```
-
-## Module and Attributes
-
-### get_current_module() -> Text
-
-Returns the current module name.
-
-### get_attributes<T>() -> List<Attribute>
-
-Returns compile-time attributes attached to a type.
+Returns compile-time attributes attached to the type.
 
 ```razorforge
 @Serializable
@@ -131,26 +104,60 @@ entity User {
     public var name: Text
 }
 
-let attrs = get_attributes<User>()
-# Returns: [Attribute("Serializable"), Attribute("Debug")]
+let u = User("Alice")
+show(u.attributes())  # [Attribute("Serializable"), Attribute("Debug")]
 ```
+
+### `obj.module_name() -> Text`
+
+Returns the module where the type is defined.
+
+### `obj.var_name() -> Text`
+
+Returns the variable name as it appears in source.
+
+```razorforge
+let user_data = Person("John", 25)
+show(user_data.var_name())  # "user_data"
+```
+
+## Source Location (Standalone Functions)
+
+These are standalone functions for call-site context:
+
+### `get_line_number() -> S64`
+
+Returns the current line number in source.
+
+### `get_column_number() -> S64`
+
+Returns the current column position.
+
+### `get_file_name() -> Text`
+
+Returns the current source file name.
+
+### `get_caller_name() -> Text`
+
+Returns the name of the calling function.
+
+### `get_current_module() -> Text`
+
+Returns the current module name.
 
 ---
 
 # Reflection
 
-Reflection provides **runtime type introspection** and is opt-in in RazorForge.
+Reflection provides **runtime state introspection**. In RazorForge, types must be marked with `@reflectable`.
 
 ## Safety Model
 
-- Types must be marked with `@reflectable` to enable reflection metadata
-- Reflection module must be imported to use reflection operations
-- Reflection respects access modifiers—no private field/method access
+- Types must be marked with `@reflectable` to enable reflection
+- Reflection respects access modifiers—no private field access
 - All operations return proper types or throw exceptions
 
 ## Usage
-
-Types must be marked with `@reflectable`:
 
 ```razorforge
 import Runtime/Reflection
@@ -159,156 +166,263 @@ import Runtime/Reflection
 entity User {
     public var name: Text
     public var age: S32
-    public var email: Text
 }
 
-routine inspect_object(obj: User) {
-    let type_name = reflection.get_type_name(obj)
-    let fields = reflection.get_serializable_fields(obj)
-
-    show("Inspecting {type_name}:")
-    for field in fields {
-        let value = reflection.get_field_value(obj, field.name)
-        show("  {field.name}: {value}")
-    }
+routine inspect(user: User) {
+    show("Declared: {user.declared_type()}")
+    show("Actual: {user.actual_type()}")
+    show("Name field: {user.field_value<Text>(\"name\")}")
 }
 ```
 
-Without `@reflectable`, reflection operations throw `ReflectionNotSupportedError`:
+Without `@reflectable`, reflection operations throw `ReflectionNotSupportedError`.
+
+---
+
+## Type Identity
+
+For `@erased` dynamic dispatch support:
+
+### `obj.declared_type() -> Text`
+
+Returns the compile-time declared type (what the variable is declared as).
+
+### `obj.actual_type() -> Text`
+
+Returns the runtime actual type (what the value really is).
+
+### `obj.is_erased() -> Bool`
+
+Returns true if declared type differs from actual type (dynamic dispatch active).
 
 ```razorforge
-entity Person {  # Missing @reflectable
-    public var name: Text
+protocol Drawable {
+    routine draw()
 }
 
-let p = Person("Alice")
-# reflection.get_type_name(p)  # Error: ReflectionNotSupportedError
+@reflectable
+entity Circle follows Drawable {
+    public var radius: F64
+    routine draw() { ... }
+}
+
+# Static dispatch (default)
+let circle: Circle = Circle(radius: 5.0)
+circle.declared_type()  # "Circle"
+circle.actual_type()    # "Circle"
+circle.is_erased()      # false
+
+# Dynamic dispatch with @erased
+@erased
+let drawable: Drawable = Circle(radius: 5.0)
+drawable.declared_type()  # "Drawable"
+drawable.actual_type()    # "Circle"
+drawable.is_erased()      # true
 ```
 
-## TypeInfo
+---
 
-`TypeInfo` is the unified type for runtime type introspection. It provides metadata about types.
+## Object Identity
+
+For entity and resident types (reference types with identity):
+
+### `obj.id() -> ObjectId`
+
+Returns a hashed object identity. This is **not** the memory address—it's a secure hash that allows identity
+comparison without exposing memory layout.
+
+```razorforge
+let user1 = User("Alice", 30)
+let user2 = user1  # Same object
+let user3 = User("Alice", 30)  # Different object, same values
+
+show(user1.id() == user2.id())  # true (same object)
+show(user1.id() == user3.id())  # false (different objects)
+```
+
+**Note:** `id()` is only available for entity and resident types. Records and choices are value types without identity.
+
+---
+
+## Runtime Memory
+
+### `obj.runtime_size() -> MemorySize`
+
+Returns the actual memory footprint at runtime (may differ from compile-time size for variants).
+
+```razorforge
+let user = User("Alice", 30)
+show("Runtime size: {user.runtime_size()}")
+```
+
+---
+
+## Value Access
+
+### `obj.get_field_value!<T>(name: Text) -> T`
+
+Reads the value of a public field by name.
+
+```razorforge
+@reflectable
+entity Person {
+    public var name: Text
+    public var age: S32
+}
+
+let p = Person("Alice", 30)
+let name = p.get_field_value!<Text>("name")  # "Alice"
+let age = p.get_field_value!<S32>("age")     # 30
+
+# Type mismatch throws TypeMismatchError
+# p.get_field_value!<S32>("name")  # Error!
+```
+
+### `obj.set_field_value<T>!(name: Text, value: T)`
+
+Sets the value of a public mutable field by name.
+
+```razorforge
+p.set_field_value!("age", 31)
+show(p.age)  # 31
+```
+
+---
+
+## Variant State
+
+For variant types:
+
+### obj.active_case() -> Text
+
+Returns the name of the currently active variant case.
+
+### obj.case_value<C>() -> C
+
+Returns the value as the specified case type.
+
+```razorforge
+@reflectable
+variant Shape {
+    case Circle(radius: F64)
+    case Rectangle(width: F64, height: F64)
+}
+
+let shape: Shape = Shape.Circle(radius: 5.0)
+show(shape.active_case())  # "Circle"
+
+let radius = shape.case_value<Shape.Circle>().radius  # 5.0
+```
+
+---
+
+## Reference Counting State
+
+For shared references:
+
+### obj.ref_count() -> S64
+
+Returns the current reference count.
+
+```razorforge
+let shared = user.share()
+show(shared.ref_count())  # 1
+
+let copy = shared
+show(shared.ref_count())  # 2
+```
+
+---
+
+## Lock State
+
+For `Shared<T>` with lock policies:
+
+### obj.is_locked() -> Bool
+
+Returns true if the object is currently locked.
+
+### obj.lock_holder!() -> ThreadId
+
+Returns the thread ID holding the lock, or throws AbsentValueError if unlocked.
+
+```razorforge
+let shared = counter.share<Mutex>()
+
+seizing shared as c {
+    show(shared.is_locked())     # true
+    show(shared.lock_holder!())   # current_thread_id
+}
+
+show(shared.is_locked())  # false
+```
+
+---
+
+## TypeInfo Record
+
+For detailed type introspection:
 
 ```razorforge
 entity TypeInfo {
-    public var name: Text                      # Type name as declared
-    public var module: Text                    # Module where type is defined
-    public var kind: TypeKind                  # entity, record, resident, choice, etc.
-    public var fields: List<FieldInfo>         # Public fields only
-    public var protocols: List<ProtocolInfo>   # Implemented protocols
-    public var attributes: List<Attribute>     # Type attributes (@reflectable, etc.)
-    public var size: MemorySize                # Memory size
-    public var alignment: MemorySize           # Memory alignment
+    var name: Text
+    var module: Text
+    var kind: TypeKind  # ENTITY, RECORD, RESIDENT, CHOICE, VARIANT, MUTANT, ROUTINE, PROTOCOL
+    var fields: List<FieldInfo>
+    var protocols: List<ProtocolInfo>
+    var attributes: List<Attribute>
+    var size: MemorySize
+    var alignment: MemorySize
 }
 
 entity FieldInfo {
-    public var name: Text
-    public var type_info: TypeInfo
-    public var offset: MemorySize
-    public var is_mutable: Bool
+    var name: Text
+    var type_name: Text
+    var offset: MemorySize
+    var is_mutable: Bool
 }
 
 entity ProtocolInfo {
-    public var name: Text
-    public var methods: List<MethodInfo>
+    var name: Text
+    var methods: List<MethodInfo>
 }
 
 entity MethodInfo {
-    public var name: Text
-    public var parameters: List<ParameterInfo>
-    public var return_type: TypeInfo
+    var name: Text
+    var parameters: List<ParameterInfo>
+    var return_type: Text
 }
 ```
 
-### get_type_info(obj) -> TypeInfo
+### obj.type_info() -> TypeInfo
 
-Returns the `TypeInfo` for an object's type.
+Returns full type information.
 
 ```razorforge
-@reflectable
-entity Person {
-    public var name: Text
-    public var age: S32
-}
-
-let p = Person("Alice", 30)
-let info = reflection.get_type_info(p)
-
-show(info.name)                    # "Person"
-show(info.kind)                    # TypeKind.entity
-show(info.fields.length())         # 2
+let info = user.type_info()
+show(info.name)    # "User"
+show(info.kind)    # TypeKind.ENTITY
+show(info.fields)  # [FieldInfo(...), ...]
 ```
 
-### get_type_name(obj) -> Text
+---
 
-Returns the runtime type name of an object (shortcut for `get_type_info(obj).name`).
+## What's NOT in Runtime
 
-### get_type_id(obj) -> TypeId
+These belong elsewhere:
 
-Returns a unique identifier for the object's type.
+| Feature                       | Where It Belongs                                    |
+|-------------------------------|-----------------------------------------------------|
+| `to_json()` / `from_json()`   | `Serialization` module, `JsonConvertible` protocol  |
+| `to_bytes()` / `from_bytes()` | `Serialization` module, `ByteSerializable` protocol |
+| `copy()`                      | Built-in for record/resident/entity/choice          |
+| `hash()`                      | Built-in default for record/choice                  |
+| `==` (`__eq__`)               | Built-in operator for record/resident/entity/choice |
 
-### get_protocols(obj) -> List<ProtocolInfo>
-
-Returns all protocols implemented by the object's type.
-
-## Field Access
-
-### get_field_value<T>(obj, field_name) -> T
-
-Reads the value of a public field by name. Caller must specify expected type.
-
-```razorforge
-@reflectable
-entity Person {
-    public var name: Text
-    public var age: S32
-}
-
-let p = Person("Alice", 30)
-let name = reflection.get_field_value<Text>(p, "name")    # "Alice"
-let age = reflection.get_field_value<S32>(p, "age")       # 30
-
-# Type mismatch throws error
-# reflection.get_field_value<S32>(p, "name")  # TypeMismatchError!
-```
-
-### set_field_value!<T>(obj, field_name, value: T)
-
-Sets the value of a public field by name. Type must match field type.
-
-## Method Access
-
-### get_public_methods(obj) -> List<MethodInfo>
-
-Returns information about all public methods.
-
-## Serialization Support
-
-### get_serializable_fields(obj) -> List<Field>
-
-Returns only fields marked as serializable.
-
-### to_json(obj) -> Text
-
-Serializes an object to JSON format.
-
-### from_json!(Type, json: Text) -> obj
-
-Deserializes an object from JSON.
-
-```razorforge
-@Serializable
-entity User {
-    public var name: Text
-    public var email: Text
-    private var password_hash: Text  # Not serializable
-}
-
-let json = reflection.to_json(user)
-# Returns: {"name": "alice", "email": "alice@example.com"}
-```
+---
 
 ## See Also
 
-- [RazorForge Attributes](RazorForge-Attributes.md) - `@reflectable` attribute
-- [Suflae Runtime](Suflae-Runtime.md) - Suflae version
+- [RazorForge Attributes](RazorForge-Attributes) - `@reflectable` and other attributes
+- [Suflae Runtime](Suflae-Runtime) - Suflae version (reflection always available)
+- [RazorForge Memory Model](RazorForge-Memory-Model) - Memory management details

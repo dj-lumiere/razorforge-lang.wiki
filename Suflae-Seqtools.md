@@ -229,6 +229,7 @@ list.multiarrange(2)                # Permutations with replacement
 ```
 
 **Return types:**
+
 - `choose`/`multichoose`/`arrange`/`multiarrange` → `Sequence<List<T>>` (homogeneous picks)
 - `zip`/`product` → `Sequence<Zipped<A, B, ...>>` (heterogeneous combinations)
 

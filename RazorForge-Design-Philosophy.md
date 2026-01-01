@@ -423,6 +423,88 @@ The RazorForge version acquires the lock **once** vs Suflae's 1000 message-passi
 
 ---
 
+## Syntax Serves Semantics
+
+### Braces Mark Cleanup Points
+
+RazorForge uses braces not for aesthetic reasons, but because **they have semantic meaning**.
+
+```razorforge
+viewing buffer from data {
+    process(buffer)
+}  # <- buffer DIES here. This brace is a cleanup point.
+```
+
+The closing `}` marks where:
+
+- Tokens expire (`Viewed`, `Hijacked`, `Inspected`, `Seized`)
+- Local variables are destroyed
+- Reference counts decrement
+- Locks release
+
+**Braces are visibility, not decoration.** You need to SEE where cleanup happens.
+
+### Why Not Indentation?
+
+Suflae uses indentation because it has garbage collection—no cleanup points to mark.
+
+```suflae
+let buffer = data.get()
+process(buffer)
+# GC handles cleanup... eventually... who cares when
+```
+
+RazorForge programmers need to know EXACTLY when resources are released. Braces make that visible.
+
+### Syntax Choices Reflect Semantics
+
+| RazorForge Feature           | Why It Exists                          |
+|------------------------------|----------------------------------------|
+| Braces `{ }`                 | Mark scope boundaries = cleanup points |
+| `viewing`/`hijacking` blocks | Make token lifetime explicit           |
+| `danger!` block              | Clearly mark unsafe code regions       |
+| `.share()`, `.consume!()`    | Make ownership transfer visible        |
+
+**The principle:** If it affects resource lifetime, it must be visible in the syntax.
+
+---
+
+## RazorForge vs Suflae: Different Languages
+
+RazorForge and Suflae are **different languages**, not modes or profiles.
+
+### What They Share
+
+- Compiler backend (engineering convenience)
+- Type system concepts (`record`, `entity`, `choice`, `variant`, `protocol`)
+- Seamless interop
+
+### Why They're Different
+
+| Aspect       | RazorForge                                              | Suflae                           |
+|--------------|---------------------------------------------------------|----------------------------------|
+| Syntax       | Braces (semantic)                                       | Indentation (no cleanup to show) |
+| Memory       | Manual (tokens, handles)                                | GC (automatic)                   |
+| Concurrency  | Locks (explicit scope)                                  | Actors (message passing)         |
+| Mental model | "Who owns this? When does it die?"                      | "Just write code"                |
+| Keywords     | `danger`, `viewing`, `hijacking`, `seizing`, `resident` | None of these                    |
+
+**The writing experience is fundamentally different.** A RazorForge programmer thinks about ownership constantly. A
+Suflae programmer doesn't.
+
+### Static Typing: Non-Negotiable
+
+RazorForge requires exact types at compile time for:
+
+- Memory layout decisions
+- Token semantics (what can a `Viewed<T>` do vs `Hijacked<T>`?)
+- Zero-cost abstractions (no runtime type checks)
+- Interop with Suflae (both must agree on types)
+
+Dynamic typing would break the entire memory model.
+
+---
+
 ## Summary
 
 RazorForge's design philosophy centers on **clarity and explicitness**:

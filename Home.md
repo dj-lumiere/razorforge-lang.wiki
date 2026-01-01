@@ -63,6 +63,8 @@ when you are ready for them.
 New to our languages? Start here:
 
 - **[Philosophy](Philosophy)**—Our design principles and values
+- **[RazorForge Design Philosophy](RazorForge-Design-Philosophy)**—Why RazorForge works the way it does
+- **[Suflae Design Philosophy](Suflae-Design-Philosophy)**—Why Suflae works the way it does
 - **[Choosing Between Languages](Choosing-Language)**—Suflae vs RazorForge: Which is right for you?
 - **[Hello World](Hello-World)**—Your first program in both languages
 - **[Keyword Comparison](Keyword-Comparison)**—Quick syntax reference

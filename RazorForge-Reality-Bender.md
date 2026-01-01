@@ -66,7 +66,7 @@ Modifies program structure and enables arbitrary code execution.
 
 - Replace method implementations at runtime
 - Add/remove methods and fields dynamically
-- Manipulate vtables and function pointers
+- Manipulate witness tables and function pointers
 - Generate classes and code at runtime
 - Execute arbitrary code via eval()
 - Inject raw assembly/LLVM IR
@@ -75,7 +75,7 @@ Modifies program structure and enables arbitrary code execution.
 
 - Complete program structure corruption
 - Code injection vulnerabilities
-- Vtable poisoning leading to arbitrary code execution
+- Witness table poisoning leading to arbitrary code execution
 - Memory layout corruption
 - Runtime security compromise
 
@@ -93,7 +93,7 @@ danger! {
     import RealityBender/ObjectHacker  # Field access, basic introspection
 
     # Break encapsulation
-    ObjectHacker.set_private_field(data, "secret", "hacked")
+    data.set_private_field_value!("secret", "hacked")
 }
 
 # Ultimate chaos—modify program structure at runtime
@@ -101,7 +101,7 @@ danger! {
     import RealityBender/Metamorph     # Method manipulation, code execution
 
     # Replace methods, execute arbitrary code
-    Metamorph.replace_method(obj, "authenticate", evil_impl)
+    obj.replace_method!("authenticate", evil_impl)
     Metamorph.eval("arbitrary_code_here")
 }
 ```
@@ -127,7 +127,7 @@ Object Hacker operations can:
 - **Break encapsulation** by accessing private fields/methods
 - **Corrupt object state** by modifying internals
 - **Create security holes** by bypassing access controls
-- **Crash the program** with invalid vtable manipulation
+- **Crash the program** with invalid witness table manipulation
 - **Enable code injection** through runtime code generation
 
 Use only when absolutely necessary for:
@@ -144,8 +144,8 @@ import RealityBender/ObjectHacker
 
 danger! {
     # All ObjectHacker operations must be in danger! blocks
-    let private_value = ObjectHacker.get_private_field_value(obj, "secret")
-    ObjectHacker.set_private_field_value(obj, "internal_state", 42)
+    let private_value = obj.get_private_field_value!<Text>("secret")
+    obj.set_private_field_value!("internal_state", 42)
 }
 ```
 
@@ -163,43 +163,43 @@ includes private members.
 
 ```razorforge
 # Safe reflection - public only
-let info = reflection.get_type_info(obj)
+let info = obj.type_info()
 let public_fields = info.fields  # Only public fields
 
 # ObjectHacker - everything exposed
 danger! {
-    let all_fields = ObjectHacker.get_all_fields(obj)     # Public AND private
-    let private_only = ObjectHacker.get_private_fields(obj)
+    let all_fields = obj.get_all_fields()       # Public AND private
+    let private_only = obj.get_private_fields()
 }
 ```
 
 ## Field Access
 
-### get_private_fields(obj) -> List<FieldInfo>
+### obj.get_private_fields() -> List<FieldInfo>
 
 Returns information about all private fields in an object, including their names, types, and offsets.
 
 ```razorforge
 danger! {
-    let private_fields = ObjectHacker.get_private_fields(user)
+    let private_fields = user.get_private_fields()
     for field in private_fields {
         show("Private field: {field.name} of type {field.type}")
     }
 }
 ```
 
-### get_all_fields(obj) -> List<FieldInfo>
+### obj.get_all_fields() -> List<FieldInfo>
 
 Returns information about ALL fields (public and private) in an object.
 
 ```razorforge
 danger! {
-    let all_fields = ObjectHacker.get_all_fields(user)
+    let all_fields = user.get_all_fields()
     show("Total fields: {all_fields.count()}")
 }
 ```
 
-### get_private_field_value(obj, field_name) -> Any
+### obj.get_private_field_value!<T>(field_name) -> T
 
 Reads the value of a private field by name, completely bypassing access controls.
 
@@ -212,56 +212,56 @@ entity BankAccount {
 danger! {
     let account = BankAccount("12345", 1000)
     # Illegally access private balance
-    let secret_balance = ObjectHacker.get_private_field_value(account, "balance")
+    let secret_balance = account.get_private_field_value!<S64>("balance")
     show("Secret balance: {secret_balance}")
 }
 ```
 
-### set_private_field_value(obj, field_name, value)
+### obj.set_private_field_value!(field_name, value)
 
 Sets the value of a private field, potentially breaking object invariants.
 
 ```razorforge
 danger! {
     # Illegally modify private field—breaks encapsulation!
-    ObjectHacker.set_private_field_value(account, "balance", -999999)
+    account.set_private_field_value!("balance", -999999)
     # Object is now in invalid state!
 }
 ```
 
-### add_field(obj, field_name, value)
+### obj.add_field!(field_name, value)
 
 Dynamically adds a new field to an object at runtime. This can corrupt memory layout!
 
 ```razorforge
 danger! {
     # Add field that wasn't in original definition
-    ObjectHacker.add_field(user, "hacked_field", "evil_data")
+    user.add_field!("hacked_field", "evil_data")
     # Object layout is now corrupted!
 }
 ```
 
-### remove_field(obj, field_name)
+### obj.remove_field!(field_name)
 
 Removes an existing field from an object. Extremely dangerous!
 
 ```razorforge
 danger! {
     # Remove a field that other code expects to exist
-    ObjectHacker.remove_field(user, "name")
+    user.remove_field!("name")
     # Any code accessing user.name will now crash!
 }
 ```
 
 ## Method Access
 
-### get_private_methods(obj) -> List<MethodInfo>
+### obj.get_private_methods() -> List<MethodInfo>
 
 Returns information about all private methods in an object.
 
 ```razorforge
 danger! {
-    let private_methods = ObjectHacker.get_private_methods(user)
+    let private_methods = user.get_private_methods()
     for method in private_methods {
         show("Private method: {method.name}")
     }
@@ -270,28 +270,30 @@ danger! {
 
 ## Object Creation/Manipulation
 
-### create_instance(Type, args) -> obj
+### Type.create_instance(args) -> obj
 
 Creates a new instance of a type using dynamic arguments, bypassing constructor validation.
 
 ```razorforge
 danger! {
     # Create instance without proper constructor validation
-    let user = ObjectHacker.create_instance(User, ["", ""])  # Invalid empty values
+    let user = User.create_instance(["", ""])  # Invalid empty values
     # Object may be in invalid state!
 }
 ```
 
-### get_vtable(obj) -> VTable
+### obj.get_witness_table() -> WitnessTable
 
-Returns the virtual method table for an object. Modifying this can cause crashes!
+Returns the protocol witness table for an object. Modifying this can cause crashes!
 
 ```razorforge
 danger! {
-    let vtable = ObjectHacker.get_vtable(entity_obj)
-    show("VTable address: {vtable.address}")
+    let wtable = entity_obj.get_witness_table()
+    show("Witness table entries: {wtable.entries}")
 }
 ```
+
+**Note:** RazorForge uses witness tables for protocol dispatch (no inheritance = no vtables).
 
 ## Security Implications
 
@@ -337,7 +339,7 @@ Metamorph operations are **the most dangerous features** in RazorForge:
 - **Runtime code modification**—change program behavior while running
 - **Method replacement**—swap implementations at runtime
 - **Arbitrary code execution**—run untrusted code via eval()
-- **VTable manipulation**—can cause immediate crashes or security exploits
+- **Witness table manipulation**—can cause immediate crashes or security exploits
 - **No safety nets**—absolutely no validation or protection
 
 **Only use Metamorph for**:
@@ -350,29 +352,29 @@ Metamorph operations are **the most dangerous features** in RazorForge:
 ## Usage
 
 ```razorforge
+import RealityBender/Metamorph
 
 danger! {
-    import RealityBender/Metamorph
     # All Metamorph operations must be in danger! blocks
-    Metamorph.replace_method(obj, "authenticate", new_impl)
-    let result = Metamorph.eval("dynamic_code_here")
+    obj.replace_method!("authenticate", new_impl)
+    let result = Metamorph.eval!<S32>("dynamic_code_here")
 }
 ```
 
 ## Method Manipulation
 
-### invoke_method(obj, method_name, args) -> Any
+### obj.invoke_method!<T>(method_name, args) -> T
 
 Calls a public method by name with dynamic arguments.
 
 ```razorforge
 danger! {
-    let result = Metamorph.invoke_method(user, "get_name", [])
+    let result = user.invoke_method!<Text>("get_name", [])
     show("Name: {result}")
 }
 ```
 
-### invoke_private_method(obj, method_name, args) -> Any
+### obj.invoke_private_method!<T>(method_name, args) -> T
 
 Calls a private method, bypassing access controls completely.
 
@@ -388,12 +390,12 @@ private routine SecretService.classified_operation() -> Text {
 danger! {
     let service = SecretService()
     # Illegally call private method
-    let secret = Metamorph.invoke_private_method(service, "classified_operation", [])
+    let secret = service.invoke_private_method!<Text>("classified_operation", [])
     show("Stolen secret: {secret}")
 }
 ```
 
-### replace_method(obj, method_name, new_impl)
+### obj.replace_method!(method_name, new_impl)
 
 Replaces the implementation of an existing method at runtime. Extremely dangerous!
 
@@ -401,12 +403,12 @@ Replaces the implementation of an existing method at runtime. Extremely dangerou
 danger! {
     # Replace a security method with malicious implementation
     let evil_impl = routine(args) { return "HACKED" }
-    Metamorph.replace_method(security_obj, "authenticate", evil_impl)
+    security_obj.replace_method!("authenticate", evil_impl)
     # All security checks are now compromised!
 }
 ```
 
-### add_method(obj, method_name, impl)
+### obj.add_method!(method_name, impl)
 
 Dynamically adds a new method to an object at runtime.
 
@@ -416,39 +418,39 @@ routine something (args) {
 }
 danger! {
     let new_method = something
-    Metamorph.add_method(user, "injected_method", new_method)
+    user.add_method!("injected_method", new_method)
 }
 ```
 
-## VTable Manipulation
+## Witness Table Manipulation
 
-### set_vtable(obj, vtable)
+### obj.set_witness_table!(wtable)
 
-Replaces an object's vtable with a different one. **EXTREMELY DANGEROUS**—can cause immediate crashes or worse!
+Replaces an object's witness table with a different one. **EXTREMELY DANGEROUS**—can cause immediate crashes or worse!
 
 ```razorforge
 danger! {
-    let evil_vtable = create_malicious_vtable()
-    Metamorph.set_vtable(victim_obj, evil_vtable)
-    # Any method call on victim_obj now executes malicious code!
+    let evil_wtable = create_malicious_witness_table()
+    victim_obj.set_witness_table!(evil_wtable)
+    # Any protocol method call on victim_obj now executes malicious code!
 }
 ```
 
 ## Code Execution
 
-### eval(code: Text) -> Any
+### Metamorph.eval!<T>(code: Text) -> T
 
 Executes arbitrary RazorForge/Suflae code at runtime. **ULTIMATE DANGER**—never use with user input!
 
 ```razorforge
 danger! {
     let code = "let x = 42\nx * 2"
-    let result = Metamorph.eval(code)
+    let result = Metamorph.eval!<S32>(code)
     show("Result: {result}")  # Prints: Result: 84
 }
 ```
 
-### inject_ir(code: Text), inject_asm(code: Text)
+### Metamorph.inject_ir!(code: Text), Metamorph.inject_asm!(code: Text)
 
 Injects raw LLVM IR or assembly code into the running program. Reserved for experts only!
 
@@ -460,7 +462,7 @@ danger! {
     shl rax, 1
     ret
     "
-    Metamorph.inject_asm(asm_code)
+    Metamorph.inject_asm!(asm_code)
 }
 ```
 
@@ -472,7 +474,7 @@ Metamorph enables the most dangerous attacks:
 
 - **Runtime code injection**—execute arbitrary malicious code
 - **Method hijacking**—replace security functions with backdoors
-- **VTable poisoning**—redirect all method calls to malicious code
+- **Witness table poisoning**—redirect all protocol calls to malicious code
 - **Program transformation**—turn benign programs into malware
 
 ### ✅ Legitimate Uses (Extremely Rare)

@@ -260,11 +260,89 @@ when result:
 
 ## Language Design Philosophy
 
+### Two Different Languages, Not Modes
+
+RazorForge and Suflae are **different languages**, not "profiles" or "modes" of the same language.
+
+**They share:**
+
+- Compiler backend (engineering convenience)
+- Type system concepts (record, entity, choice, variant, protocol)
+- Seamless interop
+
+**But they are different because:**
+
+| Aspect       | RazorForge                                  | Suflae               |
+|--------------|---------------------------------------------|----------------------|
+| Syntax       | Braces `{ }`                                | Indentation          |
+| Memory model | Manual (tokens, handles)                    | Garbage collected    |
+| Concurrency  | `Shared<T>` = RC + explicit locks           | `Shared<T>` = Actors |
+| Mental model | "Who owns this? When does it die?"          | "Just write code"    |
+| Keywords     | `danger`, `viewing`, `hijacking`, `seizing` | None of these exist  |
+
+**The writing experience is fundamentally different.** A Suflae programmer doesn't need to know RazorForge exists.
+
+### Static Typing: The Interop Anchor
+
+We considered dynamic typing for Suflae (more "scripty" feel), but rejected it.
+
+**Why static typing was kept:**
+
+```
+Dynamic Suflae + Static RazorForge = Broken Interop
+```
+
+RazorForge needs exact types at compile time for:
+
+- Memory layout decisions
+- Token semantics
+- Zero-cost abstractions
+
+**The trade-off:** Suflae loses some "loose" feeling, but gains:
+
+- Compile-time error detection
+- Seamless RF↔SF interop
+- Stability for larger applications
+
+**Suflae still feels easy** through GC, actors, and type inference—not dynamic typing.
+
+### Syntax Serves Semantics, Not Aesthetics
+
+**RazorForge has braces because they mean something:**
+
+```razorforge
+viewing buffer from data {
+    use(buffer)
+}  # <- buffer DIES here. This brace marks cleanup.
+```
+
+The `}` isn't decoration—it's **"cleanup happens here"**:
+
+- Tokens expire (Viewed, Hijacked, Inspected, Seized)
+- Local variables drop
+- RC decrements
+- Locks release
+
+**Suflae has indentation because braces would be noise:**
+
+```suflae
+let buffer = data.get()
+use(buffer)
+# GC handles cleanup... eventually... who cares when
+```
+
+No cleanup to visualize. Braces would just add `{` `}` for no semantic reason.
+
+**The principle:** Syntax should show what the programmer needs to see.
+
+- RazorForge programmers need to see scope boundaries (cleanup points)
+- Suflae programmers don't (GC handles it)
+
 ### One Language Isn't Enough
 
 We rejected the "one language for everything" approach.
 
-**Instead: Two languages, one family**
+**Instead: Two languages, one ecosystem**
 
 **Why two languages?**
 

@@ -55,6 +55,54 @@ public routine process(data: List<Integer>) -> List<Integer>:
 - Encourages explicit data flow through parameters
 - Use lambdas for simple inline functions, private routines for complex helpers
 
+### Organizing Helper Routines
+
+Since nested routines and multiline lambdas are both banned, use these patterns for helper functions:
+
+| Need                     | Solution                                  |
+|--------------------------|-------------------------------------------|
+| Simple one-liner         | Lambda: `let f = x => x * 2`              |
+| Reusable type operation  | Extension method: `routine List<T>.sum()` |
+| Complex one-off helper   | Private module routine                    |
+| Group of related helpers | Separate file in same namespace           |
+
+**Extension methods** are for operations that conceptually belong to the type:
+
+```suflae
+# ✅ Good extension method - belongs on List
+routine List<T>.sum() -> T requires T follows Addable:
+    # ...
+
+# ❌ Bad extension method - too specific, pollutes List's API
+routine List<Integer>.calculate_quarterly_tax() -> Integer:
+    # ...
+```
+
+**Private module routines** are for implementation details:
+
+```suflae
+# Helper specific to this module's logic
+private routine calculate_tax_for_region(items: List<Integer>, region: Integer) -> Integer:
+    var total = 0
+    for item in items:
+        if item > 0:
+            total += item * get_rate(region)
+    return total
+
+public routine generate_report(data: List<Integer>):
+    let tax = calculate_tax_for_region(data, 5)
+    # ...
+```
+
+**Namespace organization** for related helpers:
+
+```
+MyFeature/
+├── Report.sf           # public API
+├── ReportHelpers.sf    # private/internal helper routines
+└── Report.Formatting.sf # extension methods for formatting
+```
+
 ---
 
 ## Methods
