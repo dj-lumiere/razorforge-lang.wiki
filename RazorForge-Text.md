@@ -90,10 +90,33 @@ text"
 ```razorforge
 let buffer: TextBuffer = TextBuffer()
 
-buffer.append('H')
-buffer.extend("ello, World!")
-buffer[0] = 'h'  # OK: TextBuffer is mutable
+buffer.add_last('H')
+buffer.add_all("ello, World!")
+buffer[0] = 'h'  # OK: TextBuffer is mutable (__setitem__!)
 ```
+
+**Methods**:
+
+| Method             | Parameters                     | Returns   | Description                                                  |
+|--------------------|--------------------------------|-----------|--------------------------------------------------------------|
+| `add_last`         | `letter: Letter`               | —         | Append single letter                                         |
+| `add_first`        | `letter: Letter`               | —         | Prepend single letter                                        |
+| `add`              | `at: UAddr, letter: Letter`    | —         | Insert letter at position                                    |
+| `add_all`          | `text: Text`                   | —         | Append multiple letters                                      |
+| `add_all`          | `at: UAddr, text: Text`        | —         | Insert multiple at position                                  |
+| `remove_last!`     | —                              | `Letter`  | Remove from end (crashes if empty)                           |
+| `remove_first!`    | —                              | `Letter`  | Remove from start (crashes if empty)                         |
+| `remove!`          | `at: UAddr`                    | `Letter`  | Remove at position (crashes if out of bounds)                |
+| `try_remove_last`  | —                              | `Letter?` | Safe remove from end                                         |
+| `try_remove_first` | —                              | `Letter?` | Safe remove from start                                       |
+| `try_remove`       | `at: UAddr`                    | `Letter?` | Safe remove at position                                      |
+| `__getitem__!`     | `index: UAddr`                 | `Letter`  | Get letter via `[index]` (crashes if out of bounds)          |
+| `__setitem__!`     | `index: UAddr, letter: Letter` | —         | Set letter via `[index] = letter` (crashes if out of bounds) |
+| `try_getitem`      | `index: UAddr`                 | `Letter?` | Safe get                                                     |
+| `try_setitem`      | `index: UAddr, letter: Letter` | `Bool?`   | Safe set                                                     |
+| `count`            | —                              | `UAddr`   | Number of letters                                            |
+| `is_empty`         | —                              | `Bool`    | Check if empty                                               |
+| `clear`            | —                              | —         | Remove all letters                                           |
 
 **Use Cases:**
 
@@ -112,7 +135,7 @@ Fixed-capacity immutable text with **resident semantics**.
 
 ```razorforge
 let message: FixedText<64> = FixedText("Hello, World!")
-show(message.count) # 13
+show(message.count()) # 13
 # Maximum 64 characters
 ```
 
@@ -124,14 +147,20 @@ show(message.count) # 13
 
 ### FixedTextBuffer<N> (Mutable)
 
-Fixed-capacity mutable text buffer with **resident semantics**.
+Fixed-capacity mutable text buffer with **resident semantics**. Same API as TextBuffer but with `!` on add operations (
+crash if full).
 
 ```razorforge
 let buffer: FixedTextBuffer<64> = FixedTextBuffer()
-buffer.extend("Hello")
-buffer.extend(", World!")
+buffer.add_all!("Hello")
+buffer.add_all!(", World!")
 # Maximum 64 characters
 ```
+
+**Methods**: Same as `TextBuffer`, but add operations can crash if full:
+
+- `add_last!`, `add_first!`, `add!`, `add_all!` - crash if capacity exceeded
+- `try_add_last`, `try_add_first`, etc. - safe variants
 
 ---
 
@@ -207,12 +236,12 @@ let text: Text = "Hello \u00004E16\u0000754C"  # "Hello 世界"
 ```razorforge
 let text: Text = "Hello"
 
-# Indexing (read-only)
-let first = text[0]  # Get first Letter
+# Indexing (read-only, crash if out of bounds)
+let first = text[0]  # Get first Letter (__getitem__!)
 # text[0] = 'h'  # ERROR: Text is immutable
 
 # Length
-let len = text.count
+let len = text.count()  # UAddr
 
 # Subsequence by index range
 let sub = text[1 to 4]  # "ell"
@@ -231,19 +260,26 @@ for letter in text {
 ```razorforge
 let buffer: TextBuffer = TextBuffer()
 
-# Appending
-buffer.append('H')       # Add single letter
-buffer.extend("ello!")   # Add multiple letters
+# Adding letters
+buffer.add_last('H')       # Add single letter at end
+buffer.add_all("ello!")    # Add multiple letters at end
+buffer.add_first('!')      # Add at start
+buffer.add(at: 5, ',')     # Insert at position
 
-# Indexing and modification
-buffer[0] = 'h'          # Modify in place
-let first = buffer[0]    # Get first letter
+# Indexing and modification (crash if out of bounds)
+buffer[0] = 'h'            # Modify in place (__setitem__!)
+let first = buffer[0]      # Get first letter (__getitem__!)
 
-# Inserting
-buffer.insert(5, ',')    # Insert at position
+# Removing (crash if empty/out of bounds)
+let last = buffer.remove_last!()
+let removed = buffer.remove!(at: 3)
+
+# Safe variants
+let maybe = buffer.try_getitem(100)
+let ok = buffer.try_setitem(100, 'x')
 
 # Length
-let len = buffer.count
+let len = buffer.count()  # UAddr
 
 # Iteration
 for letter in buffer {

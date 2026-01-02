@@ -34,7 +34,6 @@ The compiler decides storage based on type:
 
 - `record`, `variant`, `choice` - Copied by value (independent copy)
 - `entity` - Reference shared (refcount incremented)
-- `shared entity` - Thread-safe reference (atomic refcount)
 
 See [Lambda Expressions in Routines](Suflae-Routines.md#capture-semantics) for full details.
 

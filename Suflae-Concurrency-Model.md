@@ -3,12 +3,15 @@
 ## Overview
 
 Suflae uses the **actor model** for concurrency—a proven approach from languages like Erlang, Elixir, and Swift. Each
-`shared` entity runs in its own thread, processing messages one at a time. This eliminates race conditions while keeping
+actor runs in its own green thread, processing messages one at a time. This eliminates race conditions while keeping
 the syntax simple.
+
+**The actor model applies only to entities.** Records, variants, and choices are value types—they're copied when passed
+between tasks and don't need synchronization.
 
 ## Core Principles
 
-- **Actors, not locks**: Each `shared` entity is an independent actor
+- **Actors, not locks**: Each actor is an independent unit of computation
 - **Message passing**: Method calls become messages sent to actors
 - **Serial processing**: Each actor processes one message at a time (no races!)
 - **True parallelism**: Multiple actors run in parallel
@@ -28,7 +31,7 @@ An **actor** is an isolated unit of computation with:
 
 ### Creating an Actor
 
-Use the `.share()` method to create an actor:
+Use the `.act()` method to create an actor:
 
 ```suflae
 entity Counter:
@@ -41,7 +44,7 @@ routine Counter.get() -> S32:
     return me.value
 
 # Create an actor (spawns a thread)
-let counter = Counter(value: 0).share()  # Type: Shared<Counter>
+let counter = Counter(value: 0).act()  # Type: Actor<Counter>
 ```
 
 **What happens under the hood:**
@@ -50,7 +53,7 @@ let counter = Counter(value: 0).share()  # Type: Shared<Counter>
 2. The `Counter` entity runs in this green thread
 3. A bounded message channel is created for communication
 4. Method calls become messages sent to the actor's mailbox
-5. The type changes from `Counter` to `Shared<Counter>`
+5. The type changes from `Counter` to `Actor<Counter>`
 
 ### Green Threads vs OS Threads
 
@@ -68,7 +71,7 @@ This means you can create thousands of actors without worry:
 ```suflae
 # This is fine - green threads are cheap
 for i in 0 to 10000:
-    let worker = Worker(id: i).share()  # 10,000 actors, no problem
+    let worker = Worker(id: i).act()  # 10,000 actors, no problem
 ```
 
 The Suflae runtime includes a **work-stealing scheduler** that multiplexes green threads across available CPU cores.
@@ -88,7 +91,7 @@ This prevents unbounded memory growth when producers are faster than consumers.
 ### Sending Messages (Method Calls)
 
 ```suflae
-let counter = Counter(value: 0).share()  # Type: Shared<Counter>
+let counter = Counter(value: 0).act()  # Type: Actor<Counter>
 
 # These method calls become messages
 counter.increment()  # Sends "increment" message
@@ -118,17 +121,20 @@ routine Counter.decrement():
 routine Counter.get() -> S32:
     return me.value
 
-let counter = Counter(value: 0).share()  # Type: Shared<Counter>
+let counter = Counter(value: 0).act()  # Type: Actor<Counter>
 
-# Spawn 10 tasks that all increment
-for i in 0 to 10:
-    spawn_task:
-        for j in 0 to 100:
-            counter.increment()
+suspended routine increment_worker():
+    for j in 0 to 100:
+        counter.increment()
 
-# Wait for all tasks to finish
-# counter.get() will return 1000 (always correct, no races!)
-show(counter.get())  # Output: 1000
+suspended routine start():
+    # Start 10 workers (fire-and-forget)
+    for i in 0 to 10:
+        increment_worker()  # Returns Blank, auto fire-and-forget
+
+    # Wait a bit, then check result
+    # counter.get() will return 1000 (always correct, no races!)
+    show(counter.get())  # Output: 1000
 ```
 
 **Why this works:**
@@ -138,7 +144,7 @@ show(counter.get())  # Output: 1000
 - No two threads access `value` simultaneously
 - Result is always correct, no locks needed!
 
-## Regular Entities vs Shared Actors
+## Regular Entities vs Actors
 
 ### Regular Entity (Single-threaded)
 
@@ -158,10 +164,10 @@ doc.title = "Updated"  # Direct field access, fast
 - ❌ Cannot be sent to other tasks
 - ❌ Single-threaded only
 
-### Shared Actor (Multi-threaded)
+### Actor (Multi-threaded)
 
 ```suflae
-let doc = Document(title: "Report", pages: []).share()  # Type: Shared<Document>
+let doc = Document(title: "Report", pages: []).act()  # Type: Actor<Document>
 
 # Method calls only (field access forbidden)
 doc.set_title("Updated")  # Sends message to actor
@@ -173,7 +179,7 @@ let title = doc.get_title()  # Sends message, waits for response
 - ✅ Thread-safe by design
 - ✅ Can be accessed from multiple tasks
 - ✅ No race conditions
-- ✅ Type is `Shared<T>`, not `T`
+- ✅ Type is `Actor<T>`, not `T`
 - ❌ Message passing overhead
 - ❌ Cannot access fields directly (must use methods)
 
@@ -187,20 +193,26 @@ doc.title = "Updated"  # OK
 let t = doc.title  # OK
 ```
 
-**Shared actors:** Field access forbidden
+**Actors:** No field access — use methods only
 
 ```suflae
-let doc = Document(title: "Report", pages: []).share()  # Type: Shared<Document>
-# doc.title = "Updated"  # ERROR: Cannot access fields on Shared<T>
-# let t = doc.title  # ERROR: Cannot access fields on Shared<T>
+let doc = Document(title: "Report", pages: []).act()  # Type: Actor<Document>
+
+# All field access forbidden on Actor<T>
+# doc.title            # CE: Cannot access fields on Actor<T>
+# doc.title = "New"    # CE: Cannot access fields on Actor<T>
 
 # Must use methods:
-doc.store_title("Updated")  # OK
-let t = doc.load_title()  # OK
+doc.set_title("Updated")  # OK - sends message
+let t = doc.get_title()   # OK - sends message, waits for response
 ```
 
-**Why?** Field access would require implicit locking with race conditions between operations. Methods make the
-message-passing explicit and atomic.
+**Why no field access?**
+
+- Actor model = message passing. Field access violates this abstraction.
+- Simpler rule: "Actors use methods, not fields"
+- No confusion about copying semantics
+- Forces good API design with explicit operations
 
 ## Atomic Operations
 
@@ -226,7 +238,7 @@ routine BankAccount.withdraw_if_available(amount: S32) -> Bool:
         return true
     return false
 
-let account = BankAccount(balance: 1000).share()  # Type: Shared<BankAccount>
+let account = BankAccount(balance: 1000).act()  # Type: Actor<BankAccount>
 
 # One message, atomic operation
 if account.withdraw_if_available(100):
@@ -235,34 +247,119 @@ if account.withdraw_if_available(100):
 
 **Design guideline:** For multi-step operations, create a method that encapsulates the entire operation.
 
-## Spawning Tasks
+## Async Routines
 
-Use `spawn_task` to run code concurrently:
+Suflae uses `suspended` and `waitfor` for async operations outside the actor model.
+
+### The `suspended` Keyword
+
+Marks a routine that can suspend (pause and resume):
 
 ```suflae
-suspended routine worker(name: Text):
-    show("Worker {name} started")
-    # Do work...
+suspended routine fetch(url: Text) -> Text:
+    return waitfor http.get(url)  # Suspends until response arrives
 
-# Spawn tasks
-spawn_task(worker, "Alice")
-spawn_task(worker, "Bob")
+suspended routine send_email(to: Text):  # Returns Blank
+    waitfor smtp.send(to, body)
 ```
+
+### The `waitfor` Keyword
+
+Waits for an async operation to complete:
+
+```suflae
+suspended routine start():
+    let data = waitfor fetch("https://api.example.com")
+    show(data)
+```
+
+### Calling Suspended Routines
+
+| Call Pattern             | Returns                 | Thread | Behavior          |
+|--------------------------|-------------------------|--------|-------------------|
+| `waitfor fetch(url)`     | `Text`                  | Same   | Blocks until done |
+| `fetch(url)`             | `Task<Text>`            | New    | Runs in parallel  |
+| `send_email(to)` (Blank) | `Task<Blank>` discarded | New    | Fire-and-forget   |
+
+**Sequential execution:**
+
+```suflae
+suspended routine start():
+    let a = waitfor fetch("url1")  # Wait for first
+    let b = waitfor fetch("url2")  # Then wait for second
+```
+
+**Parallel execution:**
+
+```suflae
+suspended routine start():
+    let t1 = fetch("url1")  # Start first (returns Task<Text>)
+    let t2 = fetch("url2")  # Start second (returns Task<Text>)
+    let (a, b) = waitfor (t1, t2)  # Wait for both
+```
+
+**Fire-and-forget:**
+
+```suflae
+suspended routine start():
+    send_email("user@example.com")  # Blank return - auto fire-and-forget
+    # Continues immediately, email sends in background
+```
+
+### Task<T> Type
+
+When calling a suspended routine without `waitfor`, you get a `Task<T>` handle:
+
+```suflae
+entity Task<T>:
+    routine on_success(handler: (T) -> Blank)   # Callback on completion
+    routine on_failure(handler: (Error) -> Blank)  # Callback on error
+```
+
+**Error handling for fire-and-forget:**
+
+```suflae
+send_email(to).on_failure(e => log(f"Email failed: {e}"))
+```
+
+**Default behavior:**
+
+- Unhandled task errors are automatically logged
+- Errors don't crash the program (isolated)
+- Use `waitfor` to propagate errors to caller
+
+### Function Coloring
+
+The `suspended` keyword creates an async/sync divide:
+
+```suflae
+routine sync_routine():
+    # waitfor fetch(url)  # CE: Can't use waitfor in non-suspended routine
+
+suspended routine async_routine():
+    let data = waitfor fetch(url)  # OK
+```
+
+This is a tradeoff for explicitness — you always know which routines can suspend.
 
 ### Sharing Actors Across Tasks
 
 Actors can be safely shared across tasks:
 
 ```suflae
-let counter = Counter(value: 0).share()  # Type: Shared<Counter>
+let counter = Counter(value: 0).act()  # Type: Actor<Counter>
 
-# Multiple tasks can access the same actor
-for i in 0 to 10:
-    let worker_id = i
-    spawn_task:
-        for j in 0 to 100:
-            counter.increment()
-        show("Worker {worker_id} done")
+suspended routine worker(id: S32):
+    for j in 0 to 100:
+        counter.increment()
+    show("Worker {id} done")
+
+suspended routine start():
+    # Start 10 workers in parallel
+    for i in 0 to 10:
+        worker(i)  # Fire-and-forget (returns Blank)
+
+    # All workers send messages to the same actor
 ```
 
 All tasks send messages to the same actor, which processes them serially.
@@ -300,22 +397,22 @@ routine MessageHandler.handle(msg: Message):
 routine MessageHandler.get_all() -> List<Message>:
     return me.messages
 
-let handler = MessageHandler(messages: []).share()  # Type: Shared<MessageHandler>
+let handler = MessageHandler(messages: []).act()  # Type: Actor<MessageHandler>
 handler.handle(Message("Hello"))
 ```
 
 ## Performance Characteristics
 
-| Operation            | Regular Entity | Shared Actor           |
-|----------------------|----------------|------------------------|
-| Method call          | Direct (fast)  | Message passing        |
-| Field access         | O(1)           | Not allowed            |
-| Memory overhead      | RC only        | Green thread + Channel |
-| Concurrency overhead | None           | Lightweight (~2-4KB)   |
-| Creation cost        | Allocation     | Cheap (green thread)   |
-| Scalability          | Single-task    | Thousands of actors    |
+| Operation            | Regular Entity | Actor                   |
+|----------------------|----------------|-------------------------|
+| Method call          | Direct (fast)  | Message passing         |
+| Field access         | O(1)           | Forbidden (use methods) |
+| Memory overhead      | RC only        | Green thread + Channel  |
+| Concurrency overhead | None           | Lightweight (~2-4KB)    |
+| Creation cost        | Allocation     | Cheap (green thread)    |
+| Scalability          | Single-task    | Thousands of actors     |
 
-**Rule of thumb**: Use regular entities for single-task code. Use `shared` only when you need to access data from
+**Rule of thumb**: Use regular entities for single-task code. Use `.act()` only when you need to access data from
 multiple tasks.
 
 ## Common Patterns
@@ -323,42 +420,43 @@ multiple tasks.
 ### Worker Pool
 
 ```suflae
-record Task:
+entity Job:
     id: S32
     data: Text
 
-# Use an actor as the task queue
-entity TaskQueue:
-    var tasks: List<Task>
+# Use an actor as the job queue
+entity JobQueue:
+    var jobs: List<Job>
 
-routine TaskQueue.push(task: Task):
-    me.tasks.push(task)
+routine JobQueue.push(job: Job):
+    me.jobs.push(job)
 
-routine TaskQueue.pop() -> Task?:
-    if me.tasks.is_empty():
+routine JobQueue.pop() -> Job?:
+    if me.jobs.is_empty():
         absent
-    return me.tasks.pop()
+    return me.jobs.pop()
 
-let queue = TaskQueue(tasks: []).share()  # Type: Shared<TaskQueue>
+let queue = JobQueue(jobs: []).act()  # Type: Actor<JobQueue>
 
-# Spawn worker pool
-for i in 0 to 4:
-    suspended routine worker(id: S32):
-        loop:
-            when queue.pop():
-                is None => {}  # Queue empty, try again
-                else task =>
-                    show("Worker {id} processing task {task.id}")
-                    process(task)
+suspended routine worker(id: S32):
+    loop:
+        when queue.pop():
+            is None => {}  # Queue empty, try again
+            else job =>
+                show("Worker {id} processing job {job.id}")
+                process(job)
 
-    spawn_task(worker, i)
+suspended routine start():
+    # Spawn worker pool (fire-and-forget)
+    for i in 0 to 4:
+        worker(i)  # Returns Blank, auto fire-and-forget
 
-# Send work
-for task in tasks:
-    queue.push(task)
+    # Send work
+    for job in jobs:
+        queue.push(job)
 ```
 
-### Shared Cache Actor
+### Cache Actor
 
 ```suflae
 entity Cache:
@@ -370,7 +468,7 @@ routine Cache.get(key: Text) -> Text?:
 routine Cache.set(key: Text, value: Text):
     me.data[key] = value
 
-let cache = Cache(data: {}).share()  # Type: Shared<Cache>
+let cache = Cache(data: {}).act()  # Type: Actor<Cache>
 
 suspended routine fetch_with_cache(key: Text) -> Text:
     # Check cache
@@ -399,13 +497,16 @@ routine Counter.increment(name: Text) -> S32:
 routine Counter.get(name: Text) -> S32:
     return me.counts.get(name).unwrap_or(0)
 
-let counter = Counter(counts: {}).share()  # Type: Shared<Counter>
+let counter = Counter(counts: {}).act()  # Type: Actor<Counter>
 
-# Multiple tasks can safely update different counters
-for i in 0 to 100:
-    spawn_task:
-        counter.increment("requests")
-        counter.increment("user_{i}")
+suspended routine update_counters(user_id: S32):
+    counter.increment("requests")
+    counter.increment(f"user_{user_id}")
+
+suspended routine start():
+    # Multiple tasks can safely update different counters
+    for i in 0 to 100:
+        update_counters(i)  # Fire-and-forget
 ```
 
 ## Comparison with RazorForge
@@ -452,7 +553,7 @@ tx.send(msg)
 ### Suflae: Actor Model Only
 
 ```suflae
-let counter = Counter(value: 0).share()  # Type: Shared<Counter>
+let counter = Counter(value: 0).act()  # Type: Actor<Counter>
 
 # Method calls are messages (no explicit locking)
 counter.increment()
@@ -499,16 +600,16 @@ counter.increment()
 The compiler enforces actor rules:
 
 ```suflae
-let counter = Counter(value: 0).share()  # Type: Shared<Counter>
+let counter = Counter(value: 0).act()  # Type: Actor<Counter>
 counter.value = 100
 ```
 
 ```
-Error: Cannot access field 'value' on Shared<Counter>
+Error: Cannot access field 'value' on Actor<Counter>
   --> main.sf:15:9
    |
 15 |     counter.value = 100
-   |     ^^^^^^^^^^^^^ Shared<T> types must use methods, not field access
+   |     ^^^^^^^^^^^^^ Actor<T> types must use methods, not field access
    |
 Help: Define a method in the Counter entity:
    routine Counter.set_value(new_value: S32):
@@ -527,7 +628,7 @@ Then call:
 
 ## When to Use Actors
 
-**Use `.share()` to create actors when:**
+**Use `.act()` to create actors when:**
 
 - Multiple tasks need access to the same stateful resource
 - You need thread-safe counters, caches, or registries
@@ -557,7 +658,7 @@ routine MyService.do_thing():
     me.state += 1
 
 # Make it an actor
-let service = MyService(state: 0).share()  # Type: Shared<MyService>
+let service = MyService(state: 0).act()  # Type: Actor<MyService>
 
 # Send messages (method calls)
 service.do_thing()  # Safe, no locks needed!
@@ -588,10 +689,10 @@ The actor model requires runtime support from the standard library:
 ### Implementation Notes
 
 ```
-.share() compiles to:
+.act() compiles to:
 1. Allocate bounded Channel<Message>
 2. Spawn GreenThread running actor loop
-3. Return Shared<T> handle with channel reference
+3. Return Actor<T> handle with channel reference
 
 Method call compiles to:
 1. Serialize arguments into Message
@@ -616,8 +717,8 @@ Planned feature for fault tolerance (like Erlang/Elixir):
 let supervisor = Supervisor(
     strategy: ONE_FOR_ONE,  # Restart only crashed actor
     children: [
-        worker1.share(),
-        worker2.share()
+        worker1.act(),
+        worker2.act()
     ]
 )
 ```

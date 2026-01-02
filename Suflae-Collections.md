@@ -48,57 +48,50 @@ Dynamic array that grows automatically. Optimized for append operations and rand
 
 **Complexity**:
 
-- Push/Pop (end): O(1) amortized
+- Add/Remove (end): O(1) amortized
 - Index access: O(1)
-- Insert/Delete (middle): O(n)
+- Add/Remove (middle): O(n)
 
 **Example**:
 
 ```suflae
 let items = List<S32>()
-items.push(42)
-items.push(13)
-items.push(7)
+items.add_last(42)
+items.add_last(13)
+items.add_last(7)
 
-let first = items[0]      # 42
+let first = items[0]      # 42 (__getitem__!)
 let last = items[^1]      # 7 (negative indexing)
 
 for item in items:
     write!(item)
 
-items.insert(1, 99)       # Insert at index 1
-let popped = items.pop()  # Remove and return last element
+items.add(at: 1, 99)               # Insert at index 1
+let popped = items.remove_last!()  # Remove and return last element
 ```
 
-**Common Methods**:
+**Methods**:
 
-```suflae
-let list = List<S32>()
-
-# Adding elements
-list.push(5)
-list.insert(0, 10)
-list.extend([1, 2, 3])
-
-# Accessing elements
-let elem = list[2]
-let first = list.front()
-let last = list.back()
-
-# Removing elements
-let popped = list.pop()
-let removed = list.remove(1)
-list.clear()
-
-# Queries
-let length = list.count
-if list.is_empty():
-    write!("Empty list")
-
-# Iteration
-for item in list:
-    write!(item)
-```
+| Method             | Parameters                  | Returns | Description                                            |
+|--------------------|-----------------------------|---------|--------------------------------------------------------|
+| `add_last`         | `value: T`                  | —       | Append to end (O(1) amortized)                         |
+| `add_first`        | `value: T`                  | —       | Prepend to start (O(n))                                |
+| `add`              | `at: UAddr, value: T`       | —       | Insert at position (O(n))                              |
+| `add_all`          | `items: List<T>`            | —       | Add multiple at end                                    |
+| `add_all`          | `at: UAddr, items: List<T>` | —       | Add multiple at position                               |
+| `[index]`          | `index: UAddr`              | `T`     | Get element (`__getitem__!`, crashes if out of bounds) |
+| `[index] = value`  | `index: UAddr, value: T`    | —       | Set element (`__setitem__!`, crashes if out of bounds) |
+| `try_getitem`      | `index: UAddr`              | `T?`    | Safe get                                               |
+| `try_setitem`      | `index: UAddr, value: T`    | `Bool?` | Safe set                                               |
+| `remove_last!`     | —                           | `T`     | Remove from end (O(1), crashes if empty)               |
+| `remove_first!`    | —                           | `T`     | Remove from start (O(n), crashes if empty)             |
+| `remove!`          | `at: UAddr`                 | `T`     | Remove at position (O(n), crashes if out of bounds)    |
+| `try_remove_last`  | —                           | `T?`    | Safe remove from end                                   |
+| `try_remove_first` | —                           | `T?`    | Safe remove from start                                 |
+| `try_remove`       | `at: UAddr`                 | `T?`    | Safe remove at position                                |
+| `count`            | —                           | `UAddr` | Number of elements                                     |
+| `is_empty`         | —                           | `Bool`  | Check if empty                                         |
+| `clear`            | —                           | —       | Remove all elements                                    |
 
 ---
 
@@ -109,19 +102,19 @@ Growable bit vector. Efficient storage for boolean flags.
 **Complexity**:
 
 - Set/Get bit: O(1)
-- Push bit: O(1) amortized
+- Add bit: O(1) amortized
 - Count ones: O(n)
 
 **Example**:
 
 ```suflae
 let flags = BitList()
-flags.push(true)
-flags.push(false)
-flags.push(true)
+flags.add_last(true)
+flags.add_last(false)
+flags.add_last(true)
 
-flags[1] = true           # Set bit 1 to true
-let bit = flags[0]        # Read bit 0
+flags[1] = true           # __setitem__! (crash if out of bounds)
+let bit = flags[0]        # __getitem__! (crash if out of bounds)
 
 let ones = flags.count_ones()
 if flags.all():
@@ -130,18 +123,24 @@ if flags.any():
     write!("At least one bit is set")
 ```
 
-**Bitwise Operations**:
+**Methods**:
 
-```suflae
-let bits1 = BitList()
-let bits2 = BitList()
-
-# Bitwise operations
-let and_result = bits1.and(bits2)
-let or_result = bits1.or(bits2)
-let xor_result = bits1.xor(bits2)
-let not_result = bits1.not()
-```
+| Method          | Parameters                | Returns   | Description                                        |
+|-----------------|---------------------------|-----------|----------------------------------------------------|
+| `add_last`      | `bit: Bool`               | —         | Append bit to end                                  |
+| `[index]`       | `index: UAddr`            | `Bool`    | Get bit (`__getitem__!`, crashes if out of bounds) |
+| `[index] = bit` | `index: UAddr, bit: Bool` | —         | Set bit (`__setitem__!`, crashes if out of bounds) |
+| `try_getitem`   | `index: UAddr`            | `Bool?`   | Safe get                                           |
+| `try_setitem`   | `index: UAddr, bit: Bool` | `Bool?`   | Safe set                                           |
+| `count`         | —                         | `UAddr`   | Number of bits                                     |
+| `count_ones`    | —                         | `UAddr`   | Number of true bits                                |
+| `all`           | —                         | `Bool`    | All bits true?                                     |
+| `any`           | —                         | `Bool`    | Any bit true?                                      |
+| `and`           | `other: BitList`          | `BitList` | Bitwise AND                                        |
+| `or`            | `other: BitList`          | `BitList` | Bitwise OR                                         |
+| `xor`           | `other: BitList`          | `BitList` | Bitwise XOR                                        |
+| `not`           | —                         | `BitList` | Bitwise NOT                                        |
+| `clear`         | —                         | —         | Remove all bits                                    |
 
 ---
 
@@ -151,34 +150,49 @@ Double-ended queue. Efficient insertion and removal at both ends.
 
 **Complexity**:
 
-- Push/Pop (both ends): O(1)
+- Add/Remove (both ends): O(1)
 - Index access: O(1)
-- Insert/Delete (middle): O(n)
+- Add/Remove (middle): O(n)
 
 **Example**:
 
 ```suflae
 let queue = Deque<Task>()
 
-queue.push_back(task1)    # Add to back
-queue.push_front(task2)   # Add to front
+queue.add_last(task1)     # Add to back
+queue.add_first(task2)    # Add to front
 
-let front = queue.pop_front()  # Remove from front
-let back = queue.pop_back()    # Remove from back
+let front = queue.remove_first!()  # Remove from front (crash if empty)
+let back = queue.remove_last!()    # Remove from back (crash if empty)
 
 # Random access
-let elem = queue[5]
+let elem = queue[5]       # __getitem__! (crash if out of bounds)
 
 # Rotation
 queue.rotate_left(2)
 queue.rotate_right(3)
 ```
 
-**Use Cases**:
+**Methods**:
 
-- Task queues with priority insertions
-- Sliding window algorithms
-- Undo/redo stacks with bidirectional access
+| Method             | Parameters               | Returns | Description                                            |
+|--------------------|--------------------------|---------|--------------------------------------------------------|
+| `add_last`         | `value: T`               | —       | Add to end (O(1))                                      |
+| `add_first`        | `value: T`               | —       | Add to front (O(1))                                    |
+| `add_all`          | `items: List<T>`         | —       | Add multiple at end                                    |
+| `remove_last!`     | —                        | `T`     | Remove from end (crashes if empty)                     |
+| `remove_first!`    | —                        | `T`     | Remove from front (crashes if empty)                   |
+| `try_remove_last`  | —                        | `T?`    | Safe remove from end                                   |
+| `try_remove_first` | —                        | `T?`    | Safe remove from front                                 |
+| `[index]`          | `index: UAddr`           | `T`     | Get element (`__getitem__!`, crashes if out of bounds) |
+| `[index] = value`  | `index: UAddr, value: T` | —       | Set element (`__setitem__!`, crashes if out of bounds) |
+| `try_getitem`      | `index: UAddr`           | `T?`    | Safe get                                               |
+| `try_setitem`      | `index: UAddr, value: T` | `Bool?` | Safe set                                               |
+| `count`            | —                        | `UAddr` | Number of elements                                     |
+| `is_empty`         | —                        | `Bool`  | Check if empty                                         |
+| `rotate_left`      | `n: UAddr`               | —       | Rotate elements left                                   |
+| `rotate_right`     | `n: UAddr`               | —       | Rotate elements right                                  |
+| `clear`            | —                        | —       | Remove all elements                                    |
 
 ---
 
@@ -188,7 +202,7 @@ Hash map for key-value pairs. Fast average-case operations.
 
 **Complexity**:
 
-- Insert/Lookup/Delete: O(1) average, O(n) worst case
+- Add/Lookup/Remove: O(1) average, O(n) worst case
 - Iteration: O(n)
 
 **Implementation**: Uses separate chaining with `SortedDict` for collision resolution, ensuring ordered traversal within
@@ -199,49 +213,47 @@ collision chains.
 ```suflae
 let users = Dict<S32, User>()
 
-# Inserting
-users[123] = User("Alice")
-users[456] = User("Bob")
-users.insert(789, User("Carol"))
+# Adding
+users.add(123, User("Alice"))
+users.add(456, User("Bob"))
 
-# Accessing
+# Accessing (crash if not found)
+let user = users[123]              # __getitem__!
+let maybe = users.try_getitem(999) # Returns User?
+
+# Updating existing (crash if not found)
+users[123] = User("Alicia")        # __setitem__!
+
 if users.contains_key(123):
-    let user = users[123]
-    write!(user.name)
+    write!(users[123].name)
 
-# Optional get
-let maybe_user = users.get(999)  # Returns Option<User>
-
-# Removing
-users.remove(456)
+# Removing (crash if not found)
+users.remove!(456)
+users.try_remove(999)  # Returns User?
 
 # Iteration
 for (id, user) in users:
     write!("User {id}: {user.name}")
 ```
 
-**Common Methods**:
+**Methods**:
 
-```suflae
-let dict = Dict<Text, S32>()
-
-dict["apple"] = 5
-dict["banana"] = 3
-
-# Query methods
-if dict.contains_key("apple"):
-    write!("Found apple")
-
-let keys = dict.keys()      # Get all keys
-let values = dict.values()  # Get all values
-
-# Update or insert
-dict.insert("cherry", 7)
-dict.remove("banana")
-
-# Size
-let count = dict.count
-```
+| Method          | Parameters          | Returns   | Description                                            |
+|-----------------|---------------------|-----------|--------------------------------------------------------|
+| `add`           | `key: K, value: V`  | —         | Add new key-value pair                                 |
+| `add_all`       | `other: Dict<K, V>` | —         | Add all from another dict                              |
+| `[key]`         | `key: K`            | `V`       | Get value (`__getitem__!`, crashes if not found)       |
+| `[key] = value` | `key: K, value: V`  | —         | Update existing (`__setitem__!`, crashes if not found) |
+| `try_getitem`   | `key: K`            | `V?`      | Safe get                                               |
+| `try_setitem`   | `key: K, value: V`  | `Bool?`   | Safe set                                               |
+| `remove!`       | `key: K`            | `V`       | Remove (crashes if not found)                          |
+| `try_remove`    | `key: K`            | `V?`      | Safe remove                                            |
+| `contains_key`  | `key: K`            | `Bool`    | Check if key exists                                    |
+| `keys`          | —                   | `List<K>` | Get all keys                                           |
+| `values`        | —                   | `List<V>` | Get all values                                         |
+| `count`         | —                   | `UAddr`   | Number of entries                                      |
+| `is_empty`      | —                   | `Bool`    | Check if empty                                         |
+| `clear`         | —                   | —         | Remove all entries                                     |
 
 ---
 
@@ -251,7 +263,7 @@ Hash set for unique values. Fast membership testing.
 
 **Complexity**:
 
-- Insert/Contains/Delete: O(1) average, O(n) worst case
+- Add/Contains/Remove: O(1) average, O(n) worst case
 - Iteration: O(n)
 
 **Implementation**: Uses separate chaining with `SortedSet` for collision resolution, ensuring ordered traversal within
@@ -260,14 +272,19 @@ collision chains.
 **Example**:
 
 ```suflae
-let unique = Set<Text>()
+let unique = Set<S32>()
 
-unique.insert("apple")
-unique.insert("banana")
-unique.insert("apple")  # No effect - already present
+unique.add(5)
+unique.add(10)
+unique.add(5)  # No effect - already present
+unique.add_all([1, 2, 3])
 
-if unique.contains("apple"):
-    write!("Apple found")
+if unique.contains(5):
+    write!("Found 5")
+
+# Remove (crash if not found)
+unique.remove!(5)
+unique.try_remove(999)  # Returns Bool?
 
 # Set operations
 let set1 = Set<S32>()
@@ -276,14 +293,24 @@ let set2 = Set<S32>()
 let union = set1.union(set2)
 let intersection = set1.intersection(set2)
 let difference = set1.difference(set2)
-let is_subset = set1.is_subset(set2)
 ```
 
-**Use Cases**:
+**Methods**:
 
-- Removing duplicates from a sequence
-- Membership testing
-- Set algebra operations
+| Method         | Parameters       | Returns  | Description                   |
+|----------------|------------------|----------|-------------------------------|
+| `add`          | `value: T`       | —        | Add element (no-op if exists) |
+| `add_all`      | `items: List<T>` | —        | Add multiple elements         |
+| `remove!`      | `value: T`       | —        | Remove (crashes if not found) |
+| `try_remove`   | `value: T`       | `Bool?`  | Safe remove                   |
+| `contains`     | `value: T`       | `Bool`   | Check membership              |
+| `union`        | `other: Set<T>`  | `Set<T>` | Set union                     |
+| `intersection` | `other: Set<T>`  | `Set<T>` | Set intersection              |
+| `difference`   | `other: Set<T>`  | `Set<T>` | Set difference                |
+| `is_subset`    | `other: Set<T>`  | `Bool`   | Check if subset               |
+| `count`        | —                | `UAddr`  | Number of elements            |
+| `is_empty`     | —                | `Bool`   | Check if empty                |
+| `clear`        | —                | —        | Remove all elements           |
 
 ---
 
@@ -293,7 +320,7 @@ B-tree map with keys always in sorted order. Efficient for range queries and ord
 
 **Complexity**:
 
-- Insert/Lookup/Delete: O(log n)
+- Add/Lookup/Remove: O(log n)
 - Indexing: O(log n)
 - Range queries: O(log n + k) where k is result size
 - Iteration: O(n) in sorted order
@@ -303,9 +330,11 @@ B-tree map with keys always in sorted order. Efficient for range queries and ord
 ```suflae
 let sorted_users = SortedDict<Text, User>()
 
-sorted_users["Alice"] = user1
-sorted_users["Charlie"] = user2
-sorted_users["Bob"] = user3
+sorted_users.add("Alice", user1)
+sorted_users.add("Charlie", user2)
+sorted_users.add("Bob", user3)
+
+sorted_users["Alice"] = user1_updated  # Update (crash if not found)
 
 # Iterates in alphabetical order: Alice, Bob, Charlie
 for (name, user) in sorted_users:
@@ -315,11 +344,22 @@ for (name, user) in sorted_users:
 let range = sorted_users.range("A", "C")  # Keys from "A" to "C"
 ```
 
-**Use Cases**:
+**Methods**:
 
-- Maintaining sorted data
-- Range queries
-- Finding min/max keys efficiently
+| Method          | Parameters         | Returns                 | Description                                            |
+|-----------------|--------------------|-------------------------|--------------------------------------------------------|
+| `add`           | `key: K, value: V` | —                       | Add key-value pair                                     |
+| `[key]`         | `key: K`           | `V`                     | Get value (`__getitem__!`, crashes if not found)       |
+| `[key] = value` | `key: K, value: V` | —                       | Update existing (`__setitem__!`, crashes if not found) |
+| `try_getitem`   | `key: K`           | `V?`                    | Safe get                                               |
+| `try_setitem`   | `key: K, value: V` | `Bool?`                 | Safe set                                               |
+| `remove!`       | `key: K`           | `V`                     | Remove (crashes if not found)                          |
+| `try_remove`    | `key: K`           | `V?`                    | Safe remove                                            |
+| `contains_key`  | `key: K`           | `Bool`                  | Check if key exists                                    |
+| `range`         | `from: K, to: K`   | `List<DictEntry<K, V>>` | Get entries in range                                   |
+| `count`         | —                  | `UAddr`                 | Number of entries                                      |
+| `is_empty`      | —                  | `Bool`                  | Check if empty                                         |
+| `clear`         | —                  | —                       | Remove all entries                                     |
 
 ---
 
@@ -329,7 +369,7 @@ B-tree set with elements always in sorted order. Supports indexing and range que
 
 **Complexity**:
 
-- Insert/Contains/Delete: O(log n)
+- Add/Contains/Remove: O(log n)
 - Indexing: O(log n)
 - Range queries: O(log n + k)
 - Iteration: O(n) in sorted order
@@ -339,39 +379,51 @@ B-tree set with elements always in sorted order. Supports indexing and range que
 ```suflae
 let scores = SortedSet<S32>()
 
-scores.insert(95)
-scores.insert(87)
-scores.insert(92)
-scores.insert(78)
+scores.add(95)
+scores.add(87)
+scores.add(92)
+scores.add(78)
 
-# Access by index (sorted order)
-let lowest = scores[0]    # 78
+# Access by index (sorted order, crash if out of bounds)
+let lowest = scores[0]    # 78 (__getitem__!)
 let highest = scores[^1]  # 95
 
 # Range queries
 let passing = scores.range(80, 100)  # All scores 80-100
 
-# Find rank
-let rank = scores.rank(90)  # Position of 90 in sorted order
+# Remove (crash if not found)
+scores.remove!(87)
 ```
 
-**Use Cases**:
+**Methods**:
 
-- Leaderboards
-- Sorted unique elements
-- Finding k-th smallest/largest element
+| Method        | Parameters       | Returns   | Description                                             |
+|---------------|------------------|-----------|---------------------------------------------------------|
+| `add`         | `value: T`       | —         | Add element                                             |
+| `add_all`     | `items: List<T>` | —         | Add multiple elements                                   |
+| `[index]`     | `index: UAddr`   | `T`       | Get by index (`__getitem__!`, crashes if out of bounds) |
+| `try_getitem` | `index: UAddr`   | `T?`      | Safe get by index                                       |
+| `remove!`     | `value: T`       | —         | Remove (crashes if not found)                           |
+| `try_remove`  | `value: T`       | `Bool?`   | Safe remove                                             |
+| `contains`    | `value: T`       | `Bool`    | Check membership                                        |
+| `range`       | `from: T, to: T` | `List<T>` | Get elements in range                                   |
+| `rank`        | `value: T`       | `UAddr`   | Position in sorted order                                |
+| `count`       | —                | `UAddr`   | Number of elements                                      |
+| `is_empty`    | —                | `Bool`    | Check if empty                                          |
+| `clear`       | —                | —         | Remove all elements                                     |
 
 ---
 
 ### SortedList<T>
 
-B-tree that allows duplicate elements. Maintains sort order with efficient indexing.
+B-tree that allows duplicate elements. Maintains sort order with efficient indexing. Read-only indexing (no
+`__setitem__!`).
 
 **Complexity**:
 
-- Insert: O(log n)
+- Add: O(log n)
 - Indexing: O(log n)
-- Delete: O(log n)
+- Remove: O(log n)
 - Iteration: O(n) in sorted order
 
 **Example**:
@@ -379,23 +431,36 @@ B-tree that allows duplicate elements. Maintains sort order with efficient index
 ```suflae
 let grades = SortedList<F64>()
 
-grades.insert(85.5)
-grades.insert(92.0)
-grades.insert(85.5)  # Duplicates allowed
-grades.insert(78.5)
+grades.add(85.5)
+grades.add(92.0)
+grades.add(85.5)  # Duplicates allowed
+grades.add(78.5)
 
-# Access by index
-let median = grades[grades.count / 2]
+# Access by index (crash if out of bounds)
+let median = grades[grades.count() // 2]  # __getitem__!
+
+# Remove (crash if not found)
+grades.remove!(85.5)
 
 # Find range
 let count = grades.count_range(80.0, 90.0)  # Count items in range
 ```
 
-**Use Cases**:
+**Methods**:
 
-- Maintaining sorted data with duplicates
-- Finding median or percentiles
-- Time-series data
+| Method        | Parameters       | Returns   | Description                                             |
+|---------------|------------------|-----------|---------------------------------------------------------|
+| `add`         | `value: T`       | —         | Add element (maintains sort)                            |
+| `add_all`     | `items: List<T>` | —         | Add multiple elements                                   |
+| `[index]`     | `index: UAddr`   | `T`       | Get by index (`__getitem__!`, crashes if out of bounds) |
+| `try_getitem` | `index: UAddr`   | `T?`      | Safe get by index                                       |
+| `remove!`     | `value: T`       | —         | Remove (crashes if not found)                           |
+| `try_remove`  | `value: T`       | `Bool?`   | Safe remove                                             |
+| `range`       | `from: T, to: T` | `List<T>` | Get elements in range                                   |
+| `count_range` | `from: T, to: T` | `UAddr`   | Count items in range                                    |
+| `count`       | —                | `UAddr`   | Number of elements                                      |
+| `is_empty`    | —                | `Bool`    | Check if empty                                          |
+| `clear`       | —                | —         | Remove all elements                                     |
 
 ---
 
@@ -405,8 +470,8 @@ Binary min-heap for priority-based processing. Elements with lowest priority val
 
 **Complexity**:
 
-- Push: O(log n)
-- Pop (min): O(log n)
+- Add: O(log n)
+- Remove (min): O(log n)
 - Peek: O(1)
 
 **Example**:
@@ -414,18 +479,33 @@ Binary min-heap for priority-based processing. Elements with lowest priority val
 ```suflae
 let tasks = PriorityQueue<Task, S32>()
 
-tasks.push(critical_task, 1)      # Priority 1 (highest)
-tasks.push(normal_task, 5)        # Priority 5
-tasks.push(low_priority_task, 10) # Priority 10 (lowest)
+tasks.add(critical_task, 1)      # Priority 1 (highest)
+tasks.add(normal_task, 5)        # Priority 5
+tasks.add(low_priority_task, 10) # Priority 10 (lowest)
 
 # Process tasks by priority
 while not tasks.is_empty():
-    let next_task = tasks.pop!()  # Gets critical_task first
+    let next_task = tasks.remove_first!()  # Gets critical_task first (crash if empty)
     process(next_task)
+
+# Safe variant
+let maybe = tasks.try_remove_first()
 
 # Peek without removing
 let highest = tasks.peek()
 ```
+
+**Methods**:
+
+| Method             | Parameters                               | Returns     | Description                            |
+|--------------------|------------------------------------------|-------------|----------------------------------------|
+| `add`              | `element: TElement, priority: TPriority` | —           | Add element with priority              |
+| `remove_first!`    | —                                        | `TElement`  | Remove min priority (crashes if empty) |
+| `try_remove_first` | —                                        | `TElement?` | Safe remove min                        |
+| `peek`             | —                                        | `TElement?` | View min without removing              |
+| `count`            | —                                        | `UAddr`     | Number of elements                     |
+| `is_empty`         | —                                        | `Bool`      | Check if empty                         |
+| `clear`            | —                                        | —           | Remove all elements                    |
 
 **Use Cases**:
 
@@ -493,25 +573,25 @@ let numbers = List<S32>([1, 2, 3, 4, 5])
 ```suflae
 # List of lists
 let matrix = List<List<F64>>()
-matrix.push(List<F64>([1.0, 2.0, 3.0]))
-matrix.push(List<F64>([4.0, 5.0, 6.0]))
+matrix.add_last(List<F64>([1.0, 2.0, 3.0]))
+matrix.add_last(List<F64>([4.0, 5.0, 6.0]))
 
 let cell = matrix[0][1]  # 2.0
 
 # Dict of lists
 let groups = Dict<Text, List<User>>()
-groups["admins"] = List<User>()
-groups["admins"].push(admin_user)
+groups.add("admins", List<User>())
+groups["admins"].add_last(admin_user)
 ```
 
 ### Range Queries with Sorted Collections
 
 ```suflae
 let timestamps = SortedList<F64>()
-timestamps.insert(1.5)
-timestamps.insert(2.3)
-timestamps.insert(4.7)
-timestamps.insert(3.1)
+timestamps.add(1.5)
+timestamps.add(2.3)
+timestamps.add(4.7)
+timestamps.add(3.1)
 
 # Get all timestamps between 2.0 and 4.0
 let range = timestamps.range(2.0, 4.0)  # [2.3, 3.1]
@@ -544,13 +624,13 @@ record Task:
 let scheduler = PriorityQueue<Task, F64>()
 
 # Add tasks with deadlines as priority
-scheduler.push(Task("Deploy", 1.5), 1.5)
-scheduler.push(Task("Review", 3.0), 3.0)
-scheduler.push(Task("Fix bug", 0.5), 0.5)
+scheduler.add(Task("Deploy", 1.5), 1.5)
+scheduler.add(Task("Review", 3.0), 3.0)
+scheduler.add(Task("Fix bug", 0.5), 0.5)
 
 # Process tasks by deadline
 while not scheduler.is_empty():
-    let next = scheduler.pop!()
+    let next = scheduler.remove_first!()
     write!("Processing: {next.name}")  # "Fix bug", "Deploy", "Review"
 ```
 
@@ -559,9 +639,9 @@ while not scheduler.is_empty():
 ```suflae
 let cache = Dict<Text, Result>()
 
-# Get or insert pattern
+# Get or add pattern
 if not cache.contains_key(key):
-    cache[key] = compute_expensive_result()
+    cache.add(key, compute_expensive_result())
 
 let result = cache[key]
 
@@ -575,7 +655,7 @@ for word in words:
     if word_counts.contains_key(word):
         word_counts[word] = word_counts[word] + 1
     else:
-        word_counts[word] = 1
+        word_counts.add(word, 1)
 ```
 
 ### Memory Management
@@ -583,16 +663,16 @@ for word in words:
 All Suflae collections are automatically managed:
 
 ```suflae
-def process_data():
+routine process_data():
     let temp_list = List<S32>()
-    temp_list.push(1)
-    temp_list.push(2)
-    # temp_list is automatically deallocated when function returns
+    temp_list.add_last(1)
+    temp_list.add_last(2)
+    # temp_list is automatically deallocated when routine returns
 
 let global_dict = Dict<Text, User>()
 
-def add_user(name: Text, user: User):
-    global_dict[name] = user
+routine add_user(name: Text, user: User):
+    global_dict.add(name, user)
     # user is reference counted, deallocated when no references remain
 ```
 

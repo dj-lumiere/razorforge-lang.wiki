@@ -53,7 +53,7 @@ Fixed-size list with value semantics. All elements are copied when the list is a
 
 - **Size**: Fixed at compile time (N elements)
 - **Semantics**: Value (copied on assignment)
-- **Mutability**: Immutable after creation
+- **Mutability**: Immutable after creation (no add/remove/setitem)
 - **Memory**: Stack-allocated
 
 **Example**:
@@ -62,11 +62,26 @@ Fixed-size list with value semantics. All elements are copied when the list is a
 let coords: ValueList<F64, 3> = [1.0, 2.0, 3.0]
 let copy = coords  # Full copy of all 3 elements
 
-# Accessing elements
-let x = coords[0]  # 1.0
+# Read-only access via indexing
+let x = coords[0]  # 1.0 (calls __getitem__!)
 let y = coords[1]  # 2.0
 let z = coords[2]  # 3.0
+
+# Safe variant for bounds checking
+let maybe_x = coords.try_getitem(5)  # returns F64?
+
+# coords[0] = 5.0  # ERROR: ValueList is immutable
+# coords.add_last(4.0)  # ERROR: ValueList is immutable
 ```
+
+**Methods**:
+
+| Method               | Returns | Description                                |
+|----------------------|---------|--------------------------------------------|
+| `[index]`            | `T`     | Get element (crashes if out of bounds)     |
+| `try_getitem(index)` | `T?`    | Safe get (returns absent if out of bounds) |
+| `count()`            | `UAddr` | Number of elements                         |
+| `is_empty()`         | `Bool`  | Check if empty                             |
 
 **Use Cases**:
 
@@ -85,17 +100,33 @@ Fixed-size bit array with value semantics. Efficiently stores N bits.
 
 - **Size**: N bits (compile-time constant)
 - **Semantics**: Value (copied on assignment)
+- **Mutability**: Immutable after creation (no setitem)
 - **Memory**: Stack-allocated, packed efficiently
 
 **Example**:
 
 ```razorforge
-let flags: ValueBitList<8> = ValueBitList()
+let flags: ValueBitList<8> = ValueBitList([true, false, true, false, false, false, false, false])
 # All 8 bits copied when assigned
 
-# Note: ValueBitList is immutable
+# Read-only access
+let bit0 = flags[0]  # true (calls __getitem__!)
+let maybe_bit = flags.try_getitem(10)  # returns Bool? (absent if out of bounds)
+
+# flags[0] = false  # ERROR: ValueBitList is immutable
 # Use FixedBitList for mutable operations
 ```
+
+**Methods**:
+
+| Method               | Returns | Description                        |
+|----------------------|---------|------------------------------------|
+| `[index]`            | `Bool`  | Get bit (crashes if out of bounds) |
+| `try_getitem(index)` | `Bool?` | Safe get                           |
+| `count()`            | `UAddr` | Number of bits (always N)          |
+| `count_ones()`       | `UAddr` | Number of true bits                |
+| `all()`              | `Bool`  | All bits true?                     |
+| `any()`              | `Bool`  | Any bit true?                      |
 
 **Use Cases**:
 
@@ -126,54 +157,55 @@ Fixed-capacity list that can grow up to N elements. Optimized for small sizes (t
 
 **Complexity**:
 
-- Push/Pop: O(1)
+- Add/Remove (end): O(1)
 - Index access: O(1)
-- Insert/Delete (middle): O(n)
+- Add/Remove (middle): O(n)
 
 **Example**:
 
 ```razorforge
 let buffer: FixedList<U8, 16> = FixedList()
 
-buffer.push(42)  # O(1) - can grow up to 16 elements
-buffer.push(13)
-buffer.push(7)
+buffer.add_last!(42)  # O(1) - can grow up to 16 elements
+buffer.add_last!(13)
+buffer.add_last!(7)
 
-let first = buffer[0]      # 42
+let first = buffer[0]      # 42 (calls __getitem__!)
 let last = buffer[^1]      # 7
 
 # Reference semantics
 let alias = buffer
-alias.push(99)
-write!(buffer.count)  # Prints: 4 (not 3!)
+alias.add_last!(99)
+write!(buffer.count())  # Prints: 4 (not 3!)
 ```
 
 **Methods**:
 
-```razorforge
-let list: FixedList<S32, 10> = FixedList()
-
-# Adding elements
-list.push(42)       # O(1) - append to end
-list.insert(0, 13)  # O(n) - insert at index
-
-# Accessing elements
-let first = list[0]
-let last = list[list.count() - 1]
-
-# Removing elements
-let popped = list.pop()      # O(1) - remove from end
-let removed = list.remove(2) # O(n) - remove at index
-
-# Queries
-if list.is_empty() { }
-if list.is_full() { }
-let count = list.count()    # Current length
-let max = list.capacity()   # Always N
-
-# Clearing
-list.clear()  # Sets length to 0
-```
+| Method             | Parameters                  | Returns | Description                                            |
+|--------------------|-----------------------------|---------|--------------------------------------------------------|
+| `add_last!`        | `value: T`                  | —       | Append to end (O(1), crashes if full)                  |
+| `add_first!`       | `value: T`                  | —       | Prepend to start (O(n), crashes if full)               |
+| `add!`             | `at: UAddr, value: T`       | —       | Insert at position (O(n), crashes if full)             |
+| `add_all!`         | `items: List<T>`            | —       | Add multiple at end (crashes if full)                  |
+| `add_all!`         | `at: UAddr, items: List<T>` | —       | Add multiple at position (crashes if full)             |
+| `try_add_last`     | `value: T`                  | `Bool?` | Safe append                                            |
+| `try_add_first`    | `value: T`                  | `Bool?` | Safe prepend                                           |
+| `try_add`          | `at: UAddr, value: T`       | `Bool?` | Safe insert                                            |
+| `[index]`          | `index: UAddr`              | `T`     | Get element (`__getitem__!`, crashes if out of bounds) |
+| `[index] = value`  | `index: UAddr, value: T`    | —       | Set element (`__setitem__!`, crashes if out of bounds) |
+| `try_getitem`      | `index: UAddr`              | `T?`    | Safe get                                               |
+| `try_setitem`      | `index: UAddr, value: T`    | `Bool?` | Safe set                                               |
+| `remove_last!`     | —                           | `T`     | Remove from end (O(1), crashes if empty)               |
+| `remove_first!`    | —                           | `T`     | Remove from start (O(n), crashes if empty)             |
+| `remove!`          | `at: UAddr`                 | `T`     | Remove at position (O(n), crashes if out of bounds)    |
+| `try_remove_last`  | —                           | `T?`    | Safe remove from end                                   |
+| `try_remove_first` | —                           | `T?`    | Safe remove from start                                 |
+| `try_remove`       | `at: UAddr`                 | `T?`    | Safe remove at position                                |
+| `count`            | —                           | `UAddr` | Current number of elements                             |
+| `capacity`         | —                           | `UAddr` | Maximum capacity (always N)                            |
+| `is_empty`         | —                           | `Bool`  | Check if empty                                         |
+| `is_full`          | —                           | `Bool`  | Check if at capacity                                   |
+| `clear`            | —                           | —       | Remove all elements                                    |
 
 **Use Cases**:
 
@@ -197,16 +229,19 @@ Fixed-size bit array with N bits. Optimized for small sizes (≤512 bits).
 ```razorforge
 let flags: FixedBitList<64> = FixedBitList()
 
-flags[0] = true
-flags.set(5)      # Set bit 5 to true
-flags.clear(10)   # Set bit 10 to false
+# Setting bits (crash if out of bounds)
+flags[0] = true              # __setitem__!
+flags.try_setitem(100, true) # Safe variant, returns Bool?
 
-if flags[0] { }   # Check bit value
+# Getting bits (crash if out of bounds)
+if flags[0] { }              # __getitem__!
+let maybe = flags.try_getitem(100)  # Safe variant, returns Bool?
 
 # Queries
-let ones = flags.count_ones()
-if flags.all() { }  # All bits true?
-if flags.any() { }  # Any bit true?
+let ones = flags.count_ones()  # UAddr
+let total = flags.count()      # UAddr - always N
+if flags.all() { }             # All bits true?
+if flags.any() { }             # Any bit true?
 ```
 
 **Bitwise Operations**:
@@ -215,10 +250,11 @@ if flags.any() { }  # Any bit true?
 let bits1: FixedBitList<128> = FixedBitList()
 let bits2: FixedBitList<128> = FixedBitList()
 
-# Bitwise operations
+# Bitwise operations (return new FixedBitList)
 let and_result = bits1.and(bits2)
 let or_result = bits1.or(bits2)
 let xor_result = bits1.xor(bits2)
+let not_result = bits1.not()
 ```
 
 **Use Cases**:
@@ -236,7 +272,7 @@ Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin 
 
 **Complexity**:
 
-- Insert/Lookup/Delete: O(1) average
+- Add/Lookup/Remove: O(1) average
 - Load factor: Automatically 85% (N/0.85 slots allocated)
 
 **Implementation**: Open addressing with Robin Hood hashing for optimal cache performance and bounded probe distances.
@@ -246,52 +282,32 @@ Fixed-capacity hash map with maximum N entries. Uses open addressing with Robin 
 ```razorforge
 let cache: FixedDict<ValueText<32>, S32, 16> = FixedDict()
 
-cache.insert(ValueText("key"), 42)
-cache[ValueText("another")] = 13
+cache.add!(ValueText("key"), 42)         # Crash if full
+cache[ValueText("key")] = 100            # Update existing (crash if not found)
 
-let value = cache[ValueText("key")]  # 42
+let value = cache[ValueText("key")]      # 100 (crash if not found)
 
 if cache.is_full() { }  # Check capacity
 ```
 
 **Methods**:
 
-```razorforge
-let dict: FixedDict<ValueText<32>, S32, 32> = FixedDict()
-
-# Inserting
-dict.insert(ValueText<32>("apple"), 42)
-dict[ValueText<32>("banana")] = 13
-
-# Accessing
-if dict.contains_key(ValueText<32>("apple")) { }
-let value = dict.get(ValueText<32>("apple"))  # Returns Option<S32>
-let value = dict[ValueText<32>("apple")]      # Panics if not found
-
-# Removing
-dict.remove(ValueText<32>("apple"))
-
-# Queries
-if dict.is_empty() { }
-if dict.is_full() { }
-let count = dict.count
-```
-
-**Internal Structure** (conceptual):
-
-```razorforge
-resident FixedDict<K, V, N> {
-    var entries: FixedList<Entry<K, V>, ceil(N/0.85)>  # 85% load factor
-    var count: usize
-    var max_probe: U8
-}
-
-record Entry<K, V> {
-    key: K?             # None = empty slot
-    value: V
-    probe_dist: U8      # Robin Hood hashing distance
-}
-```
+| Method          | Parameters                  | Returns | Description                                            |
+|-----------------|-----------------------------|---------|--------------------------------------------------------|
+| `add!`          | `key: K, value: V`          | —       | Add key-value pair (crashes if full)                   |
+| `add_all!`      | `other: FixedDict<K, V, N>` | —       | Add all from another dict (crashes if full)            |
+| `try_add`       | `key: K, value: V`          | `Bool?` | Safe add                                               |
+| `[key]`         | `key: K`                    | `V`     | Get value (`__getitem__!`, crashes if not found)       |
+| `[key] = value` | `key: K, value: V`          | —       | Update existing (`__setitem__!`, crashes if not found) |
+| `try_getitem`   | `key: K`                    | `V?`    | Safe get                                               |
+| `try_setitem`   | `key: K, value: V`          | `Bool?` | Safe set                                               |
+| `remove!`       | `key: K`                    | `V`     | Remove entry (crashes if not found)                    |
+| `try_remove`    | `key: K`                    | `V?`    | Safe remove                                            |
+| `contains_key`  | `key: K`                    | `Bool`  | Check if key exists                                    |
+| `count`         | —                           | `UAddr` | Number of entries                                      |
+| `is_empty`      | —                           | `Bool`  | Check if empty                                         |
+| `is_full`       | —                           | `Bool`  | Check if at capacity                                   |
+| `clear`         | —                           | —       | Remove all entries                                     |
 
 **Use Cases**:
 
@@ -307,35 +323,36 @@ Fixed-capacity hash set with maximum N unique elements. Uses open addressing wit
 
 **Complexity**:
 
-- Insert/Contains/Delete: O(1) average
+- Add/Contains/Remove: O(1) average
 
 **Example**:
 
 ```razorforge
 let active: FixedSet<S32, 32> = FixedSet()
 
-active.insert(5)
-active.insert(5)  # No effect - already present
+active.add!(5)     # Crash if full
+active.add!(5)     # No effect - already present
 
 if active.contains(5) { }
 ```
 
 **Methods**:
 
-```razorforge
-let set: FixedSet<Text, 32> = FixedSet()
-
-# Adding elements
-set.insert("apple")
-
-# Checking membership
-if set.contains("apple") { }
-
-# Set operations
-let union = set1.union(set2)
-let intersection = set1.intersection(set2)
-let difference = set1.difference(set2)
-```
+| Method         | Parameters              | Returns          | Description                                    |
+|----------------|-------------------------|------------------|------------------------------------------------|
+| `add!`         | `value: T`              | —                | Add element (crashes if full, no-op if exists) |
+| `add_all!`     | `items: List<T>`        | —                | Add multiple elements (crashes if full)        |
+| `try_add`      | `value: T`              | `Bool?`          | Safe add                                       |
+| `remove!`      | `value: T`              | —                | Remove element (crashes if not found)          |
+| `try_remove`   | `value: T`              | `Bool?`          | Safe remove                                    |
+| `contains`     | `value: T`              | `Bool`           | Check membership                               |
+| `union`        | `other: FixedSet<T, N>` | `FixedSet<T, N>` | Set union                                      |
+| `intersection` | `other: FixedSet<T, N>` | `FixedSet<T, N>` | Set intersection                               |
+| `difference`   | `other: FixedSet<T, N>` | `FixedSet<T, N>` | Set difference                                 |
+| `count`        | —                       | `UAddr`          | Number of elements                             |
+| `is_empty`     | —                       | `Bool`           | Check if empty                                 |
+| `is_full`      | —                       | `Bool`           | Check if at capacity                           |
+| `clear`        | —                       | —                | Remove all elements                            |
 
 **Use Cases**:
 
@@ -351,7 +368,7 @@ Fixed-capacity double-ended queue implemented as circular buffer. O(1) operation
 
 **Complexity**:
 
-- Push/Pop (both ends): O(1)
+- Add/Remove (both ends): O(1)
 - Random access: O(1)
 
 **Implementation**: Circular buffer for cache-friendly O(1) operations at both ends.
@@ -361,35 +378,37 @@ Fixed-capacity double-ended queue implemented as circular buffer. O(1) operation
 ```razorforge
 let queue: FixedDeque<Task, 64> = FixedDeque()
 
-queue.push_front(task1)  # O(1)
-queue.push_back(task2)   # O(1)
+queue.add_first!(task1)  # O(1) - crash if full
+queue.add_last!(task2)   # O(1) - crash if full
 
-let front = queue.pop_front()  # O(1)
-let back = queue.pop_back()    # O(1)
+let front = queue.remove_first!()  # O(1) - crash if empty
+let back = queue.remove_last!()    # O(1) - crash if empty
 ```
 
 **Methods**:
 
-```razorforge
-let deque: FixedDeque<Task, 32> = FixedDeque()
-
-# Adding elements
-deque.push_back(task1)   # O(1)
-deque.push_front(task2)  # O(1)
-
-# Removing elements
-let back = deque.pop_back()    # O(1)
-let front = deque.pop_front()  # O(1)
-
-# Accessing elements
-let first = deque.front()
-let last = deque.back()
-let elem = deque[5]      # Random access O(1)
-
-# Rotation
-deque.rotate_left(2)
-deque.rotate_right(3)
-```
+| Method             | Parameters               | Returns | Description                                            |
+|--------------------|--------------------------|---------|--------------------------------------------------------|
+| `add_last!`        | `value: T`               | —       | Add to end (O(1), crashes if full)                     |
+| `add_first!`       | `value: T`               | —       | Add to front (O(1), crashes if full)                   |
+| `add_all!`         | `items: List<T>`         | —       | Add multiple at end (crashes if full)                  |
+| `try_add_last`     | `value: T`               | `Bool?` | Safe add to end                                        |
+| `try_add_first`    | `value: T`               | `Bool?` | Safe add to front                                      |
+| `remove_last!`     | —                        | `T`     | Remove from end (O(1), crashes if empty)               |
+| `remove_first!`    | —                        | `T`     | Remove from front (O(1), crashes if empty)             |
+| `try_remove_last`  | —                        | `T?`    | Safe remove from end                                   |
+| `try_remove_first` | —                        | `T?`    | Safe remove from front                                 |
+| `[index]`          | `index: UAddr`           | `T`     | Get element (`__getitem__!`, crashes if out of bounds) |
+| `[index] = value`  | `index: UAddr, value: T` | —       | Set element (`__setitem__!`, crashes if out of bounds) |
+| `try_getitem`      | `index: UAddr`           | `T?`    | Safe get                                               |
+| `try_setitem`      | `index: UAddr, value: T` | `Bool?` | Safe set                                               |
+| `count`            | —                        | `UAddr` | Number of elements                                     |
+| `capacity`         | —                        | `UAddr` | Maximum capacity (always N)                            |
+| `is_empty`         | —                        | `Bool`  | Check if empty                                         |
+| `is_full`          | —                        | `Bool`  | Check if at capacity                                   |
+| `rotate_left`      | `n: UAddr`               | —       | Rotate elements left                                   |
+| `rotate_right`     | `n: UAddr`               | —       | Rotate elements right                                  |
+| `clear`            | —                        | —       | Remove all elements                                    |
 
 **Use Cases**:
 
@@ -405,13 +424,13 @@ All `resident` types have reference semantics, unlike `record` types:
 
 ```razorforge
 let list1: FixedList<S32, 5> = FixedList()
-list1.push(1)
-list1.push(2)
+list1.add_last!(1)
+list1.add_last!(2)
 
 let list2 = list1  # Both reference the same list!
-list2.push(3)      # Modifies the shared list
+list2.add_last!(3) # Modifies the shared list
 
-write!(list1.count)  # Prints: 3 (not 2!)
+write!(list1.count())  # Prints: 3 (not 2!)
 ```
 
 ---
@@ -441,26 +460,49 @@ Dynamic array (like std::vector or Vec). Grows by doubling capacity.
 
 **Complexity**:
 
-- Push/Pop (end): O(1) amortized
+- Add/Remove (end): O(1) amortized
 - Index access: O(1)
-- Insert/Delete (middle): O(n)
+- Add/Remove (middle): O(n)
 
 **Example**:
 
 ```razorforge
 let items = List<S32>()
 
-items.push(42)  # Amortized O(1)
-items.push(13)
+items.add_last(42)  # Amortized O(1)
+items.add_last(13)
 
-let first = items[0]
+let first = items[0]       # __getitem__!
 let last = items[^1]
 
 # Reference semantics
 let alias = items
-alias.push(99)
-write!(items.count)  # Prints: 3
+alias.add_last(99)
+write!(items.count())  # Prints: 3
 ```
+
+**Methods**:
+
+| Method             | Parameters                  | Returns | Description                                            |
+|--------------------|-----------------------------|---------|--------------------------------------------------------|
+| `add_last`         | `value: T`                  | —       | Append to end (O(1) amortized)                         |
+| `add_first`        | `value: T`                  | —       | Prepend to start (O(n))                                |
+| `add`              | `at: UAddr, value: T`       | —       | Insert at position (O(n))                              |
+| `add_all`          | `items: List<T>`            | —       | Add multiple at end                                    |
+| `add_all`          | `at: UAddr, items: List<T>` | —       | Add multiple at position                               |
+| `[index]`          | `index: UAddr`              | `T`     | Get element (`__getitem__!`, crashes if out of bounds) |
+| `[index] = value`  | `index: UAddr, value: T`    | —       | Set element (`__setitem__!`, crashes if out of bounds) |
+| `try_getitem`      | `index: UAddr`              | `T?`    | Safe get                                               |
+| `try_setitem`      | `index: UAddr, value: T`    | `Bool?` | Safe set                                               |
+| `remove_last!`     | —                           | `T`     | Remove from end (O(1), crashes if empty)               |
+| `remove_first!`    | —                           | `T`     | Remove from start (O(n), crashes if empty)             |
+| `remove!`          | `at: UAddr`                 | `T`     | Remove at position (O(n), crashes if out of bounds)    |
+| `try_remove_last`  | —                           | `T?`    | Safe remove from end                                   |
+| `try_remove_first` | —                           | `T?`    | Safe remove from start                                 |
+| `try_remove`       | `at: UAddr`                 | `T?`    | Safe remove at position                                |
+| `count`            | —                           | `UAddr` | Number of elements                                     |
+| `is_empty`         | —                           | `Bool`  | Check if empty                                         |
+| `clear`            | —                           | —       | Remove all elements                                    |
 
 **Use Cases**:
 
@@ -479,11 +521,20 @@ Growable bit vector, heap-allocated. Automatically resizes as needed.
 ```razorforge
 let bits = BitList()
 
-bits.push(true)
-bits.push(false)
+bits.add_last(true)
+bits.add_last(false)
 
-bits[0] = true
-let bit = bits[0]
+# Indexing (crash if out of bounds)
+bits[0] = true           # __setitem__!
+let bit = bits[0]        # __getitem__!
+
+# Safe variants
+bits.try_setitem(100, true)
+let maybe = bits.try_getitem(100)
+
+# Queries
+let count = bits.count()       # UAddr
+let ones = bits.count_ones()   # UAddr
 ```
 
 **Use Cases**:
@@ -503,11 +554,19 @@ Double-ended queue. O(1) operations at both ends. Implemented as circular buffer
 ```razorforge
 let queue = Deque<Task>()
 
-queue.push_front(task1)  # O(1)
-queue.push_back(task2)   # O(1)
+queue.add_first(task1)  # O(1)
+queue.add_last(task2)   # O(1)
 
-let front = queue.pop_front()
-let back = queue.pop_back()
+let front = queue.remove_first!()  # Crash if empty
+let back = queue.remove_last!()    # Crash if empty
+
+# Safe variants
+let maybe = queue.try_remove_first()
+let maybe = queue.try_remove_last()
+
+# Indexing (crash if out of bounds)
+let elem = queue[5]              # __getitem__!
+queue[0] = new_task              # __setitem__!
 ```
 
 **Use Cases**:
@@ -520,7 +579,7 @@ let back = queue.pop_back()
 
 ### Dict<K, V>
 
-Hash map. O(1) average insert/lookup/delete. Uses separate chaining with SortedDict for collision chains.
+Hash map. O(1) average add/lookup/remove. Uses separate chaining with SortedDict for collision chains.
 
 **Important**: In RazorForge, Dict keys **must be record types** (value semantics). For text keys, use
 `ValueText<T, N>`.
@@ -533,15 +592,21 @@ collisions efficiently with ordered traversal.
 ```razorforge
 # Keys must be records
 let users = Dict<S32, User>()
-users[123] = User("Alice")
 
-if users.contains_key(123) {
-    write!("User found")
-}
+users.add(123, User("Alice"))     # Add new key-value
+users[123] = User("Bob")          # Update existing (crash if not found)
 
-# For text keys, use ValueText
-let cache = Dict<ValueText<64>, Result>()
-cache[ValueText("key")] = result
+let user = users[123]             # __getitem__! (crash if not found)
+let maybe = users.try_getitem(999)  # Returns User?
+
+if users.contains_key(123) { }
+
+# Remove (crash if not found)
+users.remove!(123)
+users.try_remove(999)  # Returns User?
+
+# Queries
+let count = users.count()  # UAddr
 ```
 
 **Use Cases**:
@@ -554,7 +619,7 @@ cache[ValueText("key")] = result
 
 ### Set<T>
 
-Hash set for unique values. O(1) average insert/lookup/delete. Uses separate chaining with SortedSet for collision
+Hash set for unique values. O(1) average add/lookup/remove. Uses separate chaining with SortedSet for collision
 chains.
 
 **Implementation**: Uses separate chaining for collision resolution, where each bucket contains a `SortedSet` to handle
@@ -563,13 +628,20 @@ collisions efficiently with ordered traversal.
 **Example**:
 
 ```razorforge
-let unique = Set<Text>()
+let unique = Set<S32>()
 
-unique.insert("apple")
+unique.add(5)
+unique.add(5)  # No effect - already present
+unique.add_all([1, 2, 3])
 
-if unique.contains("apple") {
-    write!("Apple is in the fruit basket!")
-}
+if unique.contains(5) { }
+
+# Remove (crash if not found)
+unique.remove!(5)
+unique.try_remove(999)  # Returns Bool?
+
+# Queries
+let count = unique.count()  # UAddr
 ```
 
 **Use Cases**:
@@ -589,11 +661,16 @@ B-tree map. Keys always sorted, O(log n) operations, efficient iteration in sort
 **Example**:
 
 ```razorforge
-# Note: In RazorForge, Dict keys must be records
-# For text keys, use ValueText<T, N> or a custom record type
 let sorted_users = SortedDict<ValueText<64>, User>()
 
-sorted_users[ValueText("Alice")] = user1
+sorted_users.add(ValueText("Alice"), user1)
+sorted_users[ValueText("Alice")] = user2  # Update (crash if not found)
+
+let user = sorted_users[ValueText("Alice")]  # __getitem__!
+let maybe = sorted_users.try_getitem(ValueText("Missing"))
+
+# Remove (crash if not found)
+sorted_users.remove!(ValueText("Alice"))
 
 for (name, user) in sorted_users.iter() {
     # Iterates alphabetically by name
@@ -617,12 +694,16 @@ B-tree set. Always sorted, O(log n) operations. Range queries efficient. Support
 ```razorforge
 let sorted = SortedSet<S32>()
 
-sorted.insert(5)
-sorted.insert(1)
-sorted.insert(3)
+sorted.add(5)
+sorted.add(1)
+sorted.add(3)
 
-let first = sorted[0]  # 1 (O(log n) access)
+let first = sorted[0]  # 1 (O(log n) access, __getitem__!)
 let range = sorted.range(1, 10)  # Get all values 1-10
+
+# Remove (crash if not found)
+sorted.remove!(5)
+sorted.try_remove(999)
 ```
 
 **Use Cases**:
@@ -635,17 +716,20 @@ let range = sorted.range(1, 10)  # Get all values 1-10
 
 ### SortedList<T>
 
-B-tree that allows duplicates. Maintains sort order, supports O(log n) indexing.
+B-tree that allows duplicates. Maintains sort order, supports O(log n) indexing. Read-only indexing (no `__setitem__!`).
 
 **Example**:
 
 ```razorforge
 let grades = SortedList<F64>()
 
-grades.insert(85.5)
-grades.insert(85.5)  # Duplicates allowed
+grades.add(85.5)
+grades.add(85.5)  # Duplicates allowed
 
-let median = grades[grades.count / 2]  # O(log n) access
+let median = grades[grades.count() // 2]  # O(log n) access, __getitem__!
+
+# Remove (crash if not found)
+grades.remove!(85.5)
 ```
 
 **Use Cases**:
@@ -658,17 +742,22 @@ let median = grades[grades.count / 2]  # O(log n) access
 
 ### PriorityQueue<TElement, TPriority>
 
-Binary min-heap by default. O(log n) insert/extract-min. For task scheduling, pathfinding.
+Binary min-heap by default. O(log n) add/remove-min. For task scheduling, pathfinding.
 
 **Example**:
 
 ```razorforge
 let tasks = PriorityQueue<Task, S32>()
 
-tasks.push(high_priority_task, 1)
-tasks.push(low_priority_task, 10)
+tasks.add(high_priority_task, 1)
+tasks.add(low_priority_task, 10)
 
-let next = tasks.pop!()  # Gets highest priority (lowest number)
+let next = tasks.remove_first!()  # Gets highest priority (lowest number)
+let maybe = tasks.try_remove_first()  # Safe variant
+
+# Queries
+let count = tasks.count()  # UAddr
+if tasks.is_empty() { }
 ```
 
 **Use Cases**:
@@ -778,7 +867,7 @@ let sensor_data: FixedList<F32, 100> = FixedList()
 # Process in real-time with bounded operations
 for sample in sensor_stream {
     if not sensor_data.is_full() {
-        sensor_data.push(sample)
+        sensor_data.add_last!(sample)
     }
 }
 ```
@@ -798,8 +887,8 @@ for sample in sensor_stream {
 let task_queue: FixedDeque<Task, 32> = FixedDeque()
 
 # O(1) guaranteed operations
-task_queue.push_back(task)
-let next = task_queue.pop_front()
+task_queue.add_last!(task)
+let next = task_queue.remove_first!()
 ```
 
 ---
@@ -862,10 +951,10 @@ let buffer: ValueList<U8, 256> = [1, 2, 3]
 ```razorforge
 let scores = SortedSet<S32>()
 
-scores.insert(95)
-scores.insert(87)
-scores.insert(92)
-scores.insert(78)
+scores.add(95)
+scores.add(87)
+scores.add(92)
+scores.add(78)
 
 # Get all scores between 80 and 95
 let passing = scores.range(80, 95)
@@ -877,11 +966,9 @@ let passing = scores.range(80, 95)
 
 ```razorforge
 # Dynamic text (entity)
-let message = Text("Hello")
-message.push_str(", World!")
-
-# Fixed-size text (resident)
-let buffer: FixedText<64> = "Temporary"
+let message = TextBuffer()
+message.add_all("Hello")
+message.add_all(", World!")
 
 # Value text (record) - required for Dict keys
 let tag: ValueText<16> = "HEADER"
@@ -896,11 +983,11 @@ In RazorForge, Dict keys must be record types:
 ```razorforge
 # Integer keys (records)
 let users = Dict<S32, User>()
-users[123] = user
+users.add(123, user)
 
 # Text keys - use ValueText
 let cache = Dict<ValueText<64>, Result>()
-cache["key"] = result
+cache.add(ValueText("key"), result)
 
 # Custom record keys
 record UserId {
@@ -908,7 +995,7 @@ record UserId {
 }
 
 let lookup = Dict<UserId, User>()
-lookup[UserId(123)] = user
+lookup.add(UserId(123), user)
 ```
 
 ---

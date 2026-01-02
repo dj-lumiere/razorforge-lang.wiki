@@ -81,14 +81,28 @@ let binary: Bytes = b"\x00\x01\x02\x03" # Arbitrary binary data
 let png_header: Bytes = b"\x89PNG\r\n\x1A\n"
 
 # Indexing
-let first: Byte = data[0]    # Get first byte
+let first: Byte = data[0]    # Get first byte (__getitem__!)
 
 # Subsequence by index range
 let sub = data[1 to 4]       # Bytes from index 1 to 3
 
 # Length
-let len = data.count
+let len = data.count()
 ```
+
+**Methods**:
+
+| Method              | Parameters      | Returns       | Description                                         |
+|---------------------|-----------------|---------------|-----------------------------------------------------|
+| `[index]`           | `index: UAddr`  | `Byte`        | Get byte (`__getitem__!`, crashes if out of bounds) |
+| `try_getitem`       | `index: UAddr`  | `Byte?`       | Safe get                                            |
+| `count`             | —               | `UAddr`       | Number of bytes                                     |
+| `is_empty`          | —               | `Bool`        | Check if empty                                      |
+| `starts_with`       | `prefix: Bytes` | `Bool`        | Check if starts with prefix                         |
+| `ends_with`         | `suffix: Bytes` | `Bool`        | Check if ends with suffix                           |
+| `decode_utf8`       | —               | `Text!`       | Decode as UTF-8 (can fail)                          |
+| `decode_utf8_lossy` | —               | `Text`        | Decode UTF-8, replace invalid with U+FFFD           |
+| `to_buffer`         | —               | `BytesBuffer` | Convert to mutable buffer                           |
 
 **Use Cases:**
 
@@ -114,16 +128,40 @@ let len = data.count
 ```suflae
 let buffer: BytesBuffer = BytesBuffer()
 
-buffer.extend(b"\x89PNG")
-buffer.append(b'\r')
-buffer.append(b'\n')
-buffer.extend(b"\x1A\n")
+buffer.add_all(b"\x89PNG")
+buffer.add_last(b'\r')
+buffer.add_last(b'\n')
+buffer.add_all(b"\x1A\n")
 
-buffer[0] = b'\x00'  # Modify in place
+buffer[0] = b'\x00'  # Modify in place (__setitem__!)
 
 # Convert to immutable
 let data: Bytes = buffer.to_bytes()
 ```
+
+**Methods**:
+
+| Method             | Parameters                 | Returns | Description                                         |
+|--------------------|----------------------------|---------|-----------------------------------------------------|
+| `add_last`         | `byte: Byte`               | —       | Append byte                                         |
+| `add_first`        | `byte: Byte`               | —       | Prepend byte                                        |
+| `add`              | `at: UAddr, byte: Byte`    | —       | Insert at position                                  |
+| `add_all`          | `bytes: Bytes`             | —       | Append multiple                                     |
+| `add_all`          | `at: UAddr, bytes: Bytes`  | —       | Insert multiple at position                         |
+| `remove_last!`     | —                          | `Byte`  | Remove from end (crashes if empty)                  |
+| `remove_first!`    | —                          | `Byte`  | Remove from start (crashes if empty)                |
+| `remove!`          | `at: UAddr`                | `Byte`  | Remove at position (crashes if out of bounds)       |
+| `try_remove_last`  | —                          | `Byte?` | Safe remove from end                                |
+| `try_remove_first` | —                          | `Byte?` | Safe remove from start                              |
+| `try_remove`       | `at: UAddr`                | `Byte?` | Safe remove at position                             |
+| `[index]`          | `index: UAddr`             | `Byte`  | Get byte (`__getitem__!`, crashes if out of bounds) |
+| `[index] = byte`   | `index: UAddr, byte: Byte` | —       | Set byte (`__setitem__!`, crashes if out of bounds) |
+| `try_getitem`      | `index: UAddr`             | `Byte?` | Safe get                                            |
+| `try_setitem`      | `index: UAddr, byte: Byte` | `Bool?` | Safe set                                            |
+| `count`            | —                          | `UAddr` | Number of bytes                                     |
+| `is_empty`         | —                          | `Bool`  | Check if empty                                      |
+| `clear`            | —                          | —       | Remove all bytes                                    |
+| `to_bytes`         | —                          | `Bytes` | Convert to immutable                                |
 
 **Use Cases:**
 
@@ -185,11 +223,11 @@ let binary: Bytes = b"\x89\x50\x4E\x47"  # PNG magic bytes
 let data: Bytes = b"\x89PNG\r\n\x1A\n"
 
 # Indexing (read-only)
-let first = data[0]  # Get first Byte
+let first = data[0]  # Get first Byte (__getitem__!)
 # data[0] = b'\x00'  # ERROR: Bytes is immutable
 
 # Length
-let len = data.count
+let len = data.count()
 
 # Subsequence by index range
 let magic = data[0 to 4]  # First 4 bytes
@@ -211,19 +249,25 @@ let has_trailer = data.ends_with(b"\x00")
 ```suflae
 let buffer: BytesBuffer = BytesBuffer()
 
-# Appending
-buffer.append(b'\x89')      # Add single byte
-buffer.extend(b"PNG")       # Add multiple bytes
+# Adding bytes
+buffer.add_last(b'\x89')       # Add single byte at end
+buffer.add_all(b"PNG")         # Add multiple bytes at end
+buffer.add_first(b'\x00')      # Add single byte at start
+buffer.add(at: 5, b'\r')       # Insert at position
 
 # Indexing and modification
-buffer[0] = b'\x00'         # Modify in place
-let first = buffer[0]       # Get first byte
+buffer[0] = b'\x00'            # Modify in place (__setitem__!)
+let first = buffer[0]          # Get first byte (__getitem__!)
 
-# Inserting
-buffer.insert(4, b'\r')     # Insert at position
+# Removing (crash if empty/out of bounds)
+let last = buffer.remove_last!()
+let removed = buffer.remove!(at: 3)
+
+# Safe variants
+let maybe = buffer.try_remove_last()
 
 # Length
-let len = buffer.count
+let len = buffer.count()
 
 # Clear
 buffer.clear()
@@ -292,15 +336,15 @@ routine build_packet(payload: Bytes) -> Bytes:
     let buffer: BytesBuffer = BytesBuffer()
 
     # Header
-    buffer.extend(b"\x01\x00")           # Version
-    buffer.append(Byte(payload.count))   # Length (simplified)
+    buffer.add_all(b"\x01\x00")            # Version
+    buffer.add_last(Byte(payload.count())) # Length (simplified)
 
     # Payload
-    buffer.extend(payload)
+    buffer.add_all(payload)
 
     # Checksum
     let checksum = calculate_checksum(buffer.to_bytes())
-    buffer.append(checksum)
+    buffer.add_last(checksum)
 
     return buffer.to_bytes()
 ```
@@ -313,8 +357,8 @@ routine bytes_to_hex(data: Bytes) -> Text:
     for byte in data:
         let high = byte.value >> 4
         let low = byte.value & 0x0F
-        buffer.append(hex_char(high))
-        buffer.append(hex_char(low))
+        buffer.add_last(hex_char(high))
+        buffer.add_last(hex_char(low))
     return buffer.to_text()
 
 # Usage
