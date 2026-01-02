@@ -526,7 +526,7 @@ let processed = data
     .filter(x => x > 0)
     .select(x => x * 2)
     .take(count: 10)
-    .to_list()
+    .List()
 ```
 
 See [RazorForge Routines - Method-Chain Style Constructors](RazorForge-Routines.md#method-chain-style-constructors) for

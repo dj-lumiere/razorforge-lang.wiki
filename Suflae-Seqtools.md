@@ -54,7 +54,7 @@ let result = list
     .skip(5)           # Sequence<Integer> - no allocation
     .take(10)          # Sequence<Integer> - no allocation
     .where(x => x > 0) # Sequence<Integer> - no allocation
-    .to_list()         # NOW allocates: List<Integer>
+    .List()            # NOW allocates: List<Integer>
 ```
 
 ### Iterator Adapter Types
@@ -99,23 +99,16 @@ for (a, b, c) in list1.zip(with: list2).zip(with: list3):
 # Results in Zipped<A, B, C>, not Zipped<Zipped<A, B>, C>
 ```
 
-### Slicing vs Sequences
+### Indexing
 
-| Syntax          | Returns       | Allocates | Use Case                       |
-|-----------------|---------------|-----------|--------------------------------|
-| `list[0 to 10]` | `List<T>`     | Yes       | Need an independent copy       |
-| `list.take(10)` | `Sequence<T>` | No        | Chaining, iteration, lazy eval |
+The `[]` operator is for **single element access only**:
 
 ```suflae
-# Slicing creates a new list
-let copy = list[0 to 10]           # New List<Integer> allocated
-copy.push(42)                       # Doesn't affect original
-
-# Sequence is just a lazy view into original
-let seq = list.take(10)            # Sequence<Integer> - no copy
-for item in seq:
-    show(item)                     # Reads from original list
+let item = list[5]    # Single element access
+let byte = data[0]    # First byte
 ```
+
+For extracting ranges, use Seqtools methods like `.slice()`, `.take()`, `.skip()`.
 
 ---
 
@@ -133,11 +126,13 @@ list.select(x => x * 2)             # Sequence<Integer> - transform each
 list.select(x => x.name)            # Sequence<Text> - transform to different type
 list.select_many(x => x.children)   # Sequence<Child> - flatten nested sequences
 
-# Take/Skip
+# Take/Skip/Slice
 list.take(5)                        # Sequence<T> - first n elements
 list.take_while(x => x < 100)       # Sequence<T> - while predicate true
 list.skip(10)                       # Sequence<T> - skip first n elements
 list.skip_while(x => x < 0)         # Sequence<T> - skip while predicate is true
+list.slice(from: 2, to: 7)          # Sequence<T> - elements from index 2 to 6 (exclusive)
+list.slice(from: 2, to: 7).List()   # Materialize slice to List<T>
 
 # Enumerate - pairs each element with its index
 list.enumerate()                    # Sequence<Indexed<T>> - index/value pairs
@@ -275,7 +270,7 @@ let query = numbers
     .take(10)
 
 # Materialization - executes the chain
-let result = query.to_list()        # Force to list
+let result = query.List()           # Materialize to list
 let first = query.first()           # Get first (executes minimum needed)
 
 # Force immediate execution
@@ -285,18 +280,17 @@ query.cache()                       # Execute and cache results
 
 ### Materialization Methods
 
-| Method              | Returns      | Description                        |
-|---------------------|--------------|------------------------------------|
-| `.to_list()`        | `List<T>`    | Collect into a list                |
-| `.to_dict(key_rtn)` | `Dict<K, V>` | Collect into a dictionary          |
-| `.to_set()`         | `Set<T>`     | Collect into a set                 |
-| `.count()`          | `Integer`    | Count elements (terminal)          |
-| `.first()`          | `T?`         | Get first element (terminal)       |
-| `.last()`           | `T?`         | Get last element (terminal)        |
-| `.any()`            | `Bool`       | Check if any match (terminal)      |
-| `.all()`            | `Bool`       | Check if all match (terminal)      |
-| `.sum()`            | `T`          | Sum elements (terminal)            |
-| `.force()`          | `()`         | Force execution without collecting |
+| Method                                | Returns      | Description                        |
+|---------------------------------------|--------------|------------------------------------|
+| `.List()`                             | `List<T>`    | Materialize into a list            |
+| `.Dict(key: Routine, value: Routine)` | `Dict<K, V>` | Materialize into a dictionary      |
+| `.Set()`                              | `Set<T>`     | Materialize into a set             |
+| `.count()`                            | `Integer`    | Count elements (terminal)          |
+| `.first()`                            | `T?`         | Get first element (terminal)       |
+| `.last()`                             | `T?`         | Get last element (terminal)        |
+| `.any()`                              | `Bool`       | Check if any match (terminal)      |
+| `.all()`                              | `Bool`       | Check if all match (terminal)      |
+| `.sum()`                              | `T`          | Sum elements (terminal)            |
 
 ## Common Patterns
 
@@ -313,7 +307,7 @@ routine process_records(records: List<Record>) -> List<Summary>:
             count: g.count()
         ))
         .order_by_desc(key: s => s.total)
-        .to_list()
+        .List()
 ```
 
 ### Data Analysis
@@ -335,17 +329,17 @@ routine analyze_data(data: List<DataPoint>) -> Stats:
 
 ```suflae
 routine get_active_users(users: List<User>) -> List<User>:
-    return users.where(u => u.is_active).to_list()
+    return users.where(u => u.is_active).List()
 
 routine get_user_names(users: List<User>) -> List<Text>:
-    return users.select(u => u.name).to_list()
+    return users.select(u => u.name).List()
 
 routine get_adult_names(users: List<User>) -> List<Text>:
     return users
         .where(u => u.age >= 18)
         .select(u => u.name)
         .order_by(key: n => n)
-        .to_list()
+        .List()
 ```
 
 ## Performance Considerations
@@ -353,7 +347,7 @@ routine get_adult_names(users: List<User>) -> List<Text>:
 1. **Lazy by default** — Operations don't execute until needed
 2. **Use `force()` carefully** — Forces full evaluation
 3. **Prefer single pass** — Chain operations to avoid multiple iterations
-4. **Watch for materialization** — `to_list()` triggers execution
+4. **Watch for materialization** — `.List()` triggers execution
 5. **Consider memory** — Some operations like `group_by` may hold the entire result in memory
 
 ## Comparison with Other Languages

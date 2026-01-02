@@ -177,7 +177,7 @@ throw FileNotFoundError(path: some_path)
 **Why in core:**
 
 - Fundamental for array/slice indexing
-- Used in slice operations: `array[0 to 5]`, `array[^1]`
+- Used in index-from-end: `array[^1]` (last element)
 - Generic over index type
 
 ### Time Types

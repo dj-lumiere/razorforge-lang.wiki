@@ -49,7 +49,7 @@ private routine helper(x: S32) -> S32 {
 }
 
 public routine process(data: List<S32>) -> List<S32> {
-    return data.select(x => helper(x)).to_list()
+    return data.select(x => helper(x)).List()
 }
 ```
 

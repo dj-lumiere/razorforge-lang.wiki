@@ -56,7 +56,7 @@ let result = list
     .skip(5)           # Sequence<S32> - no allocation
     .take(10)          # Sequence<S32> - no allocation
     .where(x => x > 0) # Sequence<S32> - no allocation
-    .to_list()         # NOW allocates: List<S32>
+    .List()            # NOW allocates: List<S32>
 ```
 
 ### Iterator Adapter Types
@@ -118,22 +118,16 @@ This is an implementation detail - you write `Sequence<User>`, not `Sequence<Sna
 | Value types     | `record`, `variant`, `choice` | Stored directly        |
 | Reference types | `entity`, `resident`          | Held via `Snatched<T>` |
 
-### Slicing vs Sequences
+### Indexing
 
-| Syntax          | Returns       | Allocates | Use Case                       |
-|-----------------|---------------|-----------|--------------------------------|
-| `list[0 to 10]` | `List<T>`     | Yes       | Need an independent copy       |
-| `list.take(10)` | `Sequence<T>` | No        | Chaining, iteration, lazy eval |
+The `[]` operator is for **single element access only**:
 
 ```razorforge
-# Slicing creates a new list
-let copy = list[0 to 10]           # New List<S32> allocated
-copy.push(42)                       # Doesn't affect original
-
-# Sequence is just a lazy view into original
-let seq = list.take(10)            # Sequence<S32> - no copy
-for item in seq { show(item) }     # Reads from original list
+let item = list[5]    # Single element access
+let byte = data[0]    # First byte
 ```
+
+For extracting ranges, use Seqtools methods like `.slice()`, `.take()`, `.skip()`.
 
 ---
 
@@ -151,11 +145,12 @@ list.select(x => x * 2)             # Sequence<S32> - transform each
 list.select(x => x.name)            # Sequence<Text> - transform to different type
 list.select_many(x => x.children)   # Sequence<Child> - flatten nested sequences
 
-# Take/Skip
+# Take/Skip/Slice
 list.take(5)                        # Sequence<T> - first n elements
 list.take_while(x => x < 100)       # Sequence<T> - while predicate true
 list.skip(10)                       # Sequence<T> - skip first n
 list.skip_while(x => x < 0)         # Sequence<T> - skip while true
+list.slice(from: 2, to: 7)          # Sequence<T> - elements from index 2 to 6 (exclusive)
 
 # Enumerate - pairs each element with its index
 list.enumerate()                    # Sequence<Indexed<T>> - index/value pairs
@@ -293,7 +288,7 @@ let query = numbers
     .take(10)
 
 # Materialization - executes the chain
-let result = query.to_list()        # Force to list
+let result = query.List()           # Force to list
 let first = query.first()           # Get first (executes minimum needed)
 
 # Force immediate execution
@@ -309,7 +304,7 @@ collection is accessible.
 ```razorforge
 # ✅ Materialize inside scope
 viewing users as u {
-    let active = u.where(is_active).to_list()  # ✅ Materialized inside scope
+    let active = u.where(is_active).List()  # ✅ Materialized inside scope
     let count = u.where(is_admin).count()      # ✅ Terminal operation inside scope
 }
 # 'active' list can be used outside the scope
@@ -329,24 +324,23 @@ viewing users as u {
 
 **Materialization Methods:**
 
-| Method              | Returns      | Description                        |
-|---------------------|--------------|------------------------------------|
-| `.to_list()`        | `List<T>`    | Collect into a list                |
-| `.to_dict(key_rtn)` | `Dict<K, V>` | Collect into a dictionary          |
-| `.to_set()`         | `Set<T>`     | Collect into a set                 |
-| `.count()`          | `UAddr`      | Count elements (terminal)          |
-| `.first()`          | `T?`         | Get first element (terminal)       |
-| `.last()`           | `T?`         | Get last element (terminal)        |
-| `.any()`            | `Bool`       | Check if any match (terminal)      |
-| `.all()`            | `Bool`       | Check if all match (terminal)      |
-| `.sum()`            | `T`          | Sum elements (terminal)            |
-| `.force()`          | `()`         | Force execution without collecting |
+| Method                                | Returns      | Description                   |
+|---------------------------------------|--------------|-------------------------------|
+| `.List()`                             | `List<T>`    | Materialize into a list       |
+| `.Dict(key: Routine, value: Routine)` | `Dict<K, V>` | Materialize into a dictionary |
+| `.Set()`                              | `Set<T>`     | Materialize into a set        |
+| `.count()`                            | `UAddr`      | Count elements (terminal)     |
+| `.first()`                            | `T?`         | Get first element (terminal)  |
+| `.last()`                             | `T?`         | Get last element (terminal)   |
+| `.any()`                              | `Bool`       | Check if any match (terminal) |
+| `.all()`                              | `Bool`       | Check if all match (terminal) |
+| `.sum()`                              | `T`          | Sum elements (terminal)       |
 
 **Correct pattern:**
 
 ```razorforge
 routine get_active_users(users: Shared<List<User>>) -> List<User> {
-    return users.where(is_active).to_list()  # ✅ Materialize before return
+    return users.where(is_active).List()  # ✅ Materialize before return
 }
 
 # ❌ Incorrect - would try to return lazy sequence
@@ -378,10 +372,10 @@ Seqtools respect RazorForge's memory model. Read operations can be applied direc
 ```razorforge
 # ✅ Direct access - single-threaded handles and tokens
 let shared_list: Shared<List<S32>> = list.share()
-let result = shared_list.where(x => x > 0).to_list()
+let result = shared_list.where(x => x > 0).List()
 
 viewing list as v {
-    v.take(10).enumerate().to_list()
+    v.take(10).enumerate().List()
 }
 
 hijacking list as h {
@@ -394,7 +388,7 @@ let mt_shared: Shared<List<S32>, Mutex> = list.share<Mutex>()
 
 # ✅ Correct for multi-threaded
 inspecting mt_shared as i {
-    i.where(x => x > 0).to_list()
+    i.where(x => x > 0).List()
 }
 
 seizing mt_shared as s {
@@ -407,7 +401,7 @@ let tracked: Tracked<List<S32>> = ...
 
 # ✅ Upgrade weak to strong first
 if let strong = tracked.upgrade() {
-    strong.where(x => x > 0).to_list()
+    strong.where(x => x > 0).List()
 }
 ```
 
@@ -426,7 +420,7 @@ routine process_records(records: Referred<List<Record>>) -> List<Summary> {
             count: g.count()
         ))
         .order_by_desc(key: s => s.total)
-        .to_list()
+        .List()
 }
 ```
 
@@ -451,7 +445,7 @@ routine analyze_data(data: Referred<List<DataPoint>>) -> Stats {
 1. **Lazy by default** — Operations don't execute until needed
 2. **Use `force()` carefully** — Forces full evaluation
 3. **Prefer single pass** — Chain operations to avoid multiple iterations
-4. **Watch for materialization** — `to_list()` triggers execution
+4. **Watch for materialization** — `.List()` triggers execution
 5. **Consider memory** — Some operations like `group_by` may hold the entire result in memory
 
 ## Comparison with Other Languages

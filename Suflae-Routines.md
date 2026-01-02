@@ -45,7 +45,7 @@ private routine helper(x: Integer) -> Integer:
     return x * 2
 
 public routine process(data: List<Integer>) -> List<Integer>:
-    return data.select(x => helper(x)).to_list()
+    return data.select(x => helper(x)).List()
 ```
 
 **Rationale:**

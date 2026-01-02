@@ -26,7 +26,7 @@ var stepped_range = 2 to 20 by 2  # [2, 4, 6, 8, 10, 12, 14, 16, 18]
 
 ```razorforge
 var numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-var slice = numbers[2 to 7]  # [3, 4, 5, 6, 7] (indices 2, 3, 4, 5, 6)
+var slice = numbers.slice(from: 2, to: 7).List()  # [3, 4, 5, 6, 7] (indices 2, 3, 4, 5, 6)
 ```
 
 ### Iteration

@@ -60,7 +60,7 @@ let message: Text = "Hello, 世界!"
 
 # Text is immutable - these operations create NEW text values
 let updated = message + "!"         # Concatenation creates new Text
-let substring = message[0 to 5]     # Subsequence by index range
+let substring = message.slice(from: 0, to: 5).Text()  # Subsequence via slice
 # message[0] = 'h'  # ERROR: Text is immutable
 
 # Multiline support
@@ -243,8 +243,8 @@ let first = text[0]  # Get first Letter (__getitem__!)
 # Length
 let len = text.count()  # UAddr
 
-# Subsequence by index range
-let sub = text[1 to 4]  # "ell"
+# Subsequence via slice
+let sub = text.slice(from: 1, to: 4).Text()  # "ell"
 
 # Concatenation (creates new Text)
 let result = text + ", World!"
@@ -301,8 +301,8 @@ let lossy = data.decode_utf8_lossy()    # Replace invalid sequences with U+FFFD
 
 # Convert between immutable and mutable
 let immutable: Text = "Hello"
-let mutable = immutable.to_buffer()  # TextBuffer
-let back_to_text = mutable.to_text() # Text
+let mutable = immutable.TextBuffer()  # TextBuffer
+let back_to_text = mutable.Text()     # Text
 
 # UTF-16 conversion (for Windows FFI)
 let utf16_data: List<U16> = text.to_utf16()

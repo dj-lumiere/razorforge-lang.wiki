@@ -83,8 +83,8 @@ let png_header: Bytes = b"\x89PNG\r\n\x1A\n"
 # Indexing
 let first: Byte = data[0]    # Get first byte (__getitem__!)
 
-# Subsequence by index range
-let sub = data[1 to 4]       # Bytes from index 1 to 3
+# Subsequence - use slice method
+let sub = data.slice(from: 1, to: 4).Bytes()  # Bytes from index 1 to 3
 
 # Length
 let len = data.count()
@@ -102,7 +102,7 @@ let len = data.count()
 | `ends_with`         | `suffix: Bytes` | `Bool`        | Check if ends with suffix                           |
 | `decode_utf8`       | —               | `Text!`       | Decode as UTF-8 (can fail)                          |
 | `decode_utf8_lossy` | —               | `Text`        | Decode UTF-8, replace invalid with U+FFFD           |
-| `to_buffer`         | —               | `BytesBuffer` | Convert to mutable buffer                           |
+| `BytesBuffer`       | —               | `BytesBuffer` | Convert to mutable buffer                           |
 
 **Use Cases:**
 
@@ -136,7 +136,7 @@ buffer.add_all(b"\x1A\n")
 buffer[0] = b'\x00'  # Modify in place (__setitem__!)
 
 # Convert to immutable
-let data: Bytes = buffer.to_bytes()
+let data: Bytes = buffer.Bytes()
 ```
 
 **Methods**:
@@ -161,7 +161,7 @@ let data: Bytes = buffer.to_bytes()
 | `count`            | —                          | `UAddr` | Number of bytes                                     |
 | `is_empty`         | —                          | `Bool`  | Check if empty                                      |
 | `clear`            | —                          | —       | Remove all bytes                                    |
-| `to_bytes`         | —                          | `Bytes` | Convert to immutable                                |
+| `Bytes`            | —                          | `Bytes` | Convert to immutable                                |
 
 **Use Cases:**
 
@@ -229,8 +229,8 @@ let first = data[0]  # Get first Byte (__getitem__!)
 # Length
 let len = data.count()
 
-# Subsequence by index range
-let magic = data[0 to 4]  # First 4 bytes
+# Subsequence - use slice method
+let magic = data.slice(from: 0, to: 4).Bytes()  # First 4 bytes
 
 # Concatenation (creates new Bytes)
 let extended = data + b"\x00\x00"
@@ -343,10 +343,10 @@ routine build_packet(payload: Bytes) -> Bytes:
     buffer.add_all(payload)
 
     # Checksum
-    let checksum = calculate_checksum(buffer.to_bytes())
+    let checksum = calculate_checksum(buffer.Bytes())
     buffer.add_last(checksum)
 
-    return buffer.to_bytes()
+    return buffer.Bytes()
 ```
 
 ### Hex Encoding
@@ -359,7 +359,7 @@ routine bytes_to_hex(data: Bytes) -> Text:
         let low = byte.value & 0x0F
         buffer.add_last(hex_char(high))
         buffer.add_last(hex_char(low))
-    return buffer.to_text()
+    return buffer.Text()
 
 # Usage
 let data: Bytes = b"\x89PNG"
