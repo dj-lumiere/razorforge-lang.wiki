@@ -458,7 +458,7 @@ routine get_item!(id: U64) -> Item {
 # Compiler generates:
 # routine try_get_item(id: U64) -> Item? {
 #     unless storage.has(id) {
-#         return None
+#         return none
 #     }
 #     return storage.get(id)
 # }
@@ -467,7 +467,7 @@ routine get_item!(id: U64) -> Item {
 **Generated behavior:**
 
 - `try_get_item()` returns `Item?` (Maybe)
-- `absent` becomes `return None`
+- `absent` becomes `return none`
 - User's `get_item!()` crashes with `AbsentValueError` if absent is hit
 
 ### Case 2: Only `throw` - Generates `try_` and `check_` variants
@@ -484,7 +484,7 @@ routine divide!(a: S32, b: S32) -> S32 {
 # Compiler generates:
 # routine try_divide(a: S32, b: S32) -> S32? {
 #     if b == 0 {
-#         return None  # Errors become None
+#         return none  # Errors become none
 #     }
 #     return a // b
 # }
@@ -499,7 +499,7 @@ routine divide!(a: S32, b: S32) -> S32 {
 
 **Generated behavior:**
 
-- `try_divide()` returns `S32?` - errors become `None`
+- `try_divide()` returns `S32?` - errors become `none`
 - `check_divide()` returns `Result<S32>` - preserves error information
 - User's `divide!()` crashes immediately on error
 
@@ -522,10 +522,10 @@ routine get_user!(id: U64) -> User {
 # Compiler generates:
 # routine try_get_user(id: U64) -> User? {
 #     if id == 0 {
-#         return None  # Errors become None
+#         return none  # Errors become none
 #     }
 #     unless database.has(id) {
-#         return None  # absent becomes None
+#         return none  # absent becomes none
 #     }
 #     return database.get(id)
 # }
@@ -535,7 +535,7 @@ routine get_user!(id: U64) -> User {
 #         return ValidationError(message: "Invalid ID")
 #     }
 #     unless database.has(id) {
-#         return None  # absent becomes None in Lookup context
+#         return none  # absent becomes none in Lookup context
 #     }
 #     return database.get(id)
 # }
@@ -543,7 +543,7 @@ routine get_user!(id: U64) -> User {
 
 **Generated behavior:**
 
-- `try_get_user()` returns `User?` - both errors and absent become `None`
+- `try_get_user()` returns `User?` - both errors and absent become `none`
 - `lookup_get_user()` returns `Lookup<User>` - distinguishes errors from absence
 - User's `get_user!()` crashes on error or absent
 
@@ -560,7 +560,7 @@ Type constructors follow the same pattern:
 # Compiler generates:
 # - S32!(text) - crashable constructor (built-in)
 # - check_s32(text) -> Result<S32> - safe with error info
-# - try_s32(text) -> S32? - safe, errors become None
+# - try_s32(text) -> S32? - safe, errors become none
 
 # Usage:
 let num1 = S32!("42")           # Crashes on invalid input
@@ -599,8 +599,8 @@ Based on (has_throw, has_absent):
 ```
 For each generated variant:
     try_ variant:
-        Replace throw → return None
-        Replace absent → return None
+        Replace throw → return none
+        Replace absent → return none
         Wrap return value in Maybe<T>
 
     check_ variant:
@@ -609,7 +609,7 @@ For each generated variant:
 
     lookup_ variant:
         Replace throw → return error (as-is)
-        Replace absent → return None
+        Replace absent → return none
         Keep return value wrapped in Lookup<T>
 ```
 

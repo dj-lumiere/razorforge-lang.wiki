@@ -36,7 +36,7 @@ RazorForge provides a three-tier API for lock acquisition, offering progressive 
 | Method                              | Return Type                                  | Behavior                                                          | Use Case                      |
 |-------------------------------------|----------------------------------------------|-------------------------------------------------------------------|-------------------------------|
 | `seizing` / `inspecting`            | Direct scope                                 | Blocks until acquired, panics on poison                           | Happy path, expect success    |
-| `try_seize()` / `try_inspect()`     | `Maybe<Seized<T>>` / `Maybe<Inspected<T>>`   | Non-blocking with optional timeout, returns `None` on ANY failure | Quick availability check      |
+| `try_seize()` / `try_inspect()`     | `Maybe<Seized<T>>` / `Maybe<Inspected<T>>`   | Non-blocking with optional timeout, returns `none` on ANY failure | Quick availability check      |
 | `check_seize()` / `check_inspect()` | `Result<Seized<T>>` / `Result<Inspected<T>>` | Non-blocking with optional timeout, discriminates error types     | Full control, poison recovery |
 
 All three methods produce **scope-bound tokens** that cannot escape their scope, ensuring locks are released
@@ -50,7 +50,7 @@ automatically.
 
 **Behavior:**
 
-- Returns `None` if lock cannot be acquired (busy, poisoned, timed out, or any other error)
+- Returns `none` if lock cannot be acquired (busy, poisoned, timed out, or any other error)
 - Does not discriminate between error types
 - Use when you only care "did I get it or not?"
 
@@ -59,7 +59,7 @@ automatically.
 ```razorforge
 # Without timeout - immediate try
 when shared.try_seize() {
-    is None => {
+    is none => {
         show("Lock is busy or unavailable")
         return
     }
@@ -71,7 +71,7 @@ when shared.try_seize() {
 
 # With timeout - wait up to specified duration
 when shared.try_seize(timeout: 1000ms) {
-    is None => {
+    is none => {
         show("Could not acquire lock within 1 second")
         return
     }
@@ -82,7 +82,7 @@ when shared.try_seize(timeout: 1000ms) {
 
 # Same for try_inspect (MultiReadLock only)
 when shared.try_inspect(timeout: 500ms) {
-    is None => return
+    is none => return
     else inspected => {
         show(inspected.value)
     }  # Read lock released
@@ -91,10 +91,10 @@ when shared.try_inspect(timeout: 500ms) {
 
 **Properties:**
 
-- ✅ **Idiomatic unhappy-path-first** - Check for `None` before `else`
+- ✅ **Idiomatic unhappy-path-first** - Check for `none` before `else`
 - ✅ **Scope-bound token** - `seized`/`inspected` cannot escape the `else` block
 - ✅ **Automatic unlock** - Lock released when block ends
-- ✅ **Simple error handling** - All failures become `None`
+- ✅ **Simple error handling** - All failures become `none`
 - ⚠️ **No poison discrimination** - Cannot distinguish between busy and poisoned
 
 **When to use:**
@@ -209,7 +209,7 @@ single-threaded code.
 
 ```razorforge
 when shared.try_seize() {
-    is None => return
+    is none => return
     else seized => {
         # seized is Seized<T> - scope-bound
 
@@ -245,7 +245,7 @@ seizing shared as s {
 
 # TIER 2: Simple fallible - binary success/fail
 when shared.try_seize(timeout: 1000ms) {
-    is None => return  # Any failure
+    is none => return  # Any failure
     else s => {
         s.value = 100
     }
@@ -276,7 +276,7 @@ when shared.check_seize(timeout: 1000ms) {
 ```razorforge
 # Lock NOT held
 when shared.try_seize(timeout: 1000ms) {
-    is None => {
+    is none => {
         # Lock NOT held - acquisition failed
         do_fallback_work()
         return
@@ -302,7 +302,7 @@ when shared.try_seize(timeout: 1000ms) {
 let delay = 10ms
 for attempt in 0 to 5 {
     when shared.try_seize() {
-        is None => {
+        is none => {
             show("Attempt {attempt} failed, retrying in {delay}...")
             sleep(delay)
             delay = delay * 2
@@ -320,13 +320,13 @@ show("Failed after 5 attempts")
 
 ```razorforge
 when cache.try_seize(timeout: 100ms) {
-    is None => {
+    is none => {
         # Cache is busy, compute directly instead
         return compute_expensive_value()
     }
     else cache_guard => {
         when cache_guard.get(key) {
-            is None => {
+            is none => {
                 let value = compute_expensive_value()
                 cache_guard.insert(key, value)
                 return value
@@ -367,7 +367,7 @@ when shared.check_seize(timeout: 1000ms) {
 ```razorforge
 # Try to use cache, but don't wait for it
 when cache.try_seize() {
-    is None => {
+    is none => {
         # Cache locked, skip optimization
         return slow_path()
     }

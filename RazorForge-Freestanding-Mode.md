@@ -293,7 +293,7 @@ This is your entry point—the first RazorForge code that runs.
 # Entry point specified in declare.toml
 @disable_name_mangling
 @imported("C")
-routine _start() -> None {
+routine _start() {
     # 1. Initialize the dynamic memory allocator (if it exists)
     dynamic.initialize()
 
@@ -317,7 +317,7 @@ routine kernel_main() {
 
 @disable_name_mangling
 @imported("C")
-routine _start() -> None {
+routine _start() {
     # 1. Initialize hardware (board-specific)
     hardware_init()
 
@@ -397,7 +397,7 @@ This defines what happens on fatal errors.
 # target/panic.rf
 
 @[panic_handler]
-routine on_fatal_error(message: Text8) -> None {
+routine on_fatal_error(message: Bytes) {
     # Custom panic logic
     # In a real system:
     # - Blink an LED in an error pattern
@@ -416,7 +416,7 @@ routine on_fatal_error(message: Text8) -> None {
 # target/panic.rf
 
 @[panic_handler]
-routine on_fatal_error(message: Text8) -> None {
+routine on_fatal_error(message: Bytes) {
     # Blink LED rapidly to indicate error
     loop {
         led_on()
@@ -857,7 +857,7 @@ Handle early initialization:
 
 @disable_name_mangling
 @imported("C")
-routine _start() -> None {
+routine _start() {
     # 1. Initialize hardware (board-specific)
     hardware_init()
 
@@ -893,7 +893,7 @@ See [Part II: Writing dynamic.rf](#writing-dynamicrf) for examples.
 # target/panic.rf
 
 @[panic_handler]
-routine on_fatal_error(message: Text8) -> None {
+routine on_fatal_error(message: Bytes) {
     # Board-specific error indication
     # Example: blink LED in error pattern
     loop {

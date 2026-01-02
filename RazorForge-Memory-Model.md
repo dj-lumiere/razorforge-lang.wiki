@@ -297,7 +297,7 @@ let shared = node.share()
 let weak = shared.track()  # Tracked<Node>
 
 when weak.try_recover() {
-    is None => show("Node was deallocated")
+    is none => show("Node was deallocated")
     else strong => {
         # strong is Shared<Node>
         strong.value = 42
@@ -325,7 +325,7 @@ These bypass all safety mechanisms:
 |------------------|---------------------------------|-------------------------------------------|-------------------------|
 | **Creation**     | `.view()`/`.hijack()` on entity | `.share()` → Shared, `.track()` → Tracked | `.snatch()` in `danger` |
 | **Lifetime**     | Cannot be returned              | Can be stored/returned                    | Manual                  |
-| **Checking**     | Compile-time                    | Reference counted (RC for Shared, Weak)   | None                    |
+| **Checking**     | Compile-time                    | Reference counted (RC for Shared, Weak)   | none                    |
 | **Invalidation** | No (temporary borrow)           | Yes (source becomes deadref)              | N/A                     |
 | **Safety**       | ✅ Always safe                   | ✅ Safe (RC/Weak)                          | ⚠️ Unsafe               |
 | **Use Case**     | Temporary access to entities    | Persistent references, cycle prevention   | FFI, low-level          |
@@ -405,7 +405,7 @@ let weak = shared.track()      # Tracked<Node> - weak ref to shared
 
 # Using weak references
 when weak.try_recover() {
-    is None => show("Dropped")
+    is none => show("Dropped")
     else strong => {
         # strong is Shared<Node>
         strong.value = 100

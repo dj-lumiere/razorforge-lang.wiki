@@ -236,8 +236,8 @@ let shared = doc.share()
 # 'doc' is now deadref - compiler prevents use
 
 # Optional vs nullable
-let maybe: Document? = ...  # Explicit: might be None
-let doc: Document = ...      # Guaranteed: never None
+let maybe: Document? = ...  # Explicit: might be none
+let doc: Document = ...      # Guaranteed: never none
 ```
 
 ### Errors Are Values, Not Exceptions

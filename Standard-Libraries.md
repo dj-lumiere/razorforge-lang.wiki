@@ -243,7 +243,7 @@ suspended routine process_csv(path: Text):
     loop:
         when waitfor reader.next():
             is Error => break
-            is None => break
+            is none => break
             row => process(row)
 ```
 
@@ -263,7 +263,7 @@ if email_regex.matches("alice@example.com"):
 
 # Finding
 when email_regex.find("Contact: alice@example.com"):
-    is None => show("No match")
+    is none => show("No match")
     match => show("Found at {match.start}: {match.text}")
 
 # Replacing
@@ -387,7 +387,7 @@ let result = waitfor http.post("https://api.example.com/users",
 let client = HttpClient(timeout: 30s, headers: {
     "User-Agent": "MyApp/1.0"
 })
-let response = waitfor client.request("GET", url, body: None)
+let response = waitfor client.request("GET", url, body: none)
 ```
 
 **Types:**
@@ -769,7 +769,7 @@ when sender.try_send(message):
     _ => show("Sent")
 
 when receiver.try_receive():
-    is None => show("Channel empty")
+    is none => show("Channel empty")
     msg => show("Got: {msg}")
 
 # Close channel

@@ -108,8 +108,8 @@ Each case can hold any **storable type**:
 
 - **Records** (value types)
 - **Entities** (owned dynamic reference types)
-- **Handles** (`Shared<T>` from `.share()`)
-- **None** (no data)
+- **Actors** (`Actor<T>` from `.act()`)
+- **Nothing**
 
 **Restrictions:**
 
@@ -347,8 +347,8 @@ routine update_game(state: Shared<GameState>):
 
 * Records (value types)
 * Entities (owned ref types)
-* Actors (Shared<T> from `.share()`)
-* None (no data)
+* Actors (`Actor<T>` from `.act()`)
+* Nothing
 
 **What can't go inside:**
 

@@ -115,7 +115,7 @@ Each case can hold any **storable type**:
 - **Residents** (fixed-size reference types)
 - **Entities** (owned dynamic reference types)
 - **Handles** (`Shared<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Tracked<T, P>`, `Snatched<T>`)
-- **None** (no data)
+- **Nothing**
 
 **Restrictions:**
 
@@ -407,7 +407,7 @@ routine update_game(state: Shared<GameState>) {
 * Residents (fixed-size ref types)
 * Entities (owned ref types)
 * Handles (`Shared<T>`, `Shared<T, Policy>`, `Tracked<T>`, `Tracked<T, Policy>`, `Snatched<T>`)
-* None (no data)
+* Nothing
 
 **What can't go inside:**
 

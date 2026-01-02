@@ -298,7 +298,7 @@ Return with none:
 ```razorforge
 routine log_message!(msg: Text) {
     if msg.is_empty() {
-        absent  # Early exit, returns None
+        absent  # Early exit, returns none
     }
     show(msg)
     return  # Explicit return, returns Blank (which is normal return.)

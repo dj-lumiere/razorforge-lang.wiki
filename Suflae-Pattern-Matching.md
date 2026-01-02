@@ -59,7 +59,7 @@ routine get_user!(id: Integer) -> User:
 let value: User? = try_get_user(42)
 
 when value:
-    is None => show("User not found")
+    is none => show("User not found")
     else user => show(f"Found: {user.name}")
 ```
 
@@ -105,13 +105,13 @@ when check_open_file(path):
 `Lookup<T>` is a **three-way result** type:
 
 1. **Error** - Something went wrong (Crashable)
-2. **None** - Value not found (but no error)
+2. **`none`** - Value not found (but no error)
 3. **Value** - Success with a value
 
 ```suflae
 when lookup_get_user(42):
     is Crashable e => show(f"Error: {e.crash_message()}")
-    is None => show("User not found")
+    is none => show("User not found")
     else user => show(f"Found: {user.name}")
 ```
 
@@ -204,14 +204,14 @@ when shape:
 
 ## Pattern Order Rules
 
-Check error/none patterns **FIRST**. The `else` must come last:
+Check error/`none` patterns **FIRST**. The `else` must come last:
 
 ```suflae
-# ✅ CORRECT - Errors first, then None, then else
+# ✅ CORRECT - Errors first, then none, then else
 when lookup_user(id):
     is DatabaseError e => handle_db_error(e)
     is Crashable e => handle_other_error(e)
-    is None => handle_not_found()
+    is none => handle_not_found()
     else user => process(user)
 ```
 

@@ -441,7 +441,7 @@ let queue = JobQueue(jobs: []).act()  # Type: Actor<JobQueue>
 suspended routine worker(id: S32):
     loop:
         when queue.pop():
-            is None => {}  # Queue empty, try again
+            is none => {}  # Queue empty, try again
             else job =>
                 show("Worker {id} processing job {job.id}")
                 process(job)
@@ -473,7 +473,7 @@ let cache = Cache(data: {}).act()  # Type: Actor<Cache>
 suspended routine fetch_with_cache(key: Text) -> Text:
     # Check cache
     when cache.get(key):
-        is None => {}
+        is none => {}
         else value => return value
 
     # Fetch from network

@@ -270,7 +270,7 @@ entity Node {
     var value: S32,
     var next: Shared<Node>?  # Shared wrapper for reference counting}
 
-let node1 = Node(value: 1, next: None)
+let node1 = Node(value: 1, next: none)
 let node2 = Node(value: 2, next: node1.share())
 # node1 invalidated, node2 has shared reference
 ```

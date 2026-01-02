@@ -16,7 +16,7 @@ danger! {
 }
 ```
 
-### No None Checks
+### No `none` Checks
 
 ```razorforge
 danger! {
@@ -399,7 +399,7 @@ danger! {
 | Operation           | RazorForge danger!          | Rust unsafe         | C/C++        |
 |---------------------|-----------------------------|---------------------|--------------|
 | Bounds checking     | Disabled                    | Disabled            | Never had it |
-| None checks         | Disabled                    | Disabled            | Manual       |
+| `none` checks       | Disabled                    | Disabled            | Manual       |
 | Type punning        | `reveal_as<U>()`            | Transmute           | Cast         |
 | Raw pointers        | `Snatched<T>`               | `*const T`/`*mut T` | `T*`         |
 | Pointer operations  | Methods on `Snatched<T>`    | Unsafe functions    | Operators    |

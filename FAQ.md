@@ -227,7 +227,7 @@ The compiler auto-generates safe variants:
 
 ```razorforge
 when try_read_file(path) {
-    is None => show("File not found")
+    is none => show("File not found")
     else content => process(content)
 }
 ```
@@ -235,7 +235,7 @@ when try_read_file(path) {
 **Option 2: Early return with `unless`**
 
 ```razorforge
-let content = try_read_file(path)?  # ? propagates None
+let content = try_read_file(path)?  # ? propagates none
 process(content)
 ```
 
@@ -390,7 +390,7 @@ hijacking list as h {
 RazorForge and Suflae make errors **visible**:
 
 - `!` means "this can crash"
-- `?` means "propagate None/errors upward"
+- `?` means "propagate none/errors upward"
 
 This prevents silent failures and makes error paths clear.
 
@@ -431,9 +431,8 @@ See [Keyword Comparison](Keyword-Comparison) for full mapping.
 2. [Hello World](Hello-World) - First program
 3. [Choosing Language](Choosing-Language) - Pick Suflae or RazorForge
 4. Pick your language track:
-    - **Suflae**: [Overview](Suflae-Overview) → [Core](Suflae-Core) → [Data Types](Suflae-Data-Types)
-    - **RazorForge
-      **: [Core](RazorForge-Core) → [Data Types](RazorForge-Data-Types) → [Memory Model](RazorForge-Memory-Model)
+    - **Suflae**: [Core](Suflae-Core) → [Data Types](Suflae-Data-Types)
+    - **RazorForge**: [Core](RazorForge-Core) → [Data Types](RazorForge-Data-Types) → [Memory Model](RazorForge-Memory-Model)
 
 ### Is there a cheat sheet?
 

@@ -90,9 +90,9 @@ All types in the `core` namespace are available without imports:
 
 **Optional types:**
 
-- `Maybe<T>` - Optional value (value or `None`)
+- `Maybe<T>` - Optional value (value or `none`)
 - `Result<T>` - Result with error (value or error implementing `Crashable`)
-- `Lookup<T>` - Three-way result (value, `None` for absent, or error implementing `Crashable`)
+- `Lookup<T>` - Three-way result (value, `none` for absent, or error implementing `Crashable`)
 
 **Error protocol:**
 

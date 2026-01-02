@@ -185,7 +185,7 @@ show(mode.hash())         # Output: (some hash value)
 # Using common methods
 let parsed = try_FileAccess("READ")
 when parsed {
-    is None => show("Invalid")
+    is none => show("Invalid")
     else access => show(access)  # Output: FileAccess.READ
 }
 
@@ -295,7 +295,7 @@ choice LogLevel {
 routine parse_log_level(input: Text) -> LogLevel {
     let maybe_level = try_LogLevel(input)
     when maybe_level {
-        is None => return INFO  # Default
+        is none => return INFO  # Default
         else level => return level
     }
 }
@@ -463,4 +463,4 @@ routine HttpStatus.is_error(me: HttpStatus) -> Bool {
 - [RazorForge Variants](RazorForge-Variants.md)—Tagged unions with data payloads (NO methods allowed!)
 - [RazorForge Records](RazorForge-Records.md)—Value types with custom data
 - [RazorForge Data Types](RazorForge-Data-Types.md)—Overview of the type system
-- [RazorForge Operator Overloading](RazorForge-Operator-Overloading.md)—How `__eq__`, `__ne__` work
+- [RazorForge Operators](RazorForge-Operators.md)—How `__eq__`, `__ne__` work

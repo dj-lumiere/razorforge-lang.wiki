@@ -26,7 +26,7 @@
 | `async`             | `suspended`       | Asynchronous function                    |
 | `await`             | `waitfor`         | Wait for async result                    |
 | `unsafe`            | `danger`          | Unsafe code block                        |
-| `null`              | `None`            | Absence of value                         |
+| `null`              | `none`            | Absence of value                         |
 | `void`              | `Blank`           | Unit type / No return value              |
 | `main`              | `start`           | Program entry point                      |
 

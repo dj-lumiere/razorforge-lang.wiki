@@ -181,7 +181,7 @@ RazorForge provides **fallible lock acquisition methods**.
 | Method                              | Return Type         | Behavior                                             |
 |-------------------------------------|---------------------|------------------------------------------------------|
 | `seizing` / `inspecting`            | Direct scope        | Blocks until acquired, panics on poison              |
-| `try_seize()` / `try_inspect()`     | `Maybe<Seized<T>>`  | Non-blocking with timeout, returns `None` on failure |
+| `try_seize()` / `try_inspect()`     | `Maybe<Seized<T>>`  | Non-blocking with timeout, returns `none` on failure |
 | `check_seize()` / `check_inspect()` | `Result<Seized<T>>` | Full error control, poison recovery                  |
 
 **Example:**
@@ -189,7 +189,7 @@ RazorForge provides **fallible lock acquisition methods**.
 ```razorforge
 # Try to acquire with timeout
 when shared.try_seize(timeout: 1000ms) {
-    is None => {
+    is none => {
         show("Lock unavailable")
         return
     }
@@ -319,7 +319,7 @@ let shared = node.share()                 # Shared<Node>
 let weak1 = shared.track()                # Tracked<Node>
 
 when weak1.try_recover() {
-    is None => show("Node deallocated")
+    is none => show("Node deallocated")
     else strong => {
         # strong is Shared<Node>
         strong.value = 42
@@ -332,7 +332,7 @@ let weak2 = shared.track()                     # Tracked<Counter, Mutex>
 
 # Try to recover weak reference
 when weak2.try_recover() {
-    is None => {
+    is none => {
         show("Data was deallocated")
     }
     else strong => {

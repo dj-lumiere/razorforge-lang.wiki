@@ -706,7 +706,7 @@ Pattern matching is the ONLY place where single-line syntax is allowed, using `=
 ```razorforge
 # Allowed for pattern matching ONLY
 when value {
-    is None => show("Nothing")
+    is none => show("Nothing")
     is S32 i => show("Number: {i}")
     is Text t => show("Text: {t}")
     else => show("Unknown")
@@ -908,7 +908,7 @@ viewing a as av, hijacking b as bh {
 
 For unsafe operations, always document WHY the code is safe.
 
-See [RazorForge Danger Blocks](RazorForge-Danger-Block.md) for full documentation.
+See [RazorForge Danger Blocks](RazorForge-Danger-Blocks.md) for full documentation.
 
 ### Always Comment Safety Invariants
 
@@ -1067,7 +1067,7 @@ routine divide!(a: S32, b: S32) -> S32 {
 
 The compiler enforces unhappy-path-first ordering for `Result<T>` and `Lookup<T>`. The required order is:
 
-**Specific Errors → Crashable → None → Value**
+**Specific Errors → Crashable → `none` → Value**
 
 #### Result<T> Ordering
 
@@ -1103,37 +1103,37 @@ when check_parse(input) {
 #### Lookup<T> Ordering
 
 ```razorforge
-# ✅ Correct - errors, then None, then value
+# ✅ Correct - errors, then none, then value
 when lookup_user(id) {
     is DatabaseError e => handle_db_error(e)
     is Crashable e => handle_error(e)  # Catch-all error
-    is None => handle_not_found()      # Absent case
+    is none => handle_not_found()      # Absent case
     else u => process(u)               # Value must be last
 }
 
-# ❌ Compile Error - None after value
+# ❌ Compile Error - none after value
 when lookup_user(id) {
     is Crashable e => handle_error(e)
     else u => process(u)
-    is None => handle_not_found()      # Error: None must come before value
+    is none => handle_not_found()      # Error: none must come before value
 }
 
-# ❌ Compile Error - value before None
+# ❌ Compile Error - value before none
 when lookup_user(id) {
     is Crashable e => handle_error(e)
-    is User u => process(u)            # Error: value must come after None
-    is None => handle_not_found()
+    is User u => process(u)            # Error: value must come after none
+    is none => handle_not_found()
 }
 ```
 
 #### Maybe<T> - No Enforcement
 
-`Maybe<T>` has only two branches (`None | T`), so ordering is not enforced:
+`Maybe<T>` has only two branches (`none | T`), so ordering is not enforced:
 
 ```razorforge
 # Both are acceptable for Maybe<T>
 when try_get(key) {
-    is None => handle_missing()
+    is none => handle_missing()
     else v => process(v)
 }
 ```

@@ -76,7 +76,7 @@ let (tx, rx) = Channel<Message>()
 spawn({
     loop {
         when rx.try_receive() {
-            is None => break,  # Channel closed
+            is none => break,  # Channel closed
             else msg => process(msg)
         }
     }

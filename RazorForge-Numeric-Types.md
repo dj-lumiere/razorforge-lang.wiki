@@ -149,7 +149,7 @@ let max: S32 = S32_MAX
 let overflow = max + 1      # Crashes
 let wrapped = max +% 1      # Wraps to S32_MIN
 let saturated = max +^ 1    # Stays at S32_MAX
-let checked = max +? 1      # Returns None
+let checked = max +? 1      # Returns none
 ```
 
 ## See Also

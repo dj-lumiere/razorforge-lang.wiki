@@ -201,9 +201,9 @@ routine process_data()
 
 **Optional types:**
 
-- `Maybe<T>` - Optional value (value or `None`)
+- `Maybe<T>` - Optional value (value or `none`)
 - `Result<T>` - Result with error (value or error)
-- `Lookup<T>` - Lookup result (value, error, or `None`)
+- `Lookup<T>` - Lookup result (value, error, or `none`)
 
 **Error protocol:**
 
@@ -259,13 +259,13 @@ throw FileNotFoundError(path: some_path)
 ```suflae
 routine divide(a: Integer, b: Integer) -> Maybe<Decimal>:
     if b == 0:
-        return None
+        return none
     return a // b
 
 routine start():
     let result = divide(10, 2)
     when result:
-        is None => show("Cannot divide by zero")  # @prelude
+        is none => show("Cannot divide by zero")  # @prelude
         else value => show(f"Result: {value}")  # @prelude
 ```
 

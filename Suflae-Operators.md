@@ -168,10 +168,10 @@ Checked arithmetic returns `Maybe<T>`:
 ```suflae
 let a: S32 = S32_MAX
 let b: S32 = 1
-let result = a +? b  # None (overflow detected)
+let result = a +? b  # none (overflow detected)
 
 when result:
-    is None => show("Overflow!")
+    is none => show("Overflow!")
     else value => show(f"Result: {value}")
 ```
 
@@ -250,7 +250,7 @@ routine FixedPoint.__add_sat__(you: FixedPoint) -> FixedPoint:
 routine FixedPoint.__add_checked__(you: FixedPoint) -> Maybe<FixedPoint>:
     let result = me.value +? you.value
     when result:
-        is None => return None
+        is none => return none
         else v => return FixedPoint(value: v)
 ```
 
@@ -616,7 +616,7 @@ arr[1] = 25        # Sets index 1 to 25
 
 ## Range Operators
 
-| Syntax            | Description               | Example              |
+| Syntax            | Description                  | Example              |
 |-------------------|------------------------------|----------------------|
 | `a to b`          | Range [a, b) exclusive upper | `0 to 10`            |
 | `a to b by c`     | Range with step              | `0 to 100 by 5`      |
@@ -641,7 +641,7 @@ for i in 0 to 100 by 5:
 | Operator | Name           | Description                          |
 |----------|----------------|--------------------------------------|
 | `?.`     | Optional Chain | Safe navigation through Maybe values |
-| `??`     | Coalesce       | Provide default for None/Error       |
+| `??`     | Coalesce       | Provide default for `none`/Error     |
 
 The unwrap operator (`??`) is **NOT overloadable**. It's built-in for `Maybe<T>`, `Result<T>`, and `Lookup<T>` only.
 
@@ -654,9 +654,9 @@ let value = maybe_value ?? default_value
 
 | Type        | `??` returns default when...         |
 |-------------|--------------------------------------|
-| `Maybe<T>`  | Value is `None`                      |
+| `Maybe<T>`  | Value is `none`                      |
 | `Result<T>` | Value is a `Crashable` error         |
-| `Lookup<T>` | Value is `Crashable` error OR `None` |
+| `Lookup<T>` | Value is `Crashable` error OR `none` |
 
 ---
 

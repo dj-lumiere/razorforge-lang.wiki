@@ -317,7 +317,7 @@ choice AppMode:
 routine get_mode_from_env(env_var: Text) -> AppMode:
     let parsed = AppMode.from_text(env_var)
     when parsed:
-        is None => return AppMode.DEVELOPMENT  # Default
+        is none => return AppMode.DEVELOPMENT  # Default
         else mode => return mode
 
 # Usage

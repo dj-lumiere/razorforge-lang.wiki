@@ -280,7 +280,7 @@ unless maybe_value:
 # Maybe<T> also available for compatibility
 let opt: Maybe<S32> = try_something()
 when opt {
-    is None => show("Nothing")
+    is none => show("Nothing")
     else value => show(value)
 }
 ```

@@ -261,14 +261,14 @@ routine get_index!(items: List<Integer>, target: Integer) -> Integer:
 
 The `absent` keyword has two uses:
 
-**1. Return with no meaningful value** (for `-> None` routines):
+**1. Return with no meaningful value**:
 
 ```suflae
-routine log_message(msg: Text) -> None:
+routine log_message!(msg: Text):
     if msg.is_empty():
-        absent  # Early exit, returns None
+        absent  # Early exit, returns none
     show(msg)
-    absent  # Explicit return
+    return  # Explicit return, returns Blank (which is normal return.)
 ```
 
 **2. Indicate "value not found"** (in `!` functions):
@@ -281,7 +281,7 @@ routine get_user!(id: Integer) -> User:
     return database.get(id)
 
 # Compiler generates:
-# - try_get_user(id) -> User?        (absent becomes None)
+# - try_get_user(id) -> User?        (absent becomes none)
 # - If also has throw: lookup_get_user(id) -> Lookup<User>
 ```
 
@@ -473,10 +473,10 @@ suspended routine safe_fetch(url: Text) -> Text?:
         return waitfor fetch_data(url)
     catch NetworkError as e:
         show(f"Network error: {e.message}")
-        return None
+        return none
     catch TimeoutError:
         show("Request timed out")
-        return None
+        return none
 ```
 
 ---
@@ -530,7 +530,7 @@ suspended routine process_file(path: Text):
 | `break`/`continue`   | Loop control            | No labeled loops            |
 | `else` on loops      | Runs if no break        | Python-style                |
 | `return`             | Exit routine with value |                             |
-| `absent`             | Exit routine with None  | Value not found             |
+| `absent`             | Exit routine with none  | Value not found             |
 | `stop!`              | Terminate with error    | Unrecoverable crash         |
 | `verify!`            | Assert condition        | Crashes if false            |
 | `breach!`            | Mark unreachable code   | Crashes if reached          |
@@ -556,7 +556,7 @@ suspended routine process_file(path: Text):
 
 ## See Also
 
-- [Pattern Matching](Pattern-Matching.md) - `when`/`is` patterns, Maybe/Result/Lookup matching
+- [Suflae Pattern Matching](Suflae-Pattern-Matching.md) - `when`/`is` patterns, Maybe/Result/Lookup matching
 - [RazorForge Control Flow](RazorForge-Control-Flow.md) - RazorForge-specific control flow
 - [Suflae Error Handling](Suflae-Error-Handling.md) - Exception handling patterns
 - [Suflae Concurrency Model](Suflae-Concurrency-Model.md) - Async and green threads

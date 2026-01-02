@@ -61,7 +61,7 @@ record Task {
 routine task_worker(receiver: ChannelReceiver<Task>) {
     loop {
         when receiver.receive() {
-            is None => break
+            is none => break
             else task => {
                 show("Processing task {task.id}")
                 process(task)
@@ -108,7 +108,7 @@ seizing cache as c {
 
 seizing cache as c {
     when c.data.get("key") {
-        is None => show("Not found")
+        is none => show("Not found")
         else value => show(value)
     }
 }
