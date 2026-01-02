@@ -215,14 +215,19 @@ while count < 10 {
 **Range-based iteration:**
 
 ```razorforge
-# Inclusive range (0, 1, 2, ..., 10)
+# Exclusive upper bound (0, 1, 2, ..., 9)
 for i in 0 to 10 {
     show(i)
 }
 
-# With by
+# With step
 for i in 0 to 100 by 5 {
-    show(i)  # 0, 5, 10, 15, ..., 100
+    show(i)  # 0, 5, 10, 15, ..., 95
+}
+
+# Reverse iteration
+for i in 10 downto 0 {
+    show(i)  # 10, 9, 8, ..., 1
 }
 ```
 

@@ -679,23 +679,23 @@ arr[1] = 25        # Sets index 1 to 25
 ## Range Operators
 
 | Syntax            | Description               | Example              |
-|-------------------|---------------------------|----------------------|
-| `a to b`          | Inclusive range [a, b]    | `0 to 10`            |
-| `a to b by c`     | Inclusive range with step | `0 to 100 by 5`      |
-| `a downto b`      | Reverse inclusive range   | `10 downto 0`        |
-| `a downto b by c` | Reverse range with step   | `100 downto 0 by 10` |
+|-------------------|------------------------------|----------------------|
+| `a to b`          | Range [a, b) exclusive upper | `0 to 10`            |
+| `a to b by c`     | Range with step              | `0 to 100 by 5`      |
+| `a downto b`      | Reverse range (a, b]         | `10 downto 0`        |
+| `a downto b by c` | Reverse range with step      | `100 downto 0 by 10` |
 
 ```razorforge
 for i in 0 to 10 {
-    show(i)
+    show(i)  # 0, 1, 2, ..., 9
 }
 
 for i in 10 downto 0 {
-    show(i)
+    show(i)  # 10, 9, 8, ..., 1
 }
 
 for i in 0 to 100 by 5 {
-    show(i)  # 0, 5, 10, 15, ...
+    show(i)  # 0, 5, 10, ..., 95
 }
 ```
 

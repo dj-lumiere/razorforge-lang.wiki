@@ -118,7 +118,7 @@ let exact = f + d   # Decimal
 ```suflae
 # No overflow ever!
 let factorial_100 = 1
-for i in 1 to 100:
+for i in 1 to 101:  # 1, 2, ..., 100 (exclusive upper bound)
     factorial_100 = factorial_100 * i
 # Result: exact 158-digit number
 

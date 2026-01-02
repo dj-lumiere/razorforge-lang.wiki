@@ -71,7 +71,7 @@ This means you can create thousands of actors without worry:
 ```suflae
 # This is fine - green threads are cheap
 for i in 0 to 10000:
-    let worker = Worker(id: i).act()  # 10,000 actors, no problem
+    let worker = Worker(id: i).act()  # 10,000 actors (0 to 9999, excluding 10000), no problem
 ```
 
 The Suflae runtime includes a **work-stealing scheduler** that multiplexes green threads across available CPU cores.
@@ -83,7 +83,7 @@ Each actor has a **bounded mailbox** with backpressure:
 ```suflae
 # If mailbox is full, sender blocks until space available
 for i in 0 to 1_000_000:
-    slow_actor.process(data[i])  # Automatically throttled
+    slow_actor.process(data[i])  # Automatically throttled (0..999,999)
 ```
 
 This prevents unbounded memory growth when producers are faster than consumers.

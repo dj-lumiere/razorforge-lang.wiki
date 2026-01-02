@@ -84,7 +84,7 @@ let png_header: Bytes = b"\x89PNG\r\n\x1A\n"
 let first: Byte = data[0]    # Get first byte (__getitem__!)
 
 # Subsequence by index range
-let sub = data[1 to 4]       # Bytes from index 1 to 4
+let sub = data[1 to 4]       # Bytes from index 1 to 3
 
 # Length
 let len = data.count()
@@ -230,7 +230,7 @@ let first = data[0]  # Get first Byte (__getitem__!)
 let len = data.count()
 
 # Subsequence by index range
-let magic = data[0 to 4]  # First 5 bytes
+let magic = data[0 to 4]  # First 4 bytes
 
 # Concatenation (creates new Bytes)
 let extended = data + b"\x00\x00"
