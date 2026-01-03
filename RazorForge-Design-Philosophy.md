@@ -298,7 +298,7 @@ This explicit space model makes allocation behavior predictable.
 | Feature                  | RazorForge (Reference Types)         | Rust                            | C++                   | Swift                 |
 |--------------------------|--------------------------------------|---------------------------------|-----------------------|-----------------------|
 | **Type Separation**      | Explicit (record/resident/entity)    | Conflated (struct + wrappers)   | Conflated             | Conflated             |
-| **Ownership Transfer**   | `.consume()` explicit                | Move (implicit)                 | Move (often implicit) | Value/Reference types |
+| **Ownership Transfer**   | `steal` keyword (explicit)           | Move (implicit)                 | Move (often implicit) | Value/Reference types |
 | **Source Invalidation**  | Always explicit (deadref)            | Sometimes implicit (moved-from) | Never                 | Never                 |
 | **Container Semantics**  | Handle transfer + invalidation       | Move by default                 | Copy/Move varies      | Copy/Reference        |
 | **Mutable Borrow**       | `.hijack()` → `Hijacked<T>`          | `&mut T`                        | `T&` or `T*`          | `inout`               |

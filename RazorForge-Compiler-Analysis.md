@@ -360,7 +360,7 @@ list.remove(0)
 
 # ✅ ALLOWED - Consuming iteration (RWM permission)
 var kept: List<Node> = List()
-for item in list.consume() {
+for item in steal list {
     if condition(item) {
         kept.push(item)  # Keep this one
     }

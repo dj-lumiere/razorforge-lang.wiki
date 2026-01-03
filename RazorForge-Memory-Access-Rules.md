@@ -291,28 +291,41 @@ hijacking logger as h1 {
 
 ---
 
-## Rule 9: Explicit Ownership Transfer with `.consume()`
+## Rule 9: Explicit Ownership Transfer with `steal`
 
-**Use `.consume()` for explicit ownership transfer. No implicit moves.**
+**Use `steal` keyword for explicit ownership transfer. No implicit moves.**
 
 ### ✅ Correct:
 
 ```razorforge
 let node = Node(42)
-list.push(node.consume())  # Explicit: node becomes deadref
+list.push(steal node)  # Explicit: node becomes deadref
 
 let a = Node(1)
-let b = a.consume()  # Explicit: a becomes deadref, b owns node
+let b = steal a  # Explicit: a becomes deadref, b owns node
 ```
 
 ### ❌ Incorrect:
 
 ```razorforge
 let node = Node(42)
-list.push(node)  # ERROR: Must use .consume() for ownership transfer
+list.push(node)  # ERROR: Must use steal for ownership transfer
 ```
 
-**Why?** RazorForge requires explicit ownership transfers to make every move visible at the call site.
+**What CAN be stolen:**
+
+| Type | `steal` Allowed? | Reason |
+|------|------------------|--------|
+| Raw entity | ✅ Yes | Full ownership |
+| `Shared<T>` | ✅ Yes | Transfer the handle |
+| `Tracked<T>` | ✅ Yes | Transfer weak reference |
+| `Viewed<T>` | ❌ No | Borrowed, don't own |
+| `Hijacked<T>` | ❌ No | Borrowed, don't own |
+| `Inspected<T>` | ❌ No | Lock guard, don't own |
+| `Seized<T>` | ❌ No | Lock guard, don't own |
+| `Snatched<T>` | ❌ No | Raw pointer, no ownership semantics |
+
+**Why?** RazorForge requires explicit ownership transfers to make every move visible at the call site. You can only steal what you own.
 
 ---
 
@@ -420,7 +433,7 @@ routine process_document() {
     }
 
     # Ownership transfer to container
-    archive.push(doc.consume())  # doc becomes deadref
+    archive.push(steal doc)  # doc becomes deadref
 }
 
 routine compare_versions(d1: Viewed<Document>, d2: Viewed<Document>) {
@@ -445,7 +458,7 @@ routine validate_document(d: Viewed<Document>) {
 7. **Downgrade allowed** — Can `.view()` from `Hijacked<T>`, but cannot upgrade from `Viewed<T>`
 8. **No promotion** — Cannot convert temporary tokens to `Shared`
 9. **No double hijack** — Exclusive access handles cannot be re-hijacked
-10. **Explicit ownership** — Use `.consume()` for ownership transfer (no implicit moves)
+10. **Explicit ownership** — Use `steal` keyword for ownership transfer (no implicit moves)
 11. **No scope escape** — Scoped tokens cannot escape their block
 
 **Token types:**

@@ -108,7 +108,7 @@ RazorForge uses explicit, theatrical verbs for memory operations:
 - `.hijack()` - Exclusive mutable borrow (RW/RWM permission)
 - `.share()` - Create a long-lived reference (single-threaded)
 - `.share<Policy>()` - Multi-threaded sharing with lock policy
-- `.consume()` - Transfer ownership
+- `steal` - Transfer ownership
 
 These make memory operations visible and easy to understand.
 

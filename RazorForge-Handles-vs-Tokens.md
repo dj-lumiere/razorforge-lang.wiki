@@ -170,6 +170,38 @@ inspecting ts as i {
 - **Read-only tokens** (`Viewed<T>`, `Inspected<T>`) can only access `@readonly` methods
 - **Mutable tokens** (`Hijacked<T>`, `Seized<T>`, `Shared<T>`) can access all methods
 
+## The Heist Vocabulary
+
+RazorForge uses a "heist" metaphor for memory operations:
+
+| Operation | Keyword/Method | Result | Description |
+|-----------|----------------|--------|-------------|
+| Read-only borrow | `.view()` / `viewing` | `Viewed<T>` | Scout the target |
+| Exclusive borrow | `.hijack()` / `hijacking` | `Hijacked<T>` | Take control temporarily |
+| Ownership transfer | `steal` | (source dies) | Take it, leave nothing |
+| Shared ownership | `.share()` | `Shared<T>` | Split the loot |
+| Weak reference | `.track()` | `Tracked<T>` | Follow from distance |
+| Raw pointer | `.snatch()` | `Snatched<T>` | Grab without safety |
+| Read lock | `inspecting` | `Inspected<T>` | Careful examination |
+| Write lock | `seizing` | `Seized<T>` | Full control |
+
+### The `steal` Keyword
+
+The `steal` keyword explicitly transfers ownership. The source becomes a deadref after stealing:
+
+```razorforge
+let node = Node(42)
+list.push(steal node)  # Ownership transferred, node is now deadref
+
+# What CAN be stolen:
+# ✅ Raw entities, Shared<T>, Tracked<T>
+
+# What CANNOT be stolen (borrowed, don't own):
+# ❌ Viewed<T>, Hijacked<T>, Inspected<T>, Seized<T>, Snatched<T>
+```
+
+**Principle:** You can only steal what you own. Tokens represent borrowed access.
+
 ## Single-threaded vs Multi-threaded Types
 
 ### Single-threaded Handles

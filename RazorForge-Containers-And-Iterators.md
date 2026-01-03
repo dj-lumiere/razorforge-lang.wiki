@@ -49,7 +49,7 @@ This document covers **container semantics** and **iterator permissions** in Raz
 # Default: containers OWN their contents
 let list: List<Node> = List()
 let node = Node(42)
-list.push(node)          # node moved into list, becomes deadref
+list.push(steal node)    # node moved into list, becomes deadref
 # node.value = 10        # ERROR: node is dead
 
 let retrieved = list.pop()  # Moves back out, you own it again
@@ -85,11 +85,11 @@ record UserId {
     id: S64
 `}
 let dict: Dict<UserId, User> = Dict()
-dict.insert(UserId(id: 42), user.consume())
+dict.insert(UserId(id: 42), steal user)
 
 # ✅ ALLOWED - Primitives as key (value type)
 let dict: Dict<S32, Node> = Dict()
-dict.insert(42, node.consume())
+dict.insert(42, steal node)
 
 # ❌ FORBIDDEN - Entity as key (reference type with identity)
 let dict: Dict<User, Data> = Dict()  # COMPILER ERROR: Entity cannot be dict key
@@ -121,7 +121,7 @@ Dict<S32, Shared<List<Node>>>  # Dict owns shared lists that own nodes
 Elements in containers are accessed through the container's access methods:
 
 ```razorforge
-let list: List<Node> = [Node(1).consume(), Node(2).consume(), Node(3).consume()]
+let list: List<Node> = [steal Node(1), steal Node(2), steal Node(3)]
 
 # Option 1: Remove from container first
 let elem = list.pop()
@@ -191,8 +191,8 @@ shared.pop()
 shared.remove(0)
 
 # RWM - Consuming iteration (yields owned T)
-for item in list.consume() {
-    transfer(item)  # ✅ item is owned T, full ownership
+for item in steal list {
+    transfer(steal item)  # ✅ item is owned T, full ownership
 }
 # list is now deadref - all elements consumed
 ```
@@ -203,7 +203,7 @@ for item in list.consume() {
 |----------------------|--------------------------------------|---------------|------------------------------------------|
 | `Viewed<List<T>>`    | R                                    | `Viewed<T>`   | ❌ Never                                  |
 | `Hijacked<List<T>>`  | RW (iterating) / RWM (not iterating) | `Hijacked<T>` | ❌ During iteration / ✅ Outside iteration |
-| `List<T>` (.consume) | RWM                                  | `T` (owned)   | ✅ Consuming - empties list               |
+| `steal List<T>`      | RWM                                  | `T` (owned)   | ✅ Consuming - empties list               |
 
 **Note:** `Shared<T>` allows direct access (no scoped syntax needed):
 
@@ -265,9 +265,9 @@ list.remove(0)
 
 # ✅ ALLOWED - Consuming iteration (RWM permission)
 var kept: List<Node> = List()
-for item in list.consume() {
+for item in steal list {
     if condition(item) {
-        kept.push(item)  # Keep this one
+        kept.push(steal item)  # Keep this one
     }
     # Otherwise item is dropped
 }
@@ -301,7 +301,7 @@ Single-threaded iterator system:
 - ✅ **Automatic token propagation** - iterator yields match container token
 - ✅ **Migratable inference** - compiler detects buffer relocation operations automatically
 - ✅ **Buffer lock during iteration** - prevents iterator invalidation from buffer relocation
-- ✅ **Explicit consuming iteration** - via `.consume()` method
+- ✅ **Explicit consuming iteration** - via `steal` keyword
 - ✅ **Compile-time safe** - violations caught at compile time
 
 For multi-threaded iteration (`Inspected<T>`, `Seized<T>`),
@@ -316,15 +316,15 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 ```razorforge
 # Option 1: Build and populate
 let list: List<Node> = List()
-list.push(Node(1))
-list.push(Node(2))
-list.push(Node(3))
+list.push(steal Node(1))
+list.push(steal Node(2))
+list.push(steal Node(3))
 
-# Option 2: Use array literal with .consume()
+# Option 2: Use array literal with steal
 let list: List<Node> = [
-    Node(1).consume(),
-    Node(2).consume(),
-    Node(3).consume()
+    steal Node(1),
+    steal Node(2),
+    steal Node(3)
 ]
 ```
 
@@ -335,9 +335,9 @@ let list: List<Node> = [
 let original: List<Node> = build_list()
 var filtered: List<Node> = List()
 
-for item in original.consume() {
+for item in steal original {
     if item.value > 10 {
-        filtered.push(item)  # Transfer ownership
+        filtered.push(steal item)  # Transfer ownership
     }
     # Otherwise item is dropped
 }
@@ -351,9 +351,9 @@ for item in original.consume() {
 let nodes: List<Node> = build_list()
 var transformed: List<ProcessedNode> = List()
 
-for node in nodes.consume() {
+for node in steal nodes {
     let processed = ProcessedNode(data: node.value * 2)
-    transformed.push(processed)
+    transformed.push(steal processed)
 }
 ```
 
@@ -408,7 +408,7 @@ let copy = list.view()[0]  # Clones the Shared reference
 
 RazorForge's container and iterator model provides:
 
-✅ **Clear ownership** - Containers own contents by default, explicit `.consume()` for transfers
+✅ **Clear ownership** - Containers own contents by default, explicit `steal` for transfers
 ✅ **Type-safe keys** - Only records can be dict keys (value semantics)
 ✅ **Permission levels** - R/RW/RWM clearly define what each iterator can do
 ✅ **Migratable safety** - Buffer relocation banned during iteration (automatic inference)

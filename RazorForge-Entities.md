@@ -116,11 +116,11 @@ viewing doc as v {
 }
 ```
 
-**`.consume()`** - Ownership transfer (explicit)
+**`steal`** - Ownership transfer keyword (explicit)
 
 ```razorforge
 let node = Node(42)
-list.push(node.consume())  # Explicit: node becomes deadref
+list.push(steal node)  # Explicit: node becomes deadref
 ```
 
 **[Complete access rules →](RazorForge-Memory-Access-Rules)**

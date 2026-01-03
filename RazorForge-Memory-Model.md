@@ -11,7 +11,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 - **`.view()`** → `Viewed<T>` – Read-only temporary access (source preserved)
 - **`.hijack()`** → `Hijacked<T>` – Exclusive temporary access (source preserved)
-- **`.consume()`** – Ownership transfer (source becomes deadref)
+- **`steal`** – Ownership transfer keyword (source becomes deadref)
 
 **Residents (global only):**
 
@@ -31,7 +31,7 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 
 - `Viewed<T>` and `Hijacked<T>` tokens **cannot be returned** from routines (no lifetime annotations needed)
 - `.view()`/`.hijack()` **preserve the source** – entity is usable again when token dies
-- `.consume()` **kills the source** – entity becomes deadref permanently
+- `steal` **kills the source** – entity becomes deadref permanently
 
 For multi-threaded concurrency (`Shared<T, Policy>`, `Tracked<T, Policy>`, `Inspected<T>`, `Seized<T>` via
 `inspecting`/`seizing` scoped syntax),
@@ -183,13 +183,13 @@ hijacking a as ah, b as bh, c as ch {
 }
 ```
 
-### `.consume()` — Ownership Transfer
+### `steal` — Ownership Transfer Keyword
 
-**Syntax:** `entity.consume()`
+**Syntax:** `steal entity`
 
 ```razorforge
 let node = Node(42)
-list.push(node.consume())  # Explicit ownership transfer
+list.push(steal node)  # Explicit ownership transfer
 # node is now deadref
 ```
 
@@ -197,10 +197,24 @@ list.push(node.consume())  # Explicit ownership transfer
 
 - ✅ Transfers full ownership to receiver
 - ✅ Source becomes deadref (invalid)
-- ✅ Required for passing entities to containers or functions expecting ownership
+- ✅ Required for passing entities to containers or routines expecting ownership
 - ✅ No implicit moves – always explicit
+- ✅ Keyword (not method) – visually distinct, emphasizes destructive nature
 
-**Returns:** The entity itself (ownership transferred)
+**What CAN be stolen:**
+
+| Type | `steal` Allowed? | Reason |
+|------|------------------|--------|
+| Raw entity | ✅ Yes | Full ownership |
+| `Shared<T>` | ✅ Yes | Transfer the handle |
+| `Tracked<T>` | ✅ Yes | Transfer weak reference |
+| `Viewed<T>` | ❌ No | Borrowed, don't own |
+| `Hijacked<T>` | ❌ No | Borrowed, don't own |
+| `Inspected<T>` | ❌ No | Lock guard, don't own |
+| `Seized<T>` | ❌ No | Lock guard, don't own |
+| `Snatched<T>` | ❌ No | Raw pointer, no ownership semantics |
+
+**Principle:** You can only steal what you own. Tokens represent borrowed access – you can't give away what isn't yours.
 
 ### Access Rules
 
@@ -211,7 +225,7 @@ list.push(node.consume())  # Explicit ownership transfer
 5. **Whole object access** – Must access the entire object, not individual fields
 6. **Downgrade allowed** – Can call `.view()` within `hijacking` block
 7. **No promotion** – Cannot convert temporary tokens to `Shared`
-8. **Explicit ownership** – Use `.consume()` for ownership transfer (no implicit moves)
+8. **Explicit ownership** – Use `steal` keyword for ownership transfer (no implicit moves)
 
 ### Example: All Access Patterns
 
@@ -244,7 +258,7 @@ hijacking counter as h {
 # let h = counter.hijack() # ERROR
 
 # Ownership transfer
-list.push(counter.consume())  # counter is now deadref
+list.push(steal counter)  # counter is now deadref
 ```
 
 ### Access Token Categories
@@ -414,7 +428,7 @@ when weak.try_recover() {
 
 # Container operations
 let list: List<Node> = List()
-list.push(node)                  # node moved in, becomes deadref
+list.push(steal node)            # node moved in, becomes deadref
 let out = list.pop!()            # moved back out
 ```
 
@@ -516,10 +530,10 @@ routine process_list() -> List<Node> {
     let list: List<Node> = List()
 
     let n1 = Node(1)
-    list.push(n1)  # n1 moved in, becomes deadref
+    list.push(steal n1)  # n1 moved in, becomes deadref
 
     let n2 = Node(2)
-    list.push(n2)  # n2 moved in, becomes deadref
+    list.push(steal n2)  # n2 moved in, becomes deadref
 
     return list  # Return whole list
 }
@@ -631,7 +645,7 @@ RazorForge's single-threaded memory model provides:
 - **Long-lived**: `Shared<T>` (direct access), `Tracked<T>` (weak refs)
 - **Unsafe**: `Snatched<T>` (raw pointer from `.snatch()` in `danger!`)
 
-✅ **Explicit** — Every memory operation is visible (`.view()`, `.hijack()`, `.consume()`, `.share()`)
+✅ **Explicit** — Every memory operation is visible (`.view()`, `.hijack()`, `steal`, `.share()`)
 ✅ **No lifetimes** — Tokens cannot be returned, eliminating lifetime annotations entirely
 ✅ **Automatic cleanup** — Tokens go out of scope, source becomes usable again
 ✅ **Clear semantics** — Invalidation principle prevents confusion
