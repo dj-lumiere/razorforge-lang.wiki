@@ -174,16 +174,16 @@ inspecting ts as i {
 
 RazorForge uses a "heist" metaphor for memory operations:
 
-| Operation | Keyword/Method | Result | Description |
-|-----------|----------------|--------|-------------|
-| Read-only borrow | `.view()` / `viewing` | `Viewed<T>` | Scout the target |
-| Exclusive borrow | `.hijack()` / `hijacking` | `Hijacked<T>` | Take control temporarily |
-| Ownership transfer | `steal` | (source dies) | Take it, leave nothing |
-| Shared ownership | `.share()` | `Shared<T>` | Split the loot |
-| Weak reference | `.track()` | `Tracked<T>` | Follow from distance |
-| Raw pointer | `.snatch()` | `Snatched<T>` | Grab without safety |
-| Read lock | `inspecting` | `Inspected<T>` | Careful examination |
-| Write lock | `seizing` | `Seized<T>` | Full control |
+| Operation          | Keyword/Method            | Result         | Description              |
+|--------------------|---------------------------|----------------|--------------------------|
+| Read-only borrow   | `.view()` / `viewing`     | `Viewed<T>`    | Scout the target         |
+| Exclusive borrow   | `.hijack()` / `hijacking` | `Hijacked<T>`  | Take control temporarily |
+| Ownership transfer | `steal`                   | (source dies)  | Take it, leave nothing   |
+| Shared ownership   | `.share()`                | `Shared<T>`    | Split the loot           |
+| Weak reference     | `.track()`                | `Tracked<T>`   | Follow from distance     |
+| Raw pointer        | `.snatch()`               | `Snatched<T>`  | Grab without safety      |
+| Read lock          | `inspecting`              | `Inspected<T>` | Careful examination      |
+| Write lock         | `seizing`                 | `Seized<T>`    | Full control             |
 
 ### The `steal` Keyword
 
@@ -191,7 +191,7 @@ The `steal` keyword explicitly transfers ownership. The source becomes a deadref
 
 ```razorforge
 let node = Node(42)
-list.push(steal node)  # Ownership transferred, node is now deadref
+list.add_last(steal node)  # Ownership transferred, node is now deadref
 
 # What CAN be stolen:
 # ✅ Raw entities, Shared<T>, Tracked<T>

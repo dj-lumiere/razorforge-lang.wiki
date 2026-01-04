@@ -667,8 +667,8 @@ routine DynamicList<T>.__setitem__(index: UAddr, value: T) {
 }
 
 let arr = DynamicList<S32>()
-arr.push(10)
-arr.push(20)
+arr.add_last(10)
+arr.add_last(20)
 
 let val = arr[1]   # 20
 arr[1] = 25        # Sets index 1 to 25
@@ -863,7 +863,7 @@ entity QueryBuilder {
 }
 
 routine QueryBuilder.__add__(condition: Text) -> QueryBuilder {
-    me.conditions.push(condition)
+    me.conditions.add_last(condition)
     return me
 }
 

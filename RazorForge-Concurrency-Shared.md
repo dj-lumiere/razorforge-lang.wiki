@@ -406,11 +406,11 @@ seizing shared_list as s {
     for item in s {
         item.increment()  # ✅ Can mutate element fields
     }
-    # s.push(x)     # ❌ BANNED during iteration - would relocate buffer
-    # s.pop()       # ❌ BANNED during iteration - would relocate buffer
+    # s.add_last(x)     # ❌ BANNED during iteration - would relocate buffer
+    # s.remove_last!()       # ❌ BANNED during iteration - would relocate buffer
     s[0] = new_val  # ✅ OK - write operation
 
-    s.push(x)  # ✅ OK outside iteration - Seized has RWM permission when not iterating
+    s.add_last(x)  # ✅ OK outside iteration - Seized has RWM permission when not iterating
 }
 ```
 

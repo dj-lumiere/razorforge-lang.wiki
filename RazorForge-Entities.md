@@ -120,7 +120,7 @@ viewing doc as v {
 
 ```razorforge
 let node = Node(42)
-list.push(steal node)  # Explicit: node becomes deadref
+list.add_last(steal node)  # Explicit: node becomes deadref
 ```
 
 **[Complete access rules →](RazorForge-Memory-Access-Rules)**
@@ -521,5 +521,5 @@ Extension methods have the same access rules as regular methods based on their n
   Model, memory spaces, and allocation strategies
 - [RazorForge Records](RazorForge-Records.md)—Value types
 - [RazorForge Residents](RazorForge-Residents.md)—Fixed-size reference types for permanent objects
-- [Entity Access Modifiers](Entity-Access-Modifiers.md)—Access control for entities and residents
+- [RazorForge Access Modifiers](RazorForge-Access-Modifiers.md)—Access control for entities and residents
 - [RazorForge Data Types](RazorForge-Data-Types.md)—Overview of the type system

@@ -272,13 +272,13 @@ entity List<T> {
 }
 
 # Compiler infers: MIGRATABLE (can relocate buffer)
-routine List<T>.push(value: T) {
+routine List<T>.add_last(value: T) {
     # Potentially resizes buffer, changes count
     # Can trigger buffer relocation → migratable
 }
 
 # Compiler infers: MIGRATABLE (can relocate buffer)
-routine List<T>.pop!() -> T {
+routine List<T>.remove_last!() -> T {
     # Removes element, changes count, potentially shrinks buffer
     # Can trigger buffer relocation → migratable
 }
@@ -322,7 +322,7 @@ method is migratable. This ensures safety across all possible execution paths.
 ```razorforge
 routine List<T>.maybe_push(value: T, condition: Bool) {
     if condition {
-        me.push(value)  # Migratable operation in conditional branch
+        me.add_last(value)  # Migratable operation in conditional branch
     }
     # Entire method is migratable - banned during iteration
 }
@@ -333,36 +333,36 @@ routine List<T>.maybe_push(value: T, condition: Bool) {
 ```razorforge
 # ✅ ALLOWED - Exclusive tokens can call migratable methods OUTSIDE iteration
 hijacking list as h {
-    h.push(new_item)   # ✅ OK - not iterating, exclusive access
-    h.pop()            # ✅ OK - not iterating, exclusive access
+    h.add_last(new_item)   # ✅ OK - not iterating, exclusive access
+    h.remove_last!()            # ✅ OK - not iterating, exclusive access
     h.remove(0)        # ✅ OK - not iterating, exclusive access
 
     # ❌ BANNED - Migratable methods during iteration
     for item in h {
         item.mutate()     # ✅ OK - element mutation
         h[0] = new_value  # ✅ OK - write operation
-        # h.push(x)       # ❌ BANNED - migratable op during iteration (would invalidate iterator)
+        # h.add_last(x)       # ❌ BANNED - migratable op during iteration (would invalidate iterator)
     }
 
-    h.push(another)    # ✅ OK again - iteration finished
+    h.add_last(another)    # ✅ OK again - iteration finished
 }
 
 # ❌ BANNED - Read-only tokens never allow migratable operations
 viewing list as v {
-    # v.push(x)  # ❌ Compile error - read-only token
+    # v.add_last(x)  # ❌ Compile error - read-only token
     show(v[0])  # ✅ OK - read-only access
 }
 
 # ✅ ALLOWED - Owned containers always allow migratable operations
-list.push(new_item)
-list.pop()
+list.add_last(new_item)
+list.remove_last!()
 list.remove(0)
 
 # ✅ ALLOWED - Consuming iteration (RWM permission)
 var kept: List<Node> = List()
 for item in steal list {
     if condition(item) {
-        kept.push(item)  # Keep this one
+        kept.add_last(item)  # Keep this one
     }
     # Otherwise item is dropped
 }
@@ -387,7 +387,7 @@ for item in steal list {
    }
 
    routine MyEntity.add_item(item: T) {
-       me.items.push(item)  # ✅ Direct field access, not a token, always RWM
+       me.items.add_last(item)  # ✅ Direct field access, not a token, always RWM
    }
    ```
 

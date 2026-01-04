@@ -341,7 +341,7 @@ The compiler infers types when possible:
 
 ```suflae
 let list = List<Integer>()  # Explicit
-list.push(42)               # T inferred as Integer
+list.add_last(42)               # T inferred as Integer
 
 routine identity<T>(x: T) -> T:
     return x
@@ -376,17 +376,17 @@ let result = identity(5)    # T inferred as Integer
 entity Stack<T>:
     var items: List<T>
 
-routine Stack<T>.push(item: T):
-    items.push(item)
+routine Stack<T>.add_last(item: T):
+    items.add_last(item)
 
-routine Stack<T>.pop!() -> T:
+routine Stack<T>.remove_last!() -> T:
     if items.is_empty():
         absent
-    return items.pop()
+    return items.remove_last!()
 
 # Usage
 let int_stack = Stack<Integer>()
-int_stack.push(42)
+int_stack.add_last(42)
 let value = int_stack.try_pop()  # Integer?
 ```
 
@@ -413,7 +413,7 @@ requires T follows Comparable:
     var items: List<T>
 
 routine SortedContainer<T>.add(item: T):
-    items.push(item)
+    items.add_last(item)
     items.sort()  # Can use because T follows Comparable
 ```
 

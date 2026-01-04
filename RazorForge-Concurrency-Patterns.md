@@ -9,20 +9,87 @@
 
 ---
 
-## Spawning Threads
+## Thread Spawning Model
+
+RazorForge provides **two thread types** with a unified API:
+
+| Keyword             | Thread Type  | Use Case               |
+|---------------------|--------------|------------------------|
+| `suspended routine` | Green thread | I/O-bound, lightweight |
+| `threaded routine`  | OS thread    | CPU-bound, heavyweight |
+
+Both return `Task<T>` and use `waitfor` to get results.
+
+### Basic Usage
 
 ```razorforge
-# Spawn a thread
-let handle = spawn(() => show("Hello from thread!"))
+# Green thread (I/O-bound)
+suspended routine fetch(url: Text) -> Text {
+    return waitfor http.get(url)
+}
 
-# Wait for thread to finish
-handle.join()
+# OS thread (CPU-bound)
+threaded routine compute(data: List<S64>) -> S64 {
+    var sum: S64 = 0
+    for item in data {
+        if is_cancelled() {
+            absent  # Cooperative cancellation
+        }
+        sum += process(item)
+    }
+    return sum
+}
 ```
 
-**With shared state:**
+### Calling Patterns
 
 ```razorforge
-routine increment_worker(shared: Shared<Counter, Mutex>) {
+# Sequential - wait immediately
+let a = waitfor fetch(url)
+let b = waitfor compute(data)
+
+# Parallel - get Task<T>, wait later
+let t1 = fetch(url1)       # Task<Text>, green thread spawned
+let t2 = compute(data)     # Task<S64>, OS thread spawned
+let (a, b) = waitfor (t1, t2)  # Wait for both
+
+# With timeout
+let result = waitfor compute(big_data) until 10s  # Returns S64 or crash
+
+# Fire-and-forget
+send_email("user@example.com")  # Blank-returning, auto-spawns
+```
+
+### Task<T> API
+
+`Task<T>` is a record (handle) wrapping runtime-managed state:
+
+```razorforge
+record Task<T> {
+    routine is_done() -> Bool
+    routine is_cancelled() -> Bool
+    routine is_running() -> Bool
+    routine cancel()
+    routine try_progress() -> F64?  # 0.0 to 1.0
+}
+```
+
+### Error Handling
+
+Error handling is chosen at spawn time:
+
+```razorforge
+let t1 = compute!(data)        # Task<S64> — crashes on error
+let t2 = try_compute(data)     # Task<S64?> — none on error/cancel
+let t3 = check_compute(data)   # Task<Result<S64>> — error info
+
+let result = waitfor t2  # S64? — already wrapped at spawn
+```
+
+### With Shared State
+
+```razorforge
+threaded routine increment_worker(shared: Shared<Counter, Mutex>) {
     seizing shared as c {
         c.increment()
     }
@@ -30,17 +97,16 @@ routine increment_worker(shared: Shared<Counter, Mutex>) {
 
 let counter = Counter(value: 0).share()  # Uses default Mutex policy
 
-let handles = List<JoinHandle>()
-
+# Spawn multiple OS threads
+let tasks = List<Task<Blank>>()
 for i in 0 to 10 {
     let shared = counter  # Shared can be copied (clones Arc)
-    let handle = spawn(() => increment_worker(shared))
-    handles.push(handle)
+    tasks.add_last(increment_worker(shared))
 }
 
-# Wait for all threads
-for handle in handles {
-    handle.join()
+# Wait for all
+for task in tasks {
+    waitfor task
 }
 
 seizing counter as c {
@@ -48,47 +114,87 @@ seizing counter as c {
 }
 ```
 
+### Progress Tracking
+
+```razorforge
+threaded routine long_compute!(data: List<S64>) -> S64 {
+    var sum: S64 = 0
+    let total = data.count()
+
+    for i, item in data.enumerate() {
+        if is_cancelled() {
+            absent
+        }
+        report_progress(F64(i) / F64(total))
+        sum += process(item)
+    }
+    return sum
+}
+
+let task = long_compute(huge_data)
+while task.is_running() {
+    let p = task.try_progress() ?? 0.0
+    show(f"Progress: {p * 100}%")
+    sleep(100ms)
+}
+let result = waitfor task
+```
+
+### Structured Concurrency
+
+Cancelling a parent cancels all child tasks:
+
+```razorforge
+threaded routine parent() -> S64 {
+    let child1 = compute(data1)
+    let child2 = compute(data2)
+    return waitfor child1 + waitfor child2
+}
+
+let task = parent()
+task.cancel()  # Cancels parent AND child1, child2
+```
+
 ## Common Patterns
 
 ### Worker Pool with Channels
 
 ```razorforge
-record Task {
+record WorkItem {
     id: S32
     data: ValueText<512>
 }
 
-routine task_worker(receiver: ChannelReceiver<Task>) {
+threaded routine task_worker(receiver: ChannelReceiver<WorkItem>) {
     loop {
         when receiver.receive() {
             is none => break
-            else task => {
-                show("Processing task {task.id}")
-                process(task)
+            else item => {
+                show(f"Processing task {item.id}")
+                process(item)
             }
         }
     }
 }
 
-let (tx, rx) = Channel<Task>()
+let (tx, rx) = Channel<WorkItem>()
 
 # Spawn worker threads
-let handles = List<JoinHandle>()
+let workers = List<Task<Blank>>()
 for i in 0 to 4 {
     let receiver = rx  # Channel can be cloned
-    let handle = spawn(() => task_worker(receiver))
-    handles.push(handle)
+    workers.add_last(task_worker(receiver))
 }
 
 # Send work
-for task in tasks {
-    tx.send(task)
+for item in work_items {
+    tx.send(item)
 }
 
 # Cleanup
-tx.close() # Close channel
-for handle in handles {
-    handle.join()
+tx.close()  # Close channel
+for worker in workers {
+    waitfor worker
 }
 ```
 
@@ -125,7 +231,7 @@ routine Logger.log(message: Text) {
     me.file.write(message)
 }
 
-routine log_worker(logger: Shared<Logger, Mutex>, message: Text) {
+threaded routine log_worker(logger: Shared<Logger, Mutex>, message: Text) {
     seizing logger as l {
         l.log(message)
     }
@@ -133,12 +239,9 @@ routine log_worker(logger: Shared<Logger, Mutex>, message: Text) {
 
 let logger = Logger(file: File.open("log.txt")).share()  # Default Mutex
 
-# Clone the Arc for each thread
-let logger1 = logger
-let logger2 = logger
-
-spawn(() => log_worker(logger1, "Thread 1"))
-spawn(() => log_worker(logger2, "Thread 2"))
+# Shared can be copied (clones Arc)
+log_worker(logger, "Thread 1")  # Fire-and-forget (Blank return)
+log_worker(logger, "Thread 2")  # Fire-and-forget
 
 # Logger is dropped when last reference is dropped
 ```

@@ -49,10 +49,10 @@ This document covers **container semantics** and **iterator permissions** in Raz
 # Default: containers OWN their contents
 let list: List<Node> = List()
 let node = Node(42)
-list.push(steal node)    # node moved into list, becomes deadref
-# node.value = 10        # ERROR: node is dead
+list.add_last(steal node)    # node moved into list, becomes deadref
+# node.value = 10            # ERROR: node is dead
 
-let retrieved = list.pop()  # Moves back out, you own it again
+let retrieved = list.remove_last!()  # Moves back out, you own it again
 retrieved.value = 10        # OK: now valid
 ```
 
@@ -62,7 +62,7 @@ Since moved entities become deadrefs, there are no lifetime problems:
 
 - Original reference is invalidated
 - Container fully owns the entity
-- Can only retrieve by moving out (pop, remove, etc.)
+- Can only retrieve by moving out (`add_*`, `remove_*`, etc.)
 
 ### Explicit Reference Counting When Needed
 
@@ -71,7 +71,7 @@ Since moved entities become deadrefs, there are no lifetime problems:
 let list: List<Shared<Node>> = List()
 let node = Node(42)
 let shared = node.share()  # node invalidated
-list.push(shared)          # Shared reference added
+list.add_last(shared)      # Shared reference added
 # Can still access through list
 ```
 
@@ -124,7 +124,7 @@ Elements in containers are accessed through the container's access methods:
 let list: List<Node> = [steal Node(1), steal Node(2), steal Node(3)]
 
 # Option 1: Remove from container first
-let elem = list.pop()
+let elem = list.remove_first!()
 elem.hijack().value = 42  # Inline access
 
 # Option 2: Access the entire container with scoped syntax
@@ -166,16 +166,16 @@ hijacking list as h {
     for item in h {
         item.increment()  # ✅ Can mutate element fields
     }
-    # h.push(x)     # ❌ BANNED during iteration - migratable ops would relocate buffer
-    # h.pop()       # ❌ BANNED during iteration - migratable ops would relocate buffer
-    # h.remove(x)   # ❌ BANNED during iteration - migratable ops would relocate buffer
+    # h.add_last(x)     # ❌ BANNED during iteration - migratable ops would relocate buffer
+    # h.remove_last!()  # ❌ BANNED during iteration - migratable ops would relocate buffer
+    # h.remove!(at: x)  # ❌ BANNED during iteration - migratable ops would relocate buffer
 }
 
 # Migratable operations allowed OUTSIDE iteration on exclusive tokens
 hijacking list as h {
-    h.push(x)   # ✅ OK - not iterating, exclusive access (RWM permission)
-    h.pop()
-    h.remove(0)
+    h.add_last(x)     # ✅ OK - not iterating, exclusive access (RWM permission)
+    h.remove_last!()
+    h.remove!(at: 1)
 }
 
 # RW for Shared (direct access)
@@ -183,12 +183,12 @@ let shared = list.share()
 for item in shared {
     item.increment()  # ✅ Can mutate elements
 }
-# shared.push(x)  # ❌ BANNED during iteration - structure is locked
+# shared.add_last(x)  # ❌ BANNED during iteration - structure is locked
 
 # Migratable operations on Shared allowed outside iteration
-shared.push(x)   # ✅ OK - direct access on Shared<List<T>>
-shared.pop()
-shared.remove(0)
+shared.add_last(x)     # ✅ OK - direct access on Shared<List<T>>
+shared.remove_last!()
+shared.remove!(at: 0)
 
 # RWM - Consuming iteration (yields owned T)
 for item in steal list {
@@ -225,7 +225,7 @@ for item in shared {
 **Rule:** Migratable operations are **banned during iteration** for all tokens (Viewed, Hijacked). Outside iteration,
 exclusive tokens (Hijacked) have RWM permission and can perform migratable operations.
 
-**Migratable methods** are those that can relocate container buffers (push, pop, remove, resize, etc.). The compiler
+**Migratable methods** are those that can relocate container buffers (add_last, remove_first, remove, resize, etc.). The compiler
 automatically infers which methods are migratable by analyzing whether they can trigger heap buffer
 relocation.
 
@@ -237,37 +237,37 @@ see [RazorForge Compiler Analysis - Migratable Modification Inference](RazorForg
 ```razorforge
 # ✅ ALLOWED - Exclusive tokens can call migratable methods OUTSIDE iteration
 hijacking list as h {
-    h.push(new_item)   # ✅ OK - not iterating, exclusive access (RWM permission)
-    h.pop()            # ✅ OK - not iterating, exclusive access
-    h.remove(0)        # ✅ OK - not iterating, exclusive access
+    h.add_last(new_item)   # ✅ OK - not iterating, exclusive access (RWM permission)
+    h.remove_last!()      # ✅ OK - not iterating, exclusive access
+    h.remove!(at: 1)        # ✅ OK - not iterating, exclusive access
     h[0] = new_value   # ✅ OK - write operation
 
     # ❌ BANNED - Migratable methods during iteration
     for item in h {
         item.mutate()     # ✅ OK - element mutation
         h[0] = new_value  # ✅ OK - write operation
-        # h.push(x)       # ❌ BANNED - would relocate buffer, invalidating iterator
+        # h.add_last(x)   # ❌ BANNED - would relocate buffer, invalidating iterator
     }
 
-    h.push(another)    # ✅ OK again - iteration finished (RWM permission)
+    h.add_last(another)    # ✅ OK again - iteration finished (RWM permission)
 }
 
 # ❌ BANNED - Read-only tokens never allow migratable operations
 viewing list as v {
-    # v.push(x)  # ❌ Compile error - read-only token
+    # v.add_last(x)  # ❌ Compile error - read-only token
     show(v[0])  # ✅ OK - read-only access
 }
 
 # ✅ ALLOWED - Owned containers always allow migratable operations
-list.push(new_item)
-list.pop()
-list.remove(0)
+list.add_last(new_item)
+list.remove_last!()
+list.remove(at: 0)
 
 # ✅ ALLOWED - Consuming iteration (RWM permission)
 var kept: List<Node> = List()
 for item in steal list {
     if condition(item) {
-        kept.push(steal item)  # Keep this one
+        kept.add_last(steal item)  # Keep this one
     }
     # Otherwise item is dropped
 }
@@ -289,7 +289,7 @@ for item in steal list {
     }
     
     routine MyEntity.add_item(item: T) {
-        me.items.push(item)  # ✅ Direct field access, not a token, always RWM
+        me.items.add_last(item)  # ✅ Direct field access, not a token, always RWM
     }
     ```
 
@@ -316,9 +316,9 @@ see [RazorForge Concurrency Model](RazorForge-Concurrency-Model).
 ```razorforge
 # Option 1: Build and populate
 let list: List<Node> = List()
-list.push(steal Node(1))
-list.push(steal Node(2))
-list.push(steal Node(3))
+list.add_last(steal Node(1))
+list.add_last(steal Node(2))
+list.add_last(steal Node(3))
 
 # Option 2: Use array literal with steal
 let list: List<Node> = [
@@ -337,7 +337,7 @@ var filtered: List<Node> = List()
 
 for item in steal original {
     if item.value > 10 {
-        filtered.push(steal item)  # Transfer ownership
+        filtered.add_last(steal item)  # Transfer ownership
     }
     # Otherwise item is dropped
 }
@@ -353,7 +353,7 @@ var transformed: List<ProcessedNode> = List()
 
 for node in steal nodes {
     let processed = ProcessedNode(data: node.value * 2)
-    transformed.push(steal processed)
+    transformed.add_last(steal processed)
 }
 ```
 
@@ -391,7 +391,7 @@ hijacking list as h {
 # Create list of shared elements
 let list: List<Shared<Node>> = List()
 let node = Node(42)
-list.push(node.share())  # node invalidated
+list.add_last(node.share())  # node invalidated
 
 # Access through shared references
 hijacking list as h {

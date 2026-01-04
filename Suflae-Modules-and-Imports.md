@@ -365,9 +365,9 @@ import Text.Text
 
 routine start():
     let items = List<Integer>()
-    items.push(1)
-    items.push(2)
-    items.push(3)
+    items.add_last(1)
+    items.add_last(2)
+    items.add_last(3)
 
     for item in items:
         show(f"Item: {item}")

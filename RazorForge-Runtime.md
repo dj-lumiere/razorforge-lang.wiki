@@ -297,21 +297,30 @@ For variant types:
 
 Returns the name of the currently active variant case.
 
-### obj.case_value<C>() -> C
+### obj.get_case_value!<C>() -> C
 
 Returns the value as the specified case type.
 
 ```razorforge
-@reflectable
-variant Shape {
-    case Circle(radius: F64)
-    case Rectangle(width: F64, height: F64)
+record CircleInfo {
+    radius: F64
+}
+    
+record RectangleInfo {
+    width: F64
+    height: F64
 }
 
-let shape: Shape = Shape.Circle(radius: 5.0)
-show(shape.active_case())  # "Circle"
+@reflectable
+variant Shape {
+    CIRCLE: CircleInfo
+    RECTANGLE: RectangleInfo
+}
 
-let radius = shape.case_value<Shape.Circle>().radius  # 5.0
+let shape: Shape = CIRCLE(CircleInfo(5.0))
+show(shape.active_case())  # "CIRCLE"
+
+let radius = shape.get_case_value!<CIRCLE>().radius  # 5.0
 ```
 
 ---
@@ -342,7 +351,7 @@ For `Shared<T>` with lock policies:
 
 Returns true if the object is currently locked.
 
-### obj.lock_holder!() -> ThreadId
+### obj.get_lock_holder!() -> ThreadId
 
 Returns the thread ID holding the lock, or throws AbsentValueError if unlocked.
 
@@ -351,7 +360,7 @@ let shared = counter.share<Mutex>()
 
 seizing shared as c {
     show(shared.is_locked())     # true
-    show(shared.lock_holder!())   # current_thread_id
+    show(shared.get_lock_holder!())   # current_thread_id
 }
 
 show(shared.is_locked())  # false
@@ -411,13 +420,13 @@ show(info.fields)  # [FieldInfo(...), ...]
 
 These belong elsewhere:
 
-| Feature                       | Where It Belongs                                    |
-|-------------------------------|-----------------------------------------------------|
-| `to_json()` / `from_json()`   | `Serialization` module, `JsonConvertible` protocol  |
-| `to_bytes()` / `from_bytes()` | `Serialization` module, `ByteSerializable` protocol |
-| `copy()`                      | Built-in for record/resident/entity/choice          |
-| `hash()`                      | Built-in default for record/choice                  |
-| `==` (`__eq__`)               | Built-in operator for record/resident/entity/choice |
+| Feature                                                          | Where It Belongs                                    |
+|------------------------------------------------------------------|-----------------------------------------------------|
+| `Json.__create__!(from: Text)` / `Text.__create__(from: Json)`   | `Serialization` module, `JsonConvertible` protocol  |
+| `Json.__create__!(from: Bytes)` / `Bytes.__create__(from: Json)` | `Serialization` module, `ByteSerializable` protocol |
+| `copy()`                                                         | Built-in for record/resident/entity/choice          |
+| `hash()`                                                         | Built-in default for record/choice                  |
+| `==` (`__eq__`)                                                  | Built-in operator for record/resident/entity/choice |
 
 ---
 

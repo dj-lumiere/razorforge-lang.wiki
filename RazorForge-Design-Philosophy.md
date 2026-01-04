@@ -220,7 +220,7 @@ Both languages transfer ownership into containers:
 ```rust
 let mut vec = Vec::new();
 let node = Node { value: 42 };
-vec.push(node);  // Copies Node into vec's buffer, invalidates 'node'
+vec.add_last(node);  // Copies Node into vec's buffer, invalidates 'node'
 ```
 
 **RazorForge:**
@@ -228,7 +228,7 @@ vec.push(node);  // Copies Node into vec's buffer, invalidates 'node'
 ```razorforge
 let list: List<Node> = List()
 let node = Node(value: 42)
-list.push(node)  # Transfers handle to list, node becomes deadref
+list.add_last(node)  # Transfers handle to list, node becomes deadref
 ```
 
 **Same mechanism:** Handle copied, source invalidated, container owns the data.

@@ -1,148 +1,231 @@
-# Range Objects in Suflae
+# Range and Indexing in Suflae
 
 ## Overview
 
-Range objects are value types (records) that represent a span between two values. They provide an efficient way to
-represent intervals, slices, and sequences.
+Suflae provides Range for iteration and BackIndex for end-relative indexing. These are distinct concepts with
+clear boundaries.
 
-## Structure
+| Type          | Purpose                | Example                       |
+|---------------|------------------------|-------------------------------|
+| `Range`       | Iteration only         | `for i in 0 to 10:`           |
+| `BackIndex`   | Index from end         | `list[^1]`                    |
+| `IndexNumber` | Protocol for any index | `list.slice(from: 2, to: ^1)` |
 
-Ranges are implemented as records containing:
+---
 
-- `first`: The beginning value of the range (inclusive)
-- `last`: The ending value of the range (exclusive)
-- `step`: The increment between values (optional, defaults to 1)
+## Range (Iteration Only)
 
-## Syntax
+`Range` is a **non-generic** record using `S64` for all fields. It represents a sequence of integers for iteration.
 
 ```suflae
-var index_range = 0 to 10         # [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-var stepped_range = 2 to 20 by 2  # [2, 4, 6, 8, 10, 12, 14, 16, 18]
+record Range:
+    start: S64
+    end: S64
+    step: S64
 ```
 
-## Usage Examples
-
-### List Slicing
+### Syntax
 
 ```suflae
-var numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-var slice = numbers.slice(from: 2, to: 7).List()  # [3, 4, 5, 6, 7] (indices 2, 3, 4, 5, 6)
-```
-
-### Iteration
-
-```suflae
+# Basic range (exclusive end)
 for i in 0 to 10:
-    show(i)  # Prints 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+    show(i)  # 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 
 # With step
 for i in 0 to 20 by 2:
-    show(i)  # Prints 0, 2, 4, 6, 8, 10, 12, 14, 16, 18
+    show(i)  # 0, 2, 4, 6, 8, 10, 12, 14, 16, 18
 
 # Reverse iteration
 for i in 10 downto 0:
-    show(i)  # Prints 10, 9, 8, 7, 6, 5, 4, 3, 2, 1
+    show(i)  # 10, 9, 8, 7, 6, 5, 4, 3, 2, 1
+
+# Reverse with step
+for i in 100 downto 0 by 10:
+    show(i)  # 100, 90, 80, 70, 60, 50, 40, 30, 20, 10
 ```
 
-### Bounds Checking
+### Range Keywords
+
+| Keyword  | Direction  | Inclusive/Exclusive            |
+|----------|------------|--------------------------------|
+| `to`     | Ascending  | Start inclusive, end exclusive |
+| `downto` | Descending | Start inclusive, end exclusive |
+| `by`     | N/A        | Step modifier                  |
+
+### Why Non-Generic?
+
+Range uses `S64` because:
+
+1. **Simplicity** - No type confusion
+2. **Common case** - Loop indices are almost always integers
+3. **Value type** - S64 is stack-allocated (unlike `Integer` which is heap-allocated entity)
+4. **Sufficient range** - S64 covers any practical iteration count
+5. **Float ranges are dangerous** - `0.0 to 1.0 by 0.1` has precision issues
+
+For float sequences, use explicit generators:
 
 ```suflae
-var valid_range = 0 to 100
-if value in valid_range:
-    # value is within bounds (0 <= value < 100)
+routine float_range(start: Decimal, end: Decimal, step: Decimal) -> Sequence<Decimal>:
+    var x = start
+    while x < end:
+        generate x
+        x += step
+
+for x in float_range(0.0, 1.0, 0.1):
+    show(x)
 ```
 
-## Range Types
+### Range as Sequence
 
-### Exclusive Upper Bound
-
-The `to` keyword creates ranges with exclusive upper bound (like Python's `range()`):
+Range follows `Sequence<S64>`:
 
 ```suflae
-var range = 0 to 5   # [0, 1, 2, 3, 4] - first inclusive, last exclusive
-var stepped = 0 to 10 by 2  # [0, 2, 4, 6, 8]
+# Range supports Seqtools operations
+let evens = (0 to 100)
+    .where(x => x % 2 == 0)
+    .take(10)
+    .List()
+
+# Contains check
+if 50 in 0 to 100:
+    show("In range")
 ```
 
-This design matches array indexing: `0 to array.count()` iterates all elements.
+---
 
-### Step Values
+## BackIndex (Index From End)
+
+`BackIndex` represents an offset from the end of a collection. Created with the `^` operator.
 
 ```suflae
-var forward = 0 to 10 by 2    # [0, 2, 4, 6, 8]
-var backward = 10 downto 0    # [10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
-var skip_three = 0 to 15 by 3 # [0, 3, 6, 9, 12]
+record BackIndex:
+    offset: UAddr   # 1 = last, 2 = second-to-last, etc.
 ```
 
-## Performance Considerations
-
-- Ranges are stack-allocated records (value types)
-- No heap allocation overhead
-- Efficient for iteration and bounds checking
-- Copy-by-value semantics
-
-## Memory Layout
+### Syntax
 
 ```suflae
-record Range<T>: IndexableIterable:
-    T first    # Inclusive first
-    T last     # Exclusive last
-    T step     # Optional, defaults to 1
-    T current
+let list = [10, 20, 30, 40, 50]
+
+# Single element access
+list[^1]   # 50 (last element)
+list[^2]   # 40 (second-to-last)
+list[^5]   # 10 (fifth-from-end = first)
+
+# Works with __getitem__ and __setitem__
+list[^1] = 99   # Set last element
 ```
 
-## Iterator Interfaces
+### BackIndex Rules
 
-### Iterable
-
-Basic forward iteration support.
-
-**Methods:**
-
-- `is_first()`: Check if at beginning
-- `is_last()`: Check if at end
-- `next()`: Move to next element
-- `skip(n)`: Skip forward n elements
+| Allowed | Context                                                 |
+|---------|---------------------------------------------------------|
+| Yes     | `__getitem__!` / `__setitem__!` (single element access) |
+| Yes     | `.slice()` method (start/end positions)                 |
+| No      | Range (`to` / `downto`)                                 |
+| No      | Other contexts                                          |
 
 ```suflae
-var range = 0 to 5
-while not range.is_end():
-    show(range.current)  # Prints 0, 1, 2, 3, 4
-    range.next()
+# ✅ Allowed
+list[^1]
+list.slice(from: 0, to: ^1)
+
+# ❌ Not allowed - Range doesn't accept BackIndex
+# for i in 0 to ^1:  # CE: Range requires S64
 ```
 
-### ReverseIterable
+---
 
-Bidirectional iteration support.
+## IndexNumber Protocol
 
-**Methods:**
-
-- `prev()`: Move to the previous element
-- `rewind(n)`: Move backward n elements
+`IndexNumber` is a protocol that abstracts over any valid index type. This allows methods like `.slice()` to accept
+both regular indices and BackIndex without forcing users to cast types.
 
 ```suflae
-var range = 0 to 10
-range.skip(5)   # Move to position 5
-range.prev()    # Back to position 4
-range.rewind(2) # Back to position 2
+protocol IndexNumber:
+    routine to_index(length: UAddr) -> UAddr
 ```
 
-### IndexableIterable
+### Implementors
 
-Random access iteration support.
+All integer types and BackIndex implement `IndexNumber`:
 
-**Methods:**
+| Type                      | `to_index(length)`         |
+|---------------------------|----------------------------|
+| `S8`, `S16`, `S32`, `S64` | Direct conversion to UAddr |
+| `U8`, `U16`, `U32`, `U64` | Direct conversion to UAddr |
+| `UAddr`                   | Direct (no conversion)     |
+| `Integer`                 | Direct conversion to UAddr |
+| `BackIndex`               | `length - offset`          |
 
-- `get_item(index)`: Access element at index (used by `[]` operator)
+### Usage in Slice
 
 ```suflae
-var range = 0 to 100 by 5
-var tenth = range[10]  # Uses get_item internally (value: 50)
-var start_val = range.first
-var end_val = range.last
+# slice accepts any IndexNumber
+routine Sequence<T>.slice(from: IndexNumber, to: IndexNumber) -> Sequence<T>
+
+# All of these work:
+list.slice(from: 2, to: 10)          # Integer, Integer
+list.slice(from: 0, to: ^1)          # Integer, BackIndex
+list.slice(from: ^5, to: ^1)         # BackIndex, BackIndex
+list.slice(from: start, to: end)     # Any integer variables
 ```
+
+### Why IndexNumber?
+
+```suflae
+# ✅ Just works with any integer
+list.slice(from: 2, to: 10)
+list.slice(from: n, to: ^1)
+```
+
+---
+
+## Slicing (Method Only)
+
+Slicing uses the `.slice()` method, not special syntax. This keeps Range for iteration and slicing separate.
+
+```suflae
+let list = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+# Slice returns Sequence<T> (lazy)
+list.slice(from: 2, to: 7)           # elements at indices 2, 3, 4, 5, 6
+list.slice(from: 0, to: ^1)          # all but last
+list.slice(from: ^3, to: ^0)         # last 3 elements
+list.slice(from: 5, to: list.count()) # from index 5 to end
+
+# Materialize when needed
+let sublist = list.slice(from: 2, to: 7).List()
+```
+
+### Convenience Methods
+
+For common patterns, use dedicated methods:
+
+```suflae
+list.take(5)          # first 5 elements
+list.skip(3)          # skip first 3
+list.tail(3)          # last 3 elements
+list.init()           # all but last
+list.drop_last(2)     # all but last 2
+```
+
+---
+
+## Summary
+
+| Concept      | Type          | Syntax                   | Purpose                         |
+|--------------|---------------|--------------------------|---------------------------------|
+| Iteration    | `Range`       | `0 to 10`, `10 downto 0` | Loop sequences                  |
+| End-relative | `BackIndex`   | `^1`, `^2`               | Index from end                  |
+| Any index    | `IndexNumber` | Protocol                 | Accept any integer or BackIndex |
+| Slicing      | Method        | `.slice(from:, to:)`     | Extract subsequence             |
+
+---
 
 ## See Also
 
-- [Suflae Operators](Suflae-Operators.md) - Range operators
+- [Suflae Seqtools](Suflae-Seqtools.md) - Sequence operations including slice
 - [Suflae Control Flow](Suflae-Control-Flow.md) - For loops with ranges
+- [Suflae Operators](Suflae-Operators.md) - Range operators
 - [RazorForge Range Records](RazorForge-Range-Records.md) - RazorForge version

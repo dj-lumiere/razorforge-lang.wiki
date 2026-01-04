@@ -311,15 +311,61 @@ suspended routine start():
 When calling a suspended routine without `waitfor`, you get a `Task<T>` handle:
 
 ```suflae
-entity Task<T>:
-    routine on_success(handler: (T) -> Blank)   # Callback on completion
-    routine on_failure(handler: (Error) -> Blank)  # Callback on error
+record Task<T>:
+    routine is_done() -> Bool
+    routine is_cancelled() -> Bool
+    routine is_running() -> Bool
+    routine cancel()
+    routine try_progress() -> F64?  # 0.0 to 1.0, none if not reported
 ```
 
-**Error handling for fire-and-forget:**
+**Cancellation:**
 
 ```suflae
-send_email(to).on_failure(e => log(f"Email failed: {e}"))
+let task = long_fetch(url)
+task.cancel()  # Request cooperative cancellation
+
+let result = waitfor try_long_fetch(url)  # Returns Text? - none if cancelled
+```
+
+**Timeout with `until`:**
+
+```suflae
+let result = waitfor fetch(url) until 5s  # Crashes if timeout
+let result = waitfor try_fetch(url) until 5s  # Returns Text? - none if timeout
+```
+
+Timeout automatically calls `task.cancel()` when time expires.
+
+**Progress tracking:**
+
+```suflae
+suspended routine download!(url: Text) -> Bytes:
+    # Inside routine - report progress
+    for chunk in stream:
+        if is_cancelled():
+            absent
+        report_progress(F64(downloaded) / F64(total))
+        buffer.append(chunk)
+    return buffer
+
+# Outside - check progress
+let task = download(url)
+while task.is_running():
+    let p = task.try_progress() ?? 0.0
+    update_progress_bar(p)
+    sleep(100ms)
+let data = waitfor task
+```
+
+**Error handling:**
+
+Error handling is chosen at spawn time using `try_`/`check_`/`lookup_` variants:
+
+```suflae
+let t1 = fetch!(url)        # Task<Text> - crashes on error
+let t2 = try_fetch(url)     # Task<Text?> - none on error/cancel
+let t3 = check_fetch(url)   # Task<Result<Text>> - error info preserved
 ```
 
 **Default behavior:**
@@ -392,7 +438,7 @@ entity MessageHandler:
     var messages: List<Message>
 
 routine MessageHandler.handle(msg: Message):
-    me.messages.push(msg)
+    me.messages.add_last(msg)
 
 routine MessageHandler.get_all() -> List<Message>:
     return me.messages
@@ -428,19 +474,19 @@ entity Job:
 entity JobQueue:
     var jobs: List<Job>
 
-routine JobQueue.push(job: Job):
-    me.jobs.push(job)
+routine JobQueue.add_last(job: Job):
+    me.jobs.add_last(job)
 
-routine JobQueue.pop() -> Job?:
+routine JobQueue.remove_last!() -> Job?:
     if me.jobs.is_empty():
         absent
-    return me.jobs.pop()
+    return me.jobs.remove_last!()
 
 let queue = JobQueue(jobs: []).act()  # Type: Actor<JobQueue>
 
 suspended routine worker(id: S32):
     loop:
-        when queue.pop():
+        when queue.remove_last!():
             is none => {}  # Queue empty, try again
             else job =>
                 show("Worker {id} processing job {job.id}")
@@ -453,7 +499,7 @@ suspended routine start():
 
     # Send work
     for job in jobs:
-        queue.push(job)
+        queue.add_last(job)
 ```
 
 ### Cache Actor

@@ -50,7 +50,7 @@ public entity Account {
 
 # Private helper - only this file
 private routine Account.log_transaction(amount: S64, desc: Text) {
-    me.transaction_log.push(Transaction(
+    me.transaction_log.add_last(Transaction(
         amount: amount,
         description: desc,
         timestamp: now()
@@ -100,7 +100,7 @@ public routine Account.apply_monthly_interest() {
     let interest = me.calculate_interest()  # ✅ Internal OK (same module)
     me.balance_cents = me.balance_cents + interest  # ✅ Internal OK
 
-    # ❌ me.transaction_log.push(...)  # CE: private is file-only
+    # ❌ me.transaction_log.add_last(...)  # CE: private is file-only
     # ❌ me.log_transaction(...)       # CE: private routine is file-only
 }
 

@@ -273,10 +273,10 @@ public entity List<T>:
     private var count: UAddr
     public var capacity: UAddr
 
-routine List<T>.push(value: T):
+routine List<T>.add_last(value: T):
     # Implementation
 
-routine List<T>.pop!() -> T:
+routine List<T>.remove_last!() -> T:
     # Implementation
 
 # ❌ BAD - In-scope methods not allowed
@@ -303,7 +303,7 @@ public entity List<T>:
     private var buffer: pointer
     internal var count: UAddr
 
-routine List<T>.push(value: T):
+routine List<T>.add_last(value: T):
     # Core method
 
 # File: stdlib/Collections/List.Algorithms.sf
@@ -522,7 +522,7 @@ Single-argument constructors can be called in method-chain style:
 
 ```suflae
 let data = List<Integer>()
-data.push(123)
+data.add_last(123)
 let text = "42"
 let num = text.Integer!()       # Parse to Integer (can crash)
 ```

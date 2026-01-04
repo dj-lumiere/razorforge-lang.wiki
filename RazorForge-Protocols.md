@@ -187,8 +187,8 @@ protocol Stack<T> {
     routine Me.peek!() -> T
 
     # Migratable (default) - requires ownership
-    routine Me.push(value: T)   # No annotation = migratable
-    routine Me.pop!() -> T      # No annotation = migratable
+    routine Me.add_last(value: T)   # No annotation = migratable
+    routine Me.remove_last!() -> T      # No annotation = migratable
 }
 ```
 
@@ -318,7 +318,7 @@ routine List<T>.__getitem__(index: Integral) -> T {
     }
 }
 
-routine List<T>.push(value: T) {
+routine List<T>.add_last(value: T) {
     # Implementation
 }
 
@@ -433,8 +433,8 @@ routine Score.__cmp__(you: Score) -> ComparisonSign {
 }
 
 let scores = List<Score>()
-scores.push(Score(value: 100))
-scores.push(Score(value: 200))
+scores.add_last(Score(value: 100))
+scores.add_last(Score(value: 200))
 let highest = find_max(scores)  # Returns Score(value: 200)
 ```
 

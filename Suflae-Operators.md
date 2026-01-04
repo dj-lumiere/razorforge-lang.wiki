@@ -605,8 +605,8 @@ routine DynamicList<T>.__setitem__(index: UAddr, value: T):
         me.buffer.offset(index).write(value)
 
 let arr = DynamicList<Integer>()
-arr.push(10)
-arr.push(20)
+arr.add_last(10)
+arr.add_last(20)
 
 let val = arr[1]   # 20
 arr[1] = 25        # Sets index 1 to 25
@@ -792,7 +792,7 @@ entity QueryBuilder:
     private var conditions: List<Text>
 
 routine QueryBuilder.__add__(condition: Text) -> QueryBuilder:
-    me.conditions.push(condition)
+    me.conditions.add_last(condition)
     return me
 
 let query = QueryBuilder()

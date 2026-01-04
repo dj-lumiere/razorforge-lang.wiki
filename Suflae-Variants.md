@@ -108,7 +108,7 @@ Each case can hold any **storable type**:
 
 - **Records** (value types)
 - **Entities** (owned dynamic reference types)
-- **Actors** (`Actor<T>` from `.act()`)
+- **Actors** (`Actor<T>` from `.act()` - concurrent handles)
 - **Nothing**
 
 **Restrictions:**
@@ -121,7 +121,7 @@ Each case can hold any **storable type**:
 variant Message:
     TEXT: Text                # Entity - OK
     LOCATION: Point           # Record - OK
-    ACTOR: Shared<Handler>    # Handle (actor) - OK
+    ACTOR: Actor<Handler>     # Actor handle - OK
     EMPTY                     # No data - OK
 
 # ❌ Invalid - cannot hold variants (no nesting)
@@ -242,7 +242,7 @@ entity Large:
 variant Data:
     SMALL: Small        # ~1 Byte
     LARGE: Large        # Pointer size (8 bytes on 64-bit)
-    ACTOR: Shared<Worker> # Pointer size
+    ACTOR: Actor<Worker>  # Pointer size
 
 let data = Data.LARGE(Large(data: []))
 
@@ -312,7 +312,7 @@ variant GameState:
 entity GameState:
     var current_mode: GameMode  # choice type
     var score: Integer
-    var world: Shared<GameWorld>
+    var world: Actor<GameWorld>
 
 choice GameMode:
     MENU
@@ -320,7 +320,7 @@ choice GameMode:
     PAUSED
     GAME_OVER
 
-routine update_game(state: Shared<GameState>):
+routine update_game(state: Actor<GameState>):
     # Access through actor pattern - safe concurrent access
     state.set_score(state.get_score() + 10)
 
@@ -406,7 +406,7 @@ if msg isnot NUMBER:
 
 **Why no methods? And can I add my own methods?**
 
-❌ **NO! Variants CANNOT have user-defined methods** (unlike `choice`).
+❌ **NO! Variants CANNOT have user-defined methods OR extension routines** (unlike `choice`).
 
 Variants are **unpacking tools**, not data objects. You're supposed to immediately extract the payload and work with
 that. The payload has all the methods you need.

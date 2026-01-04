@@ -189,7 +189,7 @@ hijacking a as ah, b as bh, c as ch {
 
 ```razorforge
 let node = Node(42)
-list.push(steal node)  # Explicit ownership transfer
+list.add_last(steal node)  # Explicit ownership transfer
 # node is now deadref
 ```
 
@@ -203,16 +203,16 @@ list.push(steal node)  # Explicit ownership transfer
 
 **What CAN be stolen:**
 
-| Type | `steal` Allowed? | Reason |
-|------|------------------|--------|
-| Raw entity | ✅ Yes | Full ownership |
-| `Shared<T>` | ✅ Yes | Transfer the handle |
-| `Tracked<T>` | ✅ Yes | Transfer weak reference |
-| `Viewed<T>` | ❌ No | Borrowed, don't own |
-| `Hijacked<T>` | ❌ No | Borrowed, don't own |
-| `Inspected<T>` | ❌ No | Lock guard, don't own |
-| `Seized<T>` | ❌ No | Lock guard, don't own |
-| `Snatched<T>` | ❌ No | Raw pointer, no ownership semantics |
+| Type           | `steal` Allowed? | Reason                              |
+|----------------|------------------|-------------------------------------|
+| Raw entity     | ✅ Yes            | Full ownership                      |
+| `Shared<T>`    | ✅ Yes            | Transfer the handle                 |
+| `Tracked<T>`   | ✅ Yes            | Transfer weak reference             |
+| `Viewed<T>`    | ❌ No             | Borrowed, don't own                 |
+| `Hijacked<T>`  | ❌ No             | Borrowed, don't own                 |
+| `Inspected<T>` | ❌ No             | Lock guard, don't own               |
+| `Seized<T>`    | ❌ No             | Lock guard, don't own               |
+| `Snatched<T>`  | ❌ No             | Raw pointer, no ownership semantics |
 
 **Principle:** You can only steal what you own. Tokens represent borrowed access – you can't give away what isn't yours.
 
@@ -258,7 +258,7 @@ hijacking counter as h {
 # let h = counter.hijack() # ERROR
 
 # Ownership transfer
-list.push(steal counter)  # counter is now deadref
+list.add_last(steal counter)  # counter is now deadref
 ```
 
 ### Access Token Categories
@@ -428,8 +428,8 @@ when weak.try_recover() {
 
 # Container operations
 let list: List<Node> = List()
-list.push(steal node)            # node moved in, becomes deadref
-let out = list.pop!()            # moved back out
+list.add_last(steal node)            # node moved in, becomes deadref
+let out = list.remove_last!()            # moved back out
 ```
 
 ## Shared/Tracked Handles
@@ -530,10 +530,10 @@ routine process_list() -> List<Node> {
     let list: List<Node> = List()
 
     let n1 = Node(1)
-    list.push(steal n1)  # n1 moved in, becomes deadref
+    list.add_last(steal n1)  # n1 moved in, becomes deadref
 
     let n2 = Node(2)
-    list.push(steal n2)  # n2 moved in, becomes deadref
+    list.add_last(steal n2)  # n2 moved in, becomes deadref
 
     return list  # Return whole list
 }

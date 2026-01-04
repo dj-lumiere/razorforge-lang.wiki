@@ -125,7 +125,7 @@ These make memory operations visible and easy to understand.
 
 **RWM (Read-Write-Migratable)** - Full access, can relocate buffers
 
-- Example: `hijacking list as h { h.push(item) }` (outside iteration)
+- Example: `hijacking list as h { h.add_last(item) }` (outside iteration)
 - Allows operations that might relocate the container's buffer
 
 ### What's the difference between record, resident, and entity?
@@ -360,28 +360,28 @@ let doc2 = doc1  # ✅ Automatic
 
 This is intentional - RazorForge makes ownership transfer visible.
 
-### Why can't I call `push()` during iteration?
+### Why can't I call `add_last()` during iteration?
 
 ```razorforge
 hijacking list as h {
     for item in h {
-        h.push(new_item)  # ❌ ERROR!
+        h.add_last(new_item)  # ❌ ERROR!
     }
 }
 ```
 
-**Migratable operations** (push, pop, remove) can relocate the buffer, invalidating the iterator. Use RWM permission
+**Migratable operations** (`add_*`, `remove_*`) can relocate the buffer, invalidating the iterator. Use RWM permission
 outside iteration:
 
 ```razorforge
 hijacking list as h {
-    h.push(new_item)  # ✅ OK - not iterating
+    h.add_last(new_item)  # ✅ OK - not iterating
 
     for item in h {
         item.mutate()   # ✅ OK - element mutation
     }
 
-    h.push(another)  # ✅ OK - iteration done
+    h.add_last(another)  # ✅ OK - iteration done
 }
 ```
 

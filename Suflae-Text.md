@@ -131,6 +131,84 @@ let formatted: Text = f"Value: {x}"
 let ch: Letter = 'A'       # 32-bit Unicode codepoint
 ```
 
+---
+
+## Text Interpolation (F-Text)
+
+F-text allows embedding expressions inside text literals using `{}` placeholders.
+
+### Allowed Expressions
+
+F-text supports **Level 3** expressions: identifiers, field access, and method calls.
+
+| Expression Type     | Allowed | Example                       |
+|---------------------|---------|-------------------------------|
+| Identifiers         | ✅       | `f"{name}"`                   |
+| Field access        | ✅       | `f"{user.name}"`              |
+| Method calls        | ✅       | `f"{list.count()}"`           |
+| Operators           | ❌       | `f"{a + b}"` — CE             |
+| Complex expressions | ❌       | `f"{if x > 0 then ...}"` — CE |
+
+### Examples
+
+```suflae
+let name = "Alice"
+let user = User(name: "Bob", age: 30)
+let items = List<Integer>()
+
+# ✅ Allowed
+f"{name}"                    # Identifier
+f"{user.name}"               # Field access
+f"{user.age}"                # Field access
+f"{items.count()}"           # Method call
+f"Hello, {name.to_uppercase()}!"  # Method call
+
+# ❌ Not allowed - use temp variables
+# f"{a + b}"                 # CE: Operators not allowed
+# f"{x * 2}"                 # CE: Operators not allowed
+# f"{if active then "yes" else "no"}"  # CE: Complex expression
+```
+
+### Workaround for Complex Expressions
+
+Use temporary variables for operators and complex logic:
+
+```suflae
+# ❌ Not allowed
+# f"Sum: {a + b}"
+# f"Result: {x * y + z}"
+
+# ✅ Use temp variables
+let sum = a + b
+let result = x * y + z
+f"Sum: {sum}"
+f"Result: {result}"
+
+# ❌ Not allowed
+# f"Status: {if active then "on" else "off"}"
+
+# ✅ Use temp variable
+let status = if active then "on" else "off"
+f"Status: {status}"
+```
+
+### Literal Braces
+
+Use `{{` and `}}` to insert literal brace characters:
+
+```suflae
+# Literal braces
+f"JSON: {{\"name\": \"{name}\"}}"   # JSON: {"name": "Alice"}
+f"Set notation: {{1, 2, 3}}"        # Set notation: {1, 2, 3}
+f"Mix: {{key: {value}}}"            # Mix: {key: 42}
+```
+
+### Rationale
+
+- **Readability:** F-text should be readable at a glance
+- **Parsing simplicity:** No operator precedence handling inside `{}`
+- **Encourages clarity:** Complex logic belongs in named variables
+
 ## Escape Sequences
 
 ### Common Escapes

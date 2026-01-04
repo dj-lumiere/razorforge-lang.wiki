@@ -299,7 +299,7 @@ hijacking logger as h1 {
 
 ```razorforge
 let node = Node(42)
-list.push(steal node)  # Explicit: node becomes deadref
+list.add_last(steal node)  # Explicit: node becomes deadref
 
 let a = Node(1)
 let b = steal a  # Explicit: a becomes deadref, b owns node
@@ -309,21 +309,21 @@ let b = steal a  # Explicit: a becomes deadref, b owns node
 
 ```razorforge
 let node = Node(42)
-list.push(node)  # ERROR: Must use steal for ownership transfer
+list.add_last(node)  # ERROR: Must use steal for ownership transfer
 ```
 
 **What CAN be stolen:**
 
-| Type | `steal` Allowed? | Reason |
-|------|------------------|--------|
-| Raw entity | ✅ Yes | Full ownership |
-| `Shared<T>` | ✅ Yes | Transfer the handle |
-| `Tracked<T>` | ✅ Yes | Transfer weak reference |
-| `Viewed<T>` | ❌ No | Borrowed, don't own |
-| `Hijacked<T>` | ❌ No | Borrowed, don't own |
-| `Inspected<T>` | ❌ No | Lock guard, don't own |
-| `Seized<T>` | ❌ No | Lock guard, don't own |
-| `Snatched<T>` | ❌ No | Raw pointer, no ownership semantics |
+| Type           | `steal` Allowed? | Reason                              |
+|----------------|------------------|-------------------------------------|
+| Raw entity     | ✅ Yes            | Full ownership                      |
+| `Shared<T>`    | ✅ Yes            | Transfer the handle                 |
+| `Tracked<T>`   | ✅ Yes            | Transfer weak reference             |
+| `Viewed<T>`    | ❌ No             | Borrowed, don't own                 |
+| `Hijacked<T>`  | ❌ No             | Borrowed, don't own                 |
+| `Inspected<T>` | ❌ No             | Lock guard, don't own               |
+| `Seized<T>`    | ❌ No             | Lock guard, don't own               |
+| `Snatched<T>`  | ❌ No             | Raw pointer, no ownership semantics |
 
 **Why?** RazorForge requires explicit ownership transfers to make every move visible at the call site. You can only steal what you own.
 
@@ -433,7 +433,7 @@ routine process_document() {
     }
 
     # Ownership transfer to container
-    archive.push(steal doc)  # doc becomes deadref
+    archive.add_last(steal doc)  # doc becomes deadref
 }
 
 routine compare_versions(d1: Viewed<Document>, d2: Viewed<Document>) {

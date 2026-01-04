@@ -23,7 +23,7 @@ Key points:
 ```suflae
 let list1 = List<Integer>()
 let list2 = list1  # Automatically creates RC reference
-list2.push(42)     # Both list1 and list2 see the change
+list2.add_last(42)     # Both list1 and list2 see the change
 ```
 
 ### Value Types Copy Automatically

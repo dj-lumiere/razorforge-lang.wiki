@@ -187,8 +187,8 @@ routine List.second!<T>() -> T {
 
 # Now you can use it
 let items = List<S32>()
-items.push(10)
-items.push(20)
+items.add_last(10)
+items.add_last(20)
 let val = items.second!()  # Returns 20
 ```
 
@@ -248,9 +248,9 @@ import Collections/List
 
 routine process() {
     let items = List<S32>()
-    items.push(3)
-    items.push(1)
-    items.push(2)
+    items.add_last(3)
+    items.add_last(1)
+    items.add_last(2)
 
     # All these methods work, regardless of which file they're defined in
     items.sort()            # From List.Algorithms.rf
@@ -358,6 +358,125 @@ suspended routine fetch_data(url: Text) -> Text {
 suspended routine start() {
     let data = waitfor fetch_data("https://api.example.com")
     show(data)
+}
+```
+
+### Generator Routine (`generate` keyword)
+
+Any routine using the `generate` keyword becomes a generator. The return type must be `Sequence<T>`.
+
+```razorforge
+routine fibonacci() -> Sequence<S32> {
+    var a = 0
+    var b = 1
+    loop {
+        generate a
+        (a, b) = (b, a + b)
+    }
+}
+
+for num in fibonacci() {
+    if num > 100 {
+        break
+    }
+    show(num)  # 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89
+}
+```
+
+**Generators are pure iteration machines**, not closures. They have strict limitations:
+
+| Feature            | Allowed                                       |
+|--------------------|-----------------------------------------------|
+| `generate` keyword | ✅ Yields values to caller                     |
+| Infinite loops     | ✅ Allowed (fibonacci example)                 |
+| Captures (`given`) | ❌ Not allowed - pass state as parameters      |
+| Delegation         | ❌ No `generate from seq` - use explicit loops |
+| Bidirectional      | ❌ No `send()` equivalent - one-way only       |
+
+#### Correct: Pass State as Parameters
+
+```razorforge
+routine count_from(start: S32) -> Sequence<S32> {
+    var n = start
+    loop {
+        generate n
+        n += 1
+    }
+}
+
+for i in count_from(10) {
+    if i > 15 {
+        break
+    }
+    show(i)  # 10, 11, 12, 13, 14, 15
+}
+```
+
+#### Correct: Explicit Loops for Flattening
+
+```razorforge
+routine flatten(lists: List<List<S32>>) -> Sequence<S32> {
+    for list in lists {
+        for item in list {
+            generate item
+        }
+    }
+}
+```
+
+#### Generator Rules
+
+| Rule                      | Behavior                                                 |
+|---------------------------|----------------------------------------------------------|
+| **Return type**           | Must be `Sequence<T>` (CE otherwise)                     |
+| **Mixed return/generate** | `return`, `throw`, or `absent` ends iteration            |
+| **Nested lambdas**        | `generate` only valid at generator level, not in lambdas |
+| **State storage**         | Heap-allocated coroutine frame                           |
+| **Error handling**        | Iteration stops, runtime error propagates to caller      |
+| **Cleanup**               | Token system prevents holding resources across yields    |
+
+#### Why No Captures?
+
+Generators don't support `given` captures because they are pure iteration machines, not closures. If you need external
+state, pass it as parameters. This keeps generators simple and predictable.
+
+```razorforge
+# ❌ Not allowed - no captures
+# routine bad() -> Sequence<S32> {
+#     let start = get_start()
+#     () given start => ...
+# }
+
+# ✅ Pass state as parameter
+routine good(start: S32) -> Sequence<S32> {
+    var n = start
+    loop { generate n; n += 1 }
+}
+```
+
+#### Cleanup and Resources
+
+Generators cannot hold resources across yields because the token system prevents it:
+
+- `Viewed<T>`, `Hijacked<T>`, etc. are scope-bound tokens
+- Tokens cannot escape their block
+- So generators naturally can't yield while holding a resource
+
+```razorforge
+# ❌ This pattern is impossible - file token can't survive across generate
+# routine read_lines(file: File) -> Sequence<Text> {
+#     viewing file as f {
+#         for line in f.lines() {
+#             generate line  # CE: token would escape scope
+#         }
+#     }
+# }
+
+# ✅ Correct - materialize inside scope, then generate
+routine read_lines(path: Text) -> List<Text> {
+    using path.open_file!() as file {
+        return file.lines().List()  # Materialize inside scope
+    }
 }
 ```
 
@@ -1083,6 +1202,7 @@ routine get_item!(index: S32) -> Item {
 | `me` keyword      | `me.field`                   | Reference to instance   |
 | Common routine    | `common routine Type.name()` | Entity-level static     |
 | Suspended routine | `suspended routine name()`   | Async function          |
+| Generator routine | `generate` keyword           | Lazy sequence producer  |
 | Crashable         | `routine name!()`            | Can throw/absent        |
 | Generic           | `routine name<T>()`          | Type parameter          |
 | Constraint        | `requires T follows P`       | Generic constraint      |

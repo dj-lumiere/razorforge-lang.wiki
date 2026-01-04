@@ -317,11 +317,11 @@ public entity List<T> {
     public var capacity: UAddr
 }
 
-routine List<T>.push(value: T) {
+routine List<T>.add_last(value: T) {
     # Implementation
 }
 
-routine List<T>.pop!() -> T {
+routine List<T>.remove_last!() -> T {
     # Implementation
 }
 
@@ -329,7 +329,7 @@ routine List<T>.pop!() -> T {
 public entity List<T> {
     private var buffer: Snatched<T>
 }
-routine List.push(value: T) {  # ❌ Compile Error
+routine List.add_last(value: T) {  # ❌ Compile Error
         # ...
     }
 ```
@@ -351,7 +351,7 @@ public entity List<T> {
     internal var count: UAddr
 }
 
-routine List<T>.push(value: T) {
+routine List<T>.add_last(value: T) {
     # Core method
 }
 

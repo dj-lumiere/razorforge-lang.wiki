@@ -323,7 +323,7 @@ when rx.receive() {
 
 - Threads wait for safe access conditions
 - `wait()` atomically releases lock and sleeps
-- `notify_one()/notify_all()` wakes waiting threads
+- `cast_one()/cast_all()` wakes waiting threads
 - Woken threads re-acquire lock before accessing data
 - Prevents busy-waiting and ensures synchronized state transitions
 
@@ -331,19 +331,19 @@ when rx.receive() {
 
 ```razorforge
 let caster = SignalCaster()
-let queue = Queue().share<Mutex>()
+let queue = Deque<Task>().share<Mutex>()
 
 # Consumer: Wait for data
 seizing queue as q {
     while q.is_empty() {
         caster.wait(q)  # Atomically: release → sleep → re-acquire
     }
-    let item = q.pop()  # Safe: we hold lock and queue is non-empty
+    let item = q.remove_first!()  # Safe: we hold lock and queue is non-empty
 }
 
 # Producer: Signal when data is ready
 seizing queue as q {
-    q.push(item)
+    q.add_last(item)
     caster.notify_one()  # Wake one waiting consumer
 }
 ```
@@ -417,10 +417,14 @@ let shared = data.share<MultiReadLock>()
 
 # Multiple threads can hold read locks simultaneously
 # Thread 1
-inspecting shared as r1 { show(r1.value) }
+inspecting shared as r1 {
+    show(r1.value)
+}
 
 # Thread 2 (concurrent!)
-inspecting shared as r2 { show(r2.value) }
+inspecting shared as r2 {
+    show(r2.value)
+}
 ```
 
 The RwLock allows multiple readers to hold locks at the same time, preventing writers from accessing the data.
@@ -432,22 +436,28 @@ The RwLock allows multiple readers to hold locks at the same time, preventing wr
 ```razorforge
 # Multi-threaded with Mutex
 let shared = counter.share<Mutex>()           # Shared<Counter, Mutex>
-seizing shared as s { s.increment() }          # Seized<T> - exclusive
+seizing shared as s {
+    s.increment()                             # Seized<T> - exclusive
+}
 
 # Multi-threaded with MultiReadLock
 let shared = config.share<MultiReadLock>()    # Shared<Config, MultiReadLock>
-inspecting shared as r { show(r.value) }       # Inspected<T> - shared read
-seizing shared as w { w.value = 100 }          # Seized<T> - exclusive write
+inspecting shared as r {
+    show(r.value)                             # Inspected<T> - shared read
+}
+seizing shared as w {
+    w.value = 100                             # Seized<T> - exclusive write
+}
 
 # Multi-threaded immutable (RejectEdit)
 let shared = config.share<RejectEdit>()       # Shared<Config, RejectEdit>
-show(shared.value)                             # Direct access, no locks!
+show(shared.value)                            # Direct access, no locks!
 
 # Weak references
-let weak = shared.track()                      # Tracked<T, P>
+let weak = shared.track()                     # Tracked<T, P>
 
 # Lock-free
-let counter = Atomic(0)                        # Atomic<T>
+let counter = Atomic(0)                       # Atomic<T>
 counter.fetch_add(1)
 
 # Message passing

@@ -173,8 +173,8 @@ routine List.second!<T>() -> T:
 
 # Now you can use it
 let items = List<Integer>()
-items.push(10)
-items.push(20)
+items.add_last(10)
+items.add_last(20)
 let val = items.second!()  # Returns 20
 ```
 
@@ -240,9 +240,9 @@ import Collections/List
 
 routine process():
     let items = List<Integer>()
-    items.push(3)
-    items.push(1)
-    items.push(2)
+    items.add_last(3)
+    items.add_last(1)
+    items.add_last(2)
 
     # All these methods work, regardless of which file they're defined in
     items.sort()            # From List.Algorithms.sf
@@ -338,6 +338,87 @@ suspended routine fetch_data(url: Text) -> Text:
 suspended routine start():
     let data = waitfor fetch_data("https://api.example.com")
     show(data)
+```
+
+### Generator Routine (`generate` keyword)
+
+Any routine using the `generate` keyword becomes a generator. The return type must be `Sequence<T>`.
+
+```suflae
+routine fibonacci() -> Sequence<Integer>:
+    var a = 0
+    var b = 1
+    loop:
+        generate a
+        (a, b) = (b, a + b)
+
+for num in fibonacci():
+    if num > 100:
+        break
+    show(num)  # 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89
+```
+
+**Generators are pure iteration machines**, not closures. They have strict limitations:
+
+| Feature            | Allowed                                       |
+|--------------------|-----------------------------------------------|
+| `generate` keyword | ✅ Yields values to caller                     |
+| Infinite loops     | ✅ Allowed (fibonacci example)                 |
+| Captures (`given`) | ❌ Not allowed - pass state as parameters      |
+| Delegation         | ❌ No `generate from seq` - use explicit loops |
+| Bidirectional      | ❌ No `send()` equivalent - one-way only       |
+
+#### Correct: Pass State as Parameters
+
+```suflae
+routine count_from(start: Integer) -> Sequence<Integer>:
+    var n = start
+    loop:
+        generate n
+        n += 1
+
+for i in count_from(10):
+    if i > 15:
+        break
+    show(i)  # 10, 11, 12, 13, 14, 15
+```
+
+#### Correct: Explicit Loops for Flattening
+
+```suflae
+routine flatten(lists: List<List<Integer>>) -> Sequence<Integer>:
+    for list in lists:
+        for item in list:
+            generate item
+```
+
+#### Generator Rules
+
+| Rule                      | Behavior                                                 |
+|---------------------------|----------------------------------------------------------|
+| **Return type**           | Must be `Sequence<T>` (CE otherwise)                     |
+| **Mixed return/generate** | `return`, `throw`, or `absent` ends iteration            |
+| **Nested lambdas**        | `generate` only valid at generator level, not in lambdas |
+| **State storage**         | Heap-allocated coroutine frame                           |
+| **Error handling**        | Iteration stops, exception propagates to caller          |
+
+#### Why No Captures?
+
+Generators don't support `given` captures because they are pure iteration machines, not closures. If you need external
+state, pass it as parameters. This keeps generators simple and predictable.
+
+```suflae
+# ❌ Not allowed - no captures
+# routine bad() -> Sequence<Integer>:
+#     let start = get_start()
+#     () given start => ...
+
+# ✅ Pass state as parameter
+routine good(start: Integer) -> Sequence<Integer>:
+    var n = start
+    loop:
+        generate n
+        n += 1
 ```
 
 ---
@@ -979,6 +1060,7 @@ routine process_file(path: Text) -> Text:
 | `me` keyword      | `me.field`                    | Reference to instance   |
 | Common routine    | `common routine Type.name():` | Entity-level static     |
 | Suspended routine | `suspended routine name():`   | Async function          |
+| Generator routine | `generate` keyword            | Lazy sequence producer  |
 | Crashable         | `routine name!():`            | Can throw/absent        |
 | Generic           | `routine name<T>():`          | Type parameter          |
 | Constraint        | `requires T follows P`        | Generic constraint      |

@@ -5,12 +5,56 @@
 RazorForge provides LINQ-style sequence operations for collections. All operations work with lambdas that can capture
 sharable objects from their environment, and chain fluently.
 
-### Lambda Capture Rules
+---
+
+## The Sequence Protocol
+
+`Sequence<T>` is a **protocol** (not a concrete type) that defines lazy iteration capability.
+
+```razorforge
+protocol Sequence<T> {
+    routine has_next() -> Bool
+    routine next!() -> T
+}
+```
+
+### Types That Follow Sequence
+
+| Type               | Produces                    |
+|--------------------|-----------------------------|
+| `Range`            | `Sequence<S64>`             |
+| `List<T>`          | `Sequence<T>`               |
+| `Set<T>`           | `Sequence<T>`               |
+| `Dict<K, V>`       | `Sequence<DictEntry<K, V>>` |
+| `Text`             | `Sequence<Letter>`          |
+| Generator routines | `Sequence<T>`               |
+
+### Sequence Operations Return Sequences
+
+All Seqtools operations take something following `Sequence<T>` and return something following `Sequence<U>`:
+
+```razorforge
+# Each operation returns something following Sequence<T>
+let taken = list.take(10)           # follows Sequence<S32>
+let filtered = list.where(x => x > 0)  # follows Sequence<S32>
+let mapped = list.select(x => x * 2)   # follows Sequence<S32>
+
+# Chain operations - all lazy, no allocation until materialized
+let result = list
+    .skip(5)           # follows Sequence<S32>
+    .take(10)          # follows Sequence<S32>
+    .where(x => x > 0) # follows Sequence<S32>
+    .List()            # NOW allocates: List<S32>
+```
+
+---
+
+## Lambda Capture Rules
 
 A key feature of `Seqtools` is the ability for lambdas (anonymous routines) to "capture" variables from their
 surrounding scope. Captures are **explicit** using the `given` keyword.
 
-#### Capture Syntax
+### Capture Syntax
 
 ```razorforge
 let data = MyData().share()  # Create a shared token
@@ -28,7 +72,7 @@ let filtered = my_list.where(item given (data, threshold) =>
 let in_range = my_list.where(x given (min, max) => min <= x < max)
 ```
 
-#### What Can Be Captured
+### What Can Be Captured
 
 - `Shared<T>`, `Tracked<T>`, `Snatched<T>` - Memory handles (by reference)
 - Value types (`record`, `variant`, `choice`) - Copied by value
@@ -37,27 +81,47 @@ let in_range = my_list.where(x given (min, max) => min <= x < max)
 
 See [Lambda Expressions in Routines](RazorForge-Routines.md#capture-semantics) for full details.
 
-## Sequences vs Slicing
+---
 
-Sequence operations return `Sequence<T>` (lazy, no allocation), not new collections.
+## Slicing
 
-### Sequence Type
+The `.slice()` method extracts a subsequence using start and end indices. It accepts any `IndexNumber` (integers or
+`BackIndex`).
 
 ```razorforge
-# Sequence operations return Sequence<T> - no allocation
-let taken: Sequence<S32> = list.take(10)
-let skipped: Sequence<S32> = list.skip(5)
-let filtered: Sequence<S32> = list.where(x => x > 0)
-let mapped: Sequence<S32> = list.select(x => x * 2)
+let list = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
-# Sequences are lazy - nothing computed yet
-# Chain sequences, then materialize once
-let result = list
-    .skip(5)           # Sequence<S32> - no allocation
-    .take(10)          # Sequence<S32> - no allocation
-    .where(x => x > 0) # Sequence<S32> - no allocation
-    .List()            # NOW allocates: List<S32>
+# Slice with regular indices
+list.slice(from: 2, to: 7)           # indices 2, 3, 4, 5, 6
+
+# Slice with BackIndex (^n = from end)
+list.slice(from: 0, to: ^1)          # all but last
+list.slice(from: ^3, to: ^0)         # last 3 elements
+
+# Mix indices and BackIndex
+list.slice(from: 2, to: ^2)          # from index 2 to third-from-end
+
+# Materialize when needed
+let sublist = list.slice(from: 2, to: 7).List()
 ```
+
+### IndexNumber Protocol
+
+`IndexNumber` abstracts over all valid index types:
+
+```razorforge
+protocol IndexNumber {
+    routine to_index(length: UAddr) -> UAddr
+}
+```
+
+Implementors: `S8`, `S16`, `S32`, `S64`, `U8`, `U16`, `U32`, `U64`, `SAddr`, `UAddr`, `BackIndex`
+
+See [Range and Indexing](RazorForge-Range-Records.md) for details on `BackIndex` and `IndexNumber`.
+
+---
+
+## Sequences vs Collections
 
 ### Iterator Adapter Types
 

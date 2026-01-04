@@ -105,6 +105,21 @@ routine try_s32(text: Text) -> S32?        # Returns S32 or none
 routine try_connect(host: Text) -> Socket?   # Returns Socket or none
 ```
 
+### Working with Maybe
+
+**IMPORTANT: Maybe<T> has NO API** - it can ONLY be dismantled via language constructs:
+
+**The ONLY operations on Maybe<T>**:
+
+- ✅ `??` operator - provides default value on none
+- ✅ `when` pattern matching - exhaustive handling of none vs value
+- ✅ `if is` / `unless` type narrowing - early return on none with auto-unwrapping
+
+**Maybe<T> has NO methods**:
+
+- ❌ No `.or()`, `.select()`, `.is_valid()`, `.is_none()`, or any other methods
+- ❌ No API whatsoever - must be dismantled/filtered before use
+
 ### `none` Coalescing Operator (??)
 
 The `??` operator provides a concise way to get a value or use a default:
@@ -126,32 +141,6 @@ let data: Data = try_fetch() ?? stop!("Data missing!")
 
 # Can also use other crash intrinsics
 let config: Config = try_load_config() ?? breach!("Config required at startup")
-```
-
-### Built-in Methods
-
-```razorforge
-let value: S32? = try_get()
-
-# Check if has value
-if value.is_valid() {
-    show("Has value")
-}
-
-if value.is_none() {
-    show("No value")
-}
-
-# Get with default (method form - ?? operator is preferred)
-let num = value.or(42)  # Returns the value or 42
-
-# Transform value if present
-let doubled: S32? = value.select((x) => x * 2)
-
-# Chain operations
-let result: Text? = value
-    .select((x) => x * 2)
-    .select((x) => x.to_text())
 ```
 
 ### Working with All Type Categories

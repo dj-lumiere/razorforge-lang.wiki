@@ -467,7 +467,7 @@ if msg isnot NUMBER {
 
 **Why no methods? And can I add my own methods?**
 
-❌ **NO! Variants CANNOT have user-defined methods** (unlike `choice`).
+❌ **NO! Variants CANNOT have user-defined methods OR extension routines** (unlike `choice`).
 
 Variants are **unpacking tools**, not data objects. You're supposed to immediately extract the payload and work with
 that. The payload has all the methods you need.
