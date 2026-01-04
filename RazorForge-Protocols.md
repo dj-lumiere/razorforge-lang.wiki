@@ -499,6 +499,166 @@ requires T follows Displayable, Serializable {
 
 ---
 
+## Type Erasure with `Erased<T>`
+
+When you need a **polymorphic collection** — a container holding different concrete types that all follow the same
+protocol — use `Erased<T>`.
+
+### The Problem
+
+Without inheritance, different types that follow the same protocol are unrelated:
+
+```razorforge
+protocol Widget {
+    @readonly
+    routine Me.render()
+}
+
+entity Button follows Widget { var label: ValueText<64> }
+entity Label follows Widget { var text: ValueText<256> }
+entity Slider follows Widget { var value: F32 }
+
+# This doesn't work - Button and Label are unrelated types
+let widgets: List<Widget> = List()  # CE: Widget is a protocol, not a concrete type
+```
+
+### The Solution: `Erased<T>`
+
+`Erased<T>` is a **compiler primitive** that wraps any concrete type following protocol `T`:
+
+```razorforge
+# Create a polymorphic collection
+let widgets: List<Erased<Widget>> = List()
+
+# Add different concrete types
+let button = Button(label: "OK")
+let label = Label(text: "Hello")
+let slider = Slider(value: 0.5)
+
+widgets.add_last(button.erase())   # Erased<Widget>
+widgets.add_last(label.erase())    # Erased<Widget>
+widgets.add_last(slider.erase())   # Erased<Widget>
+
+# Call protocol methods through dynamic dispatch
+for widget in widgets {
+    widget.render()  # Dispatches to Button.render(), Label.render(), etc.
+}
+```
+
+### Constraint: Protocols Only
+
+`Erased<T>` only accepts **protocols** as the type parameter:
+
+```razorforge
+# ✅ Valid - Widget is a protocol
+let widgets: List<Erased<Widget>> = List()
+
+# ❌ CE: S32 is not a protocol
+let nums: List<Erased<S32>> = List()
+
+# ❌ CE: Button is an entity, not a protocol
+let buttons: List<Erased<Button>> = List()
+```
+
+### How It Works
+
+`Erased<T>` is a **fat pointer** containing two pointers:
+
+```
+┌─────────────────┐
+│  Erased<Widget> │
+├─────────────────┤
+│ data: ──────────┼──► [Button instance on heap]
+│ vtable: ────────┼──► [Widget vtable for Button]
+└─────────────────┘
+```
+
+- **Data pointer**: Points to the heap-allocated concrete instance
+- **VTable pointer**: Points to the method table for the protocol
+
+The compiler generates:
+
+- **Allocation**: When calling `.erase()` on a concrete type
+- **VTables**: One per (ConcreteType, Protocol) pair
+- **Dynamic dispatch**: Method calls go through the vtable
+- **Cleanup**: Destructor called when `Erased<T>` is dropped
+
+### The `.erase()` Method
+
+Any type that follows a protocol gets an `.erase()` method:
+
+```razorforge
+protocol Drawable {
+    @readonly
+    routine Me.draw()
+}
+
+record Circle follows Drawable {
+    center: Point
+    radius: F32
+}
+
+@readonly
+routine Circle.draw() {
+    # Draw circle
+}
+
+let circle = Circle(center: Point(0, 0), radius: 10.0)
+let erased: Erased<Drawable> = circle.erase()  # Type-erased
+
+erased.draw()  # Calls Circle.draw() via dynamic dispatch
+```
+
+### Multiple Protocols
+
+For types following multiple protocols, erase to each protocol separately:
+
+```razorforge
+protocol Drawable { @readonly routine Me.draw() }
+protocol Clickable { @readonly routine Me.on_click() }
+
+entity Button follows Drawable, Clickable {
+    var label: ValueText<64>
+}
+
+let button = Button(label: "OK")
+
+# Erase to different protocols
+let drawable: Erased<Drawable> = button.erase()
+let clickable: Erased<Clickable> = button.erase()
+
+# Each has access only to that protocol's methods
+drawable.draw()        # ✅ OK
+drawable.on_click()    # ❌ CE: Erased<Drawable> has no on_click()
+clickable.on_click()   # ✅ OK
+```
+
+### Performance Considerations
+
+| Operation   | Cost                                           |
+|-------------|------------------------------------------------|
+| `.erase()`  | Heap allocation + vtable lookup                |
+| Method call | Indirect call through vtable (~2-5ns overhead) |
+| Drop        | Virtual destructor call                        |
+
+Use `Erased<T>` when you need runtime polymorphism. For compile-time polymorphism (generics), prefer
+`T follows Protocol` constraints — they have zero overhead.
+
+### Comparison with Suflae
+
+| Language   | Erasure Behavior                                             |
+|------------|--------------------------------------------------------------|
+| RazorForge | **Explicit** — must call `.erase()` and use `Erased<T>` type |
+| Suflae     | **Automatic** — protocol types are automatically erased      |
+
+```suflae
+# Suflae: automatic erasure
+let widgets: List<Widget> = List()  # Widget is automatically erased
+widgets.add_last(Button(label: "OK"))  # No .erase() needed
+```
+
+---
+
 ## Built-in Protocols
 
 RazorForge provides several built-in protocols:
